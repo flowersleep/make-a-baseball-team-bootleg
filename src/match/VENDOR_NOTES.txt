@@ -1,0 +1,29 @@
+Kaspena presentation transplant
+
+Upstream: user-supplied カスペナ～カスタムペナント野球.zip, package kaspena 0.9.0, author Yorumina.
+Original package license field: UNLICENSED; private: true. These files are retained for the user's local modification project.
+
+Only these rendering modules were adapted from resources/app.asar:
+  sim/park_geometry.js
+  ui/stage3d.js, gl3d.js, park_build.js, park_mesh.js, stadium.js, field_anim.js, field_live.js
+Original narrow field styles from ui/ui.css are in field.css. Other match styling adapts its scoreboard/sequence layout.
+No Kaspena simulation engine, player generator, arsenal generator, economy, season logic, roster, save data or Steam integration is loaded.
+
+Adaptations:
+- Private window.KaspenaPresentation namespace instead of window.Pennant.
+- Source ParkLayout (all 5/19 fence and wall points) used by geometry queries without downsampling.
+- Render cache includes full shape so edited source parks refresh correctly.
+- Field labels translated; controls use text, no borrowed icon glyphs.
+- No target font assets. All match text uses the project's Pretendard font module.
+- New source engine trace supplies actual defender assignments, chosen fielder, runner identities and resolved base-to-base/home/out movements, with no extra RNG draws.
+- Old saved games have no such trace: the field explicitly marks missing identities/movement; they are not guessed.
+- Renderer consumes source trace for named runners, substitutions, steals, caught stealing, wild pitches and placed runners. Geometric interpolation connects recorded endpoints; tag locations/throw routes are never invented.
+- A recorded out without an attempted destination fades at its known origin. A recorded caught-steal attempt toward second animates that recorded attempt; a placed runner appears at second without a fabricated run.
+- Chosen fielders move only when the source records an actual fielder. The target nearest-fielder fallback is overridden.
+- Ball animation uses original source relay hit angle/distance without target outcome-dependent endpoint adjustment.
+- Stand decks (one/two at capacity 34,000) are inherited visual approximation. Viewing camera removes roofs.
+- Daytime is a viewing presentation, not an assertion of actual game start time.
+
+Source src/league/pitchfeed.ts still reconstructs pitch-by-pitch presentation after source plate appearances.
+The added structured pitch metadata consumes no extra random draws. The original text/location/results remain byte-identical for the three captured regression games.
+Original pitcher repertoires, source results, league rules and game-state mutations remain authoritative.

@@ -1,0 +1,53 @@
+import {beforeAll,expect,it} from 'vitest';
+import {usRegularFixture,usPersonnelFixture} from './fixtures/us-game';
+import {advanceUSProgression} from '../src/leagues/us/progression';
+import {createUSWinterCalendar,usQOWindow} from '../src/leagues/us/winter-calendar';
+import {createUSQOSession,chooseUSQO,answerUSQualifyingOffer} from '../src/leagues/us/qualifying-offers';
+import {applyUSQOAcceptedContracts} from '../src/leagues/us/qo-contracts';
+import {createUSAcademicRecord,enrollUSUnsignedProspect,assessUSAcademicDraft} from '../src/leagues/us/academic-records';
+import {generateUSProspectSupply,type USProspectSupply} from '../src/leagues/us/prospect-supply';
+import {nextUSRecruitmentEvent,validateUSRecruitmentCalendar,type USRecruitmentCalendar} from '../src/leagues/us/recruitment-calendar';
+import {createUSInternationalSession} from '../src/leagues/us/international-session';
+let supply:USProspectSupply;
+beforeAll(()=>{supply=generateUSProspectSupply('winter-boundary',2026,30,600)});
+it('uses the adopted November18 response date while retaining observed World Series and the 84-day market',()=>{
+ const c=createUSWinterCalendar(2026,{kind:'observed',worldSeriesEndedOn:'2026-10-28'}),q=usQOWindow(c);
+ expect(q).toEqual({opens:'2026-10-29',offerDeadline:'2026-11-02',responseDeadline:'2026-11-18',nextDraftDate:'2027-07-11',basis:'Q-date-Nov18'});
+ expect(c.marketOpens).toBe('2026-11-03');expect(c.marketCloses).toBe('2027-01-26');
+ expect(usQOWindow(createUSWinterCalendar(2006,{kind:'bootstrap'})).responseDeadline).toBe('2006-11-18');
+});
+it('commits a saved accepted QO exactly once without adding service or discarding the outgoing salary evidence',()=>{
+ const {personnel}=usPersonnelFixture(),club=Object.keys(personnel.rights)[0]!,id=personnel.reserve40[club]![0]!,p=personnel.players[id]!;
+ p.birthday='1988-01-01';p.scouting.current=40;
+ const c=createUSWinterCalendar(2026,{kind:'observed',worldSeriesEndedOn:'2026-10-28'}),window=usQOWindow(c),facts={sixYearFreeAgent:true,priorOffer:'never' as const,seasonOpening:'2026-03-26',seasonClosing:'2026-09-27',ownedFrom:'2025-01-01',ownershipThrough:'2026-10-28',receiptId:'test-complete-ownership'};
+ let q=createUSQOSession({seed:'accepted-qo',completedYear:2026,...window,players:[{player:p,clubId:club,facts}]});
+ q=chooseUSQO(q,id,'offer',window.offerDeadline,'user',{payrollLimitUSD:125000000,committedUSD:0,minimumRosterReservationUSD:0});
+ q=answerUSQualifyingOffer(q,id,window.responseDeadline);expect(q.players[id]!.response?.kind).toBe('accept');
+ const result=applyUSQOAcceptedContracts(personnel,q,[]),resumed=applyUSQOAcceptedContracts(personnel,JSON.parse(JSON.stringify(q)),[]);
+ expect(resumed).toEqual(result);expect(result.personnel.careers[id]!.service).toEqual(personnel.careers[id]!.service);
+ expect(result.personnel.contracts[id]!.signedOn).toBe('2026-11-18');expect(result.personnel.contracts[id]!.salaries).toHaveLength(1);
+ expect(result.personnel.contracts[id]!.previousTerms?.[0]?.salaries).toEqual(personnel.contracts[id]!.salaries);
+ expect(()=>applyUSQOAcceptedContracts(result.personnel,q,result.receipts)).toThrow();
+});
+it('retains Q-rem academic intent separately from names and does not enroll a signed or unwilling player',()=>{
+ const original=supply.prospects[supply.domestic.find(id=>supply.prospects[id]!.sourcePathway==='high-school')!]!;
+ const p={...structuredClone(original),negotiationIntent:'college' as const},record=createUSAcademicRecord(p,2026);
+ expect(record.initialYearsRemaining).toBe(4);expect(()=>enrollUSUnsignedProspect(record,'2026-08-31',true)).toThrow();
+ expect(enrollUSUnsignedProspect(record,'2026-09-01',false).enrollment).toBeNull();
+ expect(enrollUSUnsignedProspect({...record,intendsCollege:false},'2026-09-01',true).enrollment).toBeNull();
+ const enrolled=enrollUSUnsignedProspect(record,'2026-09-01',true),next=assessUSAcademicDraft(enrolled,p.eligibility,'2008-01-01','2027-07-11');
+ expect(next.yearsRemaining).toBe(3);expect(next.eligible).toBe(false);
+ const junior=assessUSAcademicDraft(JSON.parse(JSON.stringify(enrolled)),p.eligibility,'2008-01-01','2029-07-11');
+ expect(junior.eligible).toBe(true);expect(junior.yearsRemaining).toBe(1);expect(p.player.hidden).toEqual(original.player.hidden);
+});
+it('halts a multi-day game action at recruitment opening, preserves the game, and resumes at the same boundary',()=>{
+ const state=usRegularFixture();const recruitment:USRecruitmentCalendar={version:1,years:{2026:{year:2026,draftDates:['2026-07-11','2026-07-12'],internationalWindow:{opens:'2026-01-15',closes:'2026-12-15'},acknowledged:[]}}};
+ state.recruitment=recruitment;validateUSRecruitmentCalendar(recruitment);
+ const stopped=advanceUSProgression(state,{type:'regular',days:31});expect(stopped.date).toBe('2026-01-15');
+ if(!('season' in stopped))throw Error('phase');expect(stopped.season.next).toBe(0);expect(state.date).toBeUndefined();
+ expect(advanceUSProgression(JSON.parse(JSON.stringify(stopped)),{type:'regular',days:31})).toEqual(stopped);
+ const clubs=state.clubs.map(c=>c.id);stopped.recruitment!.years[2026]!.international=createUSInternationalSession({seed:state.seed,year:2026,openedOn:'2026-01-15',negotiationUnitUSD:1,activeFrom:Object.fromEntries(clubs.map(c=>[c,'2026-01-15'])),pools:Object.fromEntries(clubs.map(c=>[c,{initialUSD:6679200,acquiredUSD:0,tradedAwayUSD:0,chargedUSD:0}])),prospects:[]});
+ expect(nextUSRecruitmentEvent(stopped.recruitment!)?.date).toBe('2026-07-11');
+ const played=advanceUSProgression(stopped,{type:'regular',days:1});if(!('season' in played))throw Error('phase');expect(played.season.next).toBe(1);expect(played.date).toBe('2026-03-26');
+ const forged=structuredClone(recruitment);forged.years[2026]!.acknowledged.push('international-deadline:2026');expect(()=>validateUSRecruitmentCalendar(forged)).toThrow();
+});

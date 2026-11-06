@@ -1,0 +1,76 @@
+US initial career and observed calendar integration — 2026-10-28
+
+Production modules
+  historical-initializer.ts: serializable 20-year quick history + 11 real seasons;
+    bounded game steps, cancellation, save/load validation and atomic winter stages.
+  historical-runtime.ts: accepted H1/G1/C2/C4/A2/F1/X1/B-pay production policy.
+  historical-supply.ts: source R1 entrants, exact 175-player organizations, R95/Q1/S15.
+  historical-development.ts: original learning, potential, growth, position changes,
+    retirement and career-ending injury conditions.
+  live-season-administration.ts: actual daily activity, service-calendar coordination,
+    E1 reserve training, dated payroll snapshots and provisional season-close receipts.
+
+History APIs
+  createUSHistoryCheckpoint({seed,foundingYear,clubs,policyKey})
+  createUSHistoricalRuntime({bootstrapProfessionalSeasons:'unknown',
+    openingRoster:maintainUSHistoricalFixedRoster})
+  advanceUSHistory(checkpoint,runtime,{maxGames,maxStages,signal,onProgress})
+  assertUSHistoryCheckpoint(checkpoint)
+
+The first 20 years do not invent professional-season, option or minor-term credit.
+Only the explicitly approved 172/70-day major-service estimates are retained.
+The actual 11 years use 30 existing clubs, 150 domestic affiliates, official reference
+fixtures, all thirteen historical minor playoffs and AAA nationals, and major playoffs.
+Actual activity continues through each minor club's final playoff game, including rest
+days between rounds. It ends after that club is eliminated. Payroll and registration
+are separate records. H1 recruits signed earlier in the year receive their contractual
+S15/T0 pay without invented pre-roster games, active days or development-list credit.
+
+Professional experience for expansion and full professional seasons for options are
+separate. X1 is reconstructed from actual annual records. B-pay compensation rows label
+unrecorded conservative comparisons and actual CBA-VI(B) comparisons distinctly.
+
+Live APIs
+  createUSLiveSeasonAdministration(year)
+  advanceUSLiveSeasonAdministration(season,personnel,entries,admin,date,historyPost?)
+  liveUSCareerYearFacts(season,personnel,admin)
+  liveUSWinterFacts(season,personnel,admin) -> lostDays / thirdSquadDays
+  finalizeUSLiveAdministration(season,personnel,entries,admin,historyPost?)
+    -> careerFacts, winterFacts, payrollReceipt
+  advanceUSLivePayrollThrough(season,personnel,entries,admin,date,placements?)
+
+Observe each date BEFORE playing its games or changing that date's contracts/rosters.
+The live finalizer never advances November or December. Its season-end payroll remains
+provisional. Payroll-only offseason progress never changes games, activity, registration
+or source third-squad training. Future-year Minor UPCs require an actual signedOn date
+for current-year T0 training; future championship rates are never copied backwards.
+
+Verification receipts in ../audits (relative to project root)
+  us-initializer-history.json: current B-pay run, 20 + 11 years, 128914 actual games;
+    all 30 organizations retain 175 players; all 11 annual payroll receipts complete.
+  us-initializer-bpay-state.json: authoritative completed checkpoint, 234012276 bytes.
+    SHA256 2328657afc4fe67b136ccc8077098524c2eb731d665befa8baa77444f13ab5ea
+  us-initializer-resume.json: 2024-07-25 midseason, 8189 regular games + 4 minor
+    playoff games; cancellation leaves state unchanged and JSON resume gives same hash.
+  us-live-administration.json: a complete real 2020 season with both daily accounting
+    implementations; all 180 club-level activity windows agree with playoff/pay calendars.
+  us-founding-progression.json: production B-pay history -> real founding year 2026 ->
+    live offseason -> makeUSSave/JSON restore/validUSGameState, all passed.
+  us-founding-offseason-save.json: full 267370495-byte live offseason save, 2026-10-28.
+    SHA256 75fe8ef82e0261f6a270919fc650e42a7bc72dea588a40ed0e23f62ad3f5869d
+  us-history-economy.json: exact recorded salary attribution; no recalibrated prices.
+
+The earlier us-initializer-state.json and us-initializer-verified-state.json are development
+audit snapshots predating B-pay. Do not use them as final production handoff data.
+
+Tests: 15 targeted initializer/live-administration tests passed. Full tsc passed.
+The initializer full run took 452.227 seconds on this machine. The additional production
+founding season, postseason, live close and full JSON round trip took 76.4 seconds.
+
+Economic observation requiring product follow-up, not a silent rule change:
+2025 mean major salary is approximately $395 million per existing club. Of $11.850B
+league major pay, $11.176B belongs to 611 C2 FA contracts. The current-year controlled
+players have no observed premium above their C1 base attributable to salary-cut floors.
+The accepted C1 price curve and A2/C2 veteran retention produce this cost. Prices, budgets,
+abilities and player histories were not altered to force balance. Native UI/executable
+packaging and Steam approval are outside these engine/JSON verification receipts.

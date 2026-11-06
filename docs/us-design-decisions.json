@@ -1,0 +1,735 @@
+{
+  "status": "in-progress",
+  "updated": "2026-10-30",
+  "confirmed": {
+    "rulesBaseline": 2026,
+    "clubs": 32,
+    "divisionsPerLeague": [
+      6,
+      5,
+      5
+    ],
+    "postseason": "3 division winners + 3 wild cards per league; top two division winners receive byes",
+    "expansionDraftPicks": [
+      15,
+      15,
+      5
+    ],
+    "expansionProtection": [
+      15,
+      18,
+      21
+    ],
+    "entryTiming": "User chooses when to enter, as in Korean mode. Do not lock entry to 2026 or 2027.",
+    "naming": "Real location + randomized fictional nickname; editable; persist generated names. This supersedes the previous fictional-city proposal for American mode.",
+    "financialProfiles": "lean / standard / ambitious selectable; standard default; values in src/leagues/us/rules.ts",
+    "schedule": "S1: 162 games, 81 at home, 48 interleague, 114 intraleague",
+    "minors": "M1: one AAA, AA, High-A, A and Rookie affiliate per club; 32 per level in two groups of 16; 150/138/132/132/60 games; top two per group; best-of-three semifinals and final",
+    "presentation": "Original simulation authoritative; Kaspena rendering; Pretendard and official JP family; Tossface icons; KO/EN/JA required",
+    "save": "EXE-adjacent saves; native UI; no manual file picker",
+    "steam": "No generative AI; user owns original games; no real team branding",
+    "initialRoster": "R1 updated after L2: total175 per organization (26/28/28/30/30/33); new clubs keep live rookie signings and 35 expansion picks, R1 fills exact vacancies; old clubs replace expansion losses",
+    "initialContracts": "C1: source fictional career plus recorded registration days; accepted public-grade salary table and arbitration percentages in economy.ts",
+    "bootstrapService": "Missing pre-2015 bootstrap: annual public rank 1-20 = 172 days, 21-30 = 70, others = 0; label estimated career. Later recorded seasons use actual days capped at 172.",
+    "economy": "F1 common park/economy adopted; neutral source park, 35000 seats, 20000 baseline attendance; long simulation required before any proposed retuning",
+    "ABS": "P1: preserve the source PA result engine with framing coefficient 0.5; do not fabricate actual ABS challenge events",
+    "identity": "N1: 2026 birthplace distribution for fictional players at every level, original name pools, no invented school or hometown; user approved west pool for Bahamas and latin pool for Honduras",
+    "calendar": "D1 editable template in the selected year: majors Mar26-Sep27 with Jul13-16 break; AAA/AA/High-A/A Apr1-Sep20; Rookie Jun1-Aug31",
+    "initialVeteranTerm": "T1 approved 2026-10-28: initial players with >=6 service years use source age terms: <=31 four years, 32-33 three, 34-35 two, >=36 one. C1 public-grade salary remains unchanged.",
+    "minorPayrollBudget": "M2 approved 2026-10-28: actual minor payroll is included in the $15m annual minor envelope; only payroll above $15m is additional cost.",
+    "tiebreakExtension": "Approved 2026-10-28: extend the existing multi-club comparisons to five or more tied clubs. If every available comparison remains tied, use a seeded draw and save its candidates, seed, winner and qualification decisions. Missing results never trigger a draw.",
+    "historicalAffiliates": "Approved 2026-10-28: existing 30 clubs use the actual 2026 US/Canada 150-affiliate alignment. Exclude 51 Dominican Summer League clubs; retain 175 players per organization. Post-expansion M1 remains unchanged.",
+    "historicalCalendar": "A approved 2026-10-28: use original available 2026 opponents/dates shifted to the simulated year; no actual weather cancellation or forfeit results. Source evidence is the earliest available API schedule record, not an archived preseason publication.",
+    "historicalRookieLength": "Approved 2026-10-28: eighteen complex games whose pre-postponement regulation length is unavailable use the current official seven-inning length, with the evidence limit displayed.",
+    "entryEligibilityScope": "User authorized minimal fictional residency, academic eligibility and first-contract records, without real schools. Detailed choices require explicit acceptance.",
+    "entryResidency": "R95 approved 2026-10-28: domestic draft-region residency probability 95% for US/Canada/Puerto Rico birthplaces, 5% elsewhere. Separate stored RNG stream; game assumption, not migration statistics.",
+    "entryAcademics": "Q1 approved 2026-10-28: original pathway categories converted to minimal fictional eligibility; no real school. Early college below 21 maps to one junior-college year; at 21+ four-year enrollment. International education stays unknown.",
+    "entryFirstSigning": "S15 approved 2026-10-28: historical draft-route first signing July15, international January15; first professional season is the signing year. No pre-contract games, registration days or salary. Interactive contracts record the actual action date.",
+    "historyAnnualSupply": "H1: source development and retirement, R1 replenishes vacancies to 175",
+    "annualContractPolicy": "C2 live source public valuation/loyalty/bidding in USD remains; historical same-club autoFA is superseded by approved A budgeted competition; historical zero new bonus/no negotiated NTC remains unless replaced explicitly",
+    "minorGrowthPolicy": "G1: all five actual minor levels contribute at source Futures 0.8 weight, no residual squad training days",
+    "historyRosterPolicy": "A budgeted historical FA competition supersedes A2 fixed membership where movement is required; bootstrap professional seasons remain unknown; F1 administrative receipts stay explicitly fictional-history-only",
+    "minorTrainingPay": "T0: common official-report-rule spring camp; uninvited winter/fall 260 USD per week, camp/invited 660; rookie paid-season minimum separate from game schedule",
+    "minorExpandedPostseason": "M1-C: cross-group semifinals; better regular percentage hosts all games; three dates from regular end+1, one rest day, three final dates; H2H, last20, saved draw; official minor automatic runner",
+    "extendedArbitrationPrice": "C4: keep final approved scale 70 percent normal / 80 percent Super Two, official salary-reduction floors apply",
+    "preparationSeason": "E1: incumbents30 major, organizations32 five minor levels, new-club26 training reserve without major games/service, original residual-squad growth;175 total",
+    "minorSplitPayroll": "P-pay: actual paid calendar days per club/level; Reserve uses major championship calendar and contractual minor annual rate; guaranteed major salary preserved",
+    "expansionSigningDate": "D18: founding-year November18; session eligible salary year is founding+1",
+    "preparationOptionPolicy": "E1-O: new expansion clubs only, suspend option consumption/demotion consent/waivers during preparation; no MLB service; normal rules on major entry",
+    "liveAnnualSupply": "L2: annual 20-round amateur draft and international signing market; no unapproved H1 automatic live replenishment",
+    "expansionProfessionalExperience": "X1: actual game/registered activity years only; exclude zero-activity contract years and unknown bootstrap years; distinct from 90-day option seasons",
+    "bootstrapSalaryCutBasis": "B-pay: bootstrap only conservative max(annual major salary, minor guarantee), marked actual pay unknown; recorded/live years use observed salary",
+    "amateurLottery": "DL1: official 18 weights plus 1,1 for 20 nonplayoff clubs; normalize eligible clubs, keep six winners and official eligibility limits",
+    "amateurSlots": "DS1: published 2026 overall 1-313 values; later top-ten-round picks retain USD191900; no real-club penalties copied",
+    "newClubAmateurPriority": "DE3: all 20 standard rounds user first / second expansion club second; no extra Korean priority picks; participates during preparation as original; general order after an actual major season exists",
+    "foundingAmateurTiming": "First live amateur draft in founding year, matching original; after November18 expansion selections, R1 fills remaining spaces to 175, preserving earlier signed amateurs",
+    "revenueSharingClassification": "DC1: old30 fictional counterparts inherit fixed2026 CB/payee classifications; new2 payees startCB-B; no invented revenue-sharing cash income",
+    "internationalInitialPools": "DI1: game initial USD6679200 ordinary /7357100 previousCB-A /8034900 previousCB-B; newclubs firstyear ordinary; subsequent simulated QO deductions/redistribution only",
+    "internationalNegotiationCadence": "I-week approved 2026-10-29: every seven calendar days from January15, explicit final December15 round, founding year joins remaining rounds from actual game start. Reuse original public valuation/need/FA interest and bidding ratios, calendar-day patience and amateur responses; user bids before each round; lawful cash/pool/roster checks, stable club-ID equal-offer order.",
+    "foundingProspectTraining": "F-camp: contract-day preparatory training, original reserve growth and Rookie T0 pay; no games/major service/options/professional activity/minor term credit for inactive year.",
+    "liveProspectSupply": "DG1: original abilities/age; domestic ceil(final picks*1.5), international20*clubs; N1/R95/Q1; all extra candidates retained; priorNov1 fictional international registration and normal fictional medical record",
+    "historyBudgetCompetition": "A: old30 all standard cash70M/payroll125M/support35M; budgeted historical FA competition replaces unconditional same-club C2 renewal; retain signed guarantees and C1 ability/price basis; rerun history",
+    "cbtBenefitsInitialization": "B1: public 2022 extended baseline increased by 4% four times; initial CBT funding deduction zero; participant-equal benefits/pre-arbitration valuation separate from F1 cash cost",
+    "cbtBenefitsContinuation": "B-fixed: retain B1 valuation as explicit fixed game estimate in subsequent fictional years; do not label it observed benefit costs",
+    "postseasonFinance": "P15+T100: 15% league assessment every round and USD100000 visitor travel per game; separate WC travel deduction/reimbursement/player pool",
+    "bootstrapFinance": "F-est: first 20 years retain F1 income and contractual payroll estimate ledger labelled forecast; actual 11 years settle observed payroll",
+    "historicalMarketDates": "H-date: recorded seasons WS end plus6 days, source 84-day market; bootstrap only November9 labelled original game-calendar estimate; observe payroll before each transaction",
+    "historicalMinorMarketBudget": "M-budget: CPU basic minor payroll plan within USD15000000; existing guaranteed excess preserved and expensed under M2, not erased",
+    "qualifyingOfferAI": "QO-A: CPU tender when C1 annual value is at least QO and budget fits; original contract-value and loyalty comparison for response; user club chooses",
+    "unsignedAcademicRecords": "Q-rem: graduate0/early-college1/junior-college2/high-school4 remaining years; only original college-intent unsigned players enroll September1; fictional records without school names",
+    "qoAndReserveDeadline": "Q-date: November18 every simulated year; complete QO responses and reserve-list handling before D18 expansion selections",
+    "liveAmateurDemands": "DB1: domestic top10 rounds assigned slot, later rounds USD150000; international public ranking corresponding slot clamped USD10000 to USD3000000; game policy, not observed market data",
+    "newClubSupplementalOrder": "CB-B supplemental order: expansion user, expansion computer, then incumbents; distinct from standard DE3 picks",
+    "ppiFictionalRanking": "DP1: preseason public futureValue top100, currentValue then persisted draw; actual recorded service and award results only; source award adaptation requires separate confirmation",
+    "liveRosterCapacityAI": "RC1: 175 hard game capacity; negotiation rights unowned; user chooses room transactions; CPU only replaces lower original keepValue non40 minor players, preserving mandatory guarantees/termination pay; no lawful vacancy means no signing",
+    "preparationYearRevenue": "E-rev0: new E1 clubs receive no major gate/concessions/media/sponsor/merch revenue; approved owner support and existing costs/contractual pay remain; no invented minor revenue",
+    "annualAwardPolicy": "WA1: per-league MVP original WAR +0.5 best regular record +0.3 league champion +0.2 per individual title; US-eligible rookie WAR; pitcher award pitching WAR; no invented voting; original saved player order resolves equal scores",
+    "liveAssignmentResponse": "S-value: original public keepValue active-role comparison for refusal; otherwise original loyalty and retained contract value versus C1/T1 expected FA value, legal rights and forfeitures observed.",
+    "liveCPURosterRoom": "R-value: lower keepValue nonstarter DFA and actual waiver/consent procedures before better FA signing; no history F1 automatic consent.",
+    "foundingYearFinance": "F-start: new clubs fixed owner support/staff/maintenance/common/minor envelope prorated actual game start through year-end; MLB revenue and home operations zero; actual pay and bonuses full; minor salary excess above prorated envelope only.",
+    "waiverExpansionPriority": "W-expansion: new user, new CPU, incumbents until first Major opening plus30 days; then observed standings.",
+    "waiverBusinessHolidays": "W-Christmas-NewYear: offseason/end-of-spring business calendar excludes December25 and January1; editable settings affect future bulletins only.",
+    "waiverHolidayCalendar": "W-Christmas-NewYear: offseason Monday-Friday excludes December25 and January1; editable holidays apply to future bulletins.",
+    "rule5Calendar": "R5-D: annually the second Wednesday in December; November18 protection deadline. Game template, not an asserted official2026 date.",
+    "rule5ExpansionParticipation": "R5-E: both phases begin in winter immediately before Major entry, no new-club participation in winter before E1 preparation. First no-record priority user, CPU, incumbents; later official reverse win percentage.",
+    "rule5CPUChoices": "R5-V: minor reserve38 original keepValue; Major selection original waiver margin3 above weakest same-role active, actual40/next26 room and budget; Minor selection only public-value improvement within RC1. User protection and picks manual.",
+    "rule5MajorProtection": "Vacant40 only: CPU protects eligible prospects by original keepValue in existing empty40 places. No forced incumbent DFA for protection.",
+    "rule5PreparationExposure": "Winter before E1 preparation exempts both expansion clubs from selection participation and player exposure.",
+    "draftForfeitureRedistribution": "F50: eligible clubs weighted50% inverse prior winning-percentage rank and50% inverse F1 commercial-revenue rank, midpoint for no-Major-record expansion clubs; saved draw, no repeat winner until all eligible clubs have won. Game formula, not verified unpublished official formula.",
+    "draftOverageTaxRecipients": "Tax-DC1: adopted payee classification; equal share among within-pool payees, otherwise lowest-overage six payees with saved boundary tie draw. Game market eligibility proxy."
+  },
+  "implementedButNotIntegrated": [
+    "US club names with known cross-sport exact-name collision filter",
+    "US finance profiles and F1 economy",
+    "approved major/minor schedules and D1 calendar",
+    "N1 fictional identities, including approved language-pool fallbacks",
+    "expansion coin choice, 15/15/5 order, protection and atomic ownership/contract/40-man transfers",
+    "R1 expansion roster completion: 35+140, original-club replacement, all six levels",
+    "three-language expansion UI component using original styles and Pretendard",
+    "roster and option eligibility",
+    "service time, Super Two, arbitration and CBT primitives",
+    "official 2026 minor salaries, first/returning contract terms and split-contract minima",
+    "source-engine season state with six separate records, rotations and integrated calendar registration",
+    "three-language recorded/estimated service display component",
+    "C1/T1 initial major offers with required explicit arbitration/service evidence",
+    "M2 minor-pay excess accounting",
+    "Actual 30-club/150-affiliate reference calendars, ordered doubleheaders and seven-inning source engine matches",
+    "Historical league/division and half-season display tables; postseason qualification is separate",
+    "Accepted R95/Q1/S15 minimal fictional eligibility and first-contract records; independent residency RNG, original abilities, no real school names",
+    "First-signing guard in season play/registration and dated minor salary accrual; production entry-to-contract issuance remains pending",
+    "Major qualification supports both actual historical 30-club alignment and approved 32-club expansion; same-day results require explicit game order."
+  ],
+  "verified": {
+    "engineIntegrationGames": 12384,
+    "syntheticPlayers": 5600,
+    "scope": "one regular season, all six levels, September roster sizes, score/stat reconciliation and JSON resume; synthetic development squads, not the production career initializer",
+    "nativePlayChecks": 13,
+    "nativeLocalizationChecks": 16,
+    "translationKeysPerLanguage": 10183,
+    "translationCritical": 0,
+    "translationMajor": 0,
+    "expansionPlayers": 70,
+    "completedOrganizations": 32,
+    "registeredPlayers": 5600,
+    "integratedServiceMatchesIndependentLedger": true,
+    "expansionUI": "3 locales, Pretendard, filters and candidate details, committed pick, JSON restore; development fixture only",
+    "nativeAmericanRoutingChecks": 41,
+    "nativeAmericanScope": "League selection/setup, history structure, KO/EN/JA, Pretendard, mixed catalogs, cross-mode undo, regular-season resume and qualification draw persistence using synthetic fixtures; not a new US career.",
+    "translationMinorWarnings": 924,
+    "targetedTestsPassed": 130,
+    "targetedTestsFailed": 0,
+    "postseasonQualification": "Both leagues after 12,384 source-engine games; division titles, winner ordering and wild cards resolved separately.",
+    "historicalCalendarIntegration": {
+      "games": 11595,
+      "players": 5250,
+      "domesticAffiliates": 150,
+      "sevenInningGames": 548,
+      "doubleheaders": 13,
+      "resumeBetweenGames": true,
+      "registrationMatchesIndependent": true,
+      "scope": "Original-engine simulation with synthetic development squads; not production historical career generation.",
+      "majorQualification": "Both fifteen-team leagues resolved; explicit doubleheader game order retained; qualifiers unchanged after JSON restore."
+    }
+  },
+  "pending": [
+    "Production initial historical career generation and contract issuance",
+    "Complete founding/expansion-to-season flow",
+    "Complete roster transactions, annual contracts and rollover",
+    "Full postseason match loop and presentation",
+    "Actual multi-year economics with payroll, growth and feedback",
+    "Native full American career verification and final archive"
+  ],
+  "release": "No complete playable American career has been delivered. Staged runtime includes source 2.0.55 Korean play plus US setup/save and validated-state verification routes.",
+  "sources": {
+    "cba": "https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf",
+    "options": "https://www.mlb.com/glossary/transactions/minor-league-options",
+    "roster": "https://www.mlb.com/glossary/transactions/26-man-roster",
+    "arbitration": "https://www.mlb.com/glossary/transactions/salary-arbitration",
+    "cbt": "https://www.mlb.com/glossary/transactions/competitive-balance-tax",
+    "expansion": "https://www.latimes.com/archives/la-xpm-1997-nov-11-sp-52692-story.html",
+    "expansionCorroboration": "https://www.washingtonpost.com/archive/sports/1997/11/12/orioles-protect-players-from-expansion-draft/f28cd8a4-70e4-4deb-baf4-acba5f03eadb/",
+    "minorCBA": "https://www.mlbplayers.com/_files/ugd/4d23dc_0a4c30c6387a4d8dbbf1707e7c4d6e2c.pdf",
+    "expansionReserveEvidence": "https://sabr.org/journal/article/the-1997-winter-meetings-minor-league-changes-major-league-impact/",
+    "minorCBAArticles": "III(A): terms and season credit; VII: 2026 weekly pay. Major CBA VI(A): 63,600/127,100 minor split minima.",
+    "tiebreak": "https://www.mlb.com/news/mlb-playoff-tiebreaker-rules",
+    "domesticAlignment": "https://statsapi.mlb.com/api/v1/teams?sportIds=11,12,13,14,16&season=2026&hydrate=division,league,venue",
+    "historicalCalendarEvidence": "verification/us-historical-schedule-normalization.json and verification/us-major-history-normalization.json; source hashes retained in game reference data"
+  },
+  "pendingQuestions": [
+    {
+      "id": "septemberMandatoryPayroll",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/9월-필수정원과-예산.html",
+      "options": [
+        "S-min: only required28 roster selection at Major minimum, remaining salary cash gate, saved overrun reason; no extra funding or FA budget",
+        "S-rebuild: design expansion reservations then rerun before draft; no current budget exception"
+      ],
+      "evidence": "2027-09-01 CPU new-b: active-or-guaranteed face salary163004678, standard125000000, cash18424739;39 reserve players,13 inactive all pitchers.",
+      "boundary": "S-current explicitly did not authorize budget exceptions. No fabricated cash or erased guarantee."
+    },
+    {
+      "id": "preExpansionRosterCapacity",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/확장지명전-FA정원.html",
+      "options": [
+        "X-slot: reserve 35 of both 40-man and 175-player capacity before D18; allow FA in remaining places",
+        "X-after: expansion clubs enter Major FA only after D18; reserve 35 organizational places for selections"
+      ],
+      "evidence": "Fresh history chain winter 2026-11-18: new-b owns44 players including6 Major FA signings, so required35 selections would exceed40 by1. Source contract saves preserved.",
+      "boundary": "Neither adopted. No salary budget exception or contract cancellation. Resume from an isolated pre-market save after decision."
+    },
+    {
+      "id": "cbtPaymentAndCreditControls",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/세금납부와-과납공제.html",
+      "options": [
+        "T-auto: Jan21 automatic payment and maximum eligible future-year credit, carry unused credits",
+        "T-manual: user selects payment date and credit; halt at Jan21 if unpaid, CPU automatic"
+      ],
+      "common": "Separate assessment/liability/credit/cash. Reserve unpaid tax against contract cash; no new funding or loans; only proven credits, no refund.",
+      "boundary": "Official dates and future-year eligibility are sourced; automation, user controls and reservation are proposed, not adopted."
+    },
+    {
+      "id": "reacquiredUPCTaxReassignment",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/재취득후-재이적정산.html",
+      "options": [
+        "R-holding: retain earlier reconciliations, compare only the new holding; additional overcharge uses that holding and undercharge uses remaining guaranteed years",
+        "R-cumulative: net all earlier applied and scheduled adjustments; incremental overcharge uses all same-club holdings and undercharge uses remaining guaranteed years"
+      ],
+      "boundary": "Only reassignment after reacquisition is unresolved. Ordinary consecutive assignments and receipt-backed returns without reassignment are connected. CBA general assignment formula is sourced; neither proposed same-club repeated-reconciliation interpretation is adopted.",
+      "common": "Preserve contracts, actual cash and previous receipts; no duplicate adjustment or new cash refund. Payment automation and budget exceptions remain separate pending choices."
+    },
+    {
+      "id": "scenarioFantasyRecruitment",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/시나리오-연결점검.html",
+      "options": [
+        "FT-separate: redistribute contracted players only; keep approved20-round amateur and international recruitment on their existing annual calendars",
+        "FT-mixed: combine existing players and rookies; candidate counts, timing, bonuses and175-player capacity exceptions need further review"
+      ],
+      "boundary": "Source fantasy mixes11 rookie rounds and skips its ordinary winter rookie draft. Neither proposed US adaptation is adopted. Dates, scoring and budget exceptions remain separate."
+    },
+    {
+      "id": "scenarioFantasyProtection",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/시나리오-연결점검.html",
+      "options": [
+        "FP-retain: players with10-and-5 protection or contractual no-trade clauses remain with their current clubs",
+        "FP-exception: waive protection only for the fantasy redistribution; later ordinary transactions use normal rules and actual club tenure"
+      ],
+      "boundary": "Abilities and guaranteed salary stay unchanged. No consent or waiver is fabricated before a user decision; retained players count against40-man,175-player capacity and budgets."
+    },
+    {
+      "id": "minorInjurySourceMapping",
+      "options": [
+        "I-source: source first-team model in majors,source Futures0.55 at all five minor levels; preserve source Futures knock handling",
+        "I-first: source first-team injury and short-absence model at every level"
+      ],
+      "boundary": "No level-specific rates, medical staff, facilities, CPU IL policy or retroactive history is adopted.",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/부상과-대체선수.html"
+    },
+    {
+      "id": "injuryReplacementSelection",
+      "options": [
+        "I-fit: reuse existing A-fit evaluations and legal placement recommendations for CPU IL replacement/return; manual user choices",
+        "I-current: source current-ability order for needed role,with the same legal and budget constraints; manual user choices"
+      ],
+      "boundary": "175 includes injured players. No new players, salary relief, budget exception or automatic consent. September S-current remains unchanged.",
+      "status": "awaitingUser",
+      "proposal": "outputs/미국형-설정제안-20261028/부상과-대체선수.html"
+    }
+  ],
+  "runtimeIntegrated": [
+    "League choice before scenarios; original Korean game route retained.",
+    "American setup form with accepted finance profiles, entry timing, locations and editable D1 dates.",
+    "Distinct US save schema; shared native named catalog, backups, cross-league loading and close durability.",
+    "Production source-preserving initial career generation and founding flow are connected. Native checks use the generated15477-player checkpoint; separate synthetic fixtures remain labelled. A complete subsequent career season is not yet verified.",
+    "Qualification, saved tie decisions and postseason games are connected. Native founding flow reaches observed postseason closing and winter settlement; the subsequent season remains incomplete.",
+    "KO/EN/JA pre-expansion alignment summary with the explicitly accepted eighteen-game evidence limit."
+  ],
+  "resolvedQuestions": [
+    {
+      "id": "initial-veteran-terms",
+      "status": "answered",
+      "choices": [
+        "T1 source age-based 1-4 years",
+        "T2 all initial veterans one year"
+      ],
+      "answer": "T1",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "minor-pay-budget",
+      "status": "answered",
+      "choices": [
+        "M2 minor payroll included in $15m, excess added",
+        "M3 payroll added to $15m operations"
+      ],
+      "answer": "M2",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "historical-affiliate-scope",
+      "answer": "150 domestic affiliates; exclude DSL; 175 players retained",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "historical-calendar-policy",
+      "answer": "A: earliest available planned schedule; no historical weather/results",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "complex-original-length",
+      "answer": "Use current official seven innings for the eighteen unverified original lengths",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "entry-minimal-fictional-records",
+      "answer": "Authorized; details reviewed separately",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "entry-residency",
+      "answer": "R95",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "entry-academics",
+      "answer": "Q1",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "entry-first-signing-day",
+      "answer": "S15",
+      "status": "answered",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "preparationOptionPolicy",
+      "status": "answered",
+      "answer": "E1-O: new expansion clubs only, suspend option consumption/demotion consent/waivers during preparation; no MLB service; normal rules on major entry",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "liveAnnualSupply",
+      "status": "answered",
+      "answer": "L2: annual 20-round amateur draft and international signing market; no unapproved H1 automatic live replenishment",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "expansionProfessionalExperience",
+      "status": "answered",
+      "answer": "X1: actual game/registered activity years only; exclude zero-activity contract years and unknown bootstrap years; distinct from 90-day option seasons",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "bootstrapSalaryCutBasis",
+      "status": "answered",
+      "answer": "B-pay: bootstrap only conservative max(annual major salary, minor guarantee), marked actual pay unknown; recorded/live years use observed salary",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "amateurLottery",
+      "status": "answered",
+      "answer": "DL1: official 18 weights plus 1,1 for 20 nonplayoff clubs; normalize eligible clubs, keep six winners and official eligibility limits",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "amateurSlots",
+      "status": "answered",
+      "answer": "DS1: published 2026 overall 1-313 values; later top-ten-round picks retain USD191900; no real-club penalties copied",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "newClubAmateurPriority",
+      "status": "answered",
+      "answer": "DE3: all 20 standard rounds user first / second expansion club second; no extra Korean priority picks; participates during preparation as original; general order after an actual major season exists",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "foundingAmateurTiming",
+      "status": "answered",
+      "answer": "First live amateur draft in founding year, matching original; after November18 expansion selections, R1 fills remaining spaces to 175, preserving earlier signed amateurs",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "initialRoster",
+      "status": "answered",
+      "answer": "R1 updated after L2: total175 per organization (26/28/28/30/30/33); new clubs keep live rookie signings and 35 expansion picks, R1 fills exact vacancies; old clubs replace expansion losses",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "revenueSharingClassification",
+      "status": "answered",
+      "answer": "DC1: old30 fictional counterparts inherit fixed2026 CB/payee classifications; new2 payees startCB-B; no invented revenue-sharing cash income",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "internationalInitialPools",
+      "status": "answered",
+      "answer": "DI1: game initial USD6679200 ordinary /7357100 previousCB-A /8034900 previousCB-B; newclubs firstyear ordinary; subsequent simulated QO deductions/redistribution only",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "liveProspectSupply",
+      "status": "answered",
+      "answer": "DG1: original abilities/age; domestic ceil(final picks*1.5), international20*clubs; N1/R95/Q1; all extra candidates retained; priorNov1 fictional international registration and normal fictional medical record",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "historyBudgetCompetition",
+      "status": "answered",
+      "answer": "A: old30 all standard cash70M/payroll125M/support35M; budgeted historical FA competition replaces unconditional same-club C2 renewal; retain signed guarantees and C1 ability/price basis; rerun history",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "annualContractPolicy",
+      "status": "answered",
+      "answer": "C2 live source public valuation/loyalty/bidding in USD remains; historical same-club autoFA is superseded by approved A budgeted competition; historical zero new bonus/no negotiated NTC remains unless replaced explicitly",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "historyRosterPolicy",
+      "status": "answered",
+      "answer": "A budgeted historical FA competition supersedes A2 fixed membership where movement is required; bootstrap professional seasons remain unknown; F1 administrative receipts stay explicitly fictional-history-only",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "cbtBenefitsInitialization",
+      "status": "answered",
+      "answer": "B1: public 2022 extended baseline increased by 4% four times; initial CBT funding deduction zero; participant-equal benefits/pre-arbitration valuation separate from F1 cash cost",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "cbtBenefitsContinuation",
+      "status": "answered",
+      "answer": "B-fixed: retain B1 valuation as explicit fixed game estimate in subsequent fictional years; do not label it observed benefit costs",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "postseasonFinance",
+      "status": "answered",
+      "answer": "P15+T100: 15% league assessment every round and USD100000 visitor travel per game; separate WC travel deduction/reimbursement/player pool",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "bootstrapFinance",
+      "status": "answered",
+      "answer": "F-est: first 20 years retain F1 income and contractual payroll estimate ledger labelled forecast; actual 11 years settle observed payroll",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "historicalMarketDates",
+      "status": "answered",
+      "answer": "H-date: recorded seasons WS end plus6 days, source 84-day market; bootstrap only November9 labelled original game-calendar estimate; observe payroll before each transaction",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "historicalMinorMarketBudget",
+      "status": "answered",
+      "answer": "M-budget: CPU basic minor payroll plan within USD15000000; existing guaranteed excess preserved and expensed under M2, not erased",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "qualifyingOfferAI",
+      "status": "answered",
+      "answer": "QO-A: CPU tender when C1 annual value is at least QO and budget fits; original contract-value and loyalty comparison for response; user club chooses",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "unsignedAcademicRecords",
+      "status": "answered",
+      "answer": "Q-rem: graduate0/early-college1/junior-college2/high-school4 remaining years; only original college-intent unsigned players enroll September1; fictional records without school names",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "qoAndReserveDeadline",
+      "status": "answered",
+      "answer": "Q-date: November18 every simulated year; complete QO responses and reserve-list handling before D18 expansion selections",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "liveAmateurDemands",
+      "status": "answered",
+      "answer": "DB1: domestic top10 rounds assigned slot, later rounds USD150000; international public ranking corresponding slot clamped USD10000 to USD3000000; game policy, not observed market data",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "newClubSupplementalOrder",
+      "status": "answered",
+      "answer": "CB-B supplemental order: expansion user, expansion computer, then incumbents; distinct from standard DE3 picks",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "ppiFictionalRanking",
+      "status": "answered",
+      "answer": "DP1: preseason public futureValue top100, currentValue then persisted draw; actual recorded service and award results only; source award adaptation requires separate confirmation",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "liveRosterCapacityAI",
+      "status": "answered",
+      "answer": "RC1: 175 hard game capacity; negotiation rights unowned; user chooses room transactions; CPU only replaces lower original keepValue non40 minor players, preserving mandatory guarantees/termination pay; no lawful vacancy means no signing",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "preparationYearRevenue",
+      "status": "answered",
+      "answer": "E-rev0: new E1 clubs receive no major gate/concessions/media/sponsor/merch revenue; approved owner support and existing costs/contractual pay remain; no invented minor revenue",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "annualAwardPolicy",
+      "status": "answered",
+      "answer": "WA1: per-league MVP original WAR +0.5 best regular record +0.3 league champion +0.2 per individual title; US-eligible rookie WAR; pitcher award pitching WAR; no invented voting; original saved player order resolves equal scores",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "bootstrapRookieEligibility",
+      "status": "answered",
+      "answer": "Use approved bootstrap service estimates as rookie active-day proxy: cumulative >45 excludes, <=45 remains estimated eligible; actual seasons use observed AB, outs and active-list days. No fictional game records.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "actualAttendancePolicy",
+      "status": "answered",
+      "answer": "F1 source attendance formula with weekday/month/current regular win percentage and saved seed; neutral interest0, price multiplier1 and USD35 ticket for regular and postseason alike; no extra postseason multiplier.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "ppiMultipleQualifiers",
+      "status": "answered",
+      "answer": "When several players qualify for one club in a year, consume the career PPI award for the player with the highest season WAR; other qualifying players retain eligibility. Existing WA1 saved player order resolves equal WAR. This is the user-approved game supplement to the official one-pick-per-club cap.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "historicalDraftLottery",
+      "status": "answered",
+      "answer": "Reconstruct and save official lottery history from the eleven actually simulated prior seasons. Start this lottery record at the first observed season; do not modify H1-generated players or their contracts and do not invent bootstrap game results.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "internationalNegotiationCadence",
+      "status": "answered",
+      "answer": "I-week: January15 then every7 days and final December15; source interest/bidding/patience and amateur response, user acts before each round. Founding year only from actual game start.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "liveAssignmentResponse",
+      "status": "answered",
+      "answer": "S-value: original public keepValue active-role comparison for refusal; otherwise original loyalty and retained contract value versus C1/T1 expected FA value, legal rights and forfeitures observed.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "liveCPURosterRoom",
+      "status": "answered",
+      "answer": "R-value: lower keepValue nonstarter DFA and actual waiver/consent procedures before better FA signing; no history F1 automatic consent.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "foundingYearFinance",
+      "status": "answered",
+      "answer": "F-start: new clubs fixed owner support/staff/maintenance/common/minor envelope prorated actual game start through year-end; MLB revenue and home operations zero; actual pay and bonuses full; minor salary excess above prorated envelope only.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "foundingProspectTraining",
+      "status": "answered",
+      "answer": "F-camp: contract-day preparatory training, original reserve growth and Rookie T0 pay; no games/major service/options/professional activity/minor term credit for inactive year.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "waiverExpansionPriority",
+      "status": "answered",
+      "answer": "W-expansion: new user, new CPU, incumbents until first Major opening plus30 days; then observed standings.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "waiverHolidayCalendar",
+      "status": "answered",
+      "answer": "W-Christmas-NewYear: offseason Monday-Friday excludes December25 and January1; editable holidays apply to future bulletins.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "rule5Calendar",
+      "status": "answered",
+      "answer": "R5-D: annually the second Wednesday in December; November18 protection deadline. Game template, not an asserted official2026 date.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "rule5ExpansionParticipation",
+      "status": "answered",
+      "answer": "R5-E: both phases begin in winter immediately before Major entry, no new-club participation in winter before E1 preparation. First no-record priority user, CPU, incumbents; later official reverse win percentage.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "rule5CPUChoices",
+      "status": "answered",
+      "answer": "R5-V: minor reserve38 original keepValue; Major selection original waiver margin3 above weakest same-role active, actual40/next26 room and budget; Minor selection only public-value improvement within RC1. User protection and picks manual.",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "afterWinterFreeAgency",
+      "status": "answered",
+      "answer": "FA-D: from the day after the84-day winter market until the next offseason, continue daily rounds for existing unsigned Major/Minor free agents using C1/T1, existing budgets and roster rules, and the source final negotiation stage. User offers remain direct; CPU uses existing evaluations. No automatic player generation.",
+      "date": "2026-10-29",
+      "proposal": "outputs/미국형-설정제안-20261028/겨울이후-FA시장.html"
+    },
+    {
+      "id": "inSeasonFAAssignment",
+      "status": "answered",
+      "answer": "A-fit: CPU reuses existing opening evaluation and roster proposals after an in-season Major FA arrival; actual options, consent and waivers are required. User chooses directly in the same roster UI. Preserve contracts and payroll obligations.",
+      "date": "2026-10-29",
+      "proposal": "outputs/미국형-설정제안-20261028/시즌중-FA배치.html"
+    },
+    {
+      "id": "incomingFAAssignment",
+      "answer": "A-legal",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual user answer to call_3c2ab58c4b2a4a4f94eca0591526c8b8",
+      "policy": "Retain the existing evaluated active proposal. Withdraw only the CPU bid when the incoming Major FA cannot receive an active or immediately legal minor assignment. Preserve other bidders. Users choose a legal roster or withdraw. Existing-player consent, waivers, guarantees and A-fit remain unchanged."
+    },
+    {
+      "id": "openingRosterCalendar",
+      "answer": "R-camp",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual user answer to call_d1fdfda76e4e4dffab6feb64237a1a62 item0",
+      "policy": "Actual opening-roster consent, waivers and assignments begin33 days before the actual scheduled Major opener. No retroactive option, salary or registration records. The default also applies to existing preview saves whose lead-time field is absent."
+    },
+    {
+      "id": "returningDraftSupply",
+      "answer": "N-new",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_d1fdfda76e4e4dffab6feb64237a1a62 item1",
+      "policy": "Generate the approved DG1 new domestic class of at least1.5 times actual selections, then append eligible unsigned returning candidates. Preserve prior identities, abilities, Q-rem academic records and signed/exclusive-right exclusions."
+    },
+    {
+      "id": "openingVacancyRecruitment",
+      "answer": "V-depth",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_d614550c2d9d4a09a97b29e43ec6d469 item0",
+      "policy": "CPU clubs below175 review existing unsigned Minor FAs by source keepValue, retaining original offer ratios, waiting days, budgets and legal contracts. Concurrent depth bids are limited to actual vacancies. User chooses directly. No new players or forced signatures."
+    },
+    {
+      "id": "rule5ReturnAcceptance",
+      "answer": "R-return-value",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_d1fdfda76e4e4dffab6feb64237a1a62 item2",
+      "policy": "CPU original clubs accept Rule5 returns when the budget and RC1 capacity permit, including legal release of lower keepValue non40 Minor players. User clubs choose directly. Existing guaranteed salary and termination costs remain payable."
+    },
+    {
+      "id": "waiverReceivingPlacement",
+      "answer": "W-legal",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_f37d224f4e6a47f5b980917e733e05b1 item0",
+      "policy": "Preserve original CPU claim value and budget checks, then claim only when the complete receiving-roster proposal can execute immediately with existing consent, waiver records and ordinary options. Users select the receiving active roster explicitly. Claim, assignments and50000USD transfer are atomic. No new consent or waiver clearance is implied."
+    },
+    {
+      "id": "rule5TrialCalendar",
+      "answer": "T-camp",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_e8f388c2fb98401fa6bac91b2b1537b6 item0",
+      "policy": "Record actual dated Rule5 Major preparation attendance from33days before opening. Require15 observed trial days before return procedures. No retroactive attendance inferred for older saves. No exhibition statistics, Major service or additional growth. Existing contracts/payroll and formal waiver/return procedures remain."
+    },
+    {
+      "id": "rule5ReturnSalaryAllocation",
+      "answer": "R-pay",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_8b256ed58bd0475587f6ec118fdc1aa7 item0",
+      "policy": "Preserve player total contractual base salary. Starting on the actual return date, split the original-club baseline and returning-club excess by observed assignment and approved P-pay calendar. Annual baselines use actual applicable paid days; weekly baselines use existing T0. Bonuses and return consideration stay separate. Missing historical contract or actual salary evidence is not estimated."
+    },
+    {
+      "id": "septemberReserveSelection",
+      "answer": "S-current",
+      "adoptedOn": "2026-10-29",
+      "source": "Actual human answer to call_beff13d5fa97480a8a3d3dd6d5974d4a item0",
+      "policy": "If existing40 players cannot form the September28, CPU may use a vacant40 place for an existing non40 Minor player in the needed role, ordered by source currentValue then player ID. Execute actual Major UPC selection and recall after budget/player-rights/affiliate checks. User chooses own added player directly. No new player, forced DFA or budget exception."
+    }
+  ],
+  "currentIntegration": {
+    "verified": "Uninterrupted current-provenance history completed20 bootstrap and11 observed seasons,128903 games;30 organizations retain175 active players each. New financial scenarios passed production founding initialization and native save/restart. Earlier legal live opening and September evidence remain separately scoped; expansion capacity and mandatory September payroll still await user decisions. The complete subsequent live season is NOT verified.",
+    "implemented": "Source history/game engine, recruiting, postseason and annual contract components; actual founding/winter calendar, D18, Rule5 selection, F50/Tax-DC1, observed payroll and native saves. R-camp33-day opening procedures; V-depth existing MinorFA vacancy negotiation; N-new additional eligible returning prospects with preserved identity/academic history; FA-D daily continuation; A-fit/A-legal prospective assignment, consent/waiver gates, market clock and completed-market archives. W-legal receiving-roster preview, atomic actual claim/placement/fee, explicit user roster UI, saved receiving choices, stale opening-proposal invalidation and independent club revision. Batch validation caches only unchanged personnel objects within a synchronous transaction. Opening waivers no longer suspend unrelated daily FA negotiations. Rule5 archives are unique on season handoff. Multi-day progression shares the actual current game cursor. T-camp records actual dated preparation/regular participation, without backfilling unknown attendance, and has Korean/English/Japanese UI. R-pay actual daily payee allocation and formal Rule5 return/waiver/player-response/original-club-choice/fee/ownership orchestration, with R-return-value CPU acceptance and manual user UI. S-current selection/recall preserves the prior August eligibility cutoff. Both new screens have three-language browser evidence. Split Major UPC CBT follows observed paying clubs after claims, outright assignments, Rule5 returns and release, with dated bonus/termination evidence. December settlement uses the completed payroll and retains a separate financial archive for next-year tax and Rule5 evidence. S-current reuses one budget projection per CPU organization without weakening affordability. Historical CBT now retains detached per-player UPC and guaranteed AAV evidence without changing assessed totals; cross-club, wrong-year and Minor UPC provenance is rejected. Recruitment-only choices clone only their changed calendar outside winter; same-day deadline acknowledgements are validated and committed as one batch. Completed season receipts retain a private append/replace list without copying immutable evidence. Terminated single-season guaranteed Major UPCs use dated actual salary, signing-bonus and termination receipts, including a new split UPC after release. Prior-winter payments are attributed to the covered contract year from their original payroll ledger. Missing or inconsistent payment evidence is rejected; cash ledgers are not rewritten. Workers read full history but return references for unchanged immutable archive receipts, including lists with newly appended or replaced entries. The renderer restores the full state before native persistence. The router releases its consumed initial save, and finished workers clear callbacks. No history is omitted from native saves. A formal single-year guaranteed or split UPC release followed by a separate new guaranteed UPC retains former-club actual earnings and the new contract AAV. Same-club returns preserve separate valuation components, including the partial first-year AAV needed after next-year JSON reload. Cash ledgers are never rewritten to calculate tax. An explicit tax-payment book separates frozen December assessments, proven future-year credits and dated cash payments. Its commands preserve input state and reject duplicate settlement or credit use. F1 optionally consumes actual payment-year cash, retaining gross assessment and cash/credit proof separately; legacy annual receipts remain unchanged. No automatic/manual policy, reservation or winter event is selected by these commands. A single observed in-season unchanged guaranteed UPC assignment now enters the real closing function: former-club CBT runs through assignment day, receiving AAV begins the following day, actual cash remains with its recorded payer. Original paid compensation and earlier actual tax allocations determine the former-club adjustment; future undercharge survives JSON and enters later closing years even after the player leaves. New annual financial archives preserve the calendars actually used for payroll. Accepted QO contracts retain their explicit next-season origin and ownership changes retain the UPC actually assigned. Same-day QO acceptance then D18 selection preserves the old season allocation and new future obligation independently, including after JSON reload. Legacy missing evidence is not reconstructed. A separate assignment-candidate module identifies unchanged UPC groups from actual dated terms. New winter contracts do not replace prior-season snapshots, and zero-current assignment rows preserve future valuations without inventing a salary season. D18-compatible unchanged guaranteed UPC transfers now retain the original season allocation and recipient remaining-year valuation. Post-season overcharge remains a prospective credit pending proven payment; dated credit recording is distinct from assignment date. These explicit commands do not select automatic tax payment or cash-reservation policy. Ordinary successive assignments and return-without-reassignment now preserve compact linked incoming valuations and distinct outgoing holdings. Fully prepaid unchanged multi-year releases retain their original annual AAV through each remaining covered year, even after the roster entry and payment year have ended; this changes only a private tax projection. Pre-first-season winter prepayments now retain zero-current-tax obligation receipts, which are validated at save load and matched to covered-year allocations. Original financial archives can prove a prior-winter payment; absent evidence is rejected. Last-year releases preserve original multi-year AAV, including a zero balance after full season pay. F1 continues counting actual cash once in its payment year. Source recession/unpopular factors now flow through starting cash, FA budget ceilings, annual support and all-club attendance. Source five-season championship goals and2/4/5-season medals derive from stored observed championships. New-game scenarioRulesVersion1 opts in; legacy named saves are unchanged. The source past-year preset is connected with editable years and fixed2026 rules; unimplemented ward/rescue/fantasy starts remain disabled. Steam mode is explicit in clean checkouts, independent of an omitted environment file. Major injured-list membership now distinguishes diagnosed concussion7-day, position10-day, pitcher/two-way15-day and60-day reserve exemptions. Runtime validation rejects unsupported durations and malformed membership booleans. A separate minimum-absence helper retains short-list time on transfer and starts preseason60-day counting at championship opening; it is not medical clearance or placement approval. Actual injury generation and CPU placement remain inactive.",
+    "remaining": "Resolve minorInjurySourceMapping, injuryReplacementSelection, preExpansionRosterCapacity, septemberMandatoryPayroll, cbtPaymentAndCreditControls, reacquiredUPCTaxReassignment, scenarioFantasyRecruitment and scenarioFantasyProtection without choosing unapproved options. Complete expansion, full subsequent season, subsequent roster/contract obligations, current-year UPC replacements and winter renewals superseding Major UPCs, release offsets/reduced settlements and remaining continuing-release cases, tax-credit application and CBT assessment/payment calendar integration, next-year finances and final release package. Recession/unpopular source effects and goals are connected; their complete subsequent-season play remains pending the shared blockers. Connect ward/rescue/fantasy, including base injury/recovery before ward and the unresolved fantasy/rescue adaptations. Do not substitute sandbox completion for the requested generic scenarios. R-pay, S-current and all earlier adopted choices remain binding. No saved contract is cancelled to bypass the capacity failure.",
+    "notReleaseComplete": true,
+    "latestChecks": {
+      "date": "2026-10-30",
+      "typecheck": "passed",
+      "steamRendererBuild": "Steam build580 modules,9324254bytes; integration-build-20261030-0958-roster; ../audits/us-steam-build-20261030-0958.log. Distribution manifest and runtime-AI exclusion verified by packaging. Strict translation guard remains critical0/major0,633 port messages and10542 catalog keys per language. No Steam upload or Valve approval.",
+      "usTests": "114 files /484 passed: ../audits/us-regression-20261030-0958.log. Current typecheck passed: ../audits/us-typecheck-20261030-0958.log. Four new tests cover IL roles,concussion evidence,malformed JSON,active/reserve limits and minimum-absence date boundaries. Existing annual/roster/CBT regressions remain included.",
+      "localeGuard": "10542 keys per language;633 port messages; critical0/major0. Original length/dead-key and vocabulary advisories remain; this is not certification of every translation. Selected setup labels were explicitly measured for clipping at1280/390 in all three languages.",
+      "browser": "September selection and Rule5 return fixtures passed manual actions; opening/pool, arrival26/28 and playing-market fixtures in ko/en/ja at1280/390; Pretendard only, no overflow/page errors. Proposal screenshots are separate from full-game proof.",
+      "nativeUI": "Latest roster-check EXE opened the actual14474-player winter checkpoint in all3languages,then passed manual save/load,close flush,restart and capacity-boundary preservation. Restored full-state hash6017b55e0a7b0cfca7c310f8b3f6be1d3b2bc54558257a38498f1cb10e5a22c5. Zero external requests,file choosers,crashes or page errors. ../audits/native-us-winter-1793321800198/receipt.json; main-screen captures ../audits/native-us-main-surface-1793321755634/receipt.json. English native capture visually inspected. These are existing winter-save checks,not a completed subsequent season.",
+      "currentPayrollNative": "5600 observed contracts saved/reloaded in isolated native file; old source SHA unchanged; one observed day only,2027-02-02. Prior minor-UPC earnings165136.41USD removed from29 clubs CBT base; all affected tax payments remain0. Archived financial receipts and cash are unchanged.",
+      "boundary": "Full subsequent season and release integration remain incomplete. Rule5 return has focused workflow/UI/payroll tests; no production-return claim. No Valve approval or Steam upload.",
+      "rule5ReturnNotice": "Formal waiver, trial,24-hour player response and original-club notice deadlines persist. Completed returns preserve Major UPC terms, transfer50k, allocate R-pay daily, and retain saved evidence. Later renegotiations require an explicit new allocation; they are not silently inferred.",
+      "legacySaveCompatibility": "Current validator rechecked auto2026-10-31, winter-settled2027-01-01 and winter-complete2027-02-02; all pass read-only.",
+      "openingComparison": "R-camp, V-depth and W-legal adopted. All32x175 and legal opening2027-03-24 achieved: us-live-opening-1793243040473. First32 games: us-live-first-games-1793243078063. Source checkpoints stayed unchanged; no calendar or waiting-period override.",
+      "rosterCopyScope": "Roster commands preserve the source snapshot. Receiving active-cap regression passed, including claims whose former-club assignment was already active.",
+      "returningSupply": "N-new adds eligible returnees to the full DG1 new class; archive identity/ability/academic history and previous-club consent constraints preserved. Calendar/JSON roundtrip tests passed.",
+      "september": "S-current rechecked against actual2027-09-01 checkpoint: 445ms,ready=false; entire state and source file unchanged. ../audits/us-september-current-20261030-0958.json. Required selection still awaits septemberMandatoryPayroll; current-ability order does not authorize a payroll exception.",
+      "contractEvidence": "Read-only actual checkpoint audit found43 changed Major UPC histories, including6 with guaranteed terms. Observed changes currently precede opening. Midseason guaranteed AAV allocation remains incomplete; mixed or missing terms are not treated as unchanged contracts. Current in-season assignment-chain integration is verified separately by fixtures; this earlier production evidence still contains no positive in-season guaranteed-assignment example.",
+      "observedSplitCBT": "Current-code actual September checkpoint: 1266 relevant players,1234 paying-club allocations across32 clubs; actual split salary and allocated CBT both2605938464.57USD. Full32-club closing-function projection passed but is provisional through2027-08-31, not season close or financial settlement. Source SHAeddd3a9477a0f5e4b9984205ce969884205b2cacad6908d1ae6e7be17cb0d139 unchanged. Receipt ../audits/us-season-tax-qo-20261030-0830.json.",
+      "financialArchive": "December ledger and dated release obligations are saved separately from season-end game administration. Annual settlement uses this full ledger; next-year CBT and Rule5 evidence can read it after winter is discarded. Focused JSON/archive tests only; production has not yet completed2027. Newly settled archives also retain the actual payroll calendars, including nonparticipating expansion clubs. Calendar rate denominators are validated; old saves without calendars remain readable and are not backfilled with invented dates.",
+      "historicalContractBasis": "Read-only archived-payroll replay: 330 club-year assessments matched exactly (2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025); per-player contract evidence recovered for verification, without rewriting assessments or cash. Receipt ../audits/us-fresh-chain-20261030-0346/history-tax-replay.json.",
+      "freshHistory": "Fresh-origin history completed 128903 games with20 bootstrap and11 observed years. Process interruption resumed from its2018 durable checkpoint; historical receipt metadata was added at resume, with unchanged totals separately checked. The fresh founding close is verified separately below; expansion and the subsequent full season are not yet proven. Receipt ../audits/us-initializer-resume-20261030-0328/receipt.json.",
+      "freshHistoryEconomy": "Final historical year 2025: average Major salary 116801960.14 USD; minimum closing cash 804065650 USD; negative cash clubs 0; taxed clubs 0. F-est bootstrap forecasts remain estimates. This is not proof that new expansion clubs or later seasons are financially viable. Receipt ../audits/us-fresh-chain-20261030-0346/history-economy.json.",
+      "foundingReplay": "Fresh 11722-game founding replay matched the complete prior native save after excluding only wall-clock savedAt. Time387.806s before and264.086s after, both profiled on this machine. Complete state hash b435ea10a0722c1b474cf8657ee5b921163779a2ab79d3c420e4bb93e560e3f7. Sources unchanged. ../audits/us-founding-copy-replay-20261030-0412/equivalence.json.",
+      "winterReplay": "Twenty existing winter actions reproduced the complete2026-11-18 save exactly after excluding savedAt; state hash 2e33c67d1a8fc23ed9a93eae8bab8c201221de26d48722c4f48aae29178d8d19. The known expansion capacity stop remains. Receipt ../audits/us-winter-copy-replay-20261030-0419/equivalence.json.",
+      "guaranteedOvercharge": "Six focused tests pass. In-season overcharge reduces current payroll; a post-season assignment through December1 preserves that payroll and requires that same year actual assessment/payment before computing its future credit. The assignment adapter preserves the observed date and championship calendar. Previous corrections prevent duplicate marginal credits. No credit is scheduled, cash paid or historical receipt rewritten. Official source, rechecked2026-10-30: https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf .",
+      "paidTaxProvenance": "Read-only lookup matched330 observed club-year tax assessments to actual financial/cash settlements; F-est forecast was rejected. All actual tax amounts in this sample are0, so positive-credit behavior is fixture-tested only. No assignment or credit applied. Source unchanged. ../audits/us-cbt-paid-evidence-20261030-0424.json.",
+      "nativeScreenshot": "Latest roster-check EXE main-screen images in ko/en/ja passed at1424x921: ../audits/native-us-main-surface-1793321755634/receipt.json. English main screen visually inspected; source hash unchanged. Latest native slot/capacity/restart images are in ../audits/native-us-winter-1793321800198/receipt.json.",
+      "workerTransport": "Actual2026-11-06 checkpoint advanced normally to11-09. Full result477853267bytes; worker packet177180499bytes (62.9% less serialized data), sharing73 unchanged receipts. Full reconstructed state hash1cb9d5b116115a3585465cda433a0ad2374b18563b87c063750eeb6e6833141d equals the unmodified engine result. Both original input and worker input stayed unchanged. This measures serialized transfer volume, not process memory. ../audits/us-worker-transfer-20261030-0518.json.",
+      "nativeWinterProgression": "Earlier package integration-build-20261030-0514 used actual UI buttons to stage source contract proposals, prepare winter and replay19 successful winter actions through2026-11-18. The20th action displayed the known expansion-capacity block. The diagnostic screenshot timed out, so that harness remains failed (../audits/native-us-winter-1793304824524/receipt.json). Its autosave was reopened in the current package: capacity check and capture,3-language dialogs,manual save/load,close flush and restart passed. The full state matched the script-derived winter checkpoint (../audits/native-us-winter-1793316654238/receipt.json). Source hashes link both runs; no contract cancelled or unapproved policy applied. Current package full winter progression has not been repeated; this is separate progression and compatibility proof.",
+      "nativeMemory": "An earlier EXE continuous winter run crashed after10 successful UI actions, recorded in ../audits/native-us-winter-1793303817694. The exit code alone does not establish the cause. After removing duplicate archive reply transfers and router initial-save retention, the0514 package22-action sequence completed without a renderer crash. Sampled post-action renderer heap peaked at1628340776bytes. Current snapshot/restart test also had no renderer crash. This is not a process-wide peak or proof of all future seasons.",
+      "terminatedGuarantee": "Single-season guaranteed UPC release accounting is integrated, including a later split UPC or a separately signed guaranteed UPC. Former actual earnings and new guaranteed AAV retain separate receipts; same-club components preserve next-year AAV after JSON load. Original dated cash and release evidence is validated before a private tax projection. Unreleased amendments, later assignments and missing/altered payments remain rejected. Fully prepaid unchanged multi-year release obligations are separately verified below; offsets and reduced settlements remain incomplete.",
+      "assignmentCompensation": "Compensation-only module verifies the actual ownership event, all required cash years, dated Major UPC rates and unique bonus payments. Detached receipt survives JSON and leaves cash unchanged. Actual legacy checkpoint has13 observed split-UPC assignments, all unproven for whole-contract compensation: its2026 payroll ends October31 while its receipt ends December31, and2027 UPC evidence starts February2. It does not contain a positive guaranteed-assignment example. ../audits/us-assignment-compensation-detail-20261030-0610.json. No missing interval was reconstructed; current split annual-payroll validation remains a different, narrower calculation.",
+      "cbtCalendar": "Official2022-2026 CBA XXIII(A)(1)/(11), (B)(5) defines a December2-December1 CBT contract year, assessment on December2 and payment by the following January21. New helpers distinguish this from January-December cash years and annotate assignment evidence. Existing live year settlement still combines CBT and cash at December31; assessment/liability/payment integration remains incomplete. Past settled receipts were not restated. Source https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf .",
+      "cbtPaymentBook": "Eleven focused tests and full471-test regression pass. A credit may retain a separate recordedOn date after its actual assignment date, allowing November overcharge evidence to wait for the following January payment. No credit can be backdated before payment, used before recording, used in its assignment Contract Year or counted twice. Existing undated credits retain their previous assignment-date behavior. Actual cash/credit separation, JSON and payment-calendar-year F1 remain verified. Live scheduling, reservations and historical migration await the existing policy question; no source save was rewritten.",
+      "cbtPaymentProposal": "Korean/English/Japanese tax-payment comparison passed1280/390 layout and Pretendard-only checks; Korean desktop screenshot visually inspected. Proposal is cbtPaymentAndCreditControls, awaiting user; neither T-auto nor T-manual is adopted. Receipt ../audits/us-tax-payment-proposal-20261030-0618.json.",
+      "assignmentTax": "Twenty-two tests connect unchanged guaranteed UPC assignments throughout the December2-December1 Contract Year. Coverage includes November18 expansion, December2/31, January1 and pre-opening, winter-to-summer chains, two winter transfers and ordinary returns. Prior-December cash stays in its actual payment year; the following championship year receives the new AAV. A bonus paid before the first covered season becomes former-club undercharge over the remaining years and survives next-year JSON reload. Existing season-end snapshots and frozen assessments stay unchanged. Intermediate zero-day holdings create no artificial season weight. Missing prior-calendar cash, UPC terms or assessments are rejected. Reassignment after reacquisition and replaced UPCs remain unresolved. Positive assignment evidence is synthetic, not a completed production transaction.",
+      "continuingRelease": "Thirteen tests now verify prepaid multi-year guarantees before, during and after covered seasons; zero-balance release after final-season payment; original partial-year AAV; archive-backed prior-winter recovery; JSON, budget-load checks, next-year carry and expiry; and F1 cash only in the actual payment year. Pre-first-season payments retain a separate obligation with zero current tax salary. Actual legacy source has two pre-opening statutory zero-pay forfeitures, not positive prepaid guarantees (../audits/us-continuing-release-actual-20261030-0750.json). Earlier eligibility incorrectly included those and failed; the corrected path passes current32-club projection. No original payment was changed. Reduced/forfeited guarantees with earned salary, assignments, later employment offsets and amended UPCs still require separate handling.",
+      "reacquisitionProposal": "R-holding versus R-cumulative comparison passed Korean/English/Japanese1280/390 layout/font checks. Korean desktop image visually inspected and the question sent. Neither option is adopted. ../audits/us-reacquisition-proposal-20261030-0715.json.",
+      "winterNewUPC": "Six focused tests verify a separately signed winter guaranteed UPC with only future covered seasons, including first signings absent from the closing snapshot. Dated evidence groups assignments by UPC, not just player ID. Earlier guaranteed AAV or split actual earnings remain counted once; the new bonus and future AAV retain independent receipts. Same-club signing/receiving and a summer assignment followed by a different winter UPC preserve separate components and next-year obligations. The initial four positive tests exposed rejection of zero-current future assignments; the accounting guard now admits only validated assignment evidence, not arbitrary future contracts. Superseded Major terms and unknown current-season replacement allocations still fail. No production contract or cash record was changed.",
+      "qoExpansion": "Four tests connect accepted QO contracts and actual expansion selections, for both incumbent and released/re-signed players. The QO origin receipt distinguishes the new next-season one-year UPC from expired prior terms; ownership changes retain a detached receiving UPC so same-day acceptance and assignment are not inferred from yesterday payroll. Current-year old salary and bonus remain allocated once, and the receiving club retains the next-season QO AAV after JSON load. Missing snapshots, absent/altered QO origin, wrong clubs and inconsistent dates or salary years fail without mutating input. Legacy saves receive no invented origin metadata. The administrative lifecycle then retains the accepted deal, finalizes172 service days from dated registrations, expires it into actual FA negotiations and signs a separate next-season UPC identically after JSON resume. The original offer stays in ownership history and prevents a second QO; no prior bonus, old salary or QO marker is copied into the later FA contract. No appearances or game results are invented. These are explicit synthetic fixtures, not a completed production expansion or championship. Official basis: 2022-2026 CBA XX(B)(3), https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf .",
+      "currentSourceHistory": "PASS: ../audits/us-initializer-current-20261030-0839/run-receipt.json; source fingerprintc3db79696be708062fe57a8a2aa40e076cd9fb8d24a0af44a9be46a847076ba3; statedac1e69d3cdcd8a49abd4c59991b7cddcf96b4d2213c5e32e707b46510807e64. Entire20+11 run began fresh and completed without source changes. This is the pre-financial-scenario source revision; those later changes are validated by neutral-path regression and founding checks, not a second full-history claim.",
+      "scenarioReadiness": "Recession and unpopular sport now apply exact source factors and five-season goals to explicitly opted-in new games. Actual founding checks preserved the entire personnel hash across sandbox, both scenarios and legacy recession, and preserved all incumbent opening balances. ../audits/us-scenario-opening-20261030-0937.json. Legacy saves are not retroactively modified. Past now applies its original2016 preset with user edits retained and no championship deadline. Ward/rescue/fantasy are visible but disabled for new starts pending implementation/decisions; the gap report remains explicit.",
+      "historyProvenanceComparison": "All state matches the earlier resumed run after excluding only explicit new QO/ownership proof and90 added contract-value arrays independently replayed against archived payroll. All330 club-year assessments and retained per-contract values match. First strict comparison failed on the added2015-2017 proof; that failure is retained. ../audits/us-history-provenance-compare-20261030-0937.json; ../audits/us-history-tax-current-20261030-0935.json.",
+      "scenarioNativeSave": "New recession scenario marker survived native manual save/load, window-close flush and restart with full-state hash3893920bed622ceea02dfacff6109dcdb1d6e298565db450e4e77814ae63eea6. This was a setup-only fixture with no generated career or season claim. ../audits/native-us-winter-1793319696660/receipt.json. The audit reader now handles both ordinary JSON and chunked native payloads; earlier audit-only decoder failures are retained.",
+      "scenarioSourceMerge": "34 changed/new files merged only after the uninterrupted history process exited successfully; baseline SHA checks protected unrelated primary changes. Primary src/public/desktop and package/config bytes exactly match the tested build source. ../audits/us-scenario-runtime-parity-20261030-0939.json. Source checkpoint now includes data/kbo-league-stats.json for a reproducible typecheck. A further13-file past-scenario change was merged after the fresh gameplay chain ended; ../audits/us-past-scenario-merge-20261030-0935.json.",
+      "currentFreshChain": "Latest full history continued through actual founding11722 games (11595 regular,46 Major postseason,81 Minor postseason) and20 winter procedures. The chain exited1 at the unchanged preExpansionRosterCapacity problem on2026-11-18, not a completed expansion or season. Runtime35de3a6ef20c3620404cf089542d42c559d8d1b8dc4350e208205de095c15723 stayed unchanged throughout; native founding and winter checkpoints remain intact. ../audits/us-current-chain-20261030-0945/chain-receipt.json.",
+      "pastScenario": "Original USUAL_START2026 plus source era-10 supplies2016. Manual edits and loaded years are retained; the preset reset is explicit. Entry calendars shift with the chosen year, fixed2026 rules/economy remain unchanged, and there is no title deadline. Two behavior tests cover original era isolation and actual history-factory initialization/save reload for2016 and2030. KO/EN/JA at1280/390 verified edited-year preservation, preset reset, saved entry calendar and no clipping of selected options; English image visually inspected. ../audits/us-past-scenario-ui-20261030-0935/receipt.json.",
+      "pastNativeSave": "Prior scenario EXE (integration-build-20261030-0936-scenarios) manual save/load, window-close flush and restart preserved the complete2016 past-scenario setup hash84d4dc0e5cd507793bcf49dd90667ee76742a7e7924b4a24485e0c4801fff176; KO/EN/JA dialogs used Pretendard only, no external request or file chooser. Setup-only fixture, no simulated season claim. ../audits/native-us-winter-1793320641943/receipt.json.",
+      "injuryLists": "MLR2(c)(1) membership and minimum-absence helpers only. No injuries,IL transactions,rehabilitation games,CPU choices or retrospective history were generated. The suspected language-dependent recurrence issue was not reproduced: k() already stores canonical source text independently of display language; original injury code is unchanged. Three-language comparison at1280/390 passed with Pretendard only; Korean desktop visually inspected: ../audits/us-injury-proposal-20261030-0955.json. minorInjurySourceMapping and injuryReplacementSelection await the human; neither option is adopted.",
+      "rosterSourceBoundary": "The full history and fresh founding/winter chain were completed before this small membership-validation change. Latest484 tests,native existing-save checks and read-only September checks cover the current revision; no additional full-history or full-season run is claimed.",
+      "pendingDecisionIndex": "All8 current pending decisions are indexed in outputs/미국형-설정제안-20261028/미확정-결정목록.html. Source comparison targets exist; KO/EN/JA1280/390 overflow/font checks passed,with the separate fresh-expansion and earlier-September provenance identified. No answer is assumed or adopted by opening the index. ../audits/us-pending-index-20261030-1000.json."
+    }
+  }
+}

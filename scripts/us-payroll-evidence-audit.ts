@@ -1,0 +1,44 @@
+/** Production checkpoint, isolated one-day payroll observation and native reload.
+ * No opening roster transaction or subsequent season is simulated by this audit. */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createSaveFiles} from '../desktop/save-files.cjs';
+import {decodeJSONParts,encodeJSONParts,type JSONParts} from '../desktop/json-parts.mjs';
+import {parseSaveValue} from '../src/save/format';
+import {makeUSSave} from '../src/leagues/us/save';
+import {closingUSLiveCBT} from '../src/leagues/us/live-closing-tax';
+import {moveUSWinterClockBefore} from '../src/leagues/us/live-winter';
+import {settleUSPayroll} from '../src/leagues/us/payroll-ledger';
+import {createUSPayrollClubCalendars} from '../src/leagues/us/payroll-calendars';
+import type {USGameState} from '../src/leagues/us/state';
+const reference=JSON.parse(await fs.readFile('../audits/us-market-complete.json','utf8')),sourceStore=createSaveFiles(reference.root);
+const sourcePath=path.join(reference.root,'winter-complete.mbtsave'),sha=async()=>createHash('sha256').update(await fs.readFile(sourcePath)).digest('hex'),before=await sha();
+const source=parseSaveValue(decodeJSONParts(await sourceStore.readParts('winter-complete') as unknown as JSONParts)).snapshot!.state as Extract<USGameState,{phase:'offseason'}>;
+console.log(JSON.stringify({stage:'loaded',date:source.date,players:Object.keys(source.personnel.players).length}));
+const cbt=closingUSLiveCBT(source),original=source.records.budget!.actuals!.find(y=>y.year===source.year)!.cbt;
+const differences=Object.keys(cbt).filter(id=>cbt[id]!.taxablePayrollUSD!==original[id]!.taxablePayrollUSD||cbt[id]!.tax.total!==original[id]!.tax.total);
+const old=source.closingSeason,archived=source.records.completedSeasons!.find(y=>y.year===source.year)!;
+const calendars={...createUSPayrollClubCalendars({...old,year:source.year,clubs:source.clubs.filter(c=>!old.participatingClubs||old.participatingClubs.includes(c.id))},old.historicalMinorPostseason),...old.foundingTraining?.calendars};
+const originalCutoffPay=settleUSPayroll(archived.administration.payroll,calendars);
+const corrections=differences.map(clubId=>{
+ const priorMinorUPCPayUSD=Object.entries(source.closingContracts).filter(([,c])=>c.clubId===clubId&&c.kind==='major'&&c.majorSalaryGuaranteed===false).reduce((n,[id])=>n+originalCutoffPay.players[id]!.minorT0USD,0);
+ const removedUSD=original[clubId]!.salaryValueUSD-cbt[clubId]!.salaryValueUSD;
+ assert.ok(Math.abs(removedUSD-priorMinorUPCPayUSD)<0.01,JSON.stringify({clubId,removedUSD,priorMinorUPCPayUSD}));
+ return {clubId,priorMinorUPCPayUSD:Math.round(priorMinorUPCPayUSD*100)/100,taxBeforeUSD:original[clubId]!.tax.total,taxAfterUSD:cbt[clubId]!.tax.total};
+});
+console.log(JSON.stringify({stage:'verified-cbt-corrections',clubs:corrections.length,totalExcludedMinorUPCPayUSD:corrections.reduce((n,r)=>n+r.priorMinorUPCPayUSD,0)}));
+assert.equal(source.date,'2027-02-02');
+const observed=moveUSWinterClockBefore(source,'2027-02-03'),evidence=observed.winter!.payroll.ledgers[2027]!.contractEvidence!;
+assert.equal(evidence.from,'2027-02-02');assert.equal(evidence.through,'2027-02-02');
+assert.equal(Object.keys(evidence.players).length,Object.keys(source.personnel.contracts).length);
+assert.deepEqual(observed.personnel,source.personnel);assert.deepEqual(observed.winter!.transactions,source.winter!.transactions);
+const root=path.resolve('../audits/us-payroll-evidence-'+Date.now()),store=createSaveFiles(root);
+await store.writeParts('auto',encodeJSONParts(makeUSSave(observed)));
+console.log(JSON.stringify({stage:'saved',root,observedContracts:Object.keys(evidence.players).length}));
+const restored=parseSaveValue(decodeJSONParts(await store.readParts('auto') as unknown as JSONParts)).snapshot!.state as typeof observed;
+assert.deepEqual(restored.winter!.payroll.ledgers[2027]!.contractEvidence,evidence);
+assert.equal(await sha(),before);
+const report={passed:true,checkedAt:new Date().toISOString(),root,sourcePath,sourceSHA256:before,sourceUnchanged:true,observedContracts:Object.keys(evidence.players).length,evidenceFrom:evidence.from,evidenceThrough:evidence.through,cbtCorrections:corrections,archivedFinancialReceiptsUnchanged:true,nativeSaveReload:true,rosterTransactionsUnchanged:true,boundary:'Isolated one-day payroll observation only. Opening date and subsequent season remain pending.'};
+await fs.writeFile('../audits/us-payroll-evidence.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-10-30T01:00:15.706Z",
+  "fullGameComplete": false,
+  "actualInjuryFlowConnected": false,
+  "proposal": "부상과-대체선수.html",
+  "originalMinorFactor": 0.55,
+  "localeFinding": "Canonical k() text is independent of display locale; no language-dependent injury matching defect reproduced and no source injury data changed.",
+  "membershipChecks": "7/10/15/60 list role constraints,7-day diagnosis,40-man membership and minimum absence dates only; not placement approval or clinical clearance.",
+  "sources": [
+    {
+      "file": "src/leagues/us/engine-adapter.ts",
+      "sha256": "802bb6c569c1ea65f9a5d89c858d326c85b17c83430181dd5c46fb78be90e88d"
+    },
+    {
+      "file": "src/leagues/us/season.ts",
+      "sha256": "18eb9a0b6335c2be4f74367ec6e21d0da148950fb2e3c0050fb4336142932bee"
+    },
+    {
+      "file": "src/leagues/us/live-season-administration.ts",
+      "sha256": "139cf3853e442073205717f5e4b15adfd8037567fb0b523a1ef303b98cb3ef20"
+    },
+    {
+      "file": "src/leagues/us/injured-lists.ts",
+      "sha256": "9b44a35afe0b2e7709371ce55fb80f98e20c95bffae1a5319964993315e3aeda"
+    },
+    {
+      "file": "src/leagues/us/roster.ts",
+      "sha256": "5b743a224ffa0ce670626cd734a7050ab362296c366e6a9732b5b50c740b1822"
+    },
+    {
+      "file": "src/league/injuries.ts",
+      "sha256": "35ff3fcba68cef4d3b10e8128be5e52614b0c67466dc2626ad8e127090857310"
+    },
+    {
+      "file": "src/league/tuning.ts",
+      "sha256": "0186a4143cb3781e702abf7ae38fd1413213f27187d3b5f1368bbb055490b1b1"
+    },
+    {
+      "file": "src/i18n/index.ts",
+      "sha256": "bc7e9d2a21cec86a5bcc2f17555ffc80855162437d8e5ee2a65d008afb6714f3"
+    }
+  ]
+}

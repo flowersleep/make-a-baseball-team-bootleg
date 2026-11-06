@@ -1,0 +1,62 @@
+US major postseason integration — 2026-10-28
+
+Implementation
+  src/leagues/us/postseason-flow.ts
+  src/leagues/us/postseason-calendar.ts
+
+1. Capture USPostseasonEligibility at the end of August 31:
+   {cutoff: 'YYYY-08-31', clubs: {[clubId]: eligiblePlayerIds}}.
+   Membership must be backed by the actual 40-man/60-day IL state at that date,
+   or a separately approved exception. Do not infer it from the season-end roster.
+2. Complete regular-season results and captureUSQualification.
+3. createUSMajorPostseason(season, eligibility, optionalCalendar) returns a
+   serializable USMajorPostseason. Preserve it next to the season in native saves.
+4. Submit each newly created series' 26-player roster through
+   submitUSPostseasonRoster(post, season, seriesId, clubId, playerIds).
+   autoSubmitUSPostseasonRosters(post, season) uses original public scouting
+   preferences and only fills currently missing submissions. It is suitable for
+   CPU clubs and historical simulation; user roster choices must remain explicit.
+5. nextUSMajorPostseasonGame(post, season, 0.5, keepLog) returns box/log/fixture
+   and commits a complete game atomically. It returns null only after a champion.
+   nextUSPostseasonFixture returns the next dated game without playing it.
+6. A clinched series skips all unnecessary games and creates its successor.
+   There are no reseedings. Championship-series home priority follows the original
+   league seed. World Series home priority follows regular results and the saved
+   tiebreak procedure, with its decision trace preserved.
+7. checkUSMajorPostseason(post, season) reconstructs the bracket from recorded
+   results without replaying the engine, rejects inconsistent progress, and checks
+   roster submission evidence, stat/run conservation, pitcher dates and finite data.
+
+The module never changes season.scores, lines, registration, arms or rotations.
+Postseason stats/arms/rotations are held in post. Annual archival must include the
+postseason object separately; regular service time does not increase in October.
+Original ability, probability, pitch, defensive and baserunning engines are reused.
+The original adapter's postseason switch suppresses the automatic extra runner.
+
+Calendar provenance
+  https://www.mlb.com/news/press-release-mlb-announces-2026-postseason-schedule
+  Announcement: 2026-08-10, including original two schedule images.
+  majorPostseasonCalendar2026 moves original month/day slots to the chosen year.
+  It does not import actual weather changes, winners, live scores or broadcaster
+  names. Custom dates must be supplied explicitly if regular play overlaps them.
+  Source research images live under work/audits, not game assets.
+
+Roster / format provenance
+  https://www.mlb.com/news/mlb-postseason-roster-rules-explained (2026-09-30)
+  https://www.mlb.com/news/mlb-playoff-format-faq
+  https://www.mlb.com/glossary/transactions/26-man-roster
+
+Validation
+  tests/us-postseason-flow.test.ts: four tests, source-engine 30/32-club playoffs.
+  scripts/us-postseason-audit.ts: 45 games for 30 clubs; 42 games for 32 clubs.
+  Both finish all 11 series, resume identical results from JSON, retain defense
+  traces and leave regular records byte-for-byte unchanged.
+  work/audits/us-postseason-integration.json records the audit evidence.
+  The audit's regular results are synthetic fixtures, not a historical career claim.
+
+Separate unresolved/unsupported scope
+  Injury-replacement petitions and PED/restricted-list actions need explicit facts
+  and their own transaction UI. The module does not silently approve them.
+  Approved M1-C and the thirteen actual domestic historical leagues are implemented
+  separately. Integration API, provenance and evidence boundaries are recorded in
+  docs/us-historical-minor-postseason-sources.txt.

@@ -1,0 +1,1323 @@
+{
+  "season": 2026,
+  "scope": "Approved domestic affiliates only; 51 Dominican Summer League clubs excluded. Alignment reference, not a finished historical simulation.",
+  "source": "https://statsapi.mlb.com/api/v1/teams?sportIds=11,12,13,14,16&season=2026&hydrate=division,league,venue",
+  "leagues": [
+    {
+      "id": 109,
+      "level": "AA",
+      "teams": 10,
+      "reportedGames": 138,
+      "opening": "2026-04-02",
+      "closing": "2026-09-13",
+      "firstHalfEnd": "2026-06-21",
+      "secondHalfStart": "2026-06-23",
+      "divisions": [
+        {
+          "id": 241,
+          "teams": 5
+        },
+        {
+          "id": 242,
+          "teams": 5
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "level": "A",
+      "teams": 8,
+      "reportedGames": 132,
+      "opening": "2026-04-02",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 208,
+          "teams": 4
+        },
+        {
+          "id": 209,
+          "teams": 4
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "level": "AA",
+      "teams": 8,
+      "reportedGames": 138,
+      "opening": "2026-04-03",
+      "closing": "2026-09-13",
+      "firstHalfEnd": "2026-06-21",
+      "secondHalfStart": "2026-06-23",
+      "divisions": [
+        {
+          "id": 239,
+          "teams": 4
+        },
+        {
+          "id": 240,
+          "teams": 4
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "level": "AAA",
+      "teams": 10,
+      "reportedGames": 150,
+      "opening": "2026-03-27",
+      "closing": "2026-09-20",
+      "firstHalfEnd": "2026-06-21",
+      "secondHalfStart": "2026-06-23",
+      "divisions": [
+        {
+          "id": 231,
+          "teams": 5
+        },
+        {
+          "id": 233,
+          "teams": 5
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "level": "AA",
+      "teams": 12,
+      "reportedGames": 138,
+      "opening": "2026-04-02",
+      "closing": "2026-09-13",
+      "firstHalfEnd": "2026-06-21",
+      "secondHalfStart": "2026-06-23",
+      "divisions": [
+        {
+          "id": 212,
+          "teams": 6
+        },
+        {
+          "id": 213,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "level": "High-A",
+      "teams": 12,
+      "reportedGames": 132,
+      "opening": "2026-04-02",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 237,
+          "teams": 6
+        },
+        {
+          "id": 238,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "level": "AAA",
+      "teams": 20,
+      "reportedGames": 150,
+      "opening": "2026-03-27",
+      "closing": "2026-09-20",
+      "firstHalfEnd": "2026-06-21",
+      "secondHalfStart": "2026-06-23",
+      "divisions": [
+        {
+          "id": 219,
+          "teams": 10
+        },
+        {
+          "id": 221,
+          "teams": 10
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "level": "High-A",
+      "teams": 12,
+      "reportedGames": 132,
+      "opening": "2026-04-02",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 224,
+          "teams": 6
+        },
+        {
+          "id": 225,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "level": "Rookie",
+      "teams": 15,
+      "reportedGames": 60,
+      "opening": "2026-05-02",
+      "closing": "2026-07-23",
+      "firstHalfEnd": null,
+      "secondHalfStart": null,
+      "divisions": [
+        {
+          "id": 560,
+          "teams": 5
+        },
+        {
+          "id": 561,
+          "teams": 5
+        },
+        {
+          "id": 570,
+          "teams": 5
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "level": "A",
+      "teams": 12,
+      "reportedGames": 132,
+      "opening": "2026-04-02",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 210,
+          "teams": 6
+        },
+        {
+          "id": 211,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "level": "A",
+      "teams": 10,
+      "reportedGames": 132,
+      "opening": "2026-04-02",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 214,
+          "teams": 4
+        },
+        {
+          "id": 215,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "level": "Rookie",
+      "teams": 15,
+      "reportedGames": 59,
+      "opening": "2026-05-02",
+      "closing": "2026-07-23",
+      "firstHalfEnd": null,
+      "secondHalfStart": null,
+      "divisions": [
+        {
+          "id": 216,
+          "teams": 5
+        },
+        {
+          "id": 217,
+          "teams": 4
+        },
+        {
+          "id": 218,
+          "teams": 6
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "level": "High-A",
+      "teams": 6,
+      "reportedGames": 132,
+      "opening": "2026-04-03",
+      "closing": "2026-09-06",
+      "firstHalfEnd": "2026-06-18",
+      "secondHalfStart": "2026-06-19",
+      "divisions": [
+        {
+          "id": 0,
+          "teams": 6
+        }
+      ]
+    }
+  ],
+  "affiliates": [
+    {
+      "id": 102,
+      "club": "us:tex",
+      "level": "AAA",
+      "league": 112,
+      "division": 233
+    },
+    {
+      "id": 103,
+      "club": "us:sd",
+      "level": "A",
+      "league": 110,
+      "division": 209
+    },
+    {
+      "id": 105,
+      "club": "us:sf",
+      "level": "AAA",
+      "league": 112,
+      "division": 231
+    },
+    {
+      "id": 106,
+      "club": "us:det",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 233,
+      "club": "us:tb",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 234,
+      "club": "us:tb",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 235,
+      "club": "us:stl",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 237,
+      "club": "us:sac",
+      "level": "AA",
+      "league": 109,
+      "division": 242
+    },
+    {
+      "id": 238,
+      "club": "us:lan",
+      "level": "AAA",
+      "league": 112,
+      "division": 233
+    },
+    {
+      "id": 247,
+      "club": "us:cha",
+      "level": "AA",
+      "league": 111,
+      "division": 239
+    },
+    {
+      "id": 249,
+      "club": "us:mil",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 259,
+      "club": "us:col",
+      "level": "A",
+      "league": 110,
+      "division": 208
+    },
+    {
+      "id": 260,
+      "club": "us:lan",
+      "level": "AA",
+      "league": 109,
+      "division": 241
+    },
+    {
+      "id": 279,
+      "club": "us:stl",
+      "level": "A",
+      "league": 123,
+      "division": 214
+    },
+    {
+      "id": 342,
+      "club": "us:col",
+      "level": "AAA",
+      "league": 112,
+      "division": 233
+    },
+    {
+      "id": 400,
+      "club": "us:sac",
+      "level": "AAA",
+      "league": 112,
+      "division": 231
+    },
+    {
+      "id": 401,
+      "club": "us:sea",
+      "level": "A",
+      "league": 110,
+      "division": 209
+    },
+    {
+      "id": 402,
+      "club": "us:cle",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 403,
+      "club": "us:sea",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 404,
+      "club": "us:laa",
+      "level": "Rookie",
+      "league": 121,
+      "division": 570
+    },
+    {
+      "id": 406,
+      "club": "us:mil",
+      "level": "Rookie",
+      "league": 121,
+      "division": 570
+    },
+    {
+      "id": 407,
+      "club": "us:chn",
+      "level": "Rookie",
+      "league": 121,
+      "division": 560
+    },
+    {
+      "id": 408,
+      "club": "us:sf",
+      "level": "Rookie",
+      "league": 121,
+      "division": 560
+    },
+    {
+      "id": 409,
+      "club": "us:sea",
+      "level": "Rookie",
+      "league": 121,
+      "division": 561
+    },
+    {
+      "id": 410,
+      "club": "us:sd",
+      "level": "Rookie",
+      "league": 121,
+      "division": 561
+    },
+    {
+      "id": 411,
+      "club": "us:tex",
+      "level": "Rookie",
+      "league": 121,
+      "division": 561
+    },
+    {
+      "id": 412,
+      "club": "us:kc",
+      "level": "Rookie",
+      "league": 121,
+      "division": 561
+    },
+    {
+      "id": 414,
+      "club": "us:bos",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 416,
+      "club": "us:cin",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 418,
+      "club": "us:bal",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 419,
+      "club": "us:ari",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 421,
+      "club": "us:tb",
+      "level": "AA",
+      "league": 111,
+      "division": 240
+    },
+    {
+      "id": 422,
+      "club": "us:tor",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 424,
+      "club": "us:tor",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 426,
+      "club": "us:was",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 427,
+      "club": "us:phi",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 428,
+      "club": "us:bos",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 431,
+      "club": "us:atl",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 432,
+      "club": "us:atl",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 435,
+      "club": "us:tor",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 436,
+      "club": "us:was",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 437,
+      "club": "us:cle",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 440,
+      "club": "us:stl",
+      "level": "AA",
+      "league": 109,
+      "division": 241
+    },
+    {
+      "id": 443,
+      "club": "us:stl",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 445,
+      "club": "us:cle",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 448,
+      "club": "us:tex",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 450,
+      "club": "us:cin",
+      "level": "A",
+      "league": 123,
+      "division": 214
+    },
+    {
+      "id": 451,
+      "club": "us:chn",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 452,
+      "club": "us:pit",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 453,
+      "club": "us:nyn",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 456,
+      "club": "us:lan",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 459,
+      "club": "us:cin",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 460,
+      "club": "us:laa",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 461,
+      "club": "us:sf",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 463,
+      "club": "us:tor",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 464,
+      "club": "us:atl",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 466,
+      "club": "us:was",
+      "level": "Rookie",
+      "league": 124,
+      "division": 216
+    },
+    {
+      "id": 467,
+      "club": "us:mia",
+      "level": "Rookie",
+      "league": 124,
+      "division": 216
+    },
+    {
+      "id": 468,
+      "club": "us:nyn",
+      "level": "Rookie",
+      "league": 124,
+      "division": 216
+    },
+    {
+      "id": 469,
+      "club": "us:phi",
+      "level": "Rookie",
+      "league": 124,
+      "division": 217
+    },
+    {
+      "id": 470,
+      "club": "us:pit",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 471,
+      "club": "us:bos",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 473,
+      "club": "us:det",
+      "level": "Rookie",
+      "league": 124,
+      "division": 217
+    },
+    {
+      "id": 474,
+      "club": "us:min",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 475,
+      "club": "us:nya",
+      "level": "Rookie",
+      "league": 124,
+      "division": 217
+    },
+    {
+      "id": 476,
+      "club": "us:sf",
+      "level": "A",
+      "league": 110,
+      "division": 208
+    },
+    {
+      "id": 477,
+      "club": "us:pit",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 478,
+      "club": "us:atl",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 479,
+      "club": "us:mia",
+      "level": "A",
+      "league": 123,
+      "division": 214
+    },
+    {
+      "id": 481,
+      "club": "us:cle",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 482,
+      "club": "us:hou",
+      "level": "AA",
+      "league": 109,
+      "division": 242
+    },
+    {
+      "id": 484,
+      "club": "us:pit",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 486,
+      "club": "us:col",
+      "level": "High-A",
+      "league": 126,
+      "division": 0
+    },
+    {
+      "id": 487,
+      "club": "us:cha",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 492,
+      "club": "us:min",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 493,
+      "club": "us:bal",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 494,
+      "club": "us:cha",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 498,
+      "club": "us:cin",
+      "level": "AA",
+      "league": 111,
+      "division": 239
+    },
+    {
+      "id": 499,
+      "club": "us:sac",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 505,
+      "club": "us:nyn",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 507,
+      "club": "us:nyn",
+      "level": "A",
+      "league": 123,
+      "division": 214
+    },
+    {
+      "id": 509,
+      "club": "us:min",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 510,
+      "club": "us:sd",
+      "level": "AA",
+      "league": 109,
+      "division": 242
+    },
+    {
+      "id": 512,
+      "club": "us:det",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 516,
+      "club": "us:ari",
+      "level": "A",
+      "league": 110,
+      "division": 208
+    },
+    {
+      "id": 521,
+      "club": "us:chn",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 522,
+      "club": "us:phi",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 524,
+      "club": "us:sac",
+      "level": "A",
+      "league": 110,
+      "division": 208
+    },
+    {
+      "id": 526,
+      "club": "us:laa",
+      "level": "A",
+      "league": 110,
+      "division": 209
+    },
+    {
+      "id": 529,
+      "club": "us:sea",
+      "level": "AAA",
+      "league": 112,
+      "division": 231
+    },
+    {
+      "id": 531,
+      "club": "us:nya",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 533,
+      "club": "us:bos",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 534,
+      "club": "us:was",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 537,
+      "club": "us:nya",
+      "level": "High-A",
+      "league": 116,
+      "division": 237
+    },
+    {
+      "id": 538,
+      "club": "us:col",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 540,
+      "club": "us:tex",
+      "level": "AA",
+      "league": 109,
+      "division": 242
+    },
+    {
+      "id": 541,
+      "club": "us:kc",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 546,
+      "club": "us:bos",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 547,
+      "club": "us:was",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 548,
+      "club": "us:bal",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 550,
+      "club": "us:chn",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 552,
+      "club": "us:nyn",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 553,
+      "club": "us:chn",
+      "level": "AA",
+      "league": 111,
+      "division": 239
+    },
+    {
+      "id": 554,
+      "club": "us:mia",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 556,
+      "club": "us:mil",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 559,
+      "club": "us:laa",
+      "level": "AA",
+      "league": 111,
+      "division": 239
+    },
+    {
+      "id": 561,
+      "club": "us:laa",
+      "level": "AAA",
+      "league": 112,
+      "division": 231
+    },
+    {
+      "id": 564,
+      "club": "us:mia",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 565,
+      "club": "us:kc",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 566,
+      "club": "us:phi",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 568,
+      "club": "us:bal",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 570,
+      "club": "us:det",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 572,
+      "club": "us:mil",
+      "level": "High-A",
+      "league": 118,
+      "division": 225
+    },
+    {
+      "id": 573,
+      "club": "us:hou",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 574,
+      "club": "us:sea",
+      "level": "AA",
+      "league": 109,
+      "division": 241
+    },
+    {
+      "id": 580,
+      "club": "us:cha",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 582,
+      "club": "us:det",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 584,
+      "club": "us:sd",
+      "level": "High-A",
+      "league": 118,
+      "division": 224
+    },
+    {
+      "id": 587,
+      "club": "us:nya",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 599,
+      "club": "us:bal",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 1350,
+      "club": "us:kc",
+      "level": "AA",
+      "league": 109,
+      "division": 241
+    },
+    {
+      "id": 1370,
+      "club": "us:stl",
+      "level": "Rookie",
+      "league": 124,
+      "division": 216
+    },
+    {
+      "id": 1390,
+      "club": "us:tor",
+      "level": "Rookie",
+      "league": 124,
+      "division": 217
+    },
+    {
+      "id": 1410,
+      "club": "us:phi",
+      "level": "AAA",
+      "league": 117,
+      "division": 219
+    },
+    {
+      "id": 1956,
+      "club": "us:nya",
+      "level": "AA",
+      "league": 113,
+      "division": 212
+    },
+    {
+      "id": 1960,
+      "club": "us:min",
+      "level": "AAA",
+      "league": 117,
+      "division": 221
+    },
+    {
+      "id": 1991,
+      "club": "us:ari",
+      "level": "Rookie",
+      "league": 121,
+      "division": 560
+    },
+    {
+      "id": 1994,
+      "club": "us:col",
+      "level": "Rookie",
+      "league": 121,
+      "division": 560
+    },
+    {
+      "id": 1997,
+      "club": "us:cha",
+      "level": "Rookie",
+      "league": 121,
+      "division": 561
+    },
+    {
+      "id": 1998,
+      "club": "us:hou",
+      "level": "Rookie",
+      "league": 124,
+      "division": 216
+    },
+    {
+      "id": 2003,
+      "club": "us:tb",
+      "level": "Rookie",
+      "league": 124,
+      "division": 218
+    },
+    {
+      "id": 2310,
+      "club": "us:ari",
+      "level": "AAA",
+      "league": 112,
+      "division": 231
+    },
+    {
+      "id": 2498,
+      "club": "us:tb",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 3390,
+      "club": "us:pit",
+      "level": "A",
+      "league": 123,
+      "division": 215
+    },
+    {
+      "id": 3410,
+      "club": "us:sf",
+      "level": "AA",
+      "league": 113,
+      "division": 213
+    },
+    {
+      "id": 3430,
+      "club": "us:cin",
+      "level": "Rookie",
+      "league": 121,
+      "division": 570
+    },
+    {
+      "id": 3705,
+      "club": "us:kc",
+      "level": "A",
+      "league": 122,
+      "division": 211
+    },
+    {
+      "id": 3712,
+      "club": "us:hou",
+      "level": "A",
+      "league": 122,
+      "division": 210
+    },
+    {
+      "id": 3898,
+      "club": "us:min",
+      "level": "AA",
+      "league": 109,
+      "division": 241
+    },
+    {
+      "id": 4124,
+      "club": "us:mia",
+      "level": "AA",
+      "league": 111,
+      "division": 240
+    },
+    {
+      "id": 4904,
+      "club": "us:sd",
+      "level": "AAA",
+      "league": 112,
+      "division": 233
+    },
+    {
+      "id": 5015,
+      "club": "us:mil",
+      "level": "AA",
+      "league": 111,
+      "division": 240
+    },
+    {
+      "id": 5368,
+      "club": "us:ari",
+      "level": "AA",
+      "league": 109,
+      "division": 242
+    },
+    {
+      "id": 5374,
+      "club": "us:cle",
+      "level": "Rookie",
+      "league": 121,
+      "division": 570
+    },
+    {
+      "id": 5426,
+      "club": "us:sac",
+      "level": "Rookie",
+      "league": 121,
+      "division": 560
+    },
+    {
+      "id": 5427,
+      "club": "us:lan",
+      "level": "Rookie",
+      "league": 121,
+      "division": 570
+    },
+    {
+      "id": 5434,
+      "club": "us:hou",
+      "level": "AAA",
+      "league": 112,
+      "division": 233
+    },
+    {
+      "id": 6324,
+      "club": "us:tex",
+      "level": "High-A",
+      "league": 116,
+      "division": 238
+    },
+    {
+      "id": 6325,
+      "club": "us:atl",
+      "level": "AA",
+      "league": 111,
+      "division": 240
+    },
+    {
+      "id": 6482,
+      "club": "us:lan",
+      "level": "A",
+      "league": 110,
+      "division": 209
+    }
+  ]
+}

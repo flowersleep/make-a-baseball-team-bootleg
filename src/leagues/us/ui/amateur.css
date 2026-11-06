@@ -1,0 +1,9 @@
+.us-amateur-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:18px 0}
+.us-amateur-metrics dt{color:var(--muted);font-size:.88em}
+.us-amateur-metrics dd{margin:5px 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+.us-amateur .actions label{display:flex;flex-direction:column;gap:6px;max-width:100%}
+.us-amateur input{max-width:100%}
+.us-amateur-pass{margin:16px 0}
+.us-amateur-notice{border-left:3px solid var(--accent);padding-left:12px}
+.us-amateur .table-wrap td{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.us-amateur-metrics{grid-template-columns:1fr 1fr;gap:14px 8px}.us-amateur .actions label{width:100%}.us-amateur table{min-width:580px}}

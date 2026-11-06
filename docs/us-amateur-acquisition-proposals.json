@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "status": "PARTIALLY-ADOPTED-SEE-DECISIONS",
+  "adopted": ["DL1", "DS1", "DE3", "DE4-priority-through-preparation", "DC1", "DI1", "DG1"],
+  "adoptionDate": "2026-10-28",
+  "liveDraftEntry": "Approved: first July draft is in foundingYear, before D18. User first and CPU expansion second in all20standardrounds through the firstMajorYear draft; no extra Korean priority2 or postR2extra5 selections. After first completed major season, ordinary ordering applies. Winter R1 fills175 minus retained summer signings minus35expansion acquisitions;140 is no longer a fixed addition count.",
+  "superseded": ["DE1", "DE2", "fixed-new-club-R1-140"],
+  "created": "2026-10-28",
+  "scope": "L2 was approved: live 20-round amateur draft and international signing market. These 32-club adaptations and fictional prospect records require user decisions. No choice below is a runtime default.",
+  "official": {
+    "rounds": 20,
+    "standardPicks30": 600,
+    "standardPicks32": 640,
+    "note": "640 is the unadjusted standard total. Compensation/PPI/CB picks add selections; forfeitures and passes reduce actual selections. Never report an invariant 640 total after adjustments.",
+    "lottery": {
+      "winners": 6,
+      "weights18": [165,165,165,132,100,75,55,39,27,18,14,11,9,8,6,5,4,2],
+      "weightSource": "MLR 2024 4(c)(1)(A); weights total 1000. December 2025 official 2026 lottery odds corroborate this rounded table. The November 2022 article has an older different 100%-total table: do not mix the two.",
+      "eligibility": "Non-payees cannot win consecutive lotteries; payees cannot win three consecutive. A new non-payee who was a payee last year retains the two-year transition exception. Forfeited first-round picks are ineligible. Ineligible weights become zero and eligible weights are renormalized. Ineligible clubs cannot receive a standard first-round pick before 10.",
+      "tiebreak": "Prior-year winning percentages, continuing backward. The already-approved US-wide saved-draw fallback handles exhausted fictional history; do not use head-to-head playoff tiebreaks here.",
+      "laterRounds": "Rounds 2-20: non-postseason clubs reverse prior winning percentage, followed by postseason groups. Postseason groups: WC losers, DS losers, LCS losers, WS loser, champion; payees before non-payees inside each group, then reverse winning percentage."
+    },
+    "draftWindow2026": {"firstDay":"07-11","lastDay":"07-12","deadline":"07-27","deadlineET":"17:00","dateReuse":"Reuse as the 2026 template in chosen years; source S15 remains historical-only, not a live contract date."},
+    "draftPool": "Sum awarded slots through round 10. Unsigned/passed top-ten picks remove their full slot. Round 11-20 and undrafted bonuses charge only the amount above USD150000. Full salary is separate from the bonus. Overage: <=5% 75% tax; >5-10% adds next first-round forfeiture; >10-15% 100% tax and next first+second forfeiture; >15% 100% tax and first-round forfeitures in next two drafts. Missing future picks defer forfeiture. These forfeited selections are redistributed by another lottery, not deleted.",
+    "competitiveBalance": "MLR4(k)(2): all qualified payees receive one CB pick. A/B alternate annually; newly eligible starts B. Within each CB round HIGHER previous winning percentage picks first. Original CB picks are QO-forfeiture exempt, acquired CB picks are not. CB picks may be traded only once, Dec2 through two hours before draft, no pure cash sale.",
+    "cbOriginal2026": {"A":["CLE","KC","AZ","STL","BAL","PIT","COL"],"B":["MIL","SEA","DET","CIN","MIA","TB","ATH","MIN"]},
+    "compensation": "Unsigned picks before round 3 normally yield next-year overall+1; round3 yields after round3. A replacement unsigned supplemental pick has distinct repeat-placement rules. Medical/combine exceptions affect entitlement; do not automatically award compensation if applicable facts are absent. Between R1/R2: PPI, QO compensation, CB-A. Between R2/R3: CB-B, QO compensation. CBT payor QO compensation is after R4.",
+    "qo": "CBT payor overrides payee: signing club forfeits 2nd+5th highest eligible selections and USD1m international pool. Other payee loses 3rd highest; nonpayee loses 2nd plus USD500k international pool. Highest pick and unsigned supplemental/original CB selections are protected. Each further QO signing uses next available applicable picks. Former payee club gets afterR1 if guarantee>=USD50m, otherwise afterCB-B; CBT payor gets afterR4. QO needs prior eligibility/offer/decline/signing-date facts, never infer from an ordinary free-agent contract.",
+    "international": "Jan15 09:00 ET-Dec15 17:00 ET. Registration by previous Nov1; late registration requires actual approved exception. USD10000 or less is entirely exempt; USD10001 charges the full amount. Hard cap, no carryover. Pool trades USD250000 increments except entire remainder; cumulative incoming <=60% original pool. Previously signed valid MLB/MiLB players and foreign professionals aged>=25 with>=6 recognized foreign seasons have separate exemptions. No DSL clubs were authorized.",
+    "internationalPublished2026": {"afterRealQOAdjustments":true,"CBFromPreviousYearA":7357100,"CBFromPreviousYearB":8034900,"ordinaryNonpenalized":6679200,"ordinary500kPenalized":5940000,"ordinary1mPenalized":5440000,"warning":"These published totals include REAL qualifying-offer penalties and redistribution. Do not assign an actual club's penalty to its fictional counterpart. Raw ordinary 6440000 is arithmetically inferred from both penalized tiers. Raw A/B values are not yet independently verified in a primary publication."},
+    "ppi": "2026 official FAQ: preseason 2-of-3 recognized top100 lists, rookie eligibility and prior service limit, actual172-day rookie season, ROY winner or top3 MVP/CyYoung before arbitration. One pick per club/year and once per player; debuted-and-traded player loses original eligibility with new club. External real rankings do not exist for fictional players."
+  },
+  "historicalExpansionEvidence": {
+    "1996": "Official StatsAPI: expansion clubs chose overall29/30 after 28 incumbents.",
+    "1997": "Official StatsAPI: Arizona overall30 and Tampa overall31, labelled C. Added compensation affects overall labels.",
+    "1998": "Official StatsAPI: rounds4 onward Tampa roundPick29/Arizona30; their early picks were forfeited. Therefore raw overall first picks are not their entitlement positions.",
+    "conclusion": "End-of-standard-order placement has historical precedent. A 2026-style lottery, 32 teams and this game's one-year E1 preparation remain a new policy; the precedent does not dictate an automatic answer."
+  },
+  "decisions": [
+    {
+      "id":"L2-LOTTERY-32",
+      "title":{"ko":"20개 비진출 구단 추첨 확률","en":"Lottery odds for 20 non-playoff clubs","ja":"非進出20球団の抽選確率"},
+      "options":[
+        {"id":"DL1","label":{"ko":"기존 곡선에 두 자리 추가","en":"Extend the existing curve","ja":"既存の確率曲線を拡張"},"details":"Use official18 integer weights plus 1,1 for ranks19,20, then normalize total1002. Worst3 each165/1002=16.4671%; best two nonplayoff each1/1002=0.0998%. Six winners; official eligibility/floor/renormalization unchanged."},
+        {"id":"DL2","label":{"ko":"20개 구단 같은 확률","en":"Equal odds for 20 clubs","ja":"20球団を同じ確率にする"},"details":"Each eligible nonplayoff club has the same initial weight (5% before exclusions). Six winners and all official restrictions unchanged. Substantially reduces advantage for worse records."}
+      ]
+    },
+    {
+      "id":"L2-EXPANSION-FIRST-DRAFT",
+      "title":{"ko":"신생팀의 첫 지명 순번","en":"First draft positions for expansion clubs","ja":"新球団の初回指名順位"},
+      "options":[
+        {"id":"DE1","label":{"ko":"메이저 성적이 생길 때까지 마지막","en":"Last until a major season is recorded","ja":"メジャー成績ができるまで最後"},"details":"Before either new club has a completed MLB season, standard positions31/32 after30incumbents in each round. Independent saved coin decides first-year relative order; alternate that order next year, same order every round. E1 means preparation-year and first-major-year drafts both use this treatment. Compensation/CB additions still apply. After firstmajor season use actual records."},
+        {"id":"DE2","label":{"ko":"성적이 없으면 최하위 공동 취급","en":"Treat unplayed clubs as joint worst","ja":"未出場の新球団を最下位相当とする"},"details":"Before first completed MLB season place new2 alongside worst incumbent for the three highest weights, with saved draw ordering tied no-history slots. Rounds2-20 put new2 first then incumbents. Once actualMLBrecord exists, ordinary rules apply. This is generous game assistance, not a historical rule."}
+      ]
+    },
+    {
+      "id":"L2-SLOT-EXPANSION",
+      "title":{"ko":"32구단 보너스 슬롯 확대","en":"Expand bonus slots to 32 clubs","ja":"32球団用の契約金枠"},
+      "options":[
+        {"id":"DS1","label":{"ko":"2026 전체 순번 값 유지","en":"Keep 2026 values by overall pick","ja":"2026年の全体順位別金額を維持"},"details":"Use official2026overall1..313 numeric values. Additional top-ten-round selections beyond313 use the published lowest value USD191900. Do not copy actualteam assignments or penalties. First10 rounds can exceed320 due compensation. Laterrounds have no slot but USD150000 exemption."},
+        {"id":"DS2","label":{"ko":"전체 슬롯을 비례 확장","en":"Stretch the full slot curve","ja":"全枠の金額曲線を比例拡張"},"details":"Map final top-ten-round selection indices linearly across the313published values, interpolate and round to nearestUSD100. Preserves firstUSD11350600 and lastUSD191900. Middle picks receive higher values thanDS1; larger total spending. This interpolation is a game rule."}
+      ]
+    },
+    {
+      "id":"L2-CLASSIFICATION",
+      "title":{"ko":"수익공유·경쟁균형 구분","en":"Revenue sharing and competitive balance","ja":"収益分配と戦力均衡の区分"},
+      "options":[
+        {"id":"DC1","label":{"ko":"2026 구분 + 신생팀 지원 대상","en":"2026 groups plus expansion recipients","ja":"2026年の区分と新球団支援"},"details":"Existing30fictionalcounterparts inherit the15original2026CB-eligible status and A/Bassignment as an explicit fixedgameclassification; annualA/Balternate. New2 are payees and startCB-B. This does not invent actualF1 revenue-sharing cash receipts. CBTpayor is calculated from the game's actualpriorCBTpayroll, never copied from realteams."},
+        {"id":"DC2","label":{"ko":"2026 구분 + 신생팀 일반 대상","en":"2026 groups plus ordinary new clubs","ja":"2026年の区分と一般扱いの新球団"},"details":"Same existing30fixedclassification, but new2 are nonpayees and receive noCBpick. Their lottery restriction andQOpenalty follow nonpayee rules. ActualfuturegameCBTpayroll still determinesCBTstatus."}
+      ],
+      "missingEconomicRule":"A dynamic payee classification would require actual shared-revenue formula and club market/revenue facts not present in common F1. Neither proposal fabricates those cash flows."
+    },
+    {
+      "id":"L2-INTERNATIONAL-BASE",
+      "title":{"ko":"국제계약 보너스 풀 기준","en":"International bonus-pool basis","ja":"国際契約金枠の基準"},
+      "options":[
+        {"id":"DI1","label":{"ko":"공개 2026 비징계 3단계 기준","en":"Published unpenalized 2026 tiers","ja":"公表された2026年の非処分3区分"},"details":"Use USD6679200 ordinary /7357100 previousCB-A /8034900 previousCB-B as fixedGAMEstartingallocations; thereafter apply only simulatedQO deductions and redistribution. Clearly labelthebase as a chosen game calibration because the publishedvalues alreadyinclude real2026redistribution. Newpayee with no precedingCBselection usesordinarypool in firstyear, thenactualpreviousCBclass."},
+        {"id":"DI2","label":{"ko":"모든 구단 같은 기본 풀","en":"One base pool for every club","ja":"全球団に同じ基本枠"},"details":"Use derivedUSD6440000 equally for all32 as a gameadaptation, then simulatedQOdeductions/redistribution. NoCBpooluplift. Simpler andlowerbudgets, but doesnotreproducerealCB-basedpooldifferences."}
+      ],
+      "factualAlternative":"Can continue researching independently published raw2026baseA/B and rounding before fixing a faithfulthirdoption. Currentpurefunctionsrequireexplicitinitialallocation anddonotchooseDI1orDI2."
+    },
+    {
+      "id":"L2-PROSPECT-SUPPLY",
+      "title":{"ko":"후보 공급과 계약 자격 기록","en":"Prospect supply and eligibility records","ja":"候補選手の供給と契約資格記録"},
+      "options":[
+        {"id":"DG1","label":{"ko":"지명 수의 1.5배 후보","en":"1.5 candidates per draft pick","ja":"指名数の1.5倍の候補"},"details":"Generate and persist originalsourceabilities until domesticeligiblecount>=ceil(finalDraftPicks*1.5) andinternationalcount>=20*clubCount. KeepN1/R95/Q1; useindependentbatcheswithoutalteringabilities. Excessotherresidencyplayersremainunsignedandarenotdeletedtomeetquota. Minimum32clubdomestic960plusinternational640 beforecomps. InternationalregistrationfictionaldatepreviousNov1;sourceadultageremainsnoinvented16yearoldtalents. Allmedicalclearanceisexplicitfictionalrecordwithnormalclearstatus;nogeneratedillnessorPEDevent."},
+        {"id":"DG2","label":{"ko":"후보 수를 넓게 제공","en":"Larger candidate market","ja":"候補市場を広くする"},"details":"Samefactsandgeneratorbutdomesticceil(finalDraftPicks*2),international30*clubCount. Morechoiceandlargersaves. No abilitydistributionboost."}
+      ],
+      "additionalRequiredChoice":"Liveunsignedre-entry requiresfictionalcollegeRemainingYears andnextfallEnrollmentDate; Q1only currently distinguishespathway,notremainingeligibility. Proposal: sourcecollege-graduate=0remaining;college-early=1;two-year=2;highschool=4;commonfall09-01. This is a new gameassumption requiringapproval, not an official calendar. No real schoolnames. Draft-and-follow/electedjuniorcollege needs explicitrecord or staysunavailable,notfabricated."
+    },
+    {
+      "id":"L2-BONUS-NEGOTIATION",
+      "title":{"ko":"신인 계약금 요구 기준","en":"Amateur bonus demands","ja":"新人の契約金要求基準"},
+      "options":[
+        {"id":"DB1","label":{"ko":"슬롯 기준 + 원본 협상 반응","en":"Slots with original negotiation response","ja":"枠金額と原作の交渉反応"},"details":"Domestictop10requestassignedUSDslot;round11-20/undraftedrequestUSD150000. Internationalrank1..topNrequest2026draftslotatthesamepublicrankcappedUSD3000000,minimumUSD10000. Preserveoriginalrespondpersonality/difficulty logic after convertingallmoneytothesameunit;donotreuseKBOslotBonus(overall,32),whichbecomesnegative. CPUusespublicscouting andbudgetlimits. Thisbonusrequestcurveisaproposal,notofficialpay."},
+        {"id":"DB2","label":{"ko":"국제 후보에게 예산 비례 요구","en":"Budget-scaled international demands","ja":"国際候補は予算に応じた要求"},"details":"DomesticDB1;internationalpublicrankpercentiletop1%=USD2500000,next4%=1000000,next15%=250000,rest10000. Sameoriginalnegotiationresponse. Easierbudgetplanningbutsteppedtiersareexplicitfictionalvalues."}
+      ],
+      "note":"A candidate generation/registration choice does not itself authorize a financial demandcurve; these values must be approved. No automaticfreezerobonus signings forlive20rounddraft."
+    },
+    {
+      "id":"L2-ROSTER-AND-PPI",
+      "title":{"ko":"입단 후 정원과 유망주 추가지명","en":"Post-signing capacity and PPI","ja":"入団後の定員と有望株追加指名"},
+      "capacityProposal":"Keepaccepted175assignedplayers,store unsigneddraftnegotiationrights outside thatcount. When a signing wouldexceed175, requireexplicitrelease/otherapprovedtransactionbeforecontractconfirmation; AI mayselectsourcepublicvaluecuts onlyunderanexplicituserapprovedAIrosterpolicy. Never silentlyreleaseplayerorleaveuntrackedowned176thplayer. Anoffrosterdevelopmentreservewouldbeanewgamefeatureandneedsseparatecapacity/pay/growthrule.",
+      "ppiOptions":[
+        {"id":"DP1","label":{"ko":"가상 공시 유망주 순위 추가","en":"Add a fictional public prospect ranking","ja":"架空の公表有望株順位を追加"},"details":"Useonepublishedtop100basedonoriginalpublicfutureValuewithcurrentValuetiebreakandsavedfinaldraw,asgameequivalentoftheofficial2-of-3lists. No hiddenpotentialuse. Persistpreseasonlistbeforegames. PPIawardrequiresactualgameROY/MVP/CyYoungrankingsandservice172. Sourceawardelectionadaptationstillrequiresinspection;donotinventvotes."},
+        {"id":"DP2","label":{"ko":"PPI 추가지명은 제외","en":"Exclude PPI extra picks","ja":"PPI追加指名を除外"},"details":"Retainstandard640plusactualQO/CB/unsignedcompensations,butnoPPIbecausefictionalplayershavenorealexternalrankings. Stateclearlyinthegame'srulesdescription."}
+      ]
+    }
+  ],
+  "runtimeImplementedIndependently":"src/leagues/us/amateur-rules.ts: official18weights,6winnerseededdraw,eligibilitytransition,draftbonusaccountingandtaxboundaries,internationalregistration/window/charges/tradecap,QObandsandCBalternation. Nofictional32policyisactivated.",
+  "sources":[
+    {"id":"cba","url":"https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf","sections":"XX(B)(4); Attachment46"},
+    {"id":"mlr2024","url":"https://phuturephillies.com/wp-content/uploads/2025/09/2024-major-league-rules.pdf","provenance":"MLB-authored primary document hosted by a third party. Downloaded and locally extracted; corroborate 2026-specific changes with current official announcements.","sections":"3(c)(4),4(c),4(d),4(j),4(k),4(l)"},
+    {"id":"draft2026","url":"https://www.mlb.com/news/mlb-draft-competitive-balance-rounds-set-for-2026"},
+    {"id":"draftslots2026","url":"https://www.mlb.com/news/mlb-draft-2026-bonus-pool-pick-values"},
+    {"id":"deadline2026","url":"https://www.mlb.com/milb/news/draft-signing-deadline-2026"},
+    {"id":"international2026","url":"https://www.mlb.com/milb/news/mlb-international-prospects-signing-day-2026"},
+    {"id":"ppi2026","url":"https://www.mlb.com/news/prospect-promotion-incentive-faq"},
+    {"id":"draft1996","url":"https://statsapi.mlb.com/api/v1/draft/1996"},
+    {"id":"draft1997","url":"https://statsapi.mlb.com/api/v1/draft/1997"},
+    {"id":"draft1998","url":"https://statsapi.mlb.com/api/v1/draft/1998"}
+  ]
+}

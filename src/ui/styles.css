@@ -1,0 +1,3874 @@
+/* Scorebook tone (Draft Room docs/ANALYSIS.md part 3): paper and ink, ruled tables instead of cards,
+   tabular numbers right-aligned, one accent colour. The accent becomes the club colour once the
+   expansion club exists (V0.3). */
+:root {
+  --paper: #f6f3ec;
+  --paper-2: #ece7dc;
+  --ink: #1d1c1a;
+  --ink-2: #5c5850;
+  --rule: #cdc5b4;
+  --accent: #1f4e79;
+  --accent-ink: #ffffff;
+  color-scheme: light;
+}
+
+/* Dark (V0.15): the system's choice unless the player picked light, or the player's own pick. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #16181b;
+    --paper-2: #1f2226;
+    --ink: #ece8df;
+    --ink-2: #a39e94;
+    --rule: #3a3d42;
+    --accent: #7fb0dd;
+    --accent-ink: #0d1116;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #16181b;
+  --paper-2: #1f2226;
+  --ink: #ece8df;
+  --ink-2: #a39e94;
+  --rule: #3a3d42;
+  --accent: #7fb0dd;
+  --accent-ink: #0d1116;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.55 var(--game-text-font);
+}
+/* Japanese typography uses the official Pretendard JP family in presentation/fonts.css. */
+html:lang(ja) body {
+  font-family: var(--game-text-font);
+  line-break: strict;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+h1 {
+  font-size: 22px;
+}
+h2 {
+  font-size: 18px;
+}
+h3 {
+  font-size: 14px;
+  margin-top: 20px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ink);
+}
+p {
+  margin: 8px 0;
+}
+
+button,
+select,
+input,
+.file-button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 5px 10px;
+}
+button,
+.file-button {
+  cursor: pointer;
+}
+button:hover,
+.file-button:hover {
+  border-color: var(--ink-2);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.strong {
+  font-weight: 700;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: end;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 3px double var(--ink);
+}
+.masthead p {
+  margin: 2px 0 0;
+}
+.seed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.seed label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.seed input {
+  width: 11em;
+  font-family: var(--game-text-font);
+}
+
+.notice {
+  margin: 12px 16px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--paper-2);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  padding: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.board-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 10px 0;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+}
+.segmented button {
+  border-radius: 0;
+  margin-right: -1px;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  position: relative;
+}
+.sort {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+  text-align: left;
+}
+thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--ink);
+}
+.record-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.player-row[aria-selected='true'] {
+  background: var(--paper-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.link:hover {
+  text-decoration: underline;
+}
+/* 2.0.71: a player's name inside a line of text, at the text's own size. */
+.link.name-link {
+  font-size: inherit;
+  margin: 0;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.tag {
+  display: inline-block;
+  margin: 0 4px 0 6px;
+  padding: 0 5px;
+  font-size: 12px;
+  border: 1px solid var(--ink-2);
+  border-radius: 2px;
+  color: var(--ink-2);
+}
+.profile .tag {
+  margin: 0 6px 0 0;
+}
+
+.profile {
+  border-top: 2px solid var(--ink);
+  padding-top: 10px;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .profile {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    scroll-margin-top: 12px;
+  }
+}
+.profile.empty {
+  color: var(--ink-2);
+}
+.profile h2 {
+  font-size: 24px;
+}
+.lede {
+  font-weight: 600;
+  margin-top: 2px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dotted var(--rule);
+}
+.facts dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.facts dd {
+  margin: 0;
+  text-align: right;
+}
+.grades tbody th,
+.grades tfoot th {
+  font-weight: 400;
+}
+.grades tfoot th,
+.grades tfoot td {
+  border-top: 1px solid var(--ink);
+  border-bottom: 0;
+}
+.range {
+  font-size: 13px;
+}
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  padding: 16px;
+  border-top: 1px solid var(--rule);
+}
+.save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.file-button {
+  position: relative;
+}
+/* 2.0.62: kept inside its button and out of the pointer's way (it sat over the next link in a narrow foot — the
+   label opens it all the same). */
+.file-button input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.file-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.loading {
+  padding: 32px 16px;
+  color: var(--ink-2);
+}
+
+/* ── League screens (V0.2) ─────────────────────────────────────────────── */
+.progress-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.status {
+  margin: 0;
+  font-weight: 600;
+}
+fieldset.controls {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ink);
+}
+.tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  padding: 10px 10px 7px;
+  font-size: 15px;
+}
+.tabs button[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+/* The decision waiting in the winter: marked so it is easy to come back to. */
+.tabs button.tab-waiting {
+  color: var(--accent);
+  font-weight: 700;
+}
+.tabs button.tab-waiting::before {
+  content: '\26AB ';
+  font-family: 'Tossface';
+}
+.page {
+  padding: 16px;
+}
+.page > section > h2,
+.layout h2 {
+  margin-bottom: 8px;
+}
+.standings .cutline td {
+  border-bottom: 2px solid var(--ink);
+}
+.team-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.series-list,
+.scores {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.series-list li,
+.scores li {
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.series-round {
+  display: inline-block;
+  min-width: 9em;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.leader-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 20px;
+}
+.leader-block h4 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.leader-block ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.leader-block li {
+  padding: 2px 0;
+}
+.leader-value {
+  float: right;
+  font-weight: 600;
+}
+.team-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.team-chips button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.roster .line {
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 12px;
+  overflow-y: auto;
+  /* Above the sticky progress bar (10), below toasts and event pop-ups (20). */
+  z-index: 15;
+}
+.dialog {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(760px, 100%);
+  padding: 20px;
+  border-top: 3px solid var(--ink);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.25);
+}
+.dialog h2 {
+  font-size: 24px;
+}
+.dialog h2:focus {
+  outline: none;
+}
+.dialog .close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.career td,
+.career th {
+  padding: 5px 7px;
+}
+@media (max-width: 420px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dialog {
+    padding: 16px 14px;
+  }
+}
+
+/* ── Expansion club (V0.3) ─────────────────────────────────────────────── */
+.new-game {
+  max-width: calc(var(--page) + 32px);
+}
+/* Wide screens: the form on the left, the founding terms and the button beside it. */
+@media (min-width: 1000px) {
+  .new-game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 0 40px;
+    align-items: start;
+  }
+  .new-game > * {
+    grid-column: 1;
+  }
+  .new-game > .summary {
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    position: sticky;
+    top: 16px;
+    margin-top: 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 16px;
+  }
+}
+.form-block {
+  margin: 20px 0;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fields label,
+.wide,
+.seed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.wide {
+  margin-top: 10px;
+  max-width: 360px;
+}
+.seed-field {
+  margin-top: 10px;
+  max-width: 220px;
+}
+.fields input,
+.wide input,
+.seed-field input {
+  color: var(--ink);
+  font-size: 15px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.swatch-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+.swatch-button[aria-checked='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.custom-color {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.custom-color input {
+  width: 40px;
+  height: 30px;
+  padding: 0;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.segmented + .segmented {
+  margin-top: 8px;
+}
+.summary {
+  border-top: 2px solid var(--ink);
+  padding-top: 10px;
+  margin-top: 24px;
+}
+.stars {
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 14px 0;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.notice.inline {
+  margin: 0;
+}
+.decision h4 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+.decision details {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 0;
+}
+.decision summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.pick-table input {
+  width: 18px;
+  height: 18px;
+}
+button.pick {
+  padding: 3px 10px;
+}
+.club-facts {
+  max-width: 640px;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.timeline li {
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--rule);
+  color: var(--ink-2);
+}
+.timeline li.done {
+  color: var(--ink);
+}
+.timeline li.done::after {
+  content: ' \2714\FE0F';
+  font-family: 'Tossface';
+  color: var(--accent);
+}
+.ledger {
+  width: auto;
+  min-width: min(100%, 520px);
+}
+.ledger td {
+  font-size: 13px;
+}
+.ledger td:nth-child(2) {
+  white-space: normal;
+}
+
+/* V0.4: sortable columns, roster management, yearly decisions */
+.sort-head {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 2px;
+  align-items: baseline;
+  min-height: 24px;
+}
+.sort-head:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
+.sort-mark {
+  font-size: 10px;
+  min-width: 10px;
+}
+.row-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.row-actions select {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 2px 4px;
+}
+.row-actions button {
+  padding: 2px 8px;
+  font-size: 12px;
+  min-height: 28px;
+}
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--rule);
+  background: var(--paper-2);
+}
+.bulk-bar button {
+  padding: 2px 10px;
+  font-size: 12.5px;
+  min-height: 30px;
+}
+.entry-mode {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.club-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+.club-log li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.decision select,
+.decision input[type='number'] {
+  font: inherit;
+  min-height: 28px;
+}
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 10px 14px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper, #fff);
+  border-radius: 6px;
+  z-index: 20;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.toast .link {
+  color: inherit;
+}
+.develop-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+}
+.futures-row td {
+  color: var(--ink-2);
+}
+.settings {
+  margin: 16px 0;
+}
+.settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 8px 0;
+}
+.inline-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.inline-form input {
+  font: inherit;
+  min-height: 32px;
+  padding: 0 8px;
+  max-width: 100%;
+}
+
+/* ── V0.4.1 redesign: centred page, summary cards, calmer tables ───────────────────────────────── */
+:root {
+  --card: #fbf9f4;
+  --zebra: #f1ede4;
+  --good: #1f7a4a;
+  --bad: #b3261e;
+  --page: 1240px;
+  --gutter: max(16px, calc((100vw - var(--page)) / 2));
+}
+/* Dark (V0.15): the system's choice unless the player picked light, or the player's own pick. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --card: #1c1f23;
+    --zebra: #23272c;
+    --good: #6cc58f;
+    --bad: #f08a80;
+  }
+}
+:root[data-theme='dark'] {
+  --card: #1c1f23;
+  --zebra: #23272c;
+  --good: #6cc58f;
+  --bad: #f08a80;
+}
+.masthead,
+.progress-bar,
+.tabs,
+.footer {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+/* The page itself is a centred box, so pages with their own width (the founding form) still line up. */
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--page) + 32px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+/* Only the app-level notice under the header spans the page gutters; notices inside a page sit in its flow. */
+.notice {
+  margin-left: 0;
+  margin-right: 0;
+}
+.masthead ~ .notice {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+.summary .facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.new-game > .summary h3 {
+  margin-top: 0;
+}
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--rule);
+}
+.tabs {
+  border-bottom: 1px solid var(--rule);
+}
+.page {
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 16px;
+  margin-top: 28px;
+  margin-bottom: 8px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Page header: title on the left, view switch on the right. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.page-head p {
+  margin: 4px 0 0;
+}
+.head-stat {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+/* Segmented controls read as one group. */
+.segmented {
+  gap: 0;
+}
+.segmented button {
+  margin-right: -1px;
+  padding: 6px 12px;
+}
+.segmented button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.segmented button:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-right: 0;
+}
+.segmented .count {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Summary cards. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card p {
+  margin: 0;
+}
+.card-label {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.card-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 4px 0 2px !important;
+  font-variant-numeric: tabular-nums;
+}
+.card-value.small {
+  font-size: 18px;
+}
+.card-unit {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.card-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.bar {
+  height: 6px;
+  background: var(--zebra);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 6px 0 4px;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.bar span.over {
+  background: var(--bad);
+}
+
+/* Founding steps as one line. */
+.stepper {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  padding: 0;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.stepper li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-right: 22px;
+  color: var(--ink-2);
+  position: relative;
+}
+.stepper li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--rule);
+  flex: none;
+}
+.stepper li.done {
+  color: var(--ink);
+}
+.stepper li.done::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.stepper .num {
+  font-weight: 600;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+@media (max-width: 800px) {
+  .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.results li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.result {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink-2);
+}
+.result.W {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.result.T {
+  background: var(--rule);
+  color: var(--ink);
+}
+.score {
+  min-width: 3.2em;
+  font-weight: 600;
+}
+.leaders-mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+}
+.leaders-mini div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.leaders-mini dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.leaders-mini dd {
+  margin: 0;
+  text-align: right;
+}
+.empty {
+  color: var(--ink-2);
+  padding: 8px 0;
+}
+.club-log li {
+  display: flex;
+  gap: 10px;
+}
+
+/* Tables: a framed card as wide as its columns need (up to the page), zebra rows, more room per row. */
+.table-wrap {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  margin: 8px 0 16px;
+  width: fit-content;
+  max-width: 100%;
+}
+.table-wrap > table {
+  width: auto;
+}
+.record-table th,
+.record-table td {
+  padding: 8px 12px;
+}
+.record-table thead th {
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+.record-table tbody tr:nth-child(even) td {
+  background: var(--zebra);
+}
+.record-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+}
+.record-table tbody td {
+  border-bottom: 0;
+}
+.record-table .strong {
+  font-weight: 700;
+}
+.squad-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+/* The name column stays in view while a wide table scrolls sideways. */
+.squad-table td.name-cell,
+.squad-table th:first-child,
+.stats-table td:first-child,
+.stats-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+}
+.squad-table tbody tr:nth-child(even) td.name-cell,
+.stats-table tbody tr:nth-child(even) td:first-child {
+  background: var(--zebra);
+}
+.tag.warn {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.plus {
+  color: var(--good);
+}
+.row-actions button {
+  border-radius: 4px;
+}
+
+/* Decisions: the confirm bar stays in reach at the bottom of the screen. */
+.decision .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.decision > p:first-of-type {
+  font-size: 15px;
+}
+@media (max-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .card {
+    padding: 10px 12px;
+  }
+  .card-value {
+    font-size: 19px;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    flex: none;
+  }
+  .page-head .segmented {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .card-value {
+    font-size: 17px;
+  }
+}
+.trade-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.trade-bar .primary {
+  margin-left: auto;
+}
+
+/* Player profile (V0.5.1) */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 56px;
+}
+.profile-head p {
+  margin: 0;
+}
+.profile-head h2 {
+  margin: 2px 0 0;
+}
+.profile-head p.profile-nickname {
+  margin-top: 2px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.nickname-form input {
+  width: 10em;
+}
+.jersey {
+  width: 64px;
+  height: 59px;
+  flex: none;
+}
+.profile-number {
+  min-width: 56px;
+  height: 56px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 24px;
+}
+.profile h3 {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.profile h4 {
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+.facts.one {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.small {
+  font-size: 12.5px;
+}
+.gradebars {
+  display: grid;
+  gap: 5px;
+}
+.gradebar {
+  display: grid;
+  grid-template-columns: 5.5em minmax(60px, 1fr) 4.6em;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.gradebar-note {
+  grid-column: 2 / 4;
+  margin-top: -4px;
+  font-size: 12px;
+}
+.gradebar-track {
+  position: relative;
+  height: 10px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+.gradebar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink-2);
+}
+/* Tier colours (V0.7.6): --grade-0…4 come from the display settings; unset, the club colour scheme. */
+.gradebar-fill.t0 {
+  background: var(--grade-0, var(--rule));
+}
+.gradebar-fill.t1 {
+  background: var(--grade-1, var(--ink-2));
+}
+.gradebar-fill.t2 {
+  background: var(--grade-2, var(--ink-2));
+}
+.gradebar-fill.t3 {
+  background: var(--grade-3, var(--accent));
+}
+.gradebar-fill.t4 {
+  background: var(--grade-4, var(--accent));
+}
+.grade-cell.t0,
+.grade-num.t0 {
+  --tint: var(--grade-0, var(--rule));
+}
+.grade-cell.t1,
+.grade-num.t1 {
+  --tint: var(--grade-1, transparent);
+}
+.grade-cell.t2,
+.grade-num.t2 {
+  --tint: var(--grade-2, transparent);
+}
+.grade-cell.t3,
+.grade-num.t3 {
+  --tint: var(--grade-3, var(--accent));
+}
+.grade-cell.t4,
+.grade-num.t4 {
+  --tint: var(--grade-4, var(--accent));
+}
+:root[data-grade-colors] .grade-cell,
+:root[data-grade-tables] .grade-num {
+  background: color-mix(in srgb, var(--tint) 26%, transparent);
+  color: var(--ink);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+}
+.swatches label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.swatches input[type='color'] {
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: none;
+}
+.preset-list {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+.preset-list .strip {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.preset-list .strip span {
+  width: 14px;
+  height: 10px;
+}
+.gradebar-future {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.gradebar-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pitch-box {
+  margin-top: 4px;
+}
+.pitch-box .gradebars {
+  max-width: 460px;
+}
+.velocity {
+  display: flex;
+  gap: 20px;
+  margin: 0 0 8px;
+}
+.velocity strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.segmented.profile-tabs {
+  margin: 18px 0 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.highs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.highs div {
+  border: 1px solid var(--rule);
+  padding: 8px 10px;
+}
+.highs dt {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.highs dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.record-table tfoot th,
+.record-table tfoot td {
+  border-top: 1px solid var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.uniform {
+  display: inline-block;
+  min-width: 2.2em;
+  margin-right: 4px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cell-select {
+  font-size: 12.5px;
+  min-height: 28px;
+  padding: 2px 4px;
+  margin-left: 4px;
+}
+.squad-table th,
+.squad-table td {
+  padding: 8px 9px;
+}
+
+/* Front office (V0.6) */
+.office-tabs {
+  margin: 4px 0 14px;
+}
+.minus {
+  color: var(--bad, #b3261e);
+}
+.notice.warn {
+  border-left-color: var(--bad, #b3261e);
+}
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 12px;
+}
+ul.plain li {
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.report-table th[scope='row'] {
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.report-table .report-head th {
+  background: var(--paper-2);
+  font-weight: 600;
+  text-align: left;
+}
+.report-table .report-sum th,
+.report-table .report-sum td {
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+}
+.staff-table select {
+  max-width: 240px;
+}
+/* 1.8.0: the contract length under the choice. */
+.staff-table .staff-pick select {
+  display: block;
+}
+.staff-table .staff-pick select + select {
+  margin-top: 4px;
+}
+
+/* Games and box scores (V0.7) */
+.box-dialog {
+  width: min(900px, 100%);
+}
+.linescore th,
+.linescore td {
+  padding: 6px 8px;
+  min-width: 26px;
+}
+.relay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 8px 0;
+}
+.relay {
+  max-height: 60vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--rule);
+}
+.relay h4 {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.relay li {
+  font-size: 14px;
+}
+
+/* Lineup at a glance (V0.7) */
+.lineup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: start;
+  margin-top: 8px;
+}
+.diamond {
+  width: 100%;
+  max-width: 520px;
+}
+.diamond .grass {
+  fill: color-mix(in srgb, var(--good, #2e7d32) 18%, var(--paper));
+  stroke: var(--rule);
+}
+.diamond .infield {
+  fill: color-mix(in srgb, #a0522d 22%, var(--paper));
+  stroke: var(--rule);
+}
+.diamond .spot {
+  cursor: pointer;
+}
+.diamond .spot rect {
+  fill: var(--paper);
+  stroke: var(--accent);
+}
+.diamond .spot-pos {
+  font-size: 10px;
+  fill: var(--ink-2);
+}
+.diamond .spot-name {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+@media (max-width: 760px) {
+  .lineup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Awards and records (V0.7) */
+.leader-card {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--card, var(--paper));
+}
+.leader-card h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.award-year {
+  border-top: 1px solid var(--rule);
+  padding-top: 4px;
+}
+.honors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 6px 0;
+}
+/* 2.0.71: the honours counted, at the head of the panel and in its history. */
+.honor-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+.tag.honor-count {
+  font-weight: 600;
+}
+.honors-all summary {
+  cursor: pointer;
+}
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.achievement {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 10px;
+  opacity: 0.55;
+}
+.achievement.done {
+  opacity: 1;
+  border-color: var(--accent);
+}
+.achievement strong {
+  display: block;
+}
+
+/* News and story (V0.7) */
+.news-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.news-card {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--card, var(--paper));
+}
+.news-card h4 {
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+.news-card p {
+  margin: 4px 0;
+}
+.quotes {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.quotes li {
+  padding: 2px 0;
+}
+.quotes .quote-fan {
+  color: var(--ink-2);
+}
+.form-dots {
+  display: flex;
+  gap: 3px;
+  margin: 6px 0 0;
+}
+.dot {
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+}
+.dot-W {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.timeline li {
+  display: flex;
+  gap: 10px;
+}
+.form-grid {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+.form-grid label {
+  display: grid;
+  gap: 4px;
+}
+.news-card p.question {
+  font-weight: 600;
+  margin-top: 10px;
+}
+.news-facts {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.news-facts ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+/* Event pop-ups (V0.7.4): a short card above everything, its top rule in the tone of the news. */
+.alert-overlay {
+  z-index: 20;
+  align-items: center;
+}
+.alert-dialog {
+  width: min(520px, 100%);
+  border-top: 5px solid var(--ink-2);
+}
+.alert-dialog.tone-good {
+  border-top-color: var(--good, #2e7d32);
+}
+.alert-dialog.tone-bad {
+  border-top-color: var(--bad, #b3261e);
+}
+.alert-kind {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.alert-icon {
+  font-size: 22px;
+  vertical-align: -3px;
+}
+.alert-count {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.alert-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+.alert-lines {
+  margin: 0 0 16px;
+  padding-left: 18px;
+}
+.alert-lines li + li {
+  margin-top: 4px;
+}
+.alert-list > li {
+  border-left: 4px solid var(--rule);
+  padding: 6px 0 6px 12px;
+  margin-bottom: 10px;
+}
+.alert-list > li.tone-good {
+  border-left-color: var(--good, #2e7d32);
+}
+.alert-list > li.tone-bad {
+  border-left-color: var(--bad, #b3261e);
+}
+.alert-list > li.unseen h4 {
+  font-weight: 800;
+}
+.alert-list h4 {
+  margin: 2px 0 4px;
+}
+.alert-list ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Tutorial card (V0.7.5): a guide note above the screen in the club colour, not a dialog. */
+.tutorial {
+  margin: 12px var(--gutter, 16px) 0;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card, var(--paper)));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));
+  border-left: 5px solid var(--accent);
+}
+.tutorial-kind {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.tutorial h2 {
+  margin: 2px 0 8px;
+  font-size: 18px;
+}
+.tutorial p {
+  margin: 0 0 8px;
+  max-width: 78ch;
+}
+.tutorial .row-actions {
+  margin-top: 4px;
+}
+.notice.good {
+  border-left-color: var(--good);
+}
+
+/* ── V0.7.7: the app shell. A phone reads top to bottom (the sidebar's parts flow into the page); a wide
+   screen keeps the club, the screens and the saves in a sidebar and scrolls only the page. ──────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+}
+.sidebar {
+  display: contents;
+}
+.sidebar > .masthead {
+  order: 1;
+}
+.club-summary {
+  order: 2;
+}
+.app > .progress-bar {
+  order: 3;
+}
+.sidebar > .tabs {
+  order: 4;
+}
+.app > .page {
+  order: 5;
+}
+.sidebar > .footer {
+  order: 6;
+}
+.club-summary {
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: 13.5px;
+}
+.club-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+}
+.club-summary dl > div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.club-summary dt {
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.club-summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.club-summary .wide {
+  margin-top: 6px;
+}
+.footer .small {
+  margin: 8px 0 0;
+}
+
+@media (min-width: 1100px) {
+  .app {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+  }
+  .sidebar {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 12px;
+    background: var(--paper-2);
+    border-right: 1px solid var(--rule);
+  }
+  .sidebar > .masthead {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .sidebar > .masthead h1 {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .sidebar > .masthead .row-actions {
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .club-summary {
+    padding: 10px;
+    border: 1px solid var(--rule);
+    background: var(--card);
+  }
+  .club-summary dl {
+    display: grid;
+    gap: 5px;
+  }
+  .club-summary dl > div {
+    justify-content: space-between;
+  }
+  .club-summary .wide {
+    width: 100%;
+  }
+  .sidebar > .tabs {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding: 0;
+    border: 0;
+    gap: 2px;
+  }
+  .sidebar > .tabs button {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+  .sidebar > .tabs button[aria-current='page'] {
+    border-left-color: var(--accent);
+    background: var(--card);
+  }
+  .sidebar > .footer {
+    margin-top: auto;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .sidebar .save-actions {
+    font-size: 13px;
+  }
+  .app > .progress-bar {
+    grid-column: 2;
+    grid-row: 1;
+    position: static;
+    padding: 8px 20px;
+  }
+  .app > .page {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    max-width: none;
+    margin: 0;
+    padding: 16px 24px 32px;
+  }
+  /* The tutorial floats at the bottom right instead of pushing the page down. */
+  .app .tutorial {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 12;
+    width: min(420px, calc(100vw - 300px));
+    max-height: 60vh;
+    overflow-y: auto;
+    margin: 0;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+  }
+  /* V0.15: room under the page, so the last buttons can scroll up past the floating card. */
+  .app .page:has(> .tutorial) {
+    padding-bottom: min(60vh, 360px);
+  }
+}
+@media (min-width: 1100px) and (max-height: 640px) {
+  .sidebar > .masthead .row-actions button {
+    font-size: 12px;
+  }
+}
+
+/* The club overview as a dashboard (V0.7.7): panels side by side, each scrolling on its own. */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.panel {
+  min-width: 0;
+  max-height: 330px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+.panel > h3 {
+  position: sticky;
+  top: -10px;
+  margin: -10px -12px 8px;
+  padding: 8px 12px 6px;
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.panel .results,
+.panel .club-log,
+.panel .leaders-mini {
+  margin: 0;
+}
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.mini-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.mini-table tr.mine td {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.absences li,
+.upcoming li {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.absences .tag {
+  margin-left: 2px;
+}
+@media (min-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .page-head {
+    margin-bottom: 10px;
+  }
+}
+/* Two columns on a wide screen (V0.7.7): the main table and what goes with it side by side. */
+@media (min-width: 1100px) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .split > div > h3:first-child {
+    margin-top: 0;
+  }
+  .panel.tall {
+    max-height: calc(100vh - 170px);
+  }
+}
+/* Folded explanations (Help.tsx). */
+.help {
+  margin: 4px 0 10px;
+  font-size: 13.5px;
+}
+.help > summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  width: fit-content;
+}
+.help > summary::marker {
+  color: var(--accent);
+}
+.help[open] > div {
+  margin-top: 4px;
+  max-width: 90ch;
+}
+/* Compact tables (display setting, the default since V0.7.7): more rows on one screen. */
+:root[data-density='compact'] .record-table th,
+:root[data-density='compact'] .record-table td {
+  padding: 4px 10px;
+}
+:root[data-density='compact'] .squad-table th,
+:root[data-density='compact'] .squad-table td {
+  padding: 4px 8px;
+}
+:root[data-density='compact'] .results li {
+  padding: 3px 0;
+}
+@media (min-width: 1100px) {
+  /* Inside the scrolling page a sticky bar would stop short of the bottom by the page's padding. */
+  .app > .page {
+    padding-bottom: 0;
+  }
+  .app > .page::after {
+    content: '';
+    display: block;
+    height: 32px;
+  }
+}
+/* Cash and draft picks in a trade (V0.7.8). */
+.trade-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 13.5px;
+}
+.trade-extras label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.pick-chips button {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 12.5px;
+}
+.pick-chips button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* The free-agent market (V0.8): the class on the left, talks with one player on the right. */
+.fa-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 8px 0 12px;
+  font-size: 13.5px;
+}
+.fa-summary div {
+  display: flex;
+  gap: 6px;
+}
+.fa-summary dt {
+  color: var(--ink-2);
+}
+.fa-summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 1100px) {
+  .fa-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    align-items: start;
+  }
+  .fa-talk {
+    position: sticky;
+    top: 8px;
+  }
+}
+.fa-list .segmented {
+  margin-bottom: 8px;
+}
+.fa-table td {
+  white-space: nowrap;
+}
+.fa-band.great,
+.fa-band.ok {
+  color: var(--good);
+}
+.fa-band.far {
+  color: var(--bad);
+}
+/* 0.10.1: talks open from their own button; the name opens the profile. */
+.talk-button {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+  color: inherit;
+}
+.talk-button.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.fa-talk {
+  border-top: 2px solid var(--ink);
+  padding-top: 4px;
+}
+.fa-talk h3 {
+  margin-top: 4px;
+  border: 0;
+  font-size: 16px;
+}
+.fa-offer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px 12px;
+  margin: 10px 0 6px;
+  font-size: 13px;
+}
+.fa-offer label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fa-offer label.check {
+  flex-direction: row;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+.fa-offer input[type='number'],
+.fa-offer select {
+  width: 100%;
+}
+.fa-reaction {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--paper-2);
+  border-left: 3px solid var(--rule);
+}
+.fa-reaction.great,
+.fa-reaction.ok {
+  border-left-color: var(--good);
+}
+.fa-reaction.far {
+  border-left-color: var(--bad);
+}
+.fa-reaction ul {
+  margin: 6px 0 0;
+}
+.fa-meter {
+  position: relative;
+  height: 6px;
+  margin-bottom: 6px;
+  background: var(--rule);
+}
+.fa-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.fa-meter i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+}
+.fa-news,
+.fa-notes {
+  margin: 6px 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.fa-news li,
+.fa-notes li {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fa-news li.mine {
+  font-weight: 600;
+}
+.fa-notes li.tone-good {
+  color: var(--good);
+}
+.fa-notes li.tone-bad {
+  color: var(--bad);
+}
+.fa-talk {
+  scroll-margin-top: 72px;
+}
+
+/* The general manager's lineup card (V0.8). */
+.lineup-card {
+  margin: 8px 0 12px;
+  padding: 6px 10px;
+  background: var(--paper-2);
+  border-left: 3px solid var(--accent);
+}
+.card-editor .card-table select {
+  max-width: 100%;
+}
+.rotation-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.rotation-picks label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* The batting order table scrolls inside its column rather than past the page edge. */
+.lineup-grid > div {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* V0.8.1: quick offers and money fields that work with a phone keyboard. */
+.quick-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.quick-offers button {
+  min-height: 32px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+.money-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* One row on a phone too: − [amount] +. Labelled by aria-label, so tapping the caption does not press a button. */
+.money-stepper {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+}
+.money-stepper input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.money-stepper button {
+  flex: none;
+  min-width: 34px;
+  padding: 0 6px;
+}
+/* V0.9: the twelfth club's form and the rivalry box. */
+.rival-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.rival-form input[type='color'] {
+  width: 64px;
+  height: 34px;
+  padding: 2px;
+}
+.choice-set {
+  border: 0;
+  padding: 0;
+  margin: 4px 0 0;
+  min-width: 0;
+}
+.choice-set legend {
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0;
+}
+.twelve-setting .inline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 13px;
+  max-width: 360px;
+}
+.rivalry-box p {
+  margin: 4px 0;
+}
+/* V0.10: training abroad, facilities, the fans' favourites, a player's life. */
+.trip-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin: 12px 0 4px;
+}
+.trip-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
+}
+.trip-form select {
+  max-width: 100%;
+}
+.record-table.facilities td,
+.record-table.facilities th {
+  vertical-align: top;
+  white-space: normal;
+}
+.record-table.facilities td:first-child {
+  min-width: 180px;
+}
+.record-table.facilities td.small {
+  min-width: 120px;
+}
+.record-table.facilities td.num,
+.record-table.facilities th.num,
+.record-table.facilities td:last-child,
+.record-table.facilities button {
+  white-space: nowrap;
+}
+.favourites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-left: 0;
+}
+.life-list {
+  margin: 6px 0 0;
+}
+.life-list li {
+  margin: 2px 0;
+}
+/* 0.10.1: the player search. */
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+  margin: 8px 0;
+}
+.search-filters label:not(.check) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.search-filters input:not([type='checkbox']) {
+  width: 9em;
+}
+.search-filters .check {
+  font-size: 13px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.search-table td {
+  white-space: nowrap;
+}
+
+/* Settings tab (V0.13): one long page, a jump bar at the top, a block per subject. */
+.settings-jump {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+/* 1.0.1: on a phone one subject at a time, picked from the bar (which stays at the top). */
+@media (max-width: 760px) {
+  .settings-jump {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    padding: 6px 0;
+  }
+  .settings-page .settings-block:not(.on) {
+    display: none;
+  }
+}
+.settings-block {
+  border-top: 1px solid var(--rule);
+  padding: 8px 0 16px;
+  scroll-margin-top: 12px;
+}
+.settings-block > h2 {
+  margin-bottom: 4px;
+}
+.settings-block .facts {
+  max-width: 640px;
+}
+.club-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.club-name {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 12px 10px;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.club-name legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.club-name label {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.club-name input:not([type='color']) {
+  width: 100%;
+  min-width: 0;
+}
+.club-name input[type='color'] {
+  width: 48px;
+  height: 28px;
+  padding: 0;
+}
+ul.notice {
+  padding-left: 28px;
+}
+.settings-block .check,
+.dialog .check {
+  display: flex;
+}
+
+/* V0.15: text size (the whole page scales, so tables keep their proportions). */
+:root[data-scale='small'] body {
+  zoom: 0.92;
+}
+:root[data-scale='large'] body {
+  zoom: 1.12;
+}
+
+/* Phones (V0.15): the notch and the home bar stay clear, inputs are big enough that iOS does not zoom in,
+   and the buttons used most are a thumb's width tall. */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='color']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .controls button,
+  .tabs button,
+  .masthead button,
+  .row-actions button,
+  .segmented button,
+  .dialog .close,
+  .save-actions button,
+  .file-button {
+    min-height: 44px;
+  }
+}
+
+/* Skip link (V0.15): hidden until a keyboard reaches it. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 6px;
+}
+.skip-link:focus {
+  top: 8px;
+}
+main.page:focus {
+  outline: none;
+}
+
+/* On the pressed (accent) button the count keeps full contrast (V0.15). */
+.segmented button[aria-pressed='true'] .count {
+  opacity: 1;
+}
+/* Scrollable panels take the keyboard focus (V0.15), so arrow keys can scroll them. */
+.panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Help tab (V0.15): term on the left, explanation on the right; stacked on a phone. */
+.manual-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  max-width: 900px;
+}
+.manual-list > div {
+  display: grid;
+  grid-template-columns: minmax(8em, 13em) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.manual-list dt {
+  font-weight: 600;
+}
+.manual-list dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .manual-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.manual details.help {
+  max-width: 900px;
+}
+.manual details.help p {
+  margin: 6px 0;
+}
+
+/* 1.0.1: which kinds of alert pop up, a compact grid of checkboxes. */
+.alert-kinds {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 10px 8px;
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 2px 12px;
+}
+.alert-kinds legend {
+  padding: 0 4px;
+  font-size: 14px;
+}
+.alert-kinds[disabled] {
+  opacity: 0.6;
+}
+
+/* The language picker (en/ja localization). */
+.language-picker select {
+  font: inherit;
+  min-height: 2.25rem;
+}
+
+/* Visually hidden, still read by screen readers (table captions). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Retired numbers (1.0.1): a card per number, the number large, ours marked in the club colour. */
+.retired-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.retired-card {
+  position: relative;
+  padding-right: 64px;
+}
+.retired-card.mine {
+  border-color: var(--accent);
+}
+.retired-number {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.retired-card h3 {
+  margin: 0 0 4px;
+}
+.retired-story li + li {
+  margin-top: 2px;
+}
+@media (max-width: 400px) {
+  .retired-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 1.2.0: the All-Star page */
+.allstar-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+}
+.allstar-sides > p {
+  grid-column: 1 / -1;
+}
+.allstar tr.mine td,
+.allstar li.mine {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.allstar tr.strong td {
+  font-weight: 600;
+}
+.allstar-squad {
+  columns: 2;
+  column-gap: 16px;
+}
+.allstar-squad li {
+  break-inside: avoid;
+  padding: 1px 0;
+}
+@media (max-width: 760px) {
+  .allstar-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 2.0.16: the home run derby bracket */
+.derby-rounds {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.derby-round {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 8px;
+  min-width: 170px;
+}
+.derby-round h4 {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.derby-match {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.derby-match li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px;
+}
+.derby-match li + li {
+  border-top: 1px solid var(--rule);
+}
+.derby-match li.won {
+  font-weight: 600;
+}
+
+/* 1.3.0: the postseason game by game */
+.live-postseason {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  margin-bottom: 12px;
+}
+.live-series p {
+  margin: 6px 0 2px;
+}
+.post-plan {
+  margin-top: 10px;
+}
+.post-plan label {
+  margin-right: 12px;
+}
+.post-plan select {
+  max-width: 100%;
+}
+
+/* 1.3.0: foreign talks */
+.foreign-offers caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.foreign-offers .money-input {
+  width: 6em;
+}
+
+/* 1.4.0: the postseason bracket */
+.bracket {
+  margin: 8px 0 16px;
+}
+.bracket-ours {
+  margin: 4px 0 8px;
+}
+.bracket-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.bracket-steps li {
+  display: flex;
+  flex-direction: column;
+  min-width: 7em;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink-2);
+}
+.bracket-steps li.done {
+  color: var(--ink);
+}
+.bracket-steps li.done .step-state::before {
+  content: '\2714\FE0F ';
+  font-family: 'Tossface';
+}
+.bracket-steps li.live {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.bracket-steps .step-state {
+  font-size: 0.8em;
+}
+.bracket-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--rounds, 5), minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+.bracket-round h4 {
+  margin: 0 0 6px;
+}
+.bracket-round.waiting {
+  opacity: 0.75;
+}
+.bracket-card {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--card);
+  padding: 6px 8px;
+  margin-bottom: 8px;
+}
+.bracket-card.live {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.bracket-card.mine {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bracket-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+.bracket-team .seed {
+  white-space: nowrap;
+}
+.bracket-team .wins {
+  margin-left: auto;
+  font-weight: 600;
+  min-width: 1.2em;
+  text-align: right;
+}
+.bracket-team.winner {
+  font-weight: 700;
+}
+.bracket-team.out {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.bracket-team.out .link {
+  color: var(--ink-2);
+}
+.bracket-games {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.game-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 4px;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8em;
+  line-height: 1;
+}
+button.game-chip {
+  cursor: pointer;
+}
+.game-chip.t {
+  border-style: dashed;
+}
+@media (max-width: 900px) {
+  .bracket-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bracket-round {
+    display: grid;
+    grid-template-columns: 8em minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  .bracket-round .bracket-card + .bracket-card {
+    grid-column: 2;
+  }
+}
+@media (max-width: 480px) {
+  .bracket-round {
+    display: block;
+  }
+  .bracket-steps li {
+    min-width: 0;
+    flex: 1 1 4.5em;
+  }
+  /* English stage names are longer words ("Champion", "Semi-Playoff"): wider boxes, which wrap to a second row
+     instead of pushing the page sideways. */
+  html:lang(en) .bracket-steps li {
+    flex-basis: 6.5em;
+  }
+}
+
+/* 1.4.0: the player page one part at a time */
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 10px 0 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.summary-strip div {
+  min-width: 0;
+}
+.summary-strip dt {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.summary-strip dd {
+  margin: 1px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.summary-strip strong {
+  font-size: 18px;
+}
+.segmented.profile-parts {
+  margin: 12px 0 6px;
+}
+.profile-part > section:first-child h3,
+.profile-part > .pitch-box:first-child h3 {
+  margin-top: 6px;
+}
+.segmented.record-views {
+  margin: 4px 0 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.profile-facts {
+  margin: 6px 0;
+}
+.profile-facts dt {
+  white-space: nowrap;
+}
+/* 1.8.0: a fact that needs the whole row (FA timing). */
+.facts .fact-wide {
+  grid-column: 1 / -1;
+}
+/* 1.4.0: former players on the staff */
+button.tag.link {
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+}
+.tag.legend {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+/* 2.0.72: a foreign head */
+.tag.foreign-staff {
+  border-style: dashed;
+}
+
+/* 1.4.1: getting a game back */
+.recovery {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  padding: 12px 16px;
+  margin: 12px 0;
+  max-width: 900px;
+}
+.recovery h2 {
+  margin-top: 0;
+}
+.backup-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.error-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* 1.5.0: the general manager's briefing */
+.briefing {
+  margin: 4px 0 14px;
+}
+.briefing h3 {
+  margin: 0 0 6px;
+}
+.brief-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+.brief {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--ink-2);
+  background: var(--card);
+  padding: 8px 12px;
+}
+.brief.warn {
+  border-left-color: var(--bad);
+}
+.brief.good {
+  border-left-color: var(--good);
+}
+.brief.info {
+  border-left-color: var(--accent);
+}
+.brief-title {
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.brief ul {
+  margin: 0 0 6px;
+}
+.brief-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brief-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+/* 1.5.0: why the scouts recommend it */
+.advice {
+  margin-top: 12px;
+  border-left: 3px solid var(--accent);
+  padding: 6px 12px;
+  background: var(--card);
+}
+.advice h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.advice p {
+  margin: 4px 0;
+}
+/* 1.5.0: the founding screen — a quick start, the start time and the guide apart, advanced settings folded */
+.quick-start {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  padding: 10px 14px;
+  margin: 10px 0 16px;
+}
+.quick-start h3 {
+  margin: 0 0 4px;
+}
+.advanced > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.advanced[open] > summary {
+  margin-bottom: 8px;
+}
+.mode-grid + .mode-grid {
+  margin-top: 8px;
+}
+
+/* 1.6.0: the fantasy draft's counts, scenarios */
+.facts dd.warn {
+  color: var(--bad);
+  font-weight: 600;
+}
+.scenario-grid .stars {
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.scenario-brief,
+.scenario-card {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  padding: 8px 12px;
+  margin: 8px 0 12px;
+}
+.scenario-card h3 {
+  margin: 0 0 4px;
+}
+.scenario-card ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.scenario-card.good {
+  border-left-color: var(--good);
+}
+.scenario-card.bad {
+  border-left-color: var(--bad);
+}
+.risks ul,
+.trade-reasons {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+.risks summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+fieldset.stops {
+  border: 1px solid var(--rule);
+  padding: 6px 12px 8px;
+  margin: 8px 0;
+}
+
+/* 1.7.0: a player's grades season by season (GradeChart.tsx). */
+.grade-chart svg { width: 100%; max-width: 420px; height: auto; display: block; }
+.grade-chart .chart-rule { stroke: var(--rule); stroke-width: 1; }
+.grade-chart .chart-rule.mid { stroke-dasharray: 3 3; }
+.grade-chart .chart-axis { font-size: 9px; fill: var(--ink-2); }
+.grade-chart .chart-main { stroke: var(--accent); }
+.grade-chart .chart-dot { fill: var(--accent); }
+/* 1.9.9: the board's motions (Decision.tsx). */
+.board-motion { margin: 0.8rem 0; padding-top: 0.5rem; border-top: 1px solid var(--rule); }
+.board-motion h3 { margin: 0 0 0.2rem; }
+.board-votes { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; list-style: none; padding: 0; margin: 0.3rem 0 0.5rem; font-size: 0.85rem; }
+.board-votes .vote-yes { color: var(--good, #2e7d32); }
+.board-votes .vote-no { color: var(--bad, #c62828); }
+.board-votes .vote-abstain { color: var(--ink-2); }
+/* 1.9.9: the mean of the abilities, and a legacy player's years before the KBO. */
+.grade-chart .chart-mean { stroke: var(--ink-2); opacity: 0.6; }
+.grade-chart .chart-before { fill: var(--rule); opacity: 0.35; }
+.chart-legend .chip.mean { border-style: dashed; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0; }
+.chart-legend .chip { font-size: 0.8rem; padding: 0.1rem 0.55rem; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink-2); }
+.chart-legend .chip.main { border-color: var(--accent); color: var(--accent); }
+.chart-legend .chip[aria-pressed='true'] { font-weight: 600; }
+
+/* 1.7.0: the relay a pitch at a time (BoxScore.tsx PitchRelay). */
+.pitch-board { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0.6rem 0; padding: 0.6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper-2, transparent); }
+.board-diamond { width: 220px; max-width: 46vw; height: auto; }
+.board-diamond .grass { fill: #3f7d3a; stroke: #f4f1e8; stroke-width: 1.2; }
+.board-diamond .dirt { fill: #b58a5a; }
+.board-diamond .infield { fill: #4b8b45; }
+.board-diamond .line { fill: none; stroke: #f4f1e8; stroke-width: 0.8; }
+.board-diamond .bag, .board-diamond .home { fill: #f4f1e8; stroke: #8c8577; stroke-width: 0.6; }
+.board-diamond .stone { fill: #111; stroke: #f4f1e8; stroke-width: 1.5; }
+/* 1.7.1: where the ball came down — white for a hit, grey for an out. */
+.board-diamond .hit .trail { fill: none; stroke: #fff; stroke-width: 1.4; stroke-dasharray: 3 2.5; }
+.board-diamond .hit.safe .spot { fill: #ffd84d; stroke: #111; stroke-width: 1.2; }
+.board-diamond .hit.out .trail { stroke: #d9d9d9; opacity: 0.8; }
+.board-diamond .hit.out .spot { fill: #d9d9d9; stroke: #333; stroke-width: 1.2; }
+.board-diamond .hit.hr .spot { fill: #ff5a3c; }
+/* 1.7.1: the strike zone (catcher's view) and this plate appearance's pitches. */
+.zone-wrap { margin: 0; display: grid; justify-items: center; gap: 0.2rem; }
+.strike-zone { width: 120px; max-width: 30vw; height: auto; }
+.strike-zone .zone { fill: rgba(127, 127, 127, 0.08); stroke: var(--ink-2); stroke-width: 1.2; }
+.strike-zone .grid { stroke: var(--rule); stroke-width: 0.6; }
+.strike-zone .plate { fill: #f4f1e8; stroke: #8c8577; stroke-width: 0.6; }
+.strike-zone .pitch circle { stroke: #111; stroke-width: 0.8; opacity: 0.85; }
+.strike-zone .pitch text { font-size: 8.5px; font-weight: 700; text-anchor: middle; fill: #111; }
+.strike-zone .pitch.last circle { stroke-width: 2; opacity: 1; }
+.strike-zone .ball circle, .zone-key .ball::before { fill: #2e9e4f; background: #2e9e4f; }
+.strike-zone .strike circle, .zone-key .strike::before { fill: #e0b021; background: #e0b021; }
+.strike-zone .swing circle, .zone-key .swing::before { fill: #d0412f; background: #d0412f; }
+.strike-zone .foul circle, .zone-key .foul::before { fill: #9aa0a6; background: #9aa0a6; }
+.strike-zone .play circle, .zone-key .play::before { fill: #4f93d1; background: #4f93d1; }
+.strike-zone .hbp circle { fill: #8e5bd0; }
+.zone-key { display: flex; flex-wrap: wrap; gap: 0.15rem 0.5rem; justify-content: center; max-width: 12rem; color: var(--ink-2); }
+.zone-key .key::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.2rem; vertical-align: -0.05rem; }
+.board-side { display: grid; gap: 0.2rem; min-width: 10rem; }
+.board-score { font-size: 1.15rem; margin: 0; }
+.board-half { margin: 0; color: var(--ink-2); }
+.lamps { display: flex; align-items: center; gap: 0.3rem; margin: 0; }
+.lamp-label { width: 1.2rem; font-weight: 700; }
+.lamp { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid var(--rule); background: transparent; }
+.lamps.ball .lamp.on { background: #2e9e4f; border-color: #2e9e4f; }
+.lamps.strike .lamp.on { background: #e0b021; border-color: #e0b021; }
+.lamps.out .lamp.on { background: #d0412f; border-color: #d0412f; }
+.pitch-log { max-height: 14rem; overflow-y: auto; }
+
+/* 1.7.0: the captaincy (MyClub.tsx) and its tag on the roster. */
+.captains-card { margin: 0.4rem 0 0.6rem; }
+.captains-card label { display: inline-flex; gap: 0.3rem; align-items: center; margin: 0.2rem 0.8rem 0.2rem 0; }
+.tag.captain { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+
+/* 1.7.0: substitutes in a box score, under the man they replaced. */
+.sub-row td:nth-child(2) { padding-left: 1.2rem; }
+
+/* 1.7.1: our postseason game is next (App.tsx controls). */
+.big-game { flex-basis: 100%; margin: 0 0 0.2rem; padding: 0.35rem 0.6rem; border-left: 4px solid var(--accent); background: rgba(127, 127, 127, 0.08); border-radius: 4px; }
+.staff-deal { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+
+/* 1.9.8: update notes (settings tab and the dialog after an update). */
+.update-notes > div { margin-top: 0.6rem; }
+.update-notes dd { margin: 0.15rem 0 0; line-height: 1.5; }
+.dialog .update-notes { max-height: 55vh; overflow: auto; }
+
+/* 2.0.2: the ballpark layout editor. */
+.layout-editor .layout-field {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  touch-action: none;
+  height: auto;
+  margin: 0.25rem 0 0.5rem;
+}
+.layout-editor input[type='number'] {
+  width: 5.4rem;
+}
+.layout-editor .layout-handle {
+  cursor: grab;
+}
+.layout-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+.layout-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.layout-options input[type='checkbox'] {
+  width: auto;
+}
+
+/* 2.0.4: a player's percentile bars, spray chart and pitch mix (Savant.tsx); the clubs' head-to-head table. */
+.savant-bars {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  max-width: 34rem;
+}
+.savant-bars li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+.savant-label {
+  font-size: 0.85rem;
+}
+.savant-track {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--rule);
+}
+.savant-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0.25rem;
+  opacity: 0.55;
+}
+.savant-dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 2px solid var(--paper);
+}
+.savant-value {
+  text-align: right;
+  font-size: 0.85rem;
+}
+.spray {
+  margin: 0.4rem 0;
+  max-width: 26rem;
+}
+.spray .layout-field {
+  display: block;
+  width: 100%;
+}
+.spray-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 0.8rem;
+}
+.spray-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+.pitch-mix {
+  max-width: 34rem;
+}
+.pitch-mix-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 5rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.3rem 0;
+  font-size: 0.85rem;
+}
+.pitch-mix-bar {
+  display: flex;
+  height: 1.25rem;
+  font-size: 0.68rem;
+  line-height: 1.25rem;
+  border-radius: 0.2rem;
+  overflow: hidden;
+  background: var(--rule);
+}
+.pitch-mix-velo {
+  text-align: right;
+}
+.pitch-mix-bar > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+}
+.h2h summary,
+.exhibition summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 0.8rem 0 0.4rem;
+}
+/* 2.0.30: the spring games' leaders under their table. */
+.exhibition-leaders {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  font-size: 13.5px;
+}
+.exhibition-leaders li + li {
+  margin-top: 2px;
+}
+.h2h-table td.good {
+  color: var(--good, #2f7d32);
+}
+.h2h-table td.bad {
+  color: var(--bad, #c62828);
+}
+@media (max-width: 480px) {
+  .savant-bars li {
+    grid-template-columns: 6.5rem 1fr 3rem;
+  }
+  .pitch-mix-row {
+    grid-template-columns: 4.5rem 1fr 4rem;
+  }
+}
+
+/* 2.0.5: our club's all-time records (ClubRecords.tsx). */
+.club-years tr.champion-row td {
+  background: var(--paper-2);
+  font-weight: 600;
+}
+
+/* 2.0.7: the new-game warning's "start without saving". */
+button.danger {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* 2.0.7: the movement profile and the usage table (Savant.tsx). */
+.arm-angle {
+  margin: 0.4rem 0;
+  max-width: 13rem;
+}
+.arm-angle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arm-angle-label {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  fill: var(--ink);
+  opacity: 0.65;
+}
+.arm-angle-value {
+  font-size: 26px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.movement {
+  margin: 0.4rem 0;
+  max-width: 22rem;
+}
+.movement svg {
+  display: block;
+  width: 100%;
+}
+.movement-axis {
+  font-size: 9px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+.pitch-usage td.good {
+  color: var(--good);
+}
+.pitch-usage td.bad {
+  color: var(--bad);
+}
+/* 2.0.9: the player editor on his info tab. */
+.player-editor {
+  margin-top: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+.player-editor summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px 12px;
+  margin: 8px 0;
+}
+.editor-fields label {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.editor-fields input {
+  min-width: 0;
+}
+.player-editor h4 {
+  margin: 12px 0 4px;
+}
+.editor-found {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.editor-found li,
+.editor-ties li {
+  padding: 2px 0;
+}
+/* 2.0.13: the rules by hand (settings, the board off). */
+.rule-editor {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 12px 10px;
+  margin: 10px 0;
+}
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 14px;
+}
+.rule-grid label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+/* 2.0.14: two-way players stand out wherever they are listed. */
+.tag.two-way {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 2.0.25: the booth's lines in the live relay. */
+.pitch-log li.talk {
+  font-style: italic;
+  color: var(--accent);
+}
+.pitch-log .talk-who {
+  font-style: normal;
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-right: 0.4em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+
+/* 2.0.25: hot and cold zones (Savant.tsx). */
+.hot-zones {
+  margin: 0.4rem 0;
+  max-width: 15rem;
+}
+.hot-zones svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hot-zones .zone-avg {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+/* 2.0.27: the draft prospects in the game's own style (DraftBoard.tsx, PlayerProfile.tsx). */
+.draft-page {
+  padding-top: 16px;
+}
+.draft-page .controls {
+  align-items: center;
+  margin: 6px 0 10px;
+}
+.draft-table .name-cell .link {
+  font-weight: 700;
+}
+.draft-table .draft-school {
+  display: block;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* 2.0.30: a pitcher's pitches, fastball first. */
+.draft-table .draft-pitches {
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.prospect-rank {
+  min-width: 60px;
+  height: 60px;
+  padding: 0 6px;
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.prospect-rank-num {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+.prospect-rank-label {
+  font-size: 10px;
+  margin-top: 3px;
+}
+.career-stages .stage-period {
+  display: block;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.career-stages th,
+.career-stages td {
+  padding: 6px 8px;
+}
+.stage-notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+/* 2.0.28: a high school's senior year, event by event, under its row. */
+.career-stages tbody.stage + tbody.stage tr:first-child td {
+  border-top: 1px solid var(--rule);
+}
+.career-stages tr.stage-event td {
+  font-size: 13px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  background: transparent;
+}
+.career-stages .stage-event-name {
+  display: block;
+  padding-left: 12px;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-2);
+}
+.career-stages .stage-youth .stage-event-name {
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 2.0.28: trades the AI clubs offer us */
+.trade-offers { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.trade-offers h3 { margin: 0 0 6px; }
+.trade-offer { padding: 6px 0; border-top: 1px dashed var(--rule); display: grid; gap: 4px; }
+.trade-offer:first-of-type { border-top: 0; }
+.trade-offer .row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* 2.0.31: a heading with its own small button beside it (the training record's reset). */
+.training .section-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+}
+
+/* 2.0.34: asking the owner for more payroll budget; the contracts tab. */
+.card.card-wide {
+  grid-column: 1 / -1;
+}
+.budget-ask .inline-form {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.3rem 0;
+}
+.budget-why ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+.contract-table .toggle {
+  font-size: 0.85em;
+  padding: 0 0.15rem;
+}
+.contract-detail td {
+  background: var(--panel-alt, rgba(0, 0, 0, 0.03));
+}
+.contract-detail ul {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+  white-space: normal;
+}
+
+/* 2.0.34: how ready a pitcher's arm is. */
+.arm-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+.arm-meter .arm-bar {
+  display: inline-block;
+  width: 3.2rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--line, rgba(0, 0, 0, 0.12));
+  overflow: hidden;
+}
+.arm-meter .arm-bar span {
+  display: block;
+  height: 100%;
+}
+.arm-meter.ready .arm-bar span {
+  background: #2e8b57;
+}
+.arm-meter.tired .arm-bar span {
+  background: #d49b1f;
+}
+.arm-meter.rest .arm-bar span {
+  background: #c0392b;
+}
+.arm-meter.rest .arm-text {
+  color: #c0392b;
+}
+/* Dark: a lighter red that keeps its contrast. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .arm-meter.rest .arm-text {
+    color: #ff8a80;
+  }
+}
+:root[data-theme='dark'] .arm-meter.rest .arm-text {
+  color: #ff8a80;
+}
+
+/* 2.0.34: the favourite star on the player screen and the favourites card. */
+.fav-star {
+  background: none;
+  border: 0;
+  padding: 0 0.2em;
+  font-size: 1.1em;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.55;
+}
+.fav-star.on {
+  color: #d49b1f;
+  opacity: 1;
+}
+.fav-star:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.favorites {
+  margin-top: 0.75rem;
+}
+
+/* 2.0.45: one of ours not for sale (NFS) — the toggle on the player screen and the tag in the trade lists. */
+.nfs-toggle {
+  margin-left: 0.4em;
+  padding: 0 0.4em;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: middle;
+  border: 1px solid var(--ink-2);
+  border-radius: 2px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  opacity: 0.6;
+}
+.block-toggle.on,
+.tag.block {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+.nfs-toggle.on,
+.tag.nfs {
+  border-color: var(--bad);
+  color: var(--bad);
+  opacity: 1;
+}
+.nfs-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nfs-list .tag {
+  margin-left: 0;
+}
+
+/* 2.0.35: the ability editor's grade tables. */
+.ability-table {
+  width: auto;
+  margin: 0.25rem 0 0.5rem;
+}
+.ability-table input[type='number'] {
+  width: 4.2rem;
+}
+.ability-editor .editor-fields input[type='number'] {
+  width: 5rem;
+}
+
+/* 2.0.42: the spending table's descriptions wrap (cells don't by default), so the buttons stay in view. */
+.record-table.spend td.small {
+  white-space: normal;
+  min-width: 14rem;
+  max-width: 36rem;
+}
+.record-table.spend button {
+  white-space: nowrap;
+}
+.record-table.spend td > div.small {
+  white-space: normal;
+  min-width: 9rem;
+  max-width: 14rem;
+}
+
+/* 2.0.39: the team bonus's tiers stack in a narrow cell instead of running off the table. */
+.spend-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+
+/* 2.0.41: our club's award winners stand out in the club's colour. */
+.link.ours-award {
+  font-weight: 700;
+  border-bottom: 2px solid;
+  text-decoration: none;
+}
+
+/* 2.0.41 (the user's report): on a phone the name column's tags wrap under the name, so it does not cover the stats. */
+@media (max-width: 600px) {
+  .squad-table td.name-cell {
+    white-space: normal;
+    max-width: 44vw;
+    min-width: 7.5rem;
+  }
+}
+
+/* 2.0.42: a cleared scenario's medal, and the medal conditions. */
+.clear-mark { font-size: 0.95em; }
+.medal-list { list-style: none; padding-left: 0; margin: 0.3rem 0; }
+.medal-list li { margin: 0.1rem 0; }
+
+/* 2.0.48: a free agent who still owes his military service. */
+.tag.unserved {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* 2.0.54: the scouts' notes beside each prospect in the draft (Decision.tsx DraftTable). */
+.pick-table .draft-memo {
+  min-width: 16em;
+  max-width: 28em;
+  white-space: normal;
+  line-height: 1.35;
+}
+.pick-table .draft-memo .tag {
+  margin-right: 0.3em;
+}
+
+/* 2.0.60: the won a dollar figure comes to, under it (ForeignTalks.tsx). */
+.won-of-usd {
+  display: block;
+  white-space: nowrap;
+}
+
+/* 2.0.64: a season between clubs — each club's line under the season's, quieter. */
+.career .part-row td {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+/* 2.0.66: the farm reports' notes wrap in their cells (the table fits a laptop screen without scrolling sideways). */
+.record-table.farm-report td.small {
+  white-space: normal;
+  min-width: 8rem;
+  max-width: 16rem;
+}

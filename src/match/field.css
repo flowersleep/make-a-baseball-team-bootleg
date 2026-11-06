@@ -1,0 +1,59 @@
+/* Field drawing styles adapted from the supplied Kaspena package. */
+.flCard{padding:10px 10px 8px}
+.fLive{position:relative;width:100%;border-radius:var(--r3);overflow:hidden;background:#0b0f14}
+/* **縦横の比は ui/field_live.js が書き込む。**ここに数字を持つと、絵と枠で別々になる */
+.fLive .flBg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+/* 塁。**走者が居ない塁も出す。**居ないことが見えないと、居ることが読み取れない */
+.fLive .flBase{position:absolute;width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:var(--r2);
+  transform:rotate(45deg);background:rgba(228,236,246,.34);
+  box-shadow:0 0 0 1px rgba(6,10,14,.7)}
+.fLive .flBase.on{background:var(--gold);box-shadow:0 0 0 1px #06090d,0 0 9px 2px rgba(240,196,92,.55)}
+/* 打球の落ちた所 */
+.fLive .flBall{position:absolute;width:15px;height:15px;margin:-8px 0 0 -8px;border-radius:50%;
+  border:2px solid #fff;background:rgba(255,255,255,.28);
+  box-shadow:0 0 0 1px rgba(6,10,14,.8),0 0 10px 2px rgba(255,255,255,.35)}
+.fLive .flBall.hr{border-color:#f0c45c;background:rgba(240,196,92,.42);
+  box-shadow:0 0 0 1px rgba(6,10,14,.8),0 0 14px 4px rgba(240,196,92,.6)}
+.fLive .flBall.xb{border-color:#7fd8a8;background:rgba(127,216,168,.34)}
+.fLive .flBall.h{border-color:#8fd0ff;background:rgba(143,208,255,.30)}
+.fLive .flBall.out{border-color:#9aa5b1;background:rgba(154,165,177,.22)}
+.fLive .flBall.err{border-color:#f2686a;background:rgba(242,104,106,.28)}
+/* 本塁から落ちた所への線。**細く。**軌跡ではなく方向の手掛かり */
+.fLive .flTrack{position:absolute;inset:0;width:100%;height:100%}
+.fLive .flTrack line{stroke:rgba(255,255,255,.42);stroke-width:.35;stroke-dasharray:1.6 1.2}
+.flNote{font-size:var(--fs-cap);color:var(--ink2);padding:6px 2px 0;line-height:1.5}
+.fLive .flF{position:absolute;transform:translate(-50%,-50%);display:flex;
+  flex-direction:column;align-items:center;gap:1px;pointer-events:none}
+.fLive .flF>i{width:19px;height:19px;border-radius:50%;font-style:normal;
+  background:color-mix(in srgb, var(--fc) 78%, #0a0e14);border:1px solid rgba(255,255,255,.5);
+  color:#fff;font-size:var(--fs-cap);line-height:17px;text-align:center;font-weight:700;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:0 1px 3px rgba(0,0,0,.55)}
+.fLive .flF>b{font-size:var(--fs-cap);font-weight:600;color:#fff;line-height:1.1;white-space:nowrap;
+  text-shadow:0 1px 2px #06090d,0 0 4px #06090d,0 0 8px #06090d}
+/* 走者と打者。**守備より一回り大きく、白い縁で。**同じ大きさだと攻守が混ざる */
+.fLive .flRun{position:absolute;width:15px;height:15px;margin:-8px 0 0 -8px;border-radius:50%;
+  background:var(--rc);border:2px solid #fff;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(6,10,14,.8),0 0 10px 2px color-mix(in srgb, var(--rc) 60%, transparent)}
+.fLive .flRun.bat{width:13px;height:13px;margin:-7px 0 0 -7px;border-style:solid;opacity:.95}
+/* 走者と打者の名前。**丸の右に置く。**下に置くと塁の印と重なる */
+.fLive .flRun>b{position:absolute;left:17px;top:-2px;font-size:var(--fs-cap);font-weight:700;
+  color:#fff;line-height:1.1;white-space:nowrap;
+  text-shadow:0 1px 2px #06090d,0 0 4px #06090d,0 0 8px #06090d}
+.fLive .flRun.bat>b{left:auto;right:17px}
+
+/* ===== 動いている間 ===== */
+/* 動く印を置く層。**盤の印とは別に重ねる。**盤は「打席が終わった姿」のまま残す */
+.fLive .faLayer{position:absolute;inset:0;pointer-events:none}
+/* 動いている球。**落ちた所の印（flBall）とは別物。**あれは輪、これは球そのもの */
+.fLive .faBall{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:#fff;border:1px solid rgba(20,26,34,.5);
+  box-shadow:0 0 6px 2px rgba(255,255,255,.45),0 1px 3px rgba(0,0,0,.6)}
+/* 球の影。**これが無いと、フライとゴロが同じ動きに見える。**
+   高さは絵の上では「奥へ動く」としか出ないので、地面に落ちる影で高さを見せる */
+.fLive .faShadow{position:absolute;width:9px;height:5px;margin:-3px 0 0 -5px;border-radius:50%;
+  background:#000;filter:blur(1px)}
+/* 打球の軌跡。**通ってきた線を残す。**盤の点線（flTrack）と同じ見た目で伸びていく */
+.fLive .faTrail{z-index:1}
+/* 名前。**打球がフェアに飛んだら消す。**9人＋走者が動くと文字どうしが重なる */
+.fLive .flF>b,.fLive .flRun>b{transition:opacity .18s ease}
+.fLive.faFair .flF>b,.fLive.faFair .flRun>b{opacity:0}

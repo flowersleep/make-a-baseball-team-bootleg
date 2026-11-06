@@ -1,0 +1,30 @@
+import {expect,it} from 'vitest';
+import {createUSInternationalRecruitmentYear,openUSAmateurRecruitmentDraft} from '../src/leagues/us/recruitment-stages';
+import {validateUSRecruitmentCalendar,nextUSRecruitmentEvent} from '../src/leagues/us/recruitment-calendar';
+import {buildUSAmateurDraftOrder} from '../src/leagues/us/draft-order';
+import {submitUSInternationalOffer} from '../src/leagues/us/international-session';
+import {collectUSReturningDraftSupply} from '../src/leagues/us/returning-draft-supply';
+it('opens January without inventing July order and preserves saved offers when the actual order arrives',()=>{
+ const seed='separate-dates',year=2027,clubs=Array.from({length:32},(_,i)=>`c${i}`);
+ let y=createUSInternationalRecruitmentYear({seed,year,activeFrom:Object.fromEntries(clubs.map(c=>[c,'2027-01-15'])),pools:Object.fromEntries(clubs.map(c=>[c,{initialUSD:6679200,acquiredUSD:0,tradedAwayUSD:0,chargedUSD:0}]))});
+ expect(y.draft).toBeUndefined();expect(y.evidence).toBeUndefined();expect(Object.keys(y.international!.prospects).length).toBeGreaterThanOrEqual(640);
+ const id=Object.keys(y.international!.prospects)[0]!;y.international=submitUSInternationalOffer(y.international!,'c0',id,100000,'2027-01-15','normal',1000000);
+ y=JSON.parse(JSON.stringify(y));expect(()=>validateUSRecruitmentCalendar({version:1,years:{2027:y}})).not.toThrow();
+ expect(nextUSRecruitmentEvent({version:1,years:{2027:y}})?.date).toBe('2027-01-15');
+ const before=JSON.stringify(y.international),order=buildUSAmateurDraftOrder({seed,year,clubs:clubs.map((clubId,i)=>({clubId,payee:false,cbtPayor:false,postseason:i<20?0:i<24?1:i<28?2:i<30?3:i===30?4:5,records:[{year:2026,wins:40+i,losses:122-i}],lottery:{previousPayee:false,previousLottery:false,twoYearsAgoLottery:false},cbRound:null})),priorityClubs:[],unrankedSupplementalPlacement:'first',ppiClubs:[],qoAwards:[],unsignedAwards:[],bonusPenaltyForfeitures:[],qoSignings:[],cbtDropClubs:[],cbTrades:[],forfeitureAwards:[]});
+ const next=openUSAmateurRecruitmentDraft(y,seed,order);
+ expect(JSON.stringify(next.international)).toBe(before);expect(Object.keys(next.draft!.prospects).length).toBeGreaterThanOrEqual(Math.ceil(order.slots.length*1.5));
+ expect(()=>validateUSRecruitmentCalendar(JSON.parse(JSON.stringify({version:1,years:{2027:next}})))).not.toThrow();
+ expect(Object.keys(next.draft!.prospects).some(id=>next.international!.prospects[id])).toBe(false);
+ const invalid=structuredClone(next);delete invalid.internationalEvidence!.retained[Object.keys(invalid.internationalEvidence!.retained)[0]!];expect(()=>validateUSRecruitmentCalendar({version:1,years:{2027:invalid}})).toThrow();
+ const archive={version:1 as const,years:{2027:next}},prior=JSON.stringify(archive),signed=Object.keys(next.draft!.prospects)[0]!;
+ const returning=collectUSReturningDraftSupply(archive,'2028-07-11',new Set([signed]));
+ const later=createUSInternationalRecruitmentYear({seed,year:2028,activeFrom:Object.fromEntries(clubs.map(c=>[c,'2028-01-15'])),pools:Object.fromEntries(clubs.map(c=>[c,{initialUSD:6679200,acquiredUSD:0,tradedAwayUSD:0,chargedUSD:0}]))});
+ const nextOrder={...structuredClone(order),year:2028,slots:order.slots.map(s=>({...s,date:s.date.replace('2027','2028')}))};
+ const merged=openUSAmateurRecruitmentDraft(later,seed,nextOrder,returning);
+ expect(Object.keys(merged.draft!.prospects)).toHaveLength(merged.evidence!.supply.domestic.length+returning.prospects.length);
+ expect(merged.evidence!.supply.domestic.length).toBeGreaterThanOrEqual(Math.ceil(order.slots.length*1.5));
+ expect(merged.draft!.prospects[signed]).toBeUndefined();expect(JSON.stringify(archive)).toBe(prior);
+ for(const p of returning.prospects){expect(merged.draft!.prospects[p.player.id]!.player).toEqual(next.draft!.prospects[p.player.id]!.player);expect(merged.evidence!.academics[p.player.id]).toEqual(next.evidence!.academics[p.player.id]);}
+ expect(()=>validateUSRecruitmentCalendar(JSON.parse(JSON.stringify({version:1,years:{2027:next,2028:merged}})))).not.toThrow();
+});

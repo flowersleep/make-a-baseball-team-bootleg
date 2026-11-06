@@ -1,0 +1,97 @@
+US minor postseason integration and sources — 2026-10-28
+
+Scope and API
+  historical-minor-postseason.ts handles the actual 13 US/Canada leagues before
+  expansion. minor-postseason.ts separately handles the approved 32-club M1-C.
+  No actual winner, score, prospect identity, logo or copyrighted artwork enters
+  generated careers. Rules and calendar facts are projected to the selected year.
+
+  Historical: createUSHistoricalMinorPostseason(season) creates an empty saveable
+  container. After a league's final regular fixture, call
+  refreshUSHistoricalMinorPostseason(post,season); it starts only completed leagues.
+  nextHistoricalMinorFixture(post) peeks the earliest unfinished playoff fixture.
+  Compare its date with the next regular fixture, then submit current affiliate
+  rosters and call nextUSHistoricalMinorPostseasonGame(post,season,0.5,keepLog).
+  Returns box/log/fixture/arms/rotation. Rotation keys already contain club:level.
+  Commit only returned pitching updates to season.arms, to preserve cross-level
+  fatigue. Do not play July rookie playoffs after September regular games.
+  checkUSHistoricalMinorPostseason reconstructs qualification and bracket progress
+  without rerunning random games. It accepts partially initialized containers.
+
+  M1: createUSM1Postseason(season,level), submitUSMinorPostseasonRoster or
+  autoSubmitUSMinorPostseasonRosters, nextUSMinorPostseasonFixture,
+  nextUSMinorPostseasonGame, checkUSM1Postseason. Rotation keys are club IDs here;
+  caller appends :level on global commit. Keep each of five level states separate.
+
+Confirmed M1-C game design (user decision, not official real-league format)
+  Top two of A/B; A1-B2 and B1-A2; higher regular winning percentage hosts all
+  three semifinal/final dates. Ties use H2H, last20, persisted seeded draw.
+  Three semifinal slots start the day after regular completion; one day off;
+  three final slots. Unneeded clinched games are skipped.
+
+Historical source index
+  https://www.mlb.com/milb/events/playoffs/procedures
+    Current official 2026 qualification and tiebreak procedures.
+  https://www.milb.com/events/playoffs/procedures
+    Earlier official Complex procedure: three division winners plus one wildcard;
+    all four seeded by full record; 1-4/2-3 single games, then best-of-three final;
+    higher seed hosts semifinal and final games2/3. This older page is not labeled
+    as a new 2026 rule publication. Cross-checked against 2026 official standings
+    clinch flags and postgame descriptions, rather than assuming it unchanged.
+  https://statsapi.mlb.com/api/v1/standings?leagueId=121,124&season=2026&standingsTypes=regularSeason&date=2026-07-24&hydrate=team
+    Confirms three division qualifiers and one wildcard in each Complex league.
+  https://statsapi.mlb.com/api/v1/schedule?sportIds=11,12,13,14,16&season=2026&gameTypes=F,D,L,W,C&hydrate=team,linescore
+    2026 scheduled month/day, series number, bracket description and hosting
+    identities were used; real scores and real advancement were NOT imported.
+    Saved research: work/audits/us-minor-postseason-api-2026.json.
+  https://www.milb.com/rocket-city/news/trash-pandas-2026-playoff-tickets-on-sale-now
+  https://www.milb.com/hickory/tickets/playoffs
+    Official club announcements corroborate 2026 division-based final hosting.
+  https://www.oursportscentral.com/services/releases/northwest-league-championship-series-preview/n-6410761
+    Eugene Emeralds club-authored 2026-09-08 release, including unused potential
+    Northwest games4/5: Sept8/9, travel10, Sept11/12/13. Club's primary release
+    is syndicated by this site; these unused dates are not invented from scores.
+  https://img.mlbstatic.com/milb-images/image/upload/milb/p7xcs9dc4s3wzuj8ouod.pdf
+    Official 2024 AAA handout explicitly gives next-best second-half club when
+    one club wins both halves. Current 2026 overview omits the AAA duplicate-winner
+    sentence; its lower-level section retains that rule. This implementation
+    carries that documented AAA rule forward; this specific evidence is older.
+
+Frozen 2026 calendar slots
+  Complex: July25 semifinals, July26/27/28 finals.
+  AAA: Sept22/23/24 league final; Sept26 neutral national final (PCL home side).
+  AA: Sept15/17/18 division; Sept20/22/23 league final.
+  High-A/A except Northwest: Sept8/10/11 division; Sept13/15/16 league final.
+  Northwest: Sept8/9/11/12/13 best-of-five final.
+  Final division hosting follows 2026 reference slots, not an invented record
+  comparison or year-parity alternation. Weather changes are not reproduced.
+
+Extra innings and roster boundaries
+  https://mktg.mlbstatic.com/mlb/official-information/2026-official-baseball-rules.pdf
+    OBR7.01(b)(2) automatic runner; 7.02(g) postseason exception is MLB-specific.
+  https://statsapi.mlb.com/api/v1.1/game/843850/feed/live
+  https://statsapi.mlb.com/api/v1.1/game/851001/feed/live
+    Official 2026 Complex final and AA division extra innings contain runner_placed
+    events, corroborating automatic runners in MiLB playoffs.
+  Both minor modules explicitly pass automaticRunner to the original game engine;
+  the major adapter default continues to use standard postseason extra innings.
+  Current assigned, signed, known affiliate players form a saved series roster;
+  current ownership is rechecked before play. Source engine minimum18 is a game
+  viability constraint, not a claimed MiLB rule. Ordinary accepted affiliate
+  capacities apply. Injury/PED/rehab exceptions are not silently approved.
+
+Exhausted ties
+  Historical H2H-in-half then last20/21/22... is exhausted before any draw.
+  The user's approved US-wide final saved-draw exception also applies to these
+  13 historical leagues. This is a documented game fallback, not an official
+  published league criterion. Candidates, seed, winner and comparison trace persist.
+  Explicit {exhausted:'unresolved'} is available for official-only audit mode.
+  Missing games never trigger a draw.
+
+Validation
+  tests/us-minor-postseason.test.ts and us-historical-minor-postseason.test.ts
+  exercise 5 M1 titles, 13 historical titles and the AAA national game using the
+  original source engine, JSON replay consistency and unmodified regular stats.
+  scripts/us-minor-postseason-audit.ts writes work/audits/us-minor-postseason-integration.json.
+  These fixtures have synthetic regular scores; they do not prove a complete
+  production career, its annual growth/payroll, native UI or Steam approval.

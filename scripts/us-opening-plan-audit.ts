@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import {createSaveFiles} from '../desktop/save-files.cjs';
+import {decodeJSONParts,type JSONParts} from '../desktop/json-parts.mjs';
+import {parseSaveValue} from '../src/save/format';
+import type {USGameState} from '../src/leagues/us/state';
+import {proposeUSOpeningRoster} from '../src/leagues/us/opening-roster-plan';
+const receipt=JSON.parse(await fs.readFile('../audits/us-january-recruitment.json','utf8')),store=createSaveFiles(receipt.root);
+const s=parseSaveValue(decodeJSONParts(await store.readParts(process.argv[2]??'winter-january') as unknown as JSONParts)).snapshot!.state as Extract<USGameState,{phase:'offseason'}>;
+const results=s.clubs.map(c=>{try{const p=proposeUSOpeningRoster(s,c.id);return {club:c.id,levels:Object.fromEntries(Object.entries(p.organizations).map(([l,ids])=>[l,ids.length])),pending:p.actions.filter(a=>a.requires!=='none')};}catch(e){return {club:c.id,error:String(e instanceof Error?e.stack:e),details:(e as {details?:unknown}).details}}});
+await fs.writeFile('../audits/us-opening-plan.json',JSON.stringify({date:s.date,readOnlyProposal:true,results},null,2));console.log(JSON.stringify(results.map(r=>({club:r.club,error:r.error,pending:r.pending?.reduce((n,a)=>({...n,[a.requires]:(n[a.requires]??0)+1}),{} as Record<string,number>)}))));

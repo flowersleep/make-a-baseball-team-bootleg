@@ -1,0 +1,20 @@
+import {expect,it} from 'vitest';
+import {usArrivalFixture} from './fixtures/us-arrival';
+import {proposeUSArrivalContract,stageUSArrivalContract} from '../src/leagues/us/arrival-contract';
+import {advanceUSArrivalNotices,nextUSArrivalNoticeDate} from '../src/leagues/us/arrival-notices';
+import type {USFAAssignmentReview} from '../src/leagues/us/live-arrival-market';
+it('persists a real 24-hour consent wait while keeping the incumbent roster and contract intact',()=>{
+ const {s,signing}=usArrivalFixture(),plan=proposeUSArrivalContract(s,signing),id=plan.organizations.MLB.find(pid=>pid!==signing.id)!,swap=plan.organizations.AAA.find(pid=>s.personnel.reserve40.club!.includes(pid))!;
+ plan.organizations.MLB=plan.organizations.MLB.map(pid=>pid===id?swap:pid);plan.organizations.AAA=plan.organizations.AAA.map(pid=>pid===swap?id:pid);
+ const p=s.personnel.players[id]!;p.scouting.current=20;p.scouting.futureValue=20;for(const key of Object.keys(p.scouting.tools))p.scouting.tools[key as keyof typeof p.scouting.tools]=20;for(const key of Object.keys(p.scouting.futureTools))p.scouting.futureTools[key as keyof typeof p.scouting.futureTools]=20;
+ s.personnel.careers[id]!.service=[2022,2023,2024,2025,2026].map(year=>({year,days:172,basis:'recorded'}));s.personnel.contracts[id]!.majorSalaryGuaranteed=true;s.personnel.contracts[id]!.salaries[0]!.majorUSD=1_000_000_000;
+ const review:USFAAssignmentReview={id:'review:1',playerId:signing.id,clubId:'club',createdOn:s.date,proposedSigning:signing,plan,approvedOn:s.date,status:'waiting',clearances:{},blocked:[{id,requestId:'needs-consent',reasons:['consent']}],notices:{}};
+ s.playing!.freeAgency={assignmentReviews:{[review.id]:review},arrivalSerial:1} as never;
+ const before=JSON.stringify({p:s.personnel,org:s.winter!.organizations});
+ expect(advanceUSArrivalNotices(s)).toBe(true);expect(nextUSArrivalNoticeDate(s)).toBe('2027-05-02');expect(review.notices[id]!.response).toBeUndefined();expect(advanceUSArrivalNotices(s)).toBe(false);
+ s.playing!.freeAgency=JSON.parse(JSON.stringify(s.playing!.freeAgency));s.date='2027-05-02';s.winter!.payroll.through='2027-05-01';s.playing!.season.registration.through='2027-05-01';
+ expect(advanceUSArrivalNotices(s)).toBe(true);const resumed=s.playing!.freeAgency!.assignmentReviews[review.id]!;expect(resumed.notices[id]!.response?.decision).toBe('accept');expect(nextUSArrivalNoticeDate(s)).toBeNull();expect(JSON.stringify({p:s.personnel,org:s.winter!.organizations})).toBe(before);
+ const out=stageUSArrivalContract(s,{...signing,contract:{...signing.contract,signedOn:s.date}},plan,review.id,resumed.clearances);
+ expect(out.blocked).toEqual([]);expect(out.transactions.events.find(e=>e.id===id&&e.date===s.date)?.consentId).toBe(resumed.clearances[id]!.consentId);
+ expect(out.organizations.club!.AAA).toContain(id);expect(s.winter!.organizations.club!.MLB).toContain(id);
+});

@@ -1,0 +1,14 @@
+{
+  "source": "Official unmodified Tossface U+26BE glyph",
+  "font": "TossFaceFontMac-09.woff2",
+  "fontSha256": "edd63102886c65e1a0c7a81c340dd544b22a63d6fa1fde0817f35344bd72df54",
+  "license": "../fonts/tossface/LICENSE.txt",
+  "renderSizes": [
+    16,
+    32,
+    48,
+    64,
+    128,
+    256
+  ]
+}

@@ -1,0 +1,1926 @@
+[
+  {
+    "id": "club:kiwoom:name",
+    "group": "domestic",
+    "clubId": "kiwoom",
+    "field": "name",
+    "defaults": {
+      "ko": "윤슬 아처스",
+      "en": "Yunseul Archers",
+      "ja": "ユンスル・アーチャーズ"
+    },
+    "aliases": [
+      "키움 히어로즈",
+      "Kiwoom Heroes",
+      "キウム・ヒーローズ",
+      "삼미 슈퍼스타즈",
+      "Sammi Superstars",
+      "三美スーパースターズ",
+      "청보 핀토스",
+      "Chungbo Pintos",
+      "青宝ピントス",
+      "태평양 돌핀스",
+      "Pacific Dolphins",
+      "太平洋ドルフィンズ",
+      "현대 유니콘스",
+      "Hyundai Unicorns",
+      "現代ユニコーンズ",
+      "우리 히어로즈",
+      "Woori Heroes",
+      "ウリ・ヒーローズ",
+      "히어로즈",
+      "Heroes",
+      "ヒーローズ",
+      "넥센 히어로즈",
+      "Nexen Heroes",
+      "ネクセン・ヒーローズ",
+      "윤슬 아처스",
+      "Yunseul Archers",
+      "ユンスル・アーチャーズ"
+    ],
+    "originalColor": "#821734",
+    "color": "#5b21b6"
+  },
+  {
+    "id": "club:kiwoom:short",
+    "group": "domestic",
+    "clubId": "kiwoom",
+    "field": "short",
+    "defaults": {
+      "ko": "윤슬",
+      "en": "Yunseul",
+      "ja": "ユンスル"
+    },
+    "aliases": [
+      "키움",
+      "Kiwoom",
+      "キウム",
+      "삼미",
+      "Sammi",
+      "三美",
+      "청보",
+      "Chungbo",
+      "青宝",
+      "태평양",
+      "Pacific",
+      "太平洋",
+      "현대",
+      "Hyundai",
+      "現代",
+      "우리",
+      "Woori",
+      "ウリ",
+      "히어로즈",
+      "Heroes",
+      "ヒーローズ",
+      "넥센",
+      "Nexen",
+      "ネクセン",
+      "윤슬",
+      "Yunseul",
+      "ユンスル"
+    ],
+    "originalColor": "#821734",
+    "color": "#5b21b6"
+  },
+  {
+    "id": "club:kiwoom:company",
+    "group": "domestic",
+    "clubId": "kiwoom",
+    "field": "company",
+    "defaults": {
+      "ko": "윤슬증권 (명명권)",
+      "en": "Yunseul Securities (Naming Rights)",
+      "ja": "ユンスル証券（命名権）"
+    },
+    "aliases": [
+      "키움증권 (명명권)",
+      "Kiwoom Securities (Naming Rights)",
+      "キウム証券（命名権）",
+      "삼미그룹",
+      "Sammi Group",
+      "三美グループ",
+      "청보식품",
+      "Chungbo Foods",
+      "青宝食品",
+      "태평양화학",
+      "Pacific Chemical",
+      "太平洋化学",
+      "현대그룹",
+      "Hyundai Group",
+      "現代グループ",
+      "우리담배",
+      "Woori Tobacco",
+      "ウリタバコ",
+      "센테니얼 인베스트먼트",
+      "Centennial Investment",
+      "センテニアル・インベストメント",
+      "넥센타이어",
+      "Nexen Tire",
+      "ネクセンタイヤ",
+      "키움증권",
+      "Kiwoom Securities",
+      "キウム証券",
+      "윤슬증권 (명명권)",
+      "Yunseul Securities (Naming Rights)",
+      "ユンスル証券（命名権）"
+    ],
+    "originalColor": "#821734",
+    "color": "#5b21b6"
+  },
+  {
+    "id": "club:kiwoom:stadium",
+    "group": "domestic",
+    "clubId": "kiwoom",
+    "field": "stadium",
+    "defaults": {
+      "ko": "고척스카이돔",
+      "en": "Gocheok Sky Dome",
+      "ja": "高尺スカイドーム"
+    },
+    "aliases": [
+      "고척스카이돔",
+      "Gocheok Sky Dome",
+      "高尺スカイドーム"
+    ],
+    "originalColor": "#821734",
+    "color": "#5b21b6"
+  },
+  {
+    "id": "club:nc:name",
+    "group": "domestic",
+    "clubId": "nc",
+    "field": "name",
+    "defaults": {
+      "ko": "미리내 아이언스",
+      "en": "Mirinae Irons",
+      "ja": "ミリネ・アイアンズ"
+    },
+    "aliases": [
+      "NC 다이노스",
+      "NC Dinos",
+      "NCダイノス",
+      "미리내 아이언스",
+      "Mirinae Irons",
+      "ミリネ・アイアンズ"
+    ],
+    "originalColor": "#255581",
+    "color": "#15803d"
+  },
+  {
+    "id": "club:nc:short",
+    "group": "domestic",
+    "clubId": "nc",
+    "field": "short",
+    "defaults": {
+      "ko": "미리내",
+      "en": "Mirinae",
+      "ja": "ミリネ"
+    },
+    "aliases": [
+      "NC",
+      "미리내",
+      "Mirinae",
+      "ミリネ"
+    ],
+    "originalColor": "#255581",
+    "color": "#15803d"
+  },
+  {
+    "id": "club:nc:company",
+    "group": "domestic",
+    "clubId": "nc",
+    "field": "company",
+    "defaults": {
+      "ko": "미리내소프트",
+      "en": "Mirinae Soft",
+      "ja": "ミリネソフト"
+    },
+    "aliases": [
+      "NC소프트",
+      "NCSOFT",
+      "NCソフト",
+      "엔씨소프트",
+      "NCSoft",
+      "エヌシーソフト",
+      "미리내소프트",
+      "Mirinae Soft",
+      "ミリネソフト"
+    ],
+    "originalColor": "#255581",
+    "color": "#15803d"
+  },
+  {
+    "id": "club:nc:stadium",
+    "group": "domestic",
+    "clubId": "nc",
+    "field": "stadium",
+    "defaults": {
+      "ko": "창원 마산야구장",
+      "en": "Changwon Masan Baseball Stadium",
+      "ja": "昌原馬山野球場"
+    },
+    "aliases": [
+      "창원NC파크",
+      "Changwon NC Park",
+      "昌原NCパーク",
+      "창원 마산야구장",
+      "Changwon Masan Baseball Stadium",
+      "昌原馬山野球場"
+    ],
+    "originalColor": "#255581",
+    "color": "#15803d"
+  },
+  {
+    "id": "club:hanwha:name",
+    "group": "domestic",
+    "clubId": "hanwha",
+    "field": "name",
+    "defaults": {
+      "ko": "해든 메테오스",
+      "en": "Haedeun Meteors",
+      "ja": "ヘドゥン・メテオス"
+    },
+    "aliases": [
+      "한화 이글스",
+      "Hanwha Eagles",
+      "ハンファ・イーグルス",
+      "빙그레 이글스",
+      "Binggrae Eagles",
+      "ビングレ・イーグルス",
+      "해든 메테오스",
+      "Haedeun Meteors",
+      "ヘドゥン・メテオス"
+    ],
+    "originalColor": "#d9541f",
+    "color": "#c2410c"
+  },
+  {
+    "id": "club:hanwha:short",
+    "group": "domestic",
+    "clubId": "hanwha",
+    "field": "short",
+    "defaults": {
+      "ko": "해든",
+      "en": "Haedeun",
+      "ja": "ヘドゥン"
+    },
+    "aliases": [
+      "한화",
+      "Hanwha",
+      "ハンファ",
+      "빙그레",
+      "Binggrae",
+      "ビングレ",
+      "해든",
+      "Haedeun",
+      "ヘドゥン"
+    ],
+    "originalColor": "#d9541f",
+    "color": "#c2410c"
+  },
+  {
+    "id": "club:hanwha:company",
+    "group": "domestic",
+    "clubId": "hanwha",
+    "field": "company",
+    "defaults": {
+      "ko": "해든그룹",
+      "en": "Haedeun Group",
+      "ja": "ヘドゥングループ"
+    },
+    "aliases": [
+      "한화그룹",
+      "Hanwha Group",
+      "ハンファグループ",
+      "빙그레",
+      "Binggrae",
+      "ビングレ",
+      "해든그룹",
+      "Haedeun Group",
+      "ヘドゥングループ"
+    ],
+    "originalColor": "#d9541f",
+    "color": "#c2410c"
+  },
+  {
+    "id": "club:hanwha:stadium",
+    "group": "domestic",
+    "clubId": "hanwha",
+    "field": "stadium",
+    "defaults": {
+      "ko": "대전 볼파크",
+      "en": "Daejeon Ballpark",
+      "ja": "大田ボールパーク"
+    },
+    "aliases": [
+      "대전한화생명볼파크",
+      "Daejeon Hanwha Life Ballpark",
+      "大田ハンファ生命ボールパーク",
+      "대전 볼파크",
+      "Daejeon Ballpark",
+      "大田ボールパーク"
+    ],
+    "originalColor": "#d9541f",
+    "color": "#c2410c"
+  },
+  {
+    "id": "club:lotte:name",
+    "group": "domestic",
+    "clubId": "lotte",
+    "field": "name",
+    "defaults": {
+      "ko": "단비 크루저스",
+      "en": "Danbi Cruisers",
+      "ja": "タンビ・クルーザーズ"
+    },
+    "aliases": [
+      "롯데 자이언츠",
+      "Lotte Giants",
+      "ロッテ・ジャイアンツ",
+      "단비 크루저스",
+      "Danbi Cruisers",
+      "タンビ・クルーザーズ"
+    ],
+    "originalColor": "#bf293d",
+    "color": "#854d0e"
+  },
+  {
+    "id": "club:lotte:short",
+    "group": "domestic",
+    "clubId": "lotte",
+    "field": "short",
+    "defaults": {
+      "ko": "단비",
+      "en": "Danbi",
+      "ja": "タンビ"
+    },
+    "aliases": [
+      "롯데",
+      "Lotte",
+      "ロッテ",
+      "단비",
+      "Danbi",
+      "タンビ"
+    ],
+    "originalColor": "#bf293d",
+    "color": "#854d0e"
+  },
+  {
+    "id": "club:lotte:company",
+    "group": "domestic",
+    "clubId": "lotte",
+    "field": "company",
+    "defaults": {
+      "ko": "단비그룹",
+      "en": "Danbi Group",
+      "ja": "タンビグループ"
+    },
+    "aliases": [
+      "롯데그룹",
+      "Lotte Group",
+      "ロッテグループ",
+      "단비그룹",
+      "Danbi Group",
+      "タンビグループ"
+    ],
+    "originalColor": "#bf293d",
+    "color": "#854d0e"
+  },
+  {
+    "id": "club:lotte:stadium",
+    "group": "domestic",
+    "clubId": "lotte",
+    "field": "stadium",
+    "defaults": {
+      "ko": "사직야구장",
+      "en": "Sajik Baseball Stadium",
+      "ja": "社稷野球場"
+    },
+    "aliases": [
+      "사직야구장",
+      "Sajik Baseball Stadium",
+      "社稷野球場"
+    ],
+    "originalColor": "#bf293d",
+    "color": "#854d0e"
+  },
+  {
+    "id": "club:ssg:name",
+    "group": "domestic",
+    "clubId": "ssg",
+    "field": "name",
+    "defaults": {
+      "ko": "새봄 세일러스",
+      "en": "Saebom Sailors",
+      "ja": "セボム・セーラーズ"
+    },
+    "aliases": [
+      "SSG 랜더스",
+      "SSG Landers",
+      "SSGランダース",
+      "쌍방울 레이더스",
+      "Ssangbangwool Raiders",
+      "サンバンウル・レイダース",
+      "SK 와이번스",
+      "SK Wyverns",
+      "SKワイバーンズ",
+      "새봄 세일러스",
+      "Saebom Sailors",
+      "セボム・セーラーズ"
+    ],
+    "originalColor": "#b8243a",
+    "color": "#0f766e"
+  },
+  {
+    "id": "club:ssg:short",
+    "group": "domestic",
+    "clubId": "ssg",
+    "field": "short",
+    "defaults": {
+      "ko": "새봄",
+      "en": "Saebom",
+      "ja": "セボム"
+    },
+    "aliases": [
+      "SSG",
+      "쌍방울",
+      "Ssangbangwool",
+      "サンバンウル",
+      "SK",
+      "새봄",
+      "Saebom",
+      "セボム"
+    ],
+    "originalColor": "#b8243a",
+    "color": "#0f766e"
+  },
+  {
+    "id": "club:ssg:company",
+    "group": "domestic",
+    "clubId": "ssg",
+    "field": "company",
+    "defaults": {
+      "ko": "새봄그룹",
+      "en": "Saebom Group",
+      "ja": "セボムグループ"
+    },
+    "aliases": [
+      "신세계그룹",
+      "Shinsegae Group",
+      "新世界グループ",
+      "쌍방울그룹",
+      "Ssangbangwool Group",
+      "サンバンウルグループ",
+      "SK그룹",
+      "SK Group",
+      "SKグループ",
+      "새봄그룹",
+      "Saebom Group",
+      "セボムグループ"
+    ],
+    "originalColor": "#b8243a",
+    "color": "#0f766e"
+  },
+  {
+    "id": "club:ssg:stadium",
+    "group": "domestic",
+    "clubId": "ssg",
+    "field": "stadium",
+    "defaults": {
+      "ko": "문학야구장",
+      "en": "Munhak Baseball Stadium",
+      "ja": "文鶴野球場"
+    },
+    "aliases": [
+      "인천SSG랜더스필드",
+      "Incheon SSG Landers Field",
+      "仁川SSGランダースフィールド",
+      "문학야구장",
+      "Munhak Baseball Stadium",
+      "文鶴野球場",
+      "SSG랜더스필드",
+      "SSG 랜더스필드",
+      "SSG Landers Field"
+    ],
+    "originalColor": "#b8243a",
+    "color": "#0f766e"
+  },
+  {
+    "id": "club:kt:name",
+    "group": "domestic",
+    "clubId": "kt",
+    "field": "name",
+    "defaults": {
+      "ko": "여울 볼츠",
+      "en": "Yeoul Bolts",
+      "ja": "ヨウル・ボルツ"
+    },
+    "aliases": [
+      "KT 위즈",
+      "KT Wiz",
+      "KTウィズ",
+      "여울 볼츠",
+      "Yeoul Bolts",
+      "ヨウル・ボルツ"
+    ],
+    "originalColor": "#343b48",
+    "color": "#334155"
+  },
+  {
+    "id": "club:kt:short",
+    "group": "domestic",
+    "clubId": "kt",
+    "field": "short",
+    "defaults": {
+      "ko": "여울",
+      "en": "Yeoul",
+      "ja": "ヨウル"
+    },
+    "aliases": [
+      "KT",
+      "여울",
+      "Yeoul",
+      "ヨウル"
+    ],
+    "originalColor": "#343b48",
+    "color": "#334155"
+  },
+  {
+    "id": "club:kt:company",
+    "group": "domestic",
+    "clubId": "kt",
+    "field": "company",
+    "defaults": {
+      "ko": "여울텔레콤",
+      "en": "Yeoul Telecom",
+      "ja": "ヨウルテレコム"
+    },
+    "aliases": [
+      "KT",
+      "여울텔레콤",
+      "Yeoul Telecom",
+      "ヨウルテレコム"
+    ],
+    "originalColor": "#343b48",
+    "color": "#334155"
+  },
+  {
+    "id": "club:kt:stadium",
+    "group": "domestic",
+    "clubId": "kt",
+    "field": "stadium",
+    "defaults": {
+      "ko": "수원야구장",
+      "en": "Suwon Baseball Stadium",
+      "ja": "水原野球場"
+    },
+    "aliases": [
+      "수원KT위즈파크",
+      "Suwon KT Wiz Park",
+      "水原KTウィズパーク",
+      "수원야구장",
+      "Suwon Baseball Stadium",
+      "水原野球場"
+    ],
+    "originalColor": "#343b48",
+    "color": "#334155"
+  },
+  {
+    "id": "club:doosan:name",
+    "group": "domestic",
+    "clubId": "doosan",
+    "field": "name",
+    "defaults": {
+      "ko": "가람 하운즈",
+      "en": "Garam Hounds",
+      "ja": "カラム・ハウンズ"
+    },
+    "aliases": [
+      "두산 베어스",
+      "Doosan Bears",
+      "斗山ベアーズ",
+      "OB 베어스",
+      "OB Bears",
+      "OBベアーズ",
+      "가람 하운즈",
+      "Garam Hounds",
+      "カラム・ハウンズ"
+    ],
+    "originalColor": "#243556",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "club:doosan:short",
+    "group": "domestic",
+    "clubId": "doosan",
+    "field": "short",
+    "defaults": {
+      "ko": "가람",
+      "en": "Garam",
+      "ja": "カラム"
+    },
+    "aliases": [
+      "두산",
+      "Doosan",
+      "斗山",
+      "OB",
+      "가람",
+      "Garam",
+      "カラム"
+    ],
+    "originalColor": "#243556",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "club:doosan:company",
+    "group": "domestic",
+    "clubId": "doosan",
+    "field": "company",
+    "defaults": {
+      "ko": "가람그룹",
+      "en": "Garam Group",
+      "ja": "カラムグループ"
+    },
+    "aliases": [
+      "두산그룹",
+      "Doosan Group",
+      "斗山グループ",
+      "가람그룹",
+      "Garam Group",
+      "カラムグループ"
+    ],
+    "originalColor": "#243556",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "club:doosan:stadium",
+    "group": "domestic",
+    "clubId": "doosan",
+    "field": "stadium",
+    "defaults": {
+      "ko": "잠실야구장",
+      "en": "Jamsil Baseball Stadium",
+      "ja": "蚕室野球場"
+    },
+    "aliases": [
+      "서울종합운동장 야구장 (잠실)",
+      "Seoul Sports Complex Baseball Stadium (Jamsil)",
+      "ソウル総合運動場野球場（蚕室）",
+      "잠실야구장",
+      "Jamsil Baseball Stadium",
+      "蚕室野球場"
+    ],
+    "originalColor": "#243556",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "club:lg:name",
+    "group": "domestic",
+    "clubId": "lg",
+    "field": "name",
+    "defaults": {
+      "ko": "솔빛 코메츠",
+      "en": "Solbit Comets",
+      "ja": "ソルビッ・コメッツ"
+    },
+    "aliases": [
+      "LG 트윈스",
+      "LG Twins",
+      "LGツインズ",
+      "MBC 청룡",
+      "MBC Blue Dragons",
+      "MBC青龍",
+      "솔빛 코메츠",
+      "Solbit Comets",
+      "ソルビッ・コメッツ"
+    ],
+    "originalColor": "#a51f4f",
+    "color": "#b42318"
+  },
+  {
+    "id": "club:lg:short",
+    "group": "domestic",
+    "clubId": "lg",
+    "field": "short",
+    "defaults": {
+      "ko": "솔빛",
+      "en": "Solbit",
+      "ja": "ソルビッ"
+    },
+    "aliases": [
+      "LG",
+      "MBC",
+      "솔빛",
+      "Solbit",
+      "ソルビッ"
+    ],
+    "originalColor": "#a51f4f",
+    "color": "#b42318"
+  },
+  {
+    "id": "club:lg:company",
+    "group": "domestic",
+    "clubId": "lg",
+    "field": "company",
+    "defaults": {
+      "ko": "솔빛그룹",
+      "en": "Solbit Group",
+      "ja": "ソルビッグループ"
+    },
+    "aliases": [
+      "LG그룹",
+      "LG Group",
+      "LGグループ",
+      "문화방송",
+      "Munhwa Broadcasting Corporation",
+      "文化放送(MBC)",
+      "솔빛그룹",
+      "Solbit Group",
+      "ソルビッグループ"
+    ],
+    "originalColor": "#a51f4f",
+    "color": "#b42318"
+  },
+  {
+    "id": "club:lg:stadium",
+    "group": "domestic",
+    "clubId": "lg",
+    "field": "stadium",
+    "defaults": {
+      "ko": "잠실야구장",
+      "en": "Jamsil Baseball Stadium",
+      "ja": "蚕室野球場"
+    },
+    "aliases": [
+      "서울종합운동장 야구장 (잠실)",
+      "Seoul Sports Complex Baseball Stadium (Jamsil)",
+      "ソウル総合運動場野球場（蚕室）",
+      "잠실야구장",
+      "Jamsil Baseball Stadium",
+      "蚕室野球場"
+    ],
+    "originalColor": "#a51f4f",
+    "color": "#b42318"
+  },
+  {
+    "id": "club:samsung:name",
+    "group": "domestic",
+    "clubId": "samsung",
+    "field": "name",
+    "defaults": {
+      "ko": "다솜 스태그스",
+      "en": "Dasom Stags",
+      "ja": "ダソム・スタッグス"
+    },
+    "aliases": [
+      "삼성 라이온즈",
+      "Samsung Lions",
+      "サムスン・ライオンズ",
+      "다솜 스태그스",
+      "Dasom Stags",
+      "ダソム・スタッグス"
+    ],
+    "originalColor": "#2865b7",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "club:samsung:short",
+    "group": "domestic",
+    "clubId": "samsung",
+    "field": "short",
+    "defaults": {
+      "ko": "다솜",
+      "en": "Dasom",
+      "ja": "ダソム"
+    },
+    "aliases": [
+      "삼성",
+      "Samsung",
+      "サムスン",
+      "다솜",
+      "Dasom",
+      "ダソム"
+    ],
+    "originalColor": "#2865b7",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "club:samsung:company",
+    "group": "domestic",
+    "clubId": "samsung",
+    "field": "company",
+    "defaults": {
+      "ko": "다솜그룹",
+      "en": "Dasom Group",
+      "ja": "ダソムグループ"
+    },
+    "aliases": [
+      "삼성그룹",
+      "Samsung Group",
+      "サムスングループ",
+      "다솜그룹",
+      "Dasom Group",
+      "ダソムグループ"
+    ],
+    "originalColor": "#2865b7",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "club:samsung:stadium",
+    "group": "domestic",
+    "clubId": "samsung",
+    "field": "stadium",
+    "defaults": {
+      "ko": "대구 볼파크",
+      "en": "Daegu Ballpark",
+      "ja": "大邱ボールパーク"
+    },
+    "aliases": [
+      "대구삼성라이온즈파크",
+      "Daegu Samsung Lions Park",
+      "大邱サムスン・ライオンズパーク",
+      "대구 볼파크",
+      "Daegu Ballpark",
+      "大邱ボールパーク",
+      "대구 라이온즈파크",
+      "대구라이온즈파크",
+      "라이온즈파크",
+      "Lions Park"
+    ],
+    "originalColor": "#2865b7",
+    "color": "#1d4ed8"
+  },
+  {
+    "id": "club:kia:name",
+    "group": "domestic",
+    "clubId": "kia",
+    "field": "name",
+    "defaults": {
+      "ko": "도담 레오파즈",
+      "en": "Dodam Leopards",
+      "ja": "トダム・レオパーズ"
+    },
+    "aliases": [
+      "KIA 타이거즈",
+      "KIA Tigers",
+      "KIAタイガース",
+      "해태 타이거즈",
+      "Haitai Tigers",
+      "ヘテ・タイガース",
+      "도담 레오파즈",
+      "Dodam Leopards",
+      "トダム・レオパーズ"
+    ],
+    "originalColor": "#b52a3e",
+    "color": "#9f1239"
+  },
+  {
+    "id": "club:kia:short",
+    "group": "domestic",
+    "clubId": "kia",
+    "field": "short",
+    "defaults": {
+      "ko": "도담",
+      "en": "Dodam",
+      "ja": "トダム"
+    },
+    "aliases": [
+      "KIA",
+      "해태",
+      "Haitai",
+      "ヘテ",
+      "도담",
+      "Dodam",
+      "トダム"
+    ],
+    "originalColor": "#b52a3e",
+    "color": "#9f1239"
+  },
+  {
+    "id": "club:kia:company",
+    "group": "domestic",
+    "clubId": "kia",
+    "field": "company",
+    "defaults": {
+      "ko": "도담자동차그룹",
+      "en": "Dodam Motor Group",
+      "ja": "トダム自動車グループ"
+    },
+    "aliases": [
+      "현대자동차그룹",
+      "Hyundai Motor Group",
+      "現代自動車グループ",
+      "해태그룹",
+      "Haitai Group",
+      "ヘテグループ",
+      "기아자동차",
+      "Kia Motors",
+      "起亜自動車",
+      "도담자동차그룹",
+      "Dodam Motor Group",
+      "トダム自動車グループ"
+    ],
+    "originalColor": "#b52a3e",
+    "color": "#9f1239"
+  },
+  {
+    "id": "club:kia:stadium",
+    "group": "domestic",
+    "clubId": "kia",
+    "field": "stadium",
+    "defaults": {
+      "ko": "광주 챔피언스필드",
+      "en": "Gwangju Champions Field",
+      "ja": "光州チャンピオンズフィールド"
+    },
+    "aliases": [
+      "광주기아챔피언스필드",
+      "Gwangju-Kia Champions Field",
+      "光州起亜チャンピオンズフィールド",
+      "광주 챔피언스필드",
+      "Gwangju Champions Field",
+      "光州チャンピオンズフィールド"
+    ],
+    "originalColor": "#b52a3e",
+    "color": "#9f1239"
+  },
+  {
+    "id": "overseas:mlb:0",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "하버 오로라",
+      "en": "Harbor Auroras",
+      "ja": "ハーバー・オーロラズ"
+    },
+    "aliases": [
+      "LA 다저스",
+      "Los Angeles Dodgers",
+      "ロサンゼルス・ドジャース"
+    ],
+    "sourceKey": "league.mlb.text.433506b7"
+  },
+  {
+    "id": "overseas:mlb:1",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "메트로 코멧츠",
+      "en": "Metro Comets",
+      "ja": "メトロ・コメッツ"
+    },
+    "aliases": [
+      "뉴욕 양키스",
+      "New York Yankees",
+      "ニューヨーク・ヤンキース"
+    ],
+    "sourceKey": "league.mlb.text.4d983536"
+  },
+  {
+    "id": "overseas:mlb:2",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "코스트 콘도르스",
+      "en": "Coast Condors",
+      "ja": "コースト・コンドルズ"
+    },
+    "aliases": [
+      "샌디에이고 파드리스",
+      "San Diego Padres",
+      "サンディエゴ・パドレス"
+    ],
+    "sourceKey": "league.mlb.text.a8131387"
+  },
+  {
+    "id": "overseas:mlb:3",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "베이 트리톤스",
+      "en": "Bay Tritons",
+      "ja": "ベイ・トリトンズ"
+    },
+    "aliases": [
+      "샌프란시스코 자이언츠",
+      "San Francisco Giants",
+      "サンフランシスコ・ジャイアンツ"
+    ],
+    "sourceKey": "league.mlb.text.0edb4398"
+  },
+  {
+    "id": "overseas:mlb:4",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "레인포트 세퀘이아스",
+      "en": "Rainport Sequoias",
+      "ja": "レインポート・セコイアズ"
+    },
+    "aliases": [
+      "시애틀 매리너스",
+      "Seattle Mariners",
+      "シアトル・マリナーズ"
+    ],
+    "sourceKey": "league.mlb.text.994db9aa"
+  },
+  {
+    "id": "overseas:mlb:5",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "비컨 센티널스",
+      "en": "Beacon Sentinels",
+      "ja": "ビーコン・センチネルズ"
+    },
+    "aliases": [
+      "보스턴 레드삭스",
+      "Boston Red Sox",
+      "ボストン・レッドソックス"
+    ],
+    "sourceKey": "league.mlb.text.4ad6ee9b"
+  },
+  {
+    "id": "overseas:mlb:6",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "레이크 스위프트스",
+      "en": "Lake Swifts",
+      "ja": "レイク・スウィフツ"
+    },
+    "aliases": [
+      "시카고 컵스",
+      "Chicago Cubs",
+      "シカゴ・カブス"
+    ],
+    "sourceKey": "league.mlb.text.682478b5"
+  },
+  {
+    "id": "overseas:mlb:7",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "프레리 메테오스",
+      "en": "Prairie Meteors",
+      "ja": "プレーリー・ミーティアズ"
+    },
+    "aliases": [
+      "텍사스 레인저스",
+      "Texas Rangers",
+      "テキサス・レンジャーズ"
+    ],
+    "sourceKey": "league.mlb.text.2c88953f"
+  },
+  {
+    "id": "overseas:mlb:8",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "메이플 노바스",
+      "en": "Maple Novas",
+      "ja": "メープル・ノヴァズ"
+    },
+    "aliases": [
+      "토론토 블루제이스",
+      "Toronto Blue Jays",
+      "トロント・ブルージェイズ"
+    ],
+    "sourceKey": "league.mlb.text.2117c5f5"
+  },
+  {
+    "id": "overseas:mlb:9",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "솔라 스팅어스",
+      "en": "Solar Stingers",
+      "ja": "ソーラー・スティンガーズ"
+    },
+    "aliases": [
+      "탬파베이 레이스",
+      "Tampa Bay Rays",
+      "タンパベイ・レイズ"
+    ],
+    "sourceKey": "league.mlb.text.936b0de1"
+  },
+  {
+    "id": "overseas:mlb:10",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "리버 포지스",
+      "en": "River Forges",
+      "ja": "リバー・フォージズ"
+    },
+    "aliases": [
+      "피츠버그 파이리츠",
+      "Pittsburgh Pirates",
+      "ピッツバーグ・パイレーツ"
+    ],
+    "sourceKey": "league.mlb.text.6b492fd8"
+  },
+  {
+    "id": "overseas:mlb:11",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "데저트 크레스츠",
+      "en": "Desert Crests",
+      "ja": "デザート・クレスツ"
+    },
+    "aliases": [
+      "애리조나 다이아몬드백스",
+      "Arizona Diamondbacks",
+      "アリゾナ・ダイヤモンドバックス"
+    ],
+    "sourceKey": "league.mlb.text.b383d0bc"
+  },
+  {
+    "id": "overseas:mlb:12",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "허드슨 아틀라스",
+      "en": "Hudson Atlas",
+      "ja": "ハドソン・アトラス"
+    },
+    "aliases": [
+      "뉴욕 메츠",
+      "New York Mets",
+      "ニューヨーク・メッツ"
+    ],
+    "sourceKey": "league.mlb.text.22920928"
+  },
+  {
+    "id": "overseas:mlb:13",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "리버티 팔콘즈",
+      "en": "Liberty Falcons",
+      "ja": "リバティー・ファルコンズ"
+    },
+    "aliases": [
+      "필라델피아 필리스",
+      "Philadelphia Phillies",
+      "フィラデルフィア・フィリーズ"
+    ],
+    "sourceKey": "league.mlb.text.be822f8d"
+  },
+  {
+    "id": "overseas:mlb:14",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "게이트웨이 폴라리스",
+      "en": "Gateway Polaris",
+      "ja": "ゲートウェイ・ポラリス"
+    },
+    "aliases": [
+      "세인트루이스 카디널스",
+      "St. Louis Cardinals",
+      "セントルイス・カージナルス"
+    ],
+    "sourceKey": "league.mlb.text.64aaffe1"
+  },
+  {
+    "id": "overseas:mlb:15",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "오비트 크레인스",
+      "en": "Orbit Cranes",
+      "ja": "オービット・クレーンズ"
+    },
+    "aliases": [
+      "휴스턴 애스트로스",
+      "Houston Astros",
+      "ヒューストン・アストロズ"
+    ],
+    "sourceKey": "league.mlb.text.ae702200"
+  },
+  {
+    "id": "overseas:mlb:16",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "피치 템페스트스",
+      "en": "Peach Tempests",
+      "ja": "ピーチ・テンペスツ"
+    },
+    "aliases": [
+      "애틀랜타 브레이브스",
+      "Atlanta Braves",
+      "アトランタ・ブレーブス"
+    ],
+    "sourceKey": "league.mlb.text.d5fcffbe"
+  },
+  {
+    "id": "overseas:mlb:17",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "모터 리벳츠",
+      "en": "Motor Rivets",
+      "ja": "モーター・リベッツ"
+    },
+    "aliases": [
+      "디트로이트 타이거스",
+      "Detroit Tigers",
+      "デトロイト・タイガース"
+    ],
+    "sourceKey": "league.mlb.text.260bbc7a"
+  },
+  {
+    "id": "overseas:mlb:18",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "노스 오로크스",
+      "en": "North Aurochs",
+      "ja": "ノース・オーロックス"
+    },
+    "aliases": [
+      "미네소타 트윈스",
+      "Minnesota Twins",
+      "ミネソタ・ツインズ"
+    ],
+    "sourceKey": "league.mlb.text.9ba9e328"
+  },
+  {
+    "id": "overseas:mlb:19",
+    "group": "mlb",
+    "field": "name",
+    "defaults": {
+      "ko": "브루크 글라이더스",
+      "en": "Brook Gliders",
+      "ja": "ブルック・グライダーズ"
+    },
+    "aliases": [
+      "밀워키 브루어스",
+      "Milwaukee Brewers",
+      "ミルウォーキー・ブルワーズ"
+    ],
+    "sourceKey": "league.mlb.text.7fd58e09"
+  },
+  {
+    "id": "overseas:npb:0",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "아카리 루미나스",
+      "en": "Akari Luminas",
+      "ja": "あかりルミナス"
+    },
+    "aliases": [
+      "요미우리 자이언츠",
+      "Yomiuri Giants",
+      "読売ジャイアンツ"
+    ],
+    "sourceKey": "league.mlb.text.7d476897"
+  },
+  {
+    "id": "overseas:npb:1",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "하루 스톰게일스",
+      "en": "Haru Stormgales",
+      "ja": "はるストームゲイルズ"
+    },
+    "aliases": [
+      "한신 타이거스",
+      "Hanshin Tigers",
+      "阪神タイガース"
+    ],
+    "sourceKey": "league.mlb.text.4ebfb35b"
+  },
+  {
+    "id": "overseas:npb:2",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "나고야 실버윙스",
+      "en": "Nagoya Silverwings",
+      "ja": "名古屋シルバーウィングス"
+    },
+    "aliases": [
+      "주니치 드래건스",
+      "Chunichi Dragons",
+      "中日ドラゴンズ"
+    ],
+    "sourceKey": "league.mlb.text.aae5b516"
+  },
+  {
+    "id": "overseas:npb:3",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "세토 블루핀스",
+      "en": "Seto Bluefins",
+      "ja": "瀬戸ブルーフィンズ"
+    },
+    "aliases": [
+      "히로시마 도요 카프",
+      "Hiroshima Toyo Carp",
+      "広島東洋カープ"
+    ],
+    "sourceKey": "league.mlb.text.414b89f1"
+  },
+  {
+    "id": "overseas:npb:4",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "도쿄 스타레인스",
+      "en": "Tokyo Star Rains",
+      "ja": "東京スターレインズ"
+    },
+    "aliases": [
+      "도쿄 야쿠르트 스왈로스",
+      "Tokyo Yakult Swallows",
+      "東京ヤクルトスワローズ"
+    ],
+    "sourceKey": "league.mlb.text.b5037f42"
+  },
+  {
+    "id": "overseas:npb:5",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "요코하마 웨이브릿츠",
+      "en": "Yokohama Wavelets",
+      "ja": "横浜ウェーブレッツ"
+    },
+    "aliases": [
+      "요코하마 DeNA 베이스타스",
+      "Yokohama DeNA BayStars",
+      "横浜DeNAベイスターズ"
+    ],
+    "sourceKey": "league.mlb.text.76ebb3b3"
+  },
+  {
+    "id": "overseas:npb:6",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "하카타 엠버스",
+      "en": "Hakata Embers",
+      "ja": "博多エンバーズ"
+    },
+    "aliases": [
+      "후쿠오카 소프트뱅크 호크스",
+      "Fukuoka SoftBank Hawks",
+      "福岡ソフトバンクホークス"
+    ],
+    "sourceKey": "league.mlb.text.3c89b402"
+  },
+  {
+    "id": "overseas:npb:7",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "오사카 문크레스트스",
+      "en": "Osaka Mooncrests",
+      "ja": "大阪ムーンクレスツ"
+    },
+    "aliases": [
+      "오릭스 버펄로스",
+      "Orix Buffaloes",
+      "オリックス・バファローズ"
+    ],
+    "sourceKey": "league.mlb.text.e65262f3"
+  },
+  {
+    "id": "overseas:npb:8",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "사이타마 그린아크스",
+      "en": "Saitama Green Arcs",
+      "ja": "埼玉グリーンアークス"
+    },
+    "aliases": [
+      "사이타마 세이부 라이온스",
+      "Saitama Seibu Lions",
+      "埼玉西武ライオンズ"
+    ],
+    "sourceKey": "league.mlb.text.844e5bfc"
+  },
+  {
+    "id": "overseas:npb:9",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "센다이 스노우핀스",
+      "en": "Sendai Snowfins",
+      "ja": "仙台スノーフィンズ"
+    },
+    "aliases": [
+      "도호쿠 라쿠텐 골든이글스",
+      "Tohoku Rakuten Golden Eagles",
+      "東北楽天ゴールデンイーグルス"
+    ],
+    "sourceKey": "league.mlb.text.ec0d84a2"
+  },
+  {
+    "id": "overseas:npb:10",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "지바 타이드스톤스",
+      "en": "Chiba Tidestones",
+      "ja": "千葉タイドストーンズ"
+    },
+    "aliases": [
+      "지바 롯데 마린스",
+      "Chiba Lotte Marines",
+      "千葉ロッテマリーンズ"
+    ],
+    "sourceKey": "league.mlb.text.ebc71249"
+  },
+  {
+    "id": "overseas:npb:11",
+    "group": "npb",
+    "field": "name",
+    "defaults": {
+      "ko": "홋카이도 프로스트윙스",
+      "en": "Hokkaido Frostwings",
+      "ja": "北海道フロストウィングス"
+    },
+    "aliases": [
+      "홋카이도 닛폰햄 파이터스",
+      "Hokkaido Nippon-Ham Fighters",
+      "北海道日本ハムファイターズ"
+    ],
+    "sourceKey": "league.mlb.text.0b0fe876"
+  },
+  {
+    "id": "overseas:cpbl:0",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "타이중 골든리프스",
+      "en": "Taichung Golden Leaves",
+      "ja": "台中ゴールデンリーブス"
+    },
+    "aliases": [
+      "중신 브라더스",
+      "CTBC Brothers",
+      "中信兄弟"
+    ],
+    "sourceKey": "league.asiaseries.text.fe91f4df"
+  },
+  {
+    "id": "overseas:cpbl:1",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "타이난 선크레스트스",
+      "en": "Tainan Suncrests",
+      "ja": "台南サンクレスツ"
+    },
+    "aliases": [
+      "퉁이 라이온스",
+      "Uni-President Lions",
+      "統一ライオンズ"
+    ],
+    "sourceKey": "league.asiaseries.text.c1e4f408"
+  },
+  {
+    "id": "overseas:cpbl:2",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "타오위안 미스트윙스",
+      "en": "Taoyuan Mistwings",
+      "ja": "桃園ミストウィングス"
+    },
+    "aliases": [
+      "라쿠텐 몽키스",
+      "Rakuten Monkeys",
+      "楽天モンキーズ"
+    ],
+    "sourceKey": "league.asiaseries.text.232ef393"
+  },
+  {
+    "id": "overseas:cpbl:3",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "타이베이 제이드핀스",
+      "en": "Taipei Jadefins",
+      "ja": "台北ジェイドフィンズ"
+    },
+    "aliases": [
+      "웨이취안 드래곤스",
+      "Wei Chuan Dragons",
+      "味全ドラゴンズ"
+    ],
+    "sourceKey": "league.asiaseries.text.3400139e"
+  },
+  {
+    "id": "overseas:cpbl:4",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "신베이 코럴가드",
+      "en": "New Taipei Coral Guard",
+      "ja": "新北コーラルガード"
+    },
+    "aliases": [
+      "푸방 가디언스",
+      "Fubon Guardians",
+      "富邦ガーディアンズ"
+    ],
+    "sourceKey": "league.asiaseries.text.ada53981"
+  },
+  {
+    "id": "overseas:cpbl:5",
+    "group": "cpbl",
+    "field": "name",
+    "defaults": {
+      "ko": "가오슝 브라이트세일스",
+      "en": "Kaohsiung Bright Sails",
+      "ja": "高雄ブライトセイルズ"
+    },
+    "aliases": [
+      "TSG 호크스",
+      "TSG Hawks",
+      "台鋼ホークス"
+    ],
+    "sourceKey": "league.asiaseries.text.37a15244"
+  },
+  {
+    "id": "overseas:abl:0",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "퍼스 샌드글라이더스",
+      "en": "Perth Sandgliders",
+      "ja": "パース・サンドグライダーズ"
+    },
+    "aliases": [
+      "퍼스 히트",
+      "Perth Heat",
+      "パース・ヒート"
+    ],
+    "sourceKey": "league.asiaseries.text.24268cd4"
+  },
+  {
+    "id": "overseas:abl:1",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "애들레이드 스타포지스",
+      "en": "Adelaide Starforges",
+      "ja": "アデレード・スターフォージズ"
+    },
+    "aliases": [
+      "애들레이드 자이언츠",
+      "Adelaide Giants",
+      "アデレード・ジャイアンツ"
+    ],
+    "sourceKey": "league.asiaseries.text.233d5ec0"
+  },
+  {
+    "id": "overseas:abl:2",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "브리즈번 리버플레어스",
+      "en": "Brisbane Riverflares",
+      "ja": "ブリスベン・リバーフレアズ"
+    },
+    "aliases": [
+      "브리즈번 밴디츠",
+      "Brisbane Bandits",
+      "ブリスベン・バンディッツ"
+    ],
+    "sourceKey": "league.asiaseries.text.a1f2248b"
+  },
+  {
+    "id": "overseas:abl:3",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "시드니 코스트스파크스",
+      "en": "Sydney Coast Sparks",
+      "ja": "シドニー・コーストスパークス"
+    },
+    "aliases": [
+      "시드니 블루삭스",
+      "Sydney Blue Sox",
+      "シドニー・ブルーソックス"
+    ],
+    "sourceKey": "league.asiaseries.text.3d1614e2"
+  },
+  {
+    "id": "overseas:abl:4",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "멜버른 앰버윙스",
+      "en": "Melbourne Amberwings",
+      "ja": "メルボルン・アンバーウィングス"
+    },
+    "aliases": [
+      "멜버른 에이시스",
+      "Melbourne Aces",
+      "メルボルン・エーシズ"
+    ],
+    "sourceKey": "league.asiaseries.text.b9e98834"
+  },
+  {
+    "id": "overseas:abl:5",
+    "group": "abl",
+    "field": "name",
+    "defaults": {
+      "ko": "캔버라 스카이메이츠",
+      "en": "Canberra Skymates",
+      "ja": "キャンベラ・スカイメイツ"
+    },
+    "aliases": [
+      "캔버라 캐벌리",
+      "Canberra Cavalry",
+      "キャンベラ・キャバルリー"
+    ],
+    "sourceKey": "league.asiaseries.text.ec82d49e"
+  },
+  {
+    "id": "league:kbo",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "한국 프로리그",
+      "en": "Korean Pro League",
+      "ja": "韓国プロリーグ"
+    },
+    "aliases": [
+      "KBO",
+      "한국야구위원회",
+      "Korea Baseball Organization",
+      "한국 KBO",
+      "韓国KBO"
+    ]
+  },
+  {
+    "id": "league:mlb",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "북미 프로리그",
+      "en": "North American Pro League",
+      "ja": "北米プロリーグ"
+    },
+    "aliases": [
+      "MLB",
+      "메이저리그",
+      "Major League Baseball",
+      "미국 MLB",
+      "미국 메이저리그",
+      "米国MLB"
+    ]
+  },
+  {
+    "id": "league:npb",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "일본 프로리그",
+      "en": "Japanese Pro League",
+      "ja": "日本プロリーグ"
+    },
+    "aliases": [
+      "NPB",
+      "일본프로야구",
+      "Nippon Professional Baseball",
+      "일본 NPB",
+      "일본NPB",
+      "日本NPB",
+      "日本 NPB"
+    ]
+  },
+  {
+    "id": "league:cpbl",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "대만 프로리그",
+      "en": "Taiwan Pro League",
+      "ja": "台湾プロリーグ"
+    },
+    "aliases": [
+      "CPBL",
+      "Chinese Professional Baseball League",
+      "대만 CPBL",
+      "台湾CPBL"
+    ]
+  },
+  {
+    "id": "league:lmb",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "멕시코 프로리그",
+      "en": "Mexican Pro League",
+      "ja": "メキシコプロリーグ"
+    },
+    "aliases": [
+      "LMB",
+      "Mexican Baseball League"
+    ]
+  },
+  {
+    "id": "league:abl",
+    "group": "league",
+    "field": "name",
+    "defaults": {
+      "ko": "호주 프로리그",
+      "en": "Australian Pro League",
+      "ja": "豪州プロリーグ"
+    },
+    "aliases": [
+      "ABL",
+      "Australian Baseball League",
+      "호주 ABL",
+      "オーストラリアABL"
+    ]
+  },
+  {
+    "id": "tournament:wbc",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "세계야구대회",
+      "en": "World Baseball Cup",
+      "ja": "世界野球大会"
+    },
+    "aliases": [
+      "WBC",
+      "월드 베이스볼 클래식",
+      "World Baseball Classic",
+      "ワールド・ベースボール・クラシック"
+    ]
+  },
+  {
+    "id": "tournament:premier12",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "세계야구12강전",
+      "en": "World Baseball Twelve",
+      "ja": "世界野球12強戦"
+    },
+    "aliases": [
+      "WBSC 프리미어12",
+      "프리미어12",
+      "WBSC Premier12",
+      "Premier12",
+      "プレミア12",
+      "WBSCプレミア12"
+    ]
+  },
+  {
+    "id": "tournament:olympics",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "세계종합대회",
+      "en": "World Sports Games",
+      "ja": "世界総合大会"
+    },
+    "aliases": [
+      "올림픽",
+      "Olympic Games",
+      "Olympics",
+      "Olympic",
+      "オリンピック",
+      "五輪",
+      "도쿄 올림픽",
+      "Tokyo Olympics",
+      "東京五輪",
+      "LA 올림픽",
+      "LA Olympics",
+      "ロサンゼルス五輪",
+      "브리즈번 올림픽",
+      "Brisbane Olympics",
+      "ブリスベン五輪"
+    ]
+  },
+  {
+    "id": "tournament:asianGames",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "아시아종합대회",
+      "en": "Asian Sports Games",
+      "ja": "アジア総合大会"
+    },
+    "aliases": [
+      "아시안게임",
+      "아시안 게임",
+      "Asian Games",
+      "アジア大会",
+      "アジア競技大会",
+      "인천 아시안게임",
+      "Incheon Asian Games",
+      "仁川アジア大会",
+      "자카르타·팔렘방 아시안게임",
+      "Jakarta-Palembang Asian Games",
+      "ジャカルタ・パレンバン・アジア大会",
+      "항저우 아시안게임",
+      "Hangzhou Asian Games",
+      "杭州アジア大会",
+      "아이치·나고야 아시안게임",
+      "Aichi-Nagoya Asian Games",
+      "愛知・名古屋アジア大会",
+      "도하 아시안게임",
+      "Doha Asian Games",
+      "ドーハ・アジア大会",
+      "리야드 아시안게임",
+      "Riyadh Asian Games",
+      "リヤド・アジア大会"
+    ]
+  },
+  {
+    "id": "tournament:apbc",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "아시아 신예야구대회",
+      "en": "Asian Rookie Baseball Cup",
+      "ja": "アジア新人野球大会"
+    },
+    "aliases": [
+      "APBC",
+      "아시아 프로야구 챔피언십",
+      "Asia Professional Baseball Championship",
+      "アジアプロ野球チャンピオンシップ"
+    ]
+  },
+  {
+    "id": "tournament:asiaSeries",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "아시아 구단대항전",
+      "en": "Asian Club Cup",
+      "ja": "アジア球団対抗戦"
+    },
+    "aliases": [
+      "아시아 시리즈",
+      "Asia Series",
+      "アジアシリーズ"
+    ]
+  },
+  {
+    "id": "tournament:phoenix",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "가을 교육리그",
+      "en": "Autumn Development League",
+      "ja": "秋季育成リーグ"
+    },
+    "aliases": [
+      "미야자키 피닉스 교육리그",
+      "피닉스 리그",
+      "Phoenix League",
+      "フェニックスリーグ",
+      "フェニックス・リーグ"
+    ]
+  },
+  {
+    "id": "tournament:u18",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "세계청소년야구대회",
+      "en": "World Youth Baseball Cup",
+      "ja": "世界ユース野球大会"
+    },
+    "aliases": [
+      "WBSC U-18 야구 월드컵 (U-18 대표팀)",
+      "WBSC U-18 Baseball World Cup (U-18 national team)",
+      "WBSC U-18野球ワールドカップ（U-18代表）"
+    ]
+  },
+  {
+    "id": "tournament:u23",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "세계U-23야구대회",
+      "en": "World U-23 Baseball Cup",
+      "ja": "世界U-23野球大会"
+    },
+    "aliases": [
+      "WBSC U-23 야구 월드컵 (U-23 대표팀)",
+      "WBSC U-23 Baseball World Cup (U-23 national team)",
+      "WBSC U-23野球ワールドカップ（U-23代表）"
+    ]
+  }
+]

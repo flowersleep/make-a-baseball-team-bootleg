@@ -1,0 +1,40 @@
+/* Import once after the original UI stylesheet. Font bytes remain official and unmodified. */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/assets/fonts/pretendard/PretendardVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: block;
+}
+
+/* The original game retains ja. JP is an official member of the Pretendard family. */
+@font-face {
+  font-family: 'Pretendard JP';
+  src: url('/assets/fonts/pretendard/PretendardJPVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: block;
+}
+
+:root {
+  --game-text-font: 'Pretendard', 'Pretendard JP';
+}
+
+html:lang(ja) {
+  --game-text-font: 'Pretendard JP', 'Pretendard';
+}
+
+/* Override the original Japanese/system/seed stacks without changing layout or game rules. */
+body,
+button,
+input,
+select,
+textarea,
+code,
+pre,
+kbd,
+samp,
+svg text,
+.seed input {
+  font-family: var(--game-text-font) !important;
+}

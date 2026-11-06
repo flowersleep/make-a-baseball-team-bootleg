@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-10-29",
+  "kind": "manual-advisory-review",
+  "rule": "jaVariants",
+  "decision": "retain distinct meanings",
+  "reason": "チェン is a Taiwanese personal-name component; チェーン is the common noun chain in a commercial-company name. They are not alternate spellings of the same word.",
+  "resources": {
+    "league.foreign.taiwan.given.d177fc1f": {
+      "ko": "즈웨이 위안 하오 청 쥔 이팅 원제 자하오 웨이룬 쯔캉 청위 보원 유싱 옌팅 즈하오 궈화 젠밍 톈위 자오위 쥔제 보쉬안 이항 핀하오 웨이제 성허 둥린 자웨이 쿤이",
+      "en": "Zhiwei Yuan Hao Cheng Jun Yiting Wenjie Jiahao Weilun Zikang Chengyu Bowen Youxing Yanting Zhihao Guohua Jianming Tianyu Zhaoyu Junjie Boxuan Yihang Pinhao Weijie Shenghe Donglin Jiawei Kunyi",
+      "ja": "ジーウェイ ユアン ハオ チェン ジュン イーティン ウェンジエ ジアハオ ウェイルン ズーカン チェンユー ボーウェン ヨウシン イェンティン ジーハオ グオホア ジェンミン ティエンユー ジャオユー ジュンジエ ボーシュアン イーハン ピンハオ ウェイジエ ションフー ドンリン ジアウェイ クンイー"
+    },
+    "league.foreign.taiwan.family.f7dfd730": {
+      "ko": "린 천 황 장 리우 우 차이 양 왕 셰 궈 쩡 쑤 저우 뤄 쉬 정 훙 쩡 랴오 판 펑 뤼 쑹 리 주 예",
+      "en": "Lin Chen Huang Zhang Liu Wu Cai Yang Wang Xie Guo Zeng Su Zhou Luo Xu Zheng Hong Zeng Liao Pan Peng Lü Song Li Zhu Ye",
+      "ja": "リン チェン ホアン ジャン リウ ウー ツァイ ヤン ワン シェ グオ ゼン スー ジョウ ルオ シュー ジョン ホン ゼン リャオ パン ポン リュー ソン リー ジュー イェ"
+    },
+    "league.life.cOMMERCIALS.d17b218f": {
+      "ko": "치킨 프랜차이즈",
+      "en": "a fried chicken franchise",
+      "ja": "フライドチキンのチェーン"
+    }
+  },
+  "remaining": "Label-length advisories require rendered screen checks; this review does not certify every translation."
+}

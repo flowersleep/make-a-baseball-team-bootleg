@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "status": "adopted-B1-P15-T100",
+  "approvedOn": "2026-10-28",
+  "checkedOn": "2026-10-28",
+  "title": {"ko":"미국형 연간 회계 미확정 항목","en":"Unresolved US-style annual accounting","ja":"米国型・年間会計の未確定項目"},
+  "sources": {
+    "majorCBA": "https://www.mlbplayers.com/_files/ugd/4d23dc_d6dfc2344d2042de973e37de62484da5.pdf",
+    "publicMajorRules2021": "https://registrationz.mlbpa.org/pdf/MajorLeagueRules.pdf",
+    "cbt2026": "https://www.mlb.com/glossary/transactions/competitive-balance-tax"
+  },
+  "items": [
+    {
+      "id": "cbt-benefits-initialization",
+      "official": {
+        "ko":"CBA XXIII(C·D): base 총액 207,140,000달러, 전년도 CBT 지원 공제는 최대 3,500,000달러. Extended는 전년도 실제비용에 4% 또는 선수연봉 총액 증가율 중 큰 비율을 적용하며 최소 276,861,210달러. 성과급 풀은 50,000,000달러. 실제 2026 extended 확정 실비와 이 가상 세계의 첫 과세연도 실비는 확인되지 않음.",
+        "en":"CBA XXIII(C-D): base benefits total $207,140,000, with prior CBT funding deducted up to $3,500,000. Extended benefits use prior actual costs grown by the greater of 4% or aggregate salary growth, with a $276,861,210 floor. The pre-arbitration pool is $50,000,000. Final 2026 extended costs and this fictional world's initial costs are not established.",
+        "ja":"CBA XXIII(C・D)：基本給付総額207,140,000ドル、前年CBT拠出による控除上限3,500,000ドル。追加給付は前年実費に4%または選手年俸総額の増加率の大きい方を適用し、最低276,861,210ドル。年俸調停前の成果給プールは50,000,000ドル。2026年確定実費と架空世界の初年度実費は未確認。"
+      },
+      "proposal": {
+        "ko":"B1: 2022년 공개 extended 기준에 최소 4%를 네 번 적용한 323,888,456.45달러를 게임용 2026 초기값으로 채택. 첫 CBT 지원공제는 0으로 표시하고, 50,000,000달러 풀은 참가 30/32팀 균등배분. 이후 산식에 쓸 실제비용은 별도 원장으로 기록. F1 현금 공통비 15,000,000달러와 CBT 평가액은 별개로 표시하며 현금비용을 임의 증액하지 않음.",
+        "en":"B1: adopt $323,888,456.45, obtained by four minimum 4% increases from the public 2022 extended baseline, as a game-specific 2026 initial value. Explicitly start with zero CBT funding deduction and divide the $50,000,000 pool equally across 30/32 participants. Record later actual costs separately. Show the F1 $15,000,000 common cash cost separately from the CBT valuation, without silently increasing cash expenses.",
+        "ja":"B1：公表済み2022年追加給付基準に最低4%増を4回適用した323,888,456.45ドルを、ゲーム用2026年初期値に採用。初回CBT控除は0と明示し、50,000,000ドルのプールを参加30／32球団で均等配分。その後の実費は別台帳に記録。F1共通現金費用15,000,000ドルとCBT評価額を区別し、現金費用を無断で増額しない。"
+      },
+      "initialCBTPerClubIncludingPoolUSD": {"30":19367615.215015255,"32":18157139.2640768},
+      "alternative": {"ko":"B2: 사용자가 초기 extended 실비·CBT 공제·32팀 풀 배분액을 별도 지정.","en":"B2: provide separate initial extended costs, CBT deduction and 32-club pool allocation.","ja":"B2：初期追加給付実費・CBT控除・32球団でのプール配分額を別途指定。"},
+      "impact": {"ko":"세액 계산용 평가액과 초기화 근거에 영향. 선수 가격·연봉 예산은 변경하지 않음.","en":"Affects tax valuation and its initialization evidence. Player prices and payroll budgets stay unchanged.","ja":"課税評価額と初期化根拠に影響。選手価格・年俸予算は変更しない。"}
+    },
+    {
+      "id": "postseason-league-assessment",
+      "official": {"ko":"공개 MLR45(2021)는 최종시리즈15%, 그 외 WC/DS/LCS는 매년 결정되는 공제율. 2026의 세 공제율을 확인하지 못했으므로 고정 공식값으로 표시할 수 없음. CBA2022–26의 선수풀 기여율은 지정경기 입장수입60%로 확정.","en":"Public MLR45 (2021) sets 15% for the final series and annually determined WC/DS/LCS assessments. Their 2026 values are not verified. The 2022-26 CBA fixes the players' pool contribution at 60% for specified games.","ja":"公開MLR45(2021)は最終シリーズ15%、WC／DS／LCSは毎年決定する控除率。2026年の3率は未確認。2022–26年CBAの選手プール拠出は指定試合の入場収入60%。"},
+      "proposal": {"ko":"P15: 모든 라운드에 15%를 게임용 공통값으로 명시 적용. 잔여 입장수입은 해당 시리즈 두 구단에 반씩 배분.","en":"P15: explicitly adopt 15% as the game-specific assessment for every round. Split the remaining gate equally between the series' two clubs.","ja":"P15：全ラウンド15%をゲーム用共通値と明示して採用。残る入場収入を当該シリーズの2球団で折半。"},
+      "alternative": {"ko":"P-custom: WC·DS·LCS 세 공제율을 사용자가 지정.","en":"P-custom: provide separate WC, DS and LCS assessment rates.","ja":"P-custom：WC・DS・LCSの3控除率を指定。"},
+      "impact": {"ko":"F1 관중20,000명·티켓35달러면 경기당 리그 공제105,000달러. 선수풀 기여 경기와 이후 경기는 구단 순수입이 달라짐.","en":"At F1 attendance 20,000 and a $35 ticket, the assessment is $105,000 per game. Club proceeds differ before and after players' pool games.","ja":"F1観客20,000人・入場料35ドルなら、リーグ控除は1試合105,000ドル。選手プール拠出対象試合と以後の試合で球団収入が異なる。"}
+    },
+    {
+      "id": "postseason-visitor-travel",
+      "official": {"ko":"CBA X(A)(4): WC 첫2경기는 방문팀 실제 여행비를 경기당 최대100,000달러까지 먼저 공제한 뒤 선수풀60% 계산. 최대액은 의무 지출액이 아님. 가상 구단 이동비 실측값은 없음.","en":"CBA X(A)(4): deduct actual visiting-club travel costs up to $100,000 per game before the 60% pool calculation for the first two WC games. This ceiling is not a required expense. Fictional travel costs are unavailable.","ja":"CBA X(A)(4)：WC最初の2試合は訪問球団の実際の旅費を1試合最大100,000ドル控除後、60%の選手プールを計算。上限は必須支出額ではない。架空球団の実旅費は未確定。"},
+      "proposal": {"ko":"T100: 기존 F1 경기운영비100,000달러를 근거로 방문팀 원정비도 경기당100,000달러인 게임용 기준을 추가. WC 공제·방문팀 환급·실제 여행비 지출을 각각 기록하여 이중계산 방지.","en":"T100: add a game-specific visiting travel budget of $100,000 per game, matching the existing F1 game-operations figure. Record WC deductions, visitor reimbursements and travel expenses separately to avoid double counting.","ja":"T100：既存F1試合運営費100,000ドルに合わせ、訪問球団旅費も1試合100,000ドルというゲーム基準を追加。WC控除・訪問球団への払戻し・旅費支出を別記し二重計上を防止。"},
+      "alternative": {"ko":"T-custom: 실제 경기 이동을 위한 별도의 경기당 여행비 또는 거리별 비용표를 지정.","en":"T-custom: provide a separate per-game travel cost or distance-based cost table.","ja":"T-custom：別の1試合旅費または距離別費用表を指定。"},
+      "impact": {"ko":"입장수입700,000달러인 WC 기여경기에서 선수풀은420,000→360,000달러. 다른 라운드에도 원정비를 추가하면 원정경기당100,000달러 현금 지출 증가. 승인 전 적용하지 않음.","en":"For a $700,000 WC gate, pool contribution changes from $420,000 to $360,000. Adding travel to other rounds also raises away-game cash expenses by $100,000. Not applied before approval.","ja":"WC入場収入700,000ドルならプール拠出は420,000→360,000ドル。他ラウンドにも旅費を加えると、遠征1試合あたり現金支出100,000ドル増。承認前は適用しない。"}
+    }
+  ],
+  "confirmedPlayerPool": {"contributionRate":0.6,"games":{"wc":2,"ds":3,"lcs":4,"ws":4},"clubShares":{"champion":0.36,"runnerUp":0.24,"eachLCSLoser":0.12,"eachDSLoser":0.0325,"eachWCLoser":0.0075},"minimumUSD":{"champion":4608000,"runnerUp":3072000,"eachLCSLoser":1536000,"eachDSLoser":416000,"eachWCLoser":96000}},
+  "cashExpensePolicy": "F1 unchanged until explicitly approved; CBT valuation is not an additional cash charge",
+  "pricePolicy": "No C1 salary table, player generation, USD price or budget changes in this proposal"
+}

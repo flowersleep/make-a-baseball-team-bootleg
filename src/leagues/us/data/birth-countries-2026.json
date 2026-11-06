@@ -1,0 +1,27 @@
+{
+  "basis": "MLB revised 2026 Opening Day release: 948 players, 249 born outside the 50 US states. Its prose country subtotals sum to 246: the appended MISCELLANEOUS list identifies one additional Japan-born player, one Peru-born player and one UK-born player. We use actual birthplace totals (Japan 15; Peru 1; UK 1), not descent. User approved language-family name pools and these weights for fictional players at every level.",
+  "source": "https://www.mlb.com/amp/press-release/press-release-opening-day-rosters-feature-249-internationally-born-players.html",
+  "appendix": "https://img.mlbstatic.com/mlb-images/image/upload/fl_attachment/mlb/nl37ah5szuggk1ttniqp.pdf",
+  "columns": ["code", "weight", "namePool", "ko", "en", "ja"],
+  "rows": [
+    ["US",699,"west","미국","United States","米国"],
+    ["DO",93,"latin","도미니카공화국","Dominican Republic","ドミニカ共和国"],
+    ["VE",60,"latin","베네수엘라","Venezuela","ベネズエラ"],
+    ["CU",20,"latin","쿠바","Cuba","キューバ"],
+    ["CA",19,"west","캐나다","Canada","カナダ"],
+    ["JP",15,"japan","일본","Japan","日本"],
+    ["PR",14,"latin","푸에르토리코","Puerto Rico","プエルトリコ"],
+    ["MX",7,"latin","멕시코","Mexico","メキシコ"],
+    ["CW",4,"dutch","퀴라소","Curaçao","キュラソー"],
+    ["PA",4,"latin","파나마","Panama","パナマ"],
+    ["CO",3,"latin","콜롬비아","Colombia","コロンビア"],
+    ["KR",3,"korean","대한민국","South Korea","韓国"],
+    ["AW",1,"dutch","아루바","Aruba","アルバ"],
+    ["BS",1,"west","바하마","Bahamas","バハマ"],
+    ["HN",1,"latin","온두라스","Honduras","ホンジュラス"],
+    ["NI",1,"latin","니카라과","Nicaragua","ニカラグア"],
+    ["TW",1,"taiwan","대만","Taiwan","台湾"],
+    ["PE",1,"latin","페루","Peru","ペルー"],
+    ["GB",1,"west","영국","United Kingdom","英国"]
+  ]
+}

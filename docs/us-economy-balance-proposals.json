@@ -1,0 +1,42 @@
+{
+  "version":1,
+  "status":"proposal-not-adopted",
+  "title":{"ko":"과거 자동 계약과 운영 예산의 충돌","en":"Historical automatic contracts versus operating budgets","ja":"過去の自動契約と運営予算の不整合"},
+  "evidence":{"path":"../audits/us-history-economy.json","year":2025,"clubs":30,"majorPayrollUSD":11849897219.2,"averageMajorPayrollUSD":394996573.97,"faPlayers":611,"faPayrollUSD":11175500000,"controlledPlayers":229,"controlledPayrollUSD":674397219.2,"controlledSalaryFloorExtraUSD":0},
+  "interpretation":{
+    "ko":"현재 측정에서 C2 자동 FA 갱신611명이 메이저 급여의 약94.3%를 차지합니다. 이 연도에 공식 감액하한 때문에 C1보다 추가 지급된 금액은0입니다. 이는 저장된 계약별 분해이며 다른 정책으로 다시 돌린 인과 비교는 아닙니다. C1 가격표나 능력치를 무단 변경하지 않습니다.",
+    "en":"In this measured year, 611 C2 automatic FA renewals account for about 94.3% of major pay. Official reduction floors add zero above C1 for controlled players in that year. This is an attribution of recorded contracts, not a counterfactual rerun. No C1 prices or player abilities are changed.",
+    "ja":"測定年ではC2自動FA更新611人がメジャー給与の約94.3%を占めます。同年の保留選手について、公式減額下限によるC1超過額は0です。保存契約の内訳であり、別政策による再試行との因果比較ではありません。C1価格表や能力値は無断変更しません。"
+  },
+  "fixedF1BaselinePerClubUSD":{"homeGames":81,"paidAttendancePerGame":20000,"revenue":144660000,"nonMajorPayrollExpenses":54100000,"standardOwnerSupport":35000000,"availableForMajorPayrollBeforeTaxAndExtras":125560000,"measuredAverageShortfallBeforeTaxAndExtras":269436573.97},
+  "missingCPUAssignment":{
+    "ko":"승인된 절약·표준·투자형 예산은 창단 시 선택값이며, 기존30구단별 배정은 미확정입니다. 전부 표준형으로 강제 적용하지 않았습니다.",
+    "en":"Approved lean, standard and ambitious profiles are founding choices. Their individual allocation to the incumbent 30 clubs is unspecified; the code must not silently force every club to standard.",
+    "ja":"承認済みの節約・標準・投資型予算は創設時の選択値であり、既存30球団への個別割当は未確定。全球団を標準型に強制設定しません。"
+  },
+  "options":[
+    {
+      "id":"E-budget-competition",
+      "label":{"ko":"A: 과거에도 예산 내 FA 경쟁","en":"A: budgeted FA competition during history","ja":"A：過去期間も予算内のFA競争"},
+      "proposal":{"ko":"기존30팀의 초기현금·연봉예산·지원금 배분을 확정한 뒤, 역사기간 C2 동일구단 무조건 갱신을 예산을 지키는 경쟁·재계약으로 변경. 첫 비교 실행은 30팀 모두 표준형70m/125m/35m을 쓰는 별도 승인안. 기존에 체결된 다년계약은 보존하고 새로운 계약부터 심사.","en":"Approve incumbent cash, payroll and support allocations, then replace unconditional same-club C2 historical renewals with budgeted competition. A separate initial comparison proposal uses standard $70m/$125m/$35m for all 30 clubs. Honor existing multi-year deals and constrain new offers.","ja":"既存球団の現金・年俸予算・支援額配分を確定後、C2の無条件同球団更新を予算内競争に変更。最初の比較実行案は30球団すべて標準70m／125m／35m。既存複数年契約は維持し、新契約から審査。"},
+      "impact":{"ko":"A2 고정명단 정책을 재확정해야 하며 선수 이동·경력·순위가 바뀌므로 초기화 전체를 다시 검증. 계약 수요 감소로 높은 제시액을 받지 못하는 FA가 생길 수 있으나 원본 능력 생성·경기엔진·C1표는 유지.","en":"Requires revising A2 fixed rosters and rerunning complete initialization because transfers, careers and standings change. Some free agents may not receive high offers. Source abilities, match engine and the C1 table remain intact.","ja":"A2固定名簿方針の再確認と初期化全体の再検証が必要。移籍・経歴・順位が変わり、高額提示を得られないFAも出ます。原作能力生成・試合エンジン・C1表は維持。"}
+    },
+    {
+      "id":"E-higher-support",
+      "label":{"ko":"B: 현 계약 유지, CPU 재원 확대","en":"B: retain contracts and increase CPU funding","ja":"B：現契約を維持しCPU財源を拡大"},
+      "proposal":{"ko":"현재 역사와 고정명단은 유지하고 CPU 예산·소유주 지원만 별도 승인값으로 확대. 관중·티켓·방송 수입을 그대로 두면 평균 기준 연간 지원은 현재35m에서 최소304.44m로 늘어야 세금·추가비용 전 손익0에 도달. CBT와 구단별 차이를 계산한 뒤 실제 표를 확정.","en":"Keep recorded history and fixed rosters, increasing only explicitly approved CPU budgets and owner support. With attendance, ticket and media revenue unchanged, average annual support must rise from $35m to at least $304.44m for break-even before tax and extras. Finalize club-specific figures after CBT calculations.","ja":"記録済み経歴と固定名簿を維持し、承認したCPU予算・オーナー支援のみ拡大。観客・入場料・放映収入を据え置くと、平均支援は35mから最低304.44mへ増額して初めて税・追加費用前の収支が均衡。CBTと球団別差を計算後に確定。"},
+      "impact":{"ko":"공식 MLB 재정 수치가 아닌 게임용 지원 확대. 재정 제약은 약해지며 사용자 신생팀 예산과 같은 기준을 쓸지도 별도 결정 필요. 자동 적자 보전은 승인하지 않는 한 실행하지 않음.","en":"A fictional funding increase, not an official MLB figure. Financial constraints weaken; whether the expansion club receives the same treatment also needs a decision. No automatic deficit bailout is enabled without approval.","ja":"公式MLB財務値ではなくゲーム用支援増額。財政制約が弱くなり、新設球団にも同じ基準を適用するか要確認。承認なしに赤字の自動補填は行わない。"}
+    },
+    {
+      "id":"E-recorded-debt",
+      "label":{"ko":"C: 현 계약·수입 유지, 채무 표시","en":"C: retain contracts and revenue, record debt","ja":"C：契約・収入を維持し債務を記録"},
+      "proposal":{"ko":"현 계약과 F1 수입을 유지하고 부족 자금을 명시한 게임용 차입으로 기록. 이자율·한도·상환 규칙을 먼저 선택해야 하며, 0%·무제한은 가능한 별도 게임용 안일 뿐 기본값이 아님.","en":"Keep current contracts and F1 revenue and record the shortfall as explicit game-specific borrowing. Interest, credit limits and repayment rules must be selected first; 0% unlimited borrowing is only a separate possible option, not a default.","ja":"現契約とF1収入を維持し、不足額を明示的なゲーム用借入として記録。金利・上限・返済規則の選択が先に必要。0%・無制限は選択可能な別案に過ぎず、初期値ではない。"},
+      "impact":{"ko":"평균 첫해에만 세금·추가비용 전 약269.44m 부족. 초기현금70m을 투입해도 약199.44m의 추가 재원이 필요하며 적자 누적을 숨기지 않음.","en":"Average first-year shortfall is about $269.44m before tax and extras. Even using $70m initial cash leaves approximately $199.44m requiring funding, with losses kept visible.","ja":"平均初年度だけで税・追加費用前に約269.44m不足。初期現金70mを使っても約199.44mの追加財源が必要であり、損失累積を隠さない。"}
+    }
+  ],
+  "preparationYearQuestion":{
+    "ko":"E1 준비년 신규2팀은 메이저 홈경기가0입니다. 메이저 방송45m·후원20m·상품10m을 전액 받을지, 준비년 전용 수입·지원을 정할지 추가 확정이 필요합니다. 정규시즌 F1 수입을 자동 지급하지 않습니다.",
+    "en":"The two new E1 clubs have no major home games in their preparation year. Decide whether they receive all $45m media/$20m sponsorship/$10m merchandise revenue or a separate preparation-year funding plan. Regular F1 fixed revenue is not automatically awarded.",
+    "ja":"E1準備年の新規2球団はメジャーホーム戦0試合。放映45m・協賛20m・商品10mを全額得るのか、準備年専用財源を定めるのか確認が必要。通常F1固定収入を自動支給しない。"
+  }
+}

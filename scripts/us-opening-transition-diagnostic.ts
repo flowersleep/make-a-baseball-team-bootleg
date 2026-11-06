@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import {createSaveFiles} from '../desktop/save-files.cjs';
+import {decodeJSONParts,type JSONParts} from '../desktop/json-parts.mjs';
+import {parseSaveValue} from '../src/save/format';
+import type {USGameState} from '../src/leagues/us/state';
+import {advanceUSWinterAction} from '../src/leagues/us/winter-actions';
+import {validUSGameState} from '../src/leagues/us/save-check';
+const ref=JSON.parse(await fs.readFile('../audits/us-live-opening.json','utf8'));
+const s=parseSaveValue(decodeJSONParts(await createSaveFiles(ref.root).readParts('opening-latest') as unknown as JSONParts)).snapshot!.state as Extract<USGameState,{phase:'offseason'}>;
+const next=advanceUSWinterAction(s,{type:'winter',command:'openSeason'}),errors:unknown[]=[];
+console.log(JSON.stringify({source:ref.root,valid:validUSGameState(next,e=>errors.push(String(e))),errors,rule5:next.records?.rule5History?.map(r=>({year:r.year,stage:r.stage,picks:r.picks.length})),qo:next.records?.winterQO?.map(q=>q.completedYear),completed:next.records?.liveWinters?.map(w=>w.completedYear),date:next.date,phase:next.phase}));

@@ -1,0 +1,62 @@
+US expansion close and opening transition — 2026-10-28
+
+completeUSExpansion(expansionState, completedOn)
+  Input: completed70-pick saved expansion, all existing pre-draft clubs previously
+  at175, session.year=foundingYear+1, USD contracts valid in session.year, and the
+  complete USProgressionRecords. D18 was explicitly approved: completedOn is the
+  founding year's November18. No date is inferred from the system clock.
+
+  New source-generator entrants fill exactly350 slots: 140 per expansion club and
+  the70 combined losses of incumbents. Undrafted/international eligibility follows
+  accepted R95/Q1, actual first signing records, N1 identities and original ability
+  generation. Existing players are neither released nor repositioned to balance a
+  squad. Additional retired-player vacancies must already have been resolved by
+  the preceding annual H1/R1 workflow; they are not hidden among these350.
+
+  The transaction selects the approved original public scouting preferences and
+  preserves all35 selected major reserve rights. A pathological draft that cannot
+  form a legal26 within40 still reports a roster error for explicit transactions.
+  Incumbent aging may leave one catcher on the major reserve list; two catchers
+  and87 total organizational pitchers remain preferences, not fabricated rules.
+
+  Each entrant's USD contract uses the official2026 minor scale of its assigned
+  level. Prospective major players use the established AAA minor scale and the
+  existing selectedMajorContract split minimum. All new contracts are explicitly
+  non-guaranteed, without bonus/NTC. The first minor terms, actual signing date,
+  zero signing-year service/activity, original minor terms before40 selection and
+  compensation evidence are saved together. No first-year games are fabricated.
+
+  records.expansionCompleted persists the entire70-pick session, actual completion
+  date, opening/first-major years and added-player IDs by club. Reapplying an
+  existing receipt is rejected. Historical archives and prior records are retained.
+
+Opening behavior
+  Immediate: phase regular, foundingYear+1,32 major clubs with162games/81home,
+  all five32-club M1 affiliates. Both the accepted S1 schedule and edited D1 plan
+  are used; no calendar is invented.
+  E1: phase preparation, foundingYear+1, the official30-club major template and
+  all five32-club M1 affiliates. majorParticipants lists the30 incumbents;
+  trainingReserve lists the two expansion clubs. Their prospective26 stay assigned
+  without any major fixture. Service handling and annual observed reserve training
+  belong to season.ts/live administration, not this transition.
+
+usExpansionOpeningSchedule(setupContext,year,preparation)
+  Reusable pure schedule builder. D1 month/day edits are shifted to the requested
+  year. Invalid leap-date shifts fail explicitly. Minor opponent rotations count
+  from the first affiliate year; S1 rotations count from the first major year.
+
+openUSFirstMajorSeason(preparationState, {personnel,records,organizations})
+  Requires completed major/minor championships, a recorded annual close, applied
+  next-year contract decisions,175 per organization and current-year salary rows.
+  The explicit offseason workflow supplies its completed contracts/transactions.
+  It does not silently negotiate, waive, replace, sign on an invented date, or
+  rerun growth to fill missing inputs. Output is the first32-club regular season.
+
+Validation
+  tests/us-expansion-transition.test.ts uses clearly synthetic incumbent history,
+  completes the actual draft, and checks both opening modes, exact350 supply,
+  USD/entry/service records, native schema validation, JSON first-game resume,
+  rejection atomicity and retention of aged incumbents with fewer catchers.
+  tests/us-expansion-session.test.ts remains compatible with the revised selector.
+  This proves the transition boundary; the root production career/native audit
+  must cover the preceding history and the following full preparation/major year.

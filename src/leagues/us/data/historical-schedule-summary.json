@@ -1,0 +1,65 @@
+{
+  "baseYear": 2026,
+  "clubs": 30,
+  "affiliates": 150,
+  "majorGames": 162,
+  "minorGames": 9165,
+  "levels": [
+    {
+      "level": "AAA",
+      "leagueSizes": [
+        10,
+        20
+      ],
+      "perClubGames": [
+        150
+      ]
+    },
+    {
+      "level": "AA",
+      "leagueSizes": [
+        10,
+        8,
+        12
+      ],
+      "perClubGames": [
+        138
+      ]
+    },
+    {
+      "level": "High-A",
+      "leagueSizes": [
+        12,
+        12,
+        6
+      ],
+      "perClubGames": [
+        132
+      ]
+    },
+    {
+      "level": "A",
+      "leagueSizes": [
+        8,
+        12,
+        10
+      ],
+      "perClubGames": [
+        132
+      ]
+    },
+    {
+      "level": "Rookie",
+      "leagueSizes": [
+        15,
+        15
+      ],
+      "perClubGames": [
+        56,
+        59,
+        60
+      ]
+    }
+  ],
+  "acceptedLengthExceptions": 18
+}

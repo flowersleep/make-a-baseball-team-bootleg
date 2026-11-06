@@ -1,0 +1,13 @@
+{
+  "standardwebhooks@1.1.1": {
+    "reason": "The published npm package omits its LICENSE. Use the libraries/LICENSE at the npm registry gitHead for this exact release, not the repository's Apache-2.0 specification license.",
+    "license": "MIT",
+    "path": "scripts/notices/standardwebhooks-1.1.1-LICENSE.txt",
+    "sha256": "5ec8c7b26b64d881a6706617bed25c049f97f2f35de034c756de8546fd6dbe27",
+    "sourceUrl": "https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/b4d2c14fc5b4ccff3ff271e3b087dff812254c59/libraries/LICENSE",
+    "registryUrl": "https://registry.npmjs.org/standardwebhooks/1.1.1",
+    "gitHead": "b4d2c14fc5b4ccff3ff271e3b087dff812254c59",
+    "integrity": "sha512-bCbX9ZEyFkWPsRz7Bl3NuQUJohmwGSev/yhr7vhaGPlc4AfIrspIRa6cPTBuI1ItmrTDJ4d/S2hCsfe4+vQGnQ==",
+    "retrievedOn": "2026-10-25"
+  }
+}

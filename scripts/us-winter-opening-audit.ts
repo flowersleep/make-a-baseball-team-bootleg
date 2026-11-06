@@ -1,0 +1,16 @@
+import fs from 'node:fs/promises';
+import {createSaveFiles} from '../desktop/save-files.cjs';
+import {decodeJSONParts,encodeJSONParts,type JSONParts} from '../desktop/json-parts.mjs';
+import {parseSaveValue} from '../src/save/format';
+import {makeUSSave} from '../src/leagues/us/save';
+import type {USGameState} from '../src/leagues/us/state';
+import {reviewAllUSContracts} from '../src/leagues/us/contract-review';
+import {prepareUSLiveWinter,validateUSLiveWinter} from '../src/leagues/us/live-winter';
+const receipt=JSON.parse(await fs.readFile('../audits/us-native-production-save.json','utf8')),store=createSaveFiles(receipt.root);
+const loaded=parseSaveValue(decodeJSONParts(await store.readParts('auto') as unknown as JSONParts)).snapshot!.state as USGameState;
+if(loaded.phase!=='offseason')throw Error('Winter required');
+const state=prepareUSLiveWinter(reviewAllUSContracts(loaded));validateUSLiveWinter(state);
+await store.writeParts('winter-qo',encodeJSONParts(makeUSSave(state)));
+const restored=parseSaveValue(decodeJSONParts(await store.readParts('winter-qo') as unknown as JSONParts)).snapshot!.state as typeof state;validateUSLiveWinter(restored);
+const report={passed:true,date:state.date,payrollThrough:state.winter!.payroll.through,qoPlayers:Object.keys(state.winter!.qo.players).length,cpuOffers:Object.values(state.winter!.qo.players).filter(p=>p.decision?.kind==='offer').length,unknownEligibility:Object.values(state.winter!.qo.players).filter(p=>p.eligibility==='unknown').map(p=>p.id),root:receipt.root};
+await fs.writeFile('../audits/us-winter-opening.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

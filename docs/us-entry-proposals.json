@@ -1,0 +1,327 @@
+{
+  "status": "adopted-design-production-integration-incomplete",
+  "adopted": [
+    "R95",
+    "Q1",
+    "S15"
+  ],
+  "generated": "2026-10-28",
+  "userAuthorized": "Minimal fictional eligibility records and explicit R95/Q1/S15 detailed choices. Alternatives retained for comparison.",
+  "choices": [
+    "R95",
+    "R90",
+    "Q1",
+    "Q2",
+    "S15",
+    "S27"
+  ],
+  "sourcePoolAudit": "us-entry-source-pool.json",
+  "data": {
+    "ko": {
+      "title": "입단 자격과 첫 계약",
+      "status": "2026-10-28 확정 · R95 + Q1 + S15 · 새 게임 경력 생성 연결 중",
+      "intro": "출생국은 이미 확정한 N1 분포를 유지합니다. 아래는 실존 학교명 없이 생성할 최소 가상 기록의 제안입니다. 확률과 공통 계약일은 공식 규칙이 아닌 게임용 설정입니다.",
+      "sections": [
+        {
+          "title": "1. 거주 자격 생성",
+          "heads": [
+            "항목",
+            "R95 · 추천",
+            "R90"
+          ],
+          "rows": [
+            [
+              "미국·캐나다·푸에르토리코 출생",
+              "95%는 국내 드래프트 지역 거주 자격, 5%는 그 밖의 지역",
+              "90% / 10%"
+            ],
+            [
+              "그 밖의 출생국",
+              "5%는 국내 드래프트 지역 거주 자격, 95%는 그 밖의 지역",
+              "10% / 90%"
+            ],
+            [
+              "N1 기준 예상 국내 자격 비중",
+              "약 74.5%",
+              "약 71.8%"
+            ],
+            [
+              "공통",
+              "출생국으로 자격을 확정하지 않음. 별도 난수로 가상 거주 기록을 만들고 저장",
+              "능력치·이름·출생국 난수에는 영향 없음"
+            ]
+          ],
+          "note": "국적·고향·실제 학교는 만들지 않습니다. 이 확률은 실제 이주 통계가 아닙니다. 거주 자격을 만든 뒤 나이와 학업 요건을 별도로 검사합니다."
+        },
+        {
+          "title": "2. 국내 드래프트의 학업 요건",
+          "heads": [
+            "항목",
+            "Q1 · 원본 과정 활용 · 추천",
+            "Q2 · 나이별 최소 과정"
+          ],
+          "rows": [
+            [
+              "고교·단기대·대학 정보",
+              "원본의 고교·2년제·4년제 과정 분류를 가상 자격 유형으로 변환",
+              "계약 시 19세 미만 고졸, 19~20세 단기대 1년 수료, 21세 이상 4년제 재학"
+            ],
+            [
+              "대학 중도 진입",
+              "21세 이상은 4년제 재학·연령 요건, 그 미만은 단기대 1년 수료 자격으로 변환",
+              "연령 구분에 따름"
+            ],
+            [
+              "해외·독립·유학 등 미국 자격 미상",
+              "학교명 없이 고졸·4년제 미진학 자격을 가상으로 부여",
+              "연령 구분에 따름"
+            ],
+            [
+              "국제계약 선수",
+              "학업 정보는 미상으로 유지하고 국제계약 연령 요건을 확인",
+              "같음"
+            ]
+          ],
+          "note": "Q1과 Q2 모두 새로 생성한 가상 자격입니다. 실제 학력 증빙으로 표시하지 않습니다. 원본 4,000명 표본의 고교 계열 비중은 약 66%로, 미국 신인 집단의 실측 분포가 아닙니다. 생일·능력·성장곡선은 바꾸지 않습니다."
+        },
+        {
+          "title": "3. 과거 경력용 최초 계약일",
+          "heads": [
+            "항목",
+            "S15 · 추천",
+            "S27"
+          ],
+          "rows": [
+            [
+              "드래프트 경로",
+              "지명 연도 7월 15일",
+              "지명 연도 7월 27일"
+            ],
+            [
+              "국제계약 경로",
+              "해당 연도 1월 15일",
+              "같음"
+            ],
+            [
+              "첫 프로 시즌",
+              "계약한 연도부터. 계약 전 경기·등록일·급여는 생성하지 않음",
+              "같음"
+            ],
+            [
+              "실제 플레이 중 계약",
+              "공통 날짜를 강제하지 않고 실제 체결 행동의 날짜를 저장",
+              "같음"
+            ]
+          ],
+          "note": "2026 지명선수 계약 마감은 7월 27일입니다. S15/S27은 과거 초기화에만 쓰는 공통 날짜 제안입니다. 원본의 “지명 다음 해 첫 시즌”은 미국형에서 체결 연도로 조정합니다. 이전에 확정한 초기화 서비스타임 172일/70일은 추정 기록으로 구분하고, 실제 경기 생성 기간은 실제 등록일을 사용합니다."
+        }
+      ],
+      "footer": "이번 결정은 거주·학업·최초 계약일의 생성 기준에 한정됩니다. 32구단 드래프트 추첨·보너스 풀·보상 지명과 신규 선수 공급량은 아직 별도 설계가 필요합니다.",
+      "sources": "공식 근거와 원본 조사"
+    },
+    "en": {
+      "title": "Entry eligibility and first contracts",
+      "status": "Adopted 2026-10-28 · R95 + Q1 + S15 · new-career integration in progress",
+      "intro": "Birthplaces retain the approved N1 distribution. These proposals add only minimal fictional eligibility records, without real school names. Probabilities and shared signing dates are game settings, not official requirements.",
+      "sections": [
+        {
+          "title": "1. Generate residency eligibility",
+          "heads": [
+            "Item",
+            "R95 · Recommended",
+            "R90"
+          ],
+          "rows": [
+            [
+              "Born in the US, Canada or Puerto Rico",
+              "95% eligible residency in the domestic draft region; 5% elsewhere",
+              "90% / 10%"
+            ],
+            [
+              "Other birthplaces",
+              "5% eligible residency in the domestic draft region; 95% elsewhere",
+              "10% / 90%"
+            ],
+            [
+              "Expected domestic share under N1",
+              "About 74.5%",
+              "About 71.8%"
+            ],
+            [
+              "Both",
+              "Birthplace never conclusively determines eligibility. Draw and save a separate fictional residency record",
+              "No changes to ability, name or birthplace random streams"
+            ]
+          ],
+          "note": "No citizenship, hometown or real school is invented. These probabilities are not measured migration statistics. Age and education requirements are checked after residency is generated."
+        },
+        {
+          "title": "2. Domestic draft education requirements",
+          "heads": [
+            "Item",
+            "Q1 · Original pathways · Recommended",
+            "Q2 · Minimal age-based pathways"
+          ],
+          "rows": [
+            [
+              "High school, junior college and college",
+              "Map the original high-school, two-year and four-year pathway categories to fictional eligibility",
+              "At signing: under 19, high-school graduate; 19–20, one junior-college year; 21+, enrolled in a four-year college"
+            ],
+            [
+              "Early college entry",
+              "At 21+, four-year enrollment and age eligibility; below 21, convert to completion of one junior-college year",
+              "Use the age groups"
+            ],
+            [
+              "Unknown US eligibility from overseas, independent or study-abroad pathways",
+              "Generate high-school completion without four-year college attendance; no school name",
+              "Use the age groups"
+            ],
+            [
+              "International signees",
+              "Keep education unknown; check international signing age requirements",
+              "Same"
+            ]
+          ],
+          "note": "Both Q1 and Q2 create fictional qualifications, never verified school records. About 66% of a 4,000-player original-generator sample follows the high-school pathway; this is not a measured US prospect distribution. Birthdays, abilities and growth curves remain unchanged."
+        },
+        {
+          "title": "3. First signing dates for past careers",
+          "heads": [
+            "Item",
+            "S15 · Recommended",
+            "S27"
+          ],
+          "rows": [
+            [
+              "Draft route",
+              "July 15 in the selection year",
+              "July 27 in the selection year"
+            ],
+            [
+              "International route",
+              "January 15 of that year",
+              "Same"
+            ],
+            [
+              "First professional season",
+              "Starts in the signing year. No games, registration days or salary before signing",
+              "Same"
+            ],
+            [
+              "Contracts during actual play",
+              "Record the actual signing action date instead of forcing a common date",
+              "Same"
+            ]
+          ],
+          "note": "The 2026 draft signing deadline is July 27. S15/S27 propose shared dates only for historical initialization. American mode changes the original next-year professional start to the signing year. Approved 172/70-day bootstrap service remains labeled estimated; simulated seasons use recorded registration days."
+        }
+      ],
+      "footer": "This decision covers only residency, education and first signing dates. The 32-club draft lottery, bonus pools, compensation selections and prospect supply volume still require separate design.",
+      "sources": "Official references and source-pool audit"
+    },
+    "ja": {
+      "title": "入団資格と初回契約",
+      "status": "2026-10-28採用 · R95 + Q1 + S15 · 新規経歴生成への接続作業中",
+      "intro": "出生国は採用済みのN1分布を維持します。以下は実在の学校名を使わず、必要最小限の架空資格記録を生成する案です。確率と共通契約日は公式規則ではなくゲーム用の設定です。",
+      "sections": [
+        {
+          "title": "1. 居住資格の生成",
+          "heads": [
+            "項目",
+            "R95 · 推奨",
+            "R90"
+          ],
+          "rows": [
+            [
+              "米国・カナダ・プエルトリコ生まれ",
+              "95%は国内ドラフト対象地域の居住資格、5%は対象地域外",
+              "90% / 10%"
+            ],
+            [
+              "その他の出生国",
+              "5%は国内ドラフト対象地域の居住資格、95%は対象地域外",
+              "10% / 90%"
+            ],
+            [
+              "N1における国内資格の期待比率",
+              "約74.5%",
+              "約71.8%"
+            ],
+            [
+              "共通",
+              "出生国だけで資格を確定せず、別の乱数で架空の居住記録を生成して保存",
+              "能力・名前・出生国の乱数には影響しない"
+            ]
+          ],
+          "note": "国籍・出身地・実在の学校は作りません。この確率は実際の移住統計ではありません。居住資格の生成後に年齢と学業要件を個別に確認します。"
+        },
+        {
+          "title": "2. 国内ドラフトの学業要件",
+          "heads": [
+            "項目",
+            "Q1 · 原作の課程を利用 · 推奨",
+            "Q2 · 年齢別の最小課程"
+          ],
+          "rows": [
+            [
+              "高校・短大・大学の情報",
+              "原作の高校・2年制・4年制の課程区分を架空の資格に変換",
+              "契約時19歳未満は高卒、19～20歳は短大1年修了、21歳以上は4年制大学在学"
+            ],
+            [
+              "大学からの早期入団",
+              "21歳以上は4年制大学在学と年齢要件、未満は短大1年修了の資格に変換",
+              "年齢区分に従う"
+            ],
+            [
+              "海外・独立・留学など米国での資格が不明",
+              "学校名を付けず、高卒かつ4年制大学未進学の資格を架空に設定",
+              "年齢区分に従う"
+            ],
+            [
+              "国際契約の選手",
+              "学業は不明のまま、国際契約の年齢要件を確認",
+              "同じ"
+            ]
+          ],
+          "note": "Q1・Q2はいずれも生成した架空の資格であり、実際の学歴証明としては表示しません。原作生成器の4,000人標本では高校系が約66%ですが、米国新人の実測分布ではありません。誕生日・能力・成長曲線は変更しません。"
+        },
+        {
+          "title": "3. 過去の経歴用の初回契約日",
+          "heads": [
+            "項目",
+            "S15 · 推奨",
+            "S27"
+          ],
+          "rows": [
+            [
+              "ドラフト経由",
+              "指名年の7月15日",
+              "指名年の7月27日"
+            ],
+            [
+              "国際契約経由",
+              "同年1月15日",
+              "同じ"
+            ],
+            [
+              "最初のプロシーズン",
+              "契約年から開始。契約前の試合・登録日・給与は作らない",
+              "同じ"
+            ],
+            [
+              "実際のプレイ中の契約",
+              "共通日を強制せず、実際に契約した操作日を記録",
+              "同じ"
+            ]
+          ],
+          "note": "2026年の指名選手の契約期限は7月27日です。S15/S27は過去の初期化だけに使う共通日の案です。原作の「指名翌年から初シーズン」を米国型では契約年に変更します。採用済みの初期化サービスタイム172日/70日は推定と表示し、試合を計算する期間は実際の登録日を使います。"
+        }
+      ],
+      "footer": "今回の選択は居住・学業・初回契約日の生成基準に限ります。32球団のドラフト抽選、ボーナスプール、補償指名、新人供給人数は別途設計が必要です。",
+      "sources": "公式根拠と原作生成器の調査"
+    }
+  }
+}

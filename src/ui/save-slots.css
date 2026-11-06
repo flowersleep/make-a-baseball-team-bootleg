@@ -1,0 +1,21 @@
+/* Use the game's paper, ruled lists and accent; typography inherits Pretendard. */
+.save-slots-overlay { z-index: 24; }
+.save-slots-dialog { width: min(760px, 100%); }
+.save-slot-new { margin-top: 20px; }
+.save-slot-new > label { display: block; margin-bottom: 6px; font-weight: 700; }
+.save-slot-new .row-actions { align-items: stretch; }
+.save-slot-new input { flex: 1; min-width: 160px; }
+.save-slot-list { margin: 0; }
+.save-slot-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.save-slot-description { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.save-slot-list li > button { flex: 0 0 auto; }
+.save-slot-confirm { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--rule); background: var(--paper-2); }
+.save-slot-confirm h3 { margin-top: 0; }
+.save-slot-confirm .actions { margin-bottom: 0; }
+.save-slot-problem { color: var(--ink-2); }
+.save-slot-footer { justify-content: flex-end; margin-bottom: 0; }
+@media (max-width: 480px) {
+  .save-slot-list li { gap: 8px; align-items: flex-start; }
+  .save-slot-new .row-actions { flex-wrap: wrap; }
+  .save-slot-new input { width: 100%; }
+}

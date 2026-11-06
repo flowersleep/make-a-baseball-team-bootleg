@@ -1,0 +1,43 @@
+{
+  "name": "make-a-baseball-team",
+  "version": "1.8.4",
+  "private": true,
+  "type": "module",
+  "description": "Offline, single-file KBO expansion club management game",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run i18n:guard && node scripts/collect-notices.mjs && vite build",
+    "build:steam": "npm run i18n:guard && node scripts/collect-notices.mjs && vite build --mode steam",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:cached": "LEAGUE_CACHE=1 vitest run",
+    "test:browser": "node tests/browser/smoke.mjs",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "port:draftroom": "python3 scripts/port-draftroom.py",
+    "golden:write": "tsx scripts/write-league-golden.ts",
+    "calibrate": "tsx scripts/calibrate.ts",
+    "report": "tsx scripts/league-report.ts",
+    "i18n:sync": "node scripts/sync-port-messages.mjs",
+    "i18n:guard": "node scripts/sync-port-messages.mjs --check && node scripts/check-us-data.mjs && node scripts/i18n-check.mjs --strict --list 0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.128.0",
+    "@formatjs/icu-messageformat-parser": "^2.11.4",
+    "intl-messageformat": "^10.7.18",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.4",
+    "axe-core": "^4.13.0",
+    "fake-indexeddb": "^6.2.5",
+    "playwright-core": "1.56.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.1",
+    "vite-plugin-singlefile": "^2.3.3",
+    "vitest": "^5.0.1"
+  }
+}

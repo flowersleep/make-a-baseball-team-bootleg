@@ -1,0 +1,118 @@
+{
+  "checkedAt": "2026-10-30T00:39:04.591Z",
+  "kind": "source-readiness-audit",
+  "fullGameComplete": false,
+  "scope": "American scenario selection and runtime use; this does not certify any complete playable scenario",
+  "sources": [
+    {
+      "file": "src/leagues/us/state.ts",
+      "sha256": "3a6541b9c0cfa6fabc3d89a9c10506607b2f37ff3caa2925f230b2bf8b18a373"
+    },
+    {
+      "file": "src/leagues/us/ui/Setup.tsx",
+      "sha256": "772a29709b9f183b33911b513cb649e697cdd85c575c3efdedac9b7a7fea66f7"
+    },
+    {
+      "file": "src/leagues/us/save-check.ts",
+      "sha256": "dfa6f5cc79ef248f3e21c2018fb729e12a56a43282a690b552e8d83b315cf306"
+    },
+    {
+      "file": "src/leagues/us/engine-adapter.ts",
+      "sha256": "802bb6c569c1ea65f9a5d89c858d326c85b17c83430181dd5c46fb78be90e88d"
+    },
+    {
+      "file": "src/league/scenarios.ts",
+      "sha256": "8c1d078f4e285908fef118ea905cc2762304a9751c12e77c85aeee4fdf6e2219"
+    },
+    {
+      "file": "src/league/fantasy.ts",
+      "sha256": "5e968760e57a7cd62cbcf6e15d648aab29fc64e83a4512440b2bc258b29b6d36"
+    },
+    {
+      "file": "src/league/rogue.ts",
+      "sha256": "7df352d6ef56e55d832e5c12c51b1c47e109078c951ee07ee6a4069ad39c2563"
+    },
+    {
+      "file": "src/league/ward.ts",
+      "sha256": "6757db58ff29b40e15710cfc5c355e40bf24843452b3933d67067c2f78cfe8a3"
+    },
+    {
+      "file": "src/leagues/us/scenario-finance.ts",
+      "sha256": "1339b31e619c93b5da53805ce52ec837b1da95491d96f78a531d1de289aacd37"
+    },
+    {
+      "file": "src/leagues/us/scenario-goals.ts",
+      "sha256": "0a465eba5323845c5a4339071558ffa57328251f25e0df84bd79a32a1d2de4da"
+    },
+    {
+      "file": "src/leagues/us/live-year-settlement.ts",
+      "sha256": "6bde9dc1f6c5bee11f6128a7513ad700ac779c09736b684bad5ed4cb07bd359c"
+    }
+  ],
+  "finding": "Recession and unpopular sport now apply source finance/attendance factors and title goals to new versioned games. Production founding, regression and native persistence checks passed. Past now uses the source2016 preset, preserves custom years and uses frozen2026 rules without a title deadline. Ward, rescue and fantasy remain unimplemented and disabled for new starts. No complete subsequent live season is certified.",
+  "original": {
+    "past": {
+      "era": -10,
+      "free": true
+    },
+    "recession": {
+      "fund": 0.7,
+      "payroll": 0.75,
+      "support": 0.75,
+      "titleWithin": 5
+    },
+    "unpopular": {
+      "support": 0.85,
+      "crowd": 0.72,
+      "titleWithin": 5
+    },
+    "ward": {
+      "injury": 2,
+      "rehab": 1.4,
+      "fatigue": 1,
+      "pitchLimit": 6,
+      "titleWithin": 5
+    },
+    "rescue": {
+      "seasons": 5,
+      "trades": 2,
+      "extensions": 2,
+      "extensionYears": 3,
+      "extensionRaise": 1.8,
+      "projectsInSourceMoney": 150000,
+      "titleWithinAfterTakeover": 3
+    },
+    "fantasy": {
+      "year": 2027,
+      "seasons": [
+        2028,
+        2029,
+        2030
+      ],
+      "classRounds": 11,
+      "rankPoints": 10,
+      "post": {
+        "wildcard": 5,
+        "semipo": 10,
+        "po": 15,
+        "runnerUp": 25,
+        "champion": 40
+      },
+      "gradeThresholds": {
+        "S": 330,
+        "A": 260,
+        "B": 190,
+        "C": 120
+      },
+      "contracts": "assigned unchanged",
+      "order": "saved snake lottery",
+      "sourceExceptions": "foreign-contract players and inactive military players retain their clubs"
+    }
+  },
+  "nextWork": [
+    "Inspect and connect original injury/rehabilitation state before enabling the ward modifiers.",
+    "Prepare explicit choices for fantasy eligibility,175-player capacity,amateur integration,consent and32-team scoring.",
+    "Prepare explicit choices for rescue USD costs and legal autonomous transactions; preserve the original five-year control and source decision preferences."
+  ],
+  "boundary": "These are verified gaps and source constants, not user-adopted new policies. No scenario is removed, no default is substituted, no runtime source or saved game is changed by this report."
+}

@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "node scripts/collect-notices.mjs",
+  "scope": "Installed production dependency closure, including installed peer/optional dependencies; not an exact tree-shaken bundle graph. Dev dependencies excluded.",
+  "packageManifestSha256": "cb995f6256ae8fa7ec42c7ed0cbf1cacef76ae5a17c77470ac8da7d65cc503f7",
+  "packageLockSha256": "15b1e551da870f86c2fe02c2c32c269057a60977eea90eef60c8d11b13eb9cc3",
+  "packageCount": 16,
+  "noticeFileCount": 17,
+  "noticesSha256": "bc182f5ca91dfd4f86a737d2a2c4e0d22b7ef76653df52a40961b5a1670916d1",
+  "optionalNotInstalled": [
+    {
+      "parent": "@anthropic-ai/sdk@0.128.0",
+      "name": "zod"
+    },
+    {
+      "parent": "preact@10.29.8",
+      "name": "preact-render-to-string"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@anthropic-ai/sdk",
+      "version": "0.128.0",
+      "license": "MIT",
+      "direct": true,
+      "manifest": "node_modules/@anthropic-ai/sdk/package.json",
+      "manifestSha256": "36aadfc237105f64b63fedb6c6d27af22860ca8520687db441833061f76dd3a0",
+      "repository": "github:anthropics/anthropic-sdk-typescript",
+      "resolved": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-0.128.0.tgz",
+      "integrity": "sha512-tl5cBFZC1jVFrTuQyvQObA4WmuNgcYVeXfriqOumgtLAHUm4gPUj18YnszBW60v0PrjDB8nBDOC6wd9CmHQFlA==",
+      "notices": [
+        {
+          "path": "node_modules/@anthropic-ai/sdk/LICENSE",
+          "bytes": 1056,
+          "sha256": "8bf96984ff8bcfae7e48cae76a529e8a25317ba9e02abf7fd3cc64fdf95657a6",
+          "copyrightLines": [
+            "Copyright 2023 Anthropic, PBC.",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        },
+        {
+          "path": "node_modules/@anthropic-ai/sdk/src/internal/qs/LICENSE.md",
+          "bytes": 1588,
+          "sha256": "d8c77eaffed7f1f874b97f66ee47a557ae24fd59bae8ae14f9b1b84f26a94d2f",
+          "copyrightLines": [
+            "Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/puruvj/neoqs/graphs/contributors) All rights reserved.",
+            "1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.",
+            "2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.",
+            "3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.",
+            "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@babel/runtime/package.json",
+      "manifestSha256": "8c4bf20c55e3f3a93df034b12746bf72185cf2acb0ef52847a3465d6e67c61e7",
+      "repository": "https://github.com/babel/babel.git",
+      "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.7.tgz",
+      "integrity": "sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==",
+      "notices": [
+        {
+          "path": "node_modules/@babel/runtime/LICENSE",
+          "bytes": 1106,
+          "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+          "copyrightLines": [
+            "Copyright (c) 2014-present Sebastian McKenzie and other contributors",
+            "The above copyright notice and this permission notice shall be",
+            "NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@formatjs/ecma402-abstract",
+      "version": "2.3.6",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@formatjs/ecma402-abstract/package.json",
+      "manifestSha256": "2e3807f3049a8e844cf15aff78d19d9f984549003c198533da6b37ac3da25af8",
+      "repository": "git@github.com:formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/@formatjs/ecma402-abstract/-/ecma402-abstract-2.3.6.tgz",
+      "integrity": "sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==",
+      "notices": [
+        {
+          "path": "node_modules/@formatjs/ecma402-abstract/LICENSE.md",
+          "bytes": 1065,
+          "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+          "copyrightLines": [
+            "Copyright (c) 2023 FormatJS",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@formatjs/fast-memoize",
+      "version": "2.2.7",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@formatjs/fast-memoize/package.json",
+      "manifestSha256": "0d6dc8f58b31944e1501b553758415356437854f45cbe00ade404ff000450723",
+      "repository": "formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/@formatjs/fast-memoize/-/fast-memoize-2.2.7.tgz",
+      "integrity": "sha512-Yabmi9nSvyOMrlSeGGWDiH7rf3a7sIwplbvo/dlz9WCIjzIQAfy1RMf4S0X3yG724n5Ghu2GmEl5NJIV6O9sZQ==",
+      "notices": [
+        {
+          "path": "node_modules/@formatjs/fast-memoize/LICENSE.md",
+          "bytes": 1065,
+          "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+          "copyrightLines": [
+            "Copyright (c) 2023 FormatJS",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@formatjs/icu-messageformat-parser",
+      "version": "2.11.4",
+      "license": "MIT",
+      "direct": true,
+      "manifest": "node_modules/@formatjs/icu-messageformat-parser/package.json",
+      "manifestSha256": "eb75b3f35b5a774f29e45c4ee24dc44f0b9e63834193cde0c4981075241490d0",
+      "repository": "https://github.com/formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/@formatjs/icu-messageformat-parser/-/icu-messageformat-parser-2.11.4.tgz",
+      "integrity": "sha512-7kR78cRrPNB4fjGFZg3Rmj5aah8rQj9KPzuLsmcSn4ipLXQvC04keycTI1F7kJYDwIXtT2+7IDEto842CfZBtw==",
+      "notices": [
+        {
+          "path": "node_modules/@formatjs/icu-messageformat-parser/LICENSE.md",
+          "bytes": 1065,
+          "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+          "copyrightLines": [
+            "Copyright (c) 2023 FormatJS",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@formatjs/icu-skeleton-parser",
+      "version": "1.8.16",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@formatjs/icu-skeleton-parser/package.json",
+      "manifestSha256": "e0f8b7bd93077772b2e136bfc9217d90d864c5dba1a2b3dee998abc41cba80e9",
+      "repository": "https://github.com/formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/@formatjs/icu-skeleton-parser/-/icu-skeleton-parser-1.8.16.tgz",
+      "integrity": "sha512-H13E9Xl+PxBd8D5/6TVUluSpxGNvFSlN/b3coUp0e0JpuWXXnQDiavIpY3NnvSp4xhEMoXyyBvVfdFX8jglOHQ==",
+      "notices": [
+        {
+          "path": "node_modules/@formatjs/icu-skeleton-parser/LICENSE.md",
+          "bytes": 1065,
+          "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+          "copyrightLines": [
+            "Copyright (c) 2023 FormatJS",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@formatjs/intl-localematcher",
+      "version": "0.6.2",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@formatjs/intl-localematcher/package.json",
+      "manifestSha256": "dbd32ad4b37aff33166a83cdde7a9246c11c7cbde8f5dadb8af635d5ff7a37ed",
+      "repository": "formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/@formatjs/intl-localematcher/-/intl-localematcher-0.6.2.tgz",
+      "integrity": "sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==",
+      "notices": [
+        {
+          "path": "node_modules/@formatjs/intl-localematcher/LICENSE.md",
+          "bytes": 1065,
+          "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+          "copyrightLines": [
+            "Copyright (c) 2023 FormatJS",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "@stablelib/base64",
+      "version": "1.0.1",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/@stablelib/base64/package.json",
+      "manifestSha256": "7821116cc9ab0fb2542c1407ac5e34ff78bcc70b2d1295b753a9ea16134b3df7",
+      "repository": "https://github.com/StableLib/stablelib",
+      "resolved": "https://registry.npmjs.org/@stablelib/base64/-/base64-1.0.1.tgz",
+      "integrity": "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ==",
+      "notices": [
+        {
+          "path": "node_modules/@stablelib/base64/LICENSE",
+          "bytes": 1110,
+          "sha256": "1605b77bebe018db1fc27bd22fbcdeed1335c617937a124299a8b042b42b0fb6",
+          "copyrightLines": [
+            "Copyright (C) 2016 Dmitry Chestnykh",
+            "The above copyright notice and this permission notice shall be included in all",
+            "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "decimal.js",
+      "version": "10.6.0",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/decimal.js/package.json",
+      "manifestSha256": "d7e3794828ee8bc94818613c9d901a9e7c857e6ffcf027245e661ddfc63d9b72",
+      "repository": "https://github.com/MikeMcl/decimal.js.git",
+      "resolved": "https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz",
+      "integrity": "sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==",
+      "notices": [
+        {
+          "path": "node_modules/decimal.js/LICENCE.md",
+          "bytes": 1104,
+          "sha256": "3108b546bcff5d346923a82f48b2d252ca722f9088076db6d145f6b67757ad6c",
+          "copyrightLines": [
+            "Copyright (c) 2025 Michael Mclaughlin",
+            "The above copyright notice and this permission notice shall be",
+            "IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "fast-sha256",
+      "version": "1.3.0",
+      "license": "Unlicense",
+      "direct": false,
+      "manifest": "node_modules/fast-sha256/package.json",
+      "manifestSha256": "d312f1993364bfb4f217f820ff7f9e0a6b1d87930bfc2605138ab660e8d29806",
+      "repository": "https://github.com/dchest/fast-sha256-js",
+      "resolved": "https://registry.npmjs.org/fast-sha256/-/fast-sha256-1.3.0.tgz",
+      "integrity": "sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==",
+      "notices": [
+        {
+          "path": "node_modules/fast-sha256/LICENSE",
+          "bytes": 1210,
+          "sha256": "88d9b4eb60579c191ec391ca04c16130572d7eedc4a86daa58bf28c6e14c9bcd",
+          "copyrightLines": [
+            "In jurisdictions that recognize copyright laws, the author or authors",
+            "of this software dedicate any and all copyright interest in the",
+            "software under copyright law."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "intl-messageformat",
+      "version": "10.7.18",
+      "license": "BSD-3-Clause",
+      "direct": true,
+      "manifest": "node_modules/intl-messageformat/package.json",
+      "manifestSha256": "541e83746bf4fc2aa2a1d376963a8a2d3fa0c063a50ece739a1251fd4436498d",
+      "repository": "git@github.com:formatjs/formatjs.git",
+      "resolved": "https://registry.npmjs.org/intl-messageformat/-/intl-messageformat-10.7.18.tgz",
+      "integrity": "sha512-m3Ofv/X/tV8Y3tHXLohcuVuhWKo7BBq62cqY15etqmLxg2DZ34AGGgQDeR+SCta2+zICb1NX83af0GJmbQ1++g==",
+      "notices": [
+        {
+          "path": "node_modules/intl-messageformat/LICENSE.md",
+          "bytes": 1560,
+          "sha256": "cc4143615b27c66eafbe913f132a9e41ac14c1e2ec6b2df24dafeaa97f028850",
+          "copyrightLines": [
+            "Copyright (c) 2023, Oath Inc.",
+            "  copyright notice, this list of conditions and the",
+            "  copyright notice, this list of conditions and the",
+            "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS",
+            "PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "json-schema-to-ts",
+      "version": "3.1.1",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/json-schema-to-ts/package.json",
+      "manifestSha256": "9439fa620a0f7a930950239ec4445d902c7d29590cddf0985a83bea531b2e81e",
+      "repository": "git+https://github.com/ThomasAribart/json-schema-to-ts.git",
+      "resolved": "https://registry.npmjs.org/json-schema-to-ts/-/json-schema-to-ts-3.1.1.tgz",
+      "integrity": "sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g==",
+      "notices": [
+        {
+          "path": "node_modules/json-schema-to-ts/LICENSE",
+          "bytes": 1071,
+          "sha256": "18a2bfd070b08bd1cc538c90f59989a9523e070e72fe9a9068593c3e82f44fa7",
+          "copyrightLines": [
+            "Copyright (c) 2020 Thomas Aribart",
+            "The above copyright notice and this permission notice shall be included in all",
+            "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "preact",
+      "version": "10.29.8",
+      "license": "MIT",
+      "direct": true,
+      "manifest": "node_modules/preact/package.json",
+      "manifestSha256": "a2cf0cce367ab3b028889b567dc1ac2fd629fbcac991c4049bb763e305b0634b",
+      "repository": "preactjs/preact",
+      "resolved": "https://registry.npmjs.org/preact/-/preact-10.29.8.tgz",
+      "integrity": "sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==",
+      "notices": [
+        {
+          "path": "node_modules/preact/LICENSE",
+          "bytes": 1087,
+          "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+          "copyrightLines": [
+            "Copyright (c) 2015-present Jason Miller",
+            "The above copyright notice and this permission notice shall be included in all",
+            "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "standardwebhooks",
+      "version": "1.1.1",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/standardwebhooks/package.json",
+      "manifestSha256": "686397f0f0202e0b693cfd3f6241d7a8da3df326f9642867a484fbbd295690b6",
+      "repository": "https://github.com/standard-webhooks/standard-webhooks",
+      "resolved": "https://registry.npmjs.org/standardwebhooks/-/standardwebhooks-1.1.1.tgz",
+      "integrity": "sha512-bCbX9ZEyFkWPsRz7Bl3NuQUJohmwGSev/yhr7vhaGPlc4AfIrspIRa6cPTBuI1ItmrTDJ4d/S2hCsfe4+vQGnQ==",
+      "notices": [
+        {
+          "path": "scripts/notices/standardwebhooks-1.1.1-LICENSE.txt",
+          "bytes": 1088,
+          "sha256": "5ec8c7b26b64d881a6706617bed25c049f97f2f35de034c756de8546fd6dbe27",
+          "copyrightLines": [
+            "Copyright (c) 2023 Svix (https://www.svix.com)",
+            "The above copyright notice and this permission notice shall be included in",
+            "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+          ],
+          "origin": "verified-upstream-supplement",
+          "sourceUrl": "https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/b4d2c14fc5b4ccff3ff271e3b087dff812254c59/libraries/LICENSE",
+          "registryUrl": "https://registry.npmjs.org/standardwebhooks/1.1.1",
+          "gitHead": "b4d2c14fc5b4ccff3ff271e3b087dff812254c59",
+          "retrievedOn": "2026-10-25",
+          "reason": "The published npm package omits its LICENSE. Use the libraries/LICENSE at the npm registry gitHead for this exact release, not the repository's Apache-2.0 specification license."
+        }
+      ]
+    },
+    {
+      "name": "ts-algebra",
+      "version": "2.0.0",
+      "license": "MIT",
+      "direct": false,
+      "manifest": "node_modules/ts-algebra/package.json",
+      "manifestSha256": "6c6f692e1a3ad9943c77b5fa4eb04b0f63cb708353c67dcc5d86b35b2f7e5c30",
+      "repository": "git+https://github.com/ThomasAribart/ts-algebra.git",
+      "resolved": "https://registry.npmjs.org/ts-algebra/-/ts-algebra-2.0.0.tgz",
+      "integrity": "sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw==",
+      "notices": [
+        {
+          "path": "node_modules/ts-algebra/LICENSE",
+          "bytes": 1071,
+          "sha256": "18a2bfd070b08bd1cc538c90f59989a9523e070e72fe9a9068593c3e82f44fa7",
+          "copyrightLines": [
+            "Copyright (c) 2020 Thomas Aribart",
+            "The above copyright notice and this permission notice shall be included in all",
+            "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.1",
+      "license": "0BSD",
+      "direct": false,
+      "manifest": "node_modules/tslib/package.json",
+      "manifestSha256": "f02b4851df316f29bdfcd404aa1eb41e4e216b5859015f81fcd3e91caf8be931",
+      "repository": "https://github.com/Microsoft/tslib.git",
+      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
+      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+      "notices": [
+        {
+          "path": "node_modules/tslib/LICENSE.txt",
+          "bytes": 655,
+          "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+          "copyrightLines": [
+            "Copyright (c) Microsoft Corporation."
+          ],
+          "origin": "installed-package"
+        }
+      ]
+    }
+  ]
+}
