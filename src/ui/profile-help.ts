@@ -1,3 +1,5 @@
+import { getLocale } from '../i18n';
+import { weatherMessage } from '../league/weather-messages';
 /** Japanese-profile help consumes existing policy data; it never supplies simulation defaults. */
 import { t } from '../i18n';
 import type { Decision } from '../league/state';
@@ -43,6 +45,7 @@ export const npbGlossary = (): [string, string][] => [
   ['OPS', t('ui.manual.gLOSSARY.25338277')], ['FIP', t('ui.manual.gLOSSARY.05546b18')], ['QS', t('ui.manual.gLOSSARY.9603d846')],
   ...npbHelpRows(['roster', 'postRoster', 'salary', 'fa', 'compensation', 'foreign', 'draft', 'expansion', 'retention', 'activeDraft', 'development', 'posting', 'season', 'calendar', 'finance', 'waiver', 'national', 'umpiring']),
   [npbText('personalTraining'), npbTrainingHelp().body.join(' ')], [npbText('awardTitle'), npbText('rookieAwardModel')],
+  [weatherMessage('weatherTitle', {}, getLocale()), [weatherMessage('weatherModel', {}, getLocale()), weatherMessage('geometryModel', {}, getLocale())].join(' ')],
 ];
 export const npbYear = () => npbHelpRows(['preparation', 'season', 'draft', 'calendar', 'retention']);
 export const npbScreens = () => npbHelpRows(['controls', 'roster', 'finance', 'draft', 'national']);

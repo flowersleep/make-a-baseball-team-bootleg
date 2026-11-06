@@ -1,3 +1,4 @@
+import type { LeagueWeatherPolicy } from './weather';
 import type { LeagueUmpiringPolicy } from './umpiring';
 import type { LeagueBoardPolicy } from './board';
 import type { LeaguePostingMarketPolicy } from './posting-market';
@@ -72,6 +73,8 @@ export interface LeagueProfile {
   terms: LeagueTerms;
   clubs: LeagueClubs;
   clubData: LeagueClubData;
+  /** Explicit null disables weather; no numeric fallback to another league. */
+  weather: LeagueWeatherPolicy | null;
   names: LeagueNames;
   farm: LeagueFarm;
   national?: LeagueNationalPolicy;

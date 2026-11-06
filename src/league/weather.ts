@@ -1,5 +1,7 @@
 import { leagueProfile } from '../rules/profile';
 import type { Climate } from '../rules/clubs';
+import { KBO_WEATHER_CHANCES, KBO_TYPHOON, KBO_RAIN_IN_GAME, KBO_DOUBLEHEADER } from '../rules/profiles/kbo-weather';
+import { nativeWeatherRepairNote } from './weather-messages';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.59 (the user's request): games called off for the weather — rain (우천 취소), a heat wave (폭염 취소) and, in the
    north of a unified Korea, snow and cold (폭설·한파 취소) — weighted by where the home ballpark is: the south coast
@@ -29,19 +31,11 @@ import { isTiebreaker } from './tiebreak';
 
 export type Weather = 'rain' | 'heat' | 'snow' | 'typhoon';
 
-/** Rain during a game: its chance against the day's chance of a game called off, and the innings it can come in. */
-export const RAIN_IN_GAME = { share: 0.3, from: 2, to: 9 };
-/** 더블헤더: a game called off is played the next day of its series as the first of two, but not in these months. */
-export const DOUBLEHEADER = { offMonths: [7, 8], withinDays: 2 };
-
-/** Chances a game is called off, by month (1–12), before the home city's weights. */
-export const WEATHER = {
-  rain: { 3: 0.02, 4: 0.035, 5: 0.04, 6: 0.055, 7: 0.1, 8: 0.065, 9: 0.045, 10: 0.025, 11: 0.02 } as Record<number, number>,
-  heat: { 6: 0.002, 7: 0.01, 8: 0.013, 9: 0.002 } as Record<number, number>,
-  snow: { 3: 0.035, 4: 0.01, 10: 0.008, 11: 0.035 } as Record<number, number>,
-  /** A game called off this many times is played the next time whatever the weather. */
-  maxPostponed: 2,
-};
+/** Legacy exports are compatibility aliases only, never runtime profile fallbacks. */
+export const RAIN_IN_GAME = KBO_RAIN_IN_GAME;
+export const DOUBLEHEADER = KBO_DOUBLEHEADER;
+export const WEATHER = KBO_WEATHER_CHANCES;
+export const TYPHOON = KBO_TYPHOON;
 
 /** The home city of a club (ours, the twelfth, the north's; the others by id). */
 function homeCity(s: LeagueState, teamId: TeamId): string | undefined {
@@ -59,33 +53,22 @@ export const zoneOf = (s: LeagueState, teamId: TeamId): Zone => {
 };
 export const climateOf = (s: LeagueState, teamId: TeamId): Climate => leagueProfile().clubData.weather.zones[zoneOf(s, teamId)]!;
 
-/** 2.0.59 (the user's request): typhoons in August and September — the south coast and the islands always in the
-    path, the rest less often the further north. One that comes in stops the games in its path for one to three days,
-    and may wreck a part of our ballpark when it comes through our city. Drawn from the date alone (the game's own
-    stream untouched); about one a season, as the KBO has had (game assumption). */
-export const TYPHOON = {
-  months: [8, 9],
-  perDay: 0.018,
-  /** Chance each zone is in a typhoon's path. */
-  path: { island: 1, south: 1, southwest: 0.6, basin: 0.5, central: 0.25, gangwon: 0.2, north1: 0.1, north2: 0.05, north3: 0 } as Record<Zone, number>,
-  /** Our ballpark in its path: the chance something is wrecked (a facility a level down, else a repair bill), 만 원. */
-  damage: 0.35,
-  repair: [50_000, 150_000] as [number, number],
-};
-
 /** A typhoon that comes in on `date`: how many days it stays and the zones in its path. */
 function typhoonFrom(s: LeagueState, date: string): { days: number; zones: Set<Zone> } | null {
-  if (!TYPHOON.months.includes(Number(date.slice(5, 7)))) return null;
+  const TYPHOON = leagueProfile().weather?.typhoon;
+  if (!TYPHOON || !TYPHOON.months.includes(Number(date.slice(5, 7)))) return null;
   const r = rng(`${s.seed}|typhoon|${date}`);
   if (r() >= TYPHOON.perDay) return null;
-  const days = 1 + Math.floor(r() * 3);
+  const days = TYPHOON.minimumDays + Math.floor(r() * (TYPHOON.maximumDays - TYPHOON.minimumDays + 1));
   const zones = new Set((Object.keys(TYPHOON.path) as Zone[]).filter((z) => r() < (TYPHOON.path[z] ?? 0)));
   return { days, zones };
 }
 
 /** The zones a typhoon is over on `date` (one that came in today or in the two days before), or null. */
 export function typhoonOn(s: LeagueState, date: string): Set<Zone> | null {
-  for (let k = 0; k < 3; k++) {
+  const policy = leagueProfile().weather;
+  if (!policy) return null;
+  for (let k = 0; k < policy.typhoon.maximumDays; k++) {
     const t = typhoonFrom(s, addDays(date, -k));
     if (t && k < t.days) return t.zones;
   }
@@ -95,9 +78,13 @@ export function typhoonOn(s: LeagueState, date: string): Set<Zone> | null {
 const postponedTimes = (id: string) => Number(id.match(/-r(\d+)$/)?.[1] ?? 0);
 const baseId = (id: string) => id.replace(/-r\d+$/, '');
 
-/** A dome: our own, or 고척 (the existing clubs' parks are not marked by size). */
+/** Explicit policies avoid inferring Japanese roof status from editable stadium names. */
 function isDome(s: LeagueState, teamId: TeamId) {
   const park = s.teams.find((t) => t.id === teamId)?.stadium;
+  if (leagueProfile().weather?.dome.detection === 'explicit-size-or-profile') {
+    if (park?.size !== undefined) return park.size === 'dome';
+    return leagueProfile().clubData.weather.domeClubIds?.includes(teamId) ?? false;
+  }
   return park?.size === 'dome' || /돔|Dome/.test(park?.name ?? '');
 }
 
@@ -106,6 +93,8 @@ export const isResumed = (id: string) => /-s$/.test(id);
 
 /** Whether the weather calls off this game today, and why. */
 export function weatherFor(s: LeagueState, g: ScheduledGame): Weather | null {
+  const WEATHER = leagueProfile().weather?.cancellations;
+  if (!WEATHER) return null;
   if (postponedTimes(g.id) >= WEATHER.maxPostponed || isResumed(g.id)) return null;
   if (isDome(s, g.home)) return null;
   // A typhoon over the park: called off, whatever else.
@@ -124,6 +113,9 @@ export function weatherFor(s: LeagueState, g: ScheduledGame): Weather | null {
 
 /** Rain that comes during this game: the inning it stops play in, after the top half or the whole inning; or null. */
 export function rainDuring(s: LeagueState, g: ScheduledGame): { inning: number; top: boolean } | null {
+  const policy = leagueProfile().weather;
+  if (!policy) return null;
+  const WEATHER = policy.cancellations, RAIN_IN_GAME = policy.rainDuring;
   if (isResumed(g.id) || isDome(s, g.home)) return null;
   const r = rng(`${s.seed}|rain-in-game|${g.id}`);
   if (r() >= (WEATHER.rain[Number(g.date.slice(5, 7))] ?? 0) * climateOf(s, g.home).rain * RAIN_IN_GAME.share) return null;
@@ -158,8 +150,9 @@ const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:
 function makeupDate(s: LeagueState, g: ScheduledGame, today: string): string {
   const own = s.schedule.filter((x) => !/-(r\d+|s)$/.test(x.id) && !isTiebreaker(x.id)).reduce((a, x) => (x.date > a ? x.date : a), today);
   const busy = new Set(s.schedule.filter((x) => x.home === g.home || x.away === g.home || x.home === g.away || x.away === g.away).map((x) => x.date));
-  const september = `${today.slice(0, 4)}-09-01`;
-  const monday = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() === 1;
+  const policy = leagueProfile().weather;
+  const september = policy ? `${today.slice(0, 4)}-${policy.makeup.freeWeekdayFrom}` : '';
+  const monday = (d: string) => policy !== null && new Date(`${d}T12:00:00Z`).getUTCDay() === policy.makeup.freeWeekday;
   let d = addDays(today, 1);
   while (busy.has(d) || (d <= own && !(monday(d) && d >= september))) d = addDays(d, 1);
   return d;
@@ -187,7 +180,8 @@ function insertFirst(s: LeagueState, moved: ScheduledGame) {
 export function postpone(s: LeagueState, why: Weather, today: string, noGameIn?: number) {
   const g = s.schedule[s.next]!;
   s.schedule.splice(s.next, 1);
-  const dh = why !== 'typhoon' && !DOUBLEHEADER.offMonths.includes(Number(today.slice(5, 7))) && !postponedTimes(g.id) ? nextMeeting(s, g, today, DOUBLEHEADER.withinDays) : undefined;
+  const DOUBLEHEADER = leagueProfile().weather?.doubleheader;
+  const dh = DOUBLEHEADER && why !== 'typhoon' && !DOUBLEHEADER.offMonths.includes(Number(today.slice(5, 7))) && !postponedTimes(g.id) ? nextMeeting(s, g, today, DOUBLEHEADER.withinDays) : undefined;
   const to = dh ? dh.date : makeupDate(s, g, today);
   insertFirst(s, { ...g, id: `${baseId(g.id)}-r${postponedTimes(g.id) + 1}`, date: to });
   (s.calledOff ??= []).push({ id: g.id, date: today, home: g.home, away: g.away, why, to, ...(dh ? { dh: true } : {}), ...(noGameIn ? { noGame: true } : {}) });
@@ -261,7 +255,11 @@ const BALLPARK_FACILITIES = (Object.keys(FACILITIES) as (keyof typeof FACILITIES
 /** The day a typhoon comes in: through our city, it may wreck a part of the ballpark — a facility a level down, or
     (none to lose) a repair bill from the fund. */
 export function typhoonDay(s: LeagueState, date: string) {
+  const policy = leagueProfile().weather;
+  if (!policy) return;
+  const TYPHOON = policy.typhoon;
   const u = s.user;
+  if (policy.dome.beforeDamageDraw && u && isDome(s, u.teamId)) return;
   const t = u ? typhoonFrom(s, date) : null;
   if (!u || !t || !t.zones.has(zoneOf(s, u.teamId)) || isDome(s, u.teamId)) return;
   const r = rng(`${s.seed}|typhoon-damage|${date}`);
@@ -274,10 +272,12 @@ export function typhoonDay(s: LeagueState, date: string) {
       lines.push(__i18n_k("league.weather.text.124f0633", { facility: FACILITIES[kind].label }));
     } else {
       const [lo, hi] = TYPHOON.repair;
-      const cost = Math.round((lo + r() * (hi - lo)) / 1000) * 1000;
+      const cost = Math.round((lo + r() * (hi - lo)) / TYPHOON.repairStep) * TYPHOON.repairStep;
       u.fund -= cost;
       u.ledger.push({ year: s.year, label: __i18n_k("league.weather.text.2a3db7ab"), amount: -cost });
-      lines.push(__i18n_k("league.weather.text.f3f62f86", { eok: Math.round(cost / 1000) / 10 }));
+      lines.push(policy.repairNotice === 'legacy-krw'
+        ? __i18n_k("league.weather.text.f3f62f86", { eok: Math.round(cost / 1000) / 10 })
+        : nativeWeatherRepairNote(cost, leagueProfile().currency.storageUnit, leagueProfile().currency.code));
     }
   }
   addAlert(s, { id: `typhoon-${date}`, date, kind: 'season', title: __i18n_k("league.weather.text.ff4e0f68"), lines, tone: 'bad' });

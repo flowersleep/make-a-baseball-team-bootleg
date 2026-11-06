@@ -8,14 +8,18 @@ import { FieldStage } from './FieldStage';
 import { PitchSequence } from './PitchSequence';
 import { PlaybackControls } from './PlaybackControls';
 import { completedPlays, plateStart } from './view-model';
-import { t } from '../i18n/index';
+import { displayText, getLocale, t } from '../i18n/index';
+import { withEra } from '../league/era';
+import { relayDomesticBox, relayFacts, relayPitchState, relayRendererContext, relayText } from './relay-context';
+import { relayFrameText, relayPitchLabels, relayTeamLabel } from './relay-display';
 import './match.css';
 
 export function MatchRelay({ league, id, away, home, ours, onAt }: {
   league: LeagueState; id: string; away: string; home: string; ours: boolean;
   onAt?: (play: number, done: boolean) => void;
 }) {
-  const frames = useMemo(() => pitchFeed(league, id) ?? [], [league, id]);
+  const rendererContext = useMemo(() => relayRendererContext(league), [league.league, league.leagueVersion]);
+  const frames = useMemo(() => (league.league === 'npb' ? withEra(league, () => pitchFeed(relayPitchState(league, id), id)) : pitchFeed(league, id)) ?? [], [league, id]);
   const nameOf = useMemo(() => (pid: string) => league.players[pid]?.name ?? nationalName(league, pid) ?? '이름 미보관', [league]);
   const [at, setAt] = useState(0), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(700);
   const end = at >= frames.length - 1;
@@ -31,7 +35,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
   useEffect(() => { if (frames.length) onAt?.(completedPlays(frames, at), end); }, [at, frames, end]);
   const f = frames[at];
   if (!f) return <p>이 경기에는 보관된 중계 기록이 없습니다.</p>;
-  const box = league.boxes?.[id], homeTeam = league.teams.find(t => t.id === box?.home), awayTeam = league.teams.find(t => t.id === box?.away);
+  const box = league.league === 'npb' ? relayDomesticBox(league, id) : league.boxes?.[id], homeTeam = league.teams.find(t => t.id === box?.home), awayTeam = league.teams.find(t => t.id === box?.away);
   const start = plateStart(frames, at), current = frames.slice(start, at + 1);
   const pa = (league.pbp?.[id] ?? nationalLog(league, id))?.[f.play];
   const defense = f.tracePhase === 'after' ? f.trace?.defenseAfter ?? f.trace?.defense : f.trace?.defense;
@@ -39,6 +43,9 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
   const pitcher = pitcherId ? league.players[pitcherId] : undefined;
   const batter = pa?.k === 'pa' ? league.players[pa.b] : undefined;
   const leftBat = batter?.bats === '좌' || (batter?.bats === '양' && pitcher?.throws === '우');
+  const facts = relayFacts(league, id, f, end), locale = getLocale();
+  const finalLabel = facts.terminal ? relayText(facts.terminal, locale) : t('port.match.final');
+  const shownFrameText = (frame: (typeof frames)[number]) => relayFrameText(league, id, frame, locale, (pid) => displayText(nameOf(pid)));
   const grades = pitcher ? pitchGrades(pitcher) : [];
   const fastShare = pitcher ? Math.max(0, 1 - repertoire(pitcher).reduce((n, p) => n + p.usage, 0)) : 0;
   const seekNext = (test: (n: number) => boolean) => {
@@ -50,9 +57,13 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
       <span class="match-provenance">중계용 재구성</span>
     </header>
     <p class="match-disclosure">투구별 중계는 경기 결과에 맞춘 재구성입니다.</p>
+    {facts.currentParkOnly && <p class="match-disclosure">{relayText('currentPark', locale)}</p>}
+    {facts.advantage && <p class="match-disclosure">{relayText('advantage', locale, { team: relayTeamLabel(league, facts.advantage.teamId, locale), wins: facts.advantage.wins })}</p>}
+    {facts.placed?.map(runner => <p class="match-disclosure" key={`${runner.id}-${runner.base}`}>{relayText('placed', locale, { name: displayText(nameOf(runner.id)), base: runner.base })}</p>)}
+    {facts.pitcherAtBat && <p class="match-disclosure">{relayText('pitcherAtBat', locale, { name: displayText(nameOf(facts.pitcherAtBat)) })}</p>}
     <div class="match-scoreboard">
       <div class="match-team" style={{ '--club-color': awayTeam?.color ?? '#88baff' }}><span>{t('port.match.away')}</span><strong>{away}</strong><b>{f.score[0]}</b></div>
-      <div class="match-inning"><strong>{end ? t('port.match.final') : t(f.top ? 'port.match.top' : 'port.match.bottom', { inning: f.inning })}</strong><span>{end ? t('port.match.final') : t('port.match.playing')}</span></div>
+      <div class="match-inning"><strong>{end ? finalLabel : t(f.top ? 'port.match.top' : 'port.match.bottom', { inning: f.inning })}</strong><span>{end ? finalLabel : t('port.match.playing')}</span></div>
       <div class="match-team home" style={{ '--club-color': homeTeam?.color ?? '#f0c16b' }}><b>{f.score[1]}</b><strong>{home}</strong><span>{t('port.match.home')}</span></div>
     </div>
     <div class="match-count-line">
@@ -63,12 +74,12 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
     </div>
     <div class="match-layout">
       <main class="match-main">
-        <FieldStage frame={f} previous={frames[Math.max(0, start)]} result={f.kind === 'result' && pa?.k === 'pa' ? pa.res : undefined} capacity={homeTeam?.stadium.capacity ?? 30000}
+        <FieldStage leagueIdentity={rendererContext.identity} fallbackLayout={rendererContext.fallbackLayout} frame={f} previous={frames[Math.max(0, start)]} result={f.kind === 'result' && pa?.k === 'pa' ? pa.res : undefined} capacity={homeTeam?.stadium.capacity ?? 30000}
           homeColor={homeTeam?.color ?? '#f0c16b'} awayColor={awayTeam?.color ?? '#88baff'} speed={speed} playing={playing} nameOf={nameOf} leftBat={leftBat} />
-        <div class={`match-play-caption match-kind-${f.kind}`} aria-live="polite"><span>{f.kind === 'talk' ? '해설' : f.kind === 'result' ? '타석 결과' : '중계'}</span><p>{f.text}</p></div>
+        <div class={`match-play-caption match-kind-${f.kind}`} aria-live="polite"><span>{f.kind === 'talk' ? '해설' : f.kind === 'result' ? '타석 결과' : '중계'}</span><p>{shownFrameText(f)}</p></div>
 
       </main>
-      <aside class="match-side"><PitchSequence frames={current} />
+      <aside class="match-side">{league.league === 'npb' ? <PitchSequence frames={current} labels={relayPitchLabels(locale)} /> : <PitchSequence frames={current} />}
         <div class="match-duel"><div><span>투수</span><strong>{f.pitcher || '—'}</strong></div><div><span>타자</span><strong>{f.batter || '—'}</strong></div></div>
         {pitcher && <div class="match-arsenal" aria-label="원본 보유 구종"><span>보유 구종</span>
           {fastShare > 0 && <span class="match-pitch-chip">{FASTBALL_LABELS[fastballOf(pitcher)]} <small>{Math.round(fastShare * 100)}%</small></span>}
@@ -80,7 +91,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
       nextAtBat={() => seekNext(n => frames[n]!.kind === 'up' || frames[n]!.kind === 'change')}
       nextHalf={() => seekNext(n => frames[n]!.half !== f.half)} />
     <details class="match-log"><summary>{t('port.match.logCount', { count: at + 1 })}</summary><ol reversed>
-      {frames.slice(0, at + 1).reverse().map((x, i) => <li key={i} class={`match-log-kind-${x.kind}`}><span>{x.half}</span> {x.text}</li>)}
+      {frames.slice(0, at + 1).reverse().map((x, i) => <li key={i} class={`match-log-kind-${x.kind}`}><span>{x.half}</span> {shownFrameText(x)}</li>)}
     </ol></details>
   </section>;
 }

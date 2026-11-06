@@ -2,10 +2,12 @@ import type { PitchFrame } from '../league/pitchfeed';
 import { CALL_LABEL } from './view-model';
 
 /** Kaspena's count / pitch / location / result board, using unquantized source relay coordinates. */
-export function PitchSequence({ frames }: { frames: PitchFrame[] }) {
+export interface PitchSequenceLabels { count: (count: number) => string; numberHeader: string }
+
+export function PitchSequence({ frames, labels }: { frames: PitchFrame[]; labels?: PitchSequenceLabels }) {
   const pitches = frames.filter((f) => f.kind === 'pitch' && f.loc);
   return <section class="match-pitches" aria-label="타석 배합">
-    <div class="match-section-title"><h3>배합</h3><span>{pitches.length}구</span></div>
+    <div class="match-section-title"><h3>배합</h3><span>{labels ? labels.count(pitches.length) : [pitches.length, '구']}</span></div>
     <svg class="match-zone" viewBox="0 0 200 190" role="img" aria-label="포수 시점 투구 위치 — 중계용 재구성">
       <rect x="20" y="10" width="160" height="160" class="mz-out" />
       <rect x="60" y="50" width="80" height="80" class="mz-in" />
@@ -22,7 +24,7 @@ export function PitchSequence({ frames }: { frames: PitchFrame[] }) {
       })}
     </svg>
     <div class="match-sequence-scroll">
-      <table class="match-sequence"><thead><tr><th>구</th><th>B-S</th><th>구종</th><th>구속</th><th>결과</th></tr></thead>
+      <table class="match-sequence"><thead><tr><th>{labels?.numberHeader ?? '구'}</th><th>B-S</th><th>구종</th><th>구속</th><th>결과</th></tr></thead>
         <tbody>{pitches.map((f, i) => <tr key={i} class={i === pitches.length - 1 ? 'current' : ''}>
           <td>{i + 1}</td><td>{f.countBefore ? `${f.countBefore.balls}-${f.countBefore.strikes}` : '—'}</td>
           <td>{f.pitch?.label ?? '—'}</td><td>{f.pitch?.velocity != null ? `${f.pitch.velocity}` : '—'}</td>

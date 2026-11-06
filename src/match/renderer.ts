@@ -7,9 +7,13 @@ import './vendor/park_mesh.js';
 import './vendor/stadium.js';
 import './vendor/field_anim.js';
 import './vendor/field_live.js';
+import { createRendererCacheLifecycle } from './renderer-cache';
 
 type Animation = { runs: unknown[]; fpos: string | null; batTo: number; [key: string]: unknown };
 interface FieldRenderer {
+  stadium: { clearCache: () => void; cacheInfo: () => { entries: number; encodedChars: number } };
+  gl3d: { clearTextureCache: () => void; textureCacheInfo: () => { entries: number; backingBytes: number } };
+  stage3d: { clearTextureCache: () => void; textureCacheInfo: () => { entries: number; backingBytes: number } };
   fieldLive: {
     render: (options: Record<string, unknown>) => string;
     animate: (root: HTMLElement, plan: Animation, ms: number) => unknown;
@@ -22,3 +26,4 @@ interface FieldRenderer {
   };
 }
 export const renderer = () => (window as unknown as { KaspenaPresentation: FieldRenderer }).KaspenaPresentation;
+export const rendererCaches = createRendererCacheLifecycle(renderer);

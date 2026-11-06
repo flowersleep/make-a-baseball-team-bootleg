@@ -34,6 +34,11 @@ const STEPS: readonly Step[] = [{
     }
     return true;
   },
+}, {
+  league: 'npb', from: 'npb-2026-v2', to: 'npb-2026-v3',
+  // New default parks/weather apply to future simulation only. Keep every recorded result,
+  // pending event, saved stadium edit and ledger entry; never reconstruct old park snapshots.
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {

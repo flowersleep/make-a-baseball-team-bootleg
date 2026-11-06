@@ -25,6 +25,8 @@ export interface LeagueClubData {
     clubZones: Readonly<Record<string, string>>;
     cityZones: Readonly<Record<string, string>>;
     defaultZone: string;
+    /** Used only by a profile that explicitly chooses ID-based dome fallback. */
+    domeClubIds?: readonly TeamId[];
   };
 }
 export type LeagueClubs = () => Team[];

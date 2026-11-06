@@ -68,6 +68,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 6단계 화면·저장·3언어 연결과 NPB v2 달력/규정 보정을 완료했다. 전체1836통과/기존실패2/건너뜀2, KBO 318화면 비교·해시/SIM_VERSION/보호271파일 유지, 새 창단→첫 시범경기→저장 재개 및 EXE UI 저장·재실행을 확인했다. 증거와 빌드별 범위는 [LEAGUE-PROFILE-STEP6.md](LEAGUE-PROFILE-STEP6.md)에 기록했으며 7단계로 계속한다.
 
+2026-11-07 추가: 7단계 공용·NPB 구장/기상/3D 중계를 완료했다. 전체1888통과/기존실패2/건너뜀2, 최종 빠른108개·3언어33조건, 독립 브라우저 메모리224비교 최대+1.398%와 KBO해시/SIM_VERSION/보호271파일 불변을 확인했다. 최초 측정 실패와 보완 방법·한계는 [LEAGUE-PROFILE-STEP7.md](LEAGUE-PROFILE-STEP7.md)에 보존했다. 8단계 미국형 도시·지구 편성은 미응답 결정을 기다린다.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`

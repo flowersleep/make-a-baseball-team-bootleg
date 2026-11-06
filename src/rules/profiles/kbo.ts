@@ -5,7 +5,7 @@ import { boardValue } from '../../league/era';
 import { KBO_FEATURE_FROM } from './kbo-features';
 import { kboClubs, kboParkFactor, KBO_FICTIONAL_LABELS } from './kbo-clubs';
 import { KBO_ALL_STAR_FIRST_SIDE, KBO_NATURAL_RIVALS, KBO_POPULARITY, KBO_BOOM, KBO_HISTORIC_BOOM, kboSponsor } from './kbo-club-data';
-import { KBO_ZONES, KBO_CITY_ZONE, KBO_CLUB_ZONE } from './kbo-weather';
+import { KBO_ZONES, KBO_CITY_ZONE, KBO_CLUB_ZONE, KBO_WEATHER } from './kbo-weather';
 import { KBO_LAYOUTS, KBO_NEUTRAL } from './kbo-parks';
 import { KBO_NAMES } from './kbo-names';
 /* The KBO profile: the game as it has always been. Its values are the existing tables themselves (kbo2026.ts,
@@ -38,6 +38,7 @@ export const KBO_PROFILE: LeagueProfile = {
     neutralLayout: () => KBO_NEUTRAL,
     weather: { zones: KBO_ZONES, cityZones: KBO_CITY_ZONE, clubZones: KBO_CLUB_ZONE, defaultZone: 'central' },
   },
+  weather: KBO_WEATHER,
   names: KBO_NAMES,
   farm: {
     levels: [{ id: 'futures', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',

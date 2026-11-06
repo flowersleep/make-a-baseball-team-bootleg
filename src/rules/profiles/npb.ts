@@ -1,3 +1,4 @@
+import { NPB_WEATHER } from './npb-weather';
 import { NPB_POSTING_MARKET } from './npb-posting-market';
 import { NPB_TRAVEL } from './npb-travel';
 import { NPB_CALENDAR } from './npb-calendar';
@@ -42,7 +43,7 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
 export const NPB_PROFILE: LeagueProfile = {
   id: 'npb',
   board: { ruleChanges: false },
-  version: 'npb-2026-v2',
+  version: 'npb-2026-v3',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,
   money: {
@@ -57,6 +58,7 @@ export const NPB_PROFILE: LeagueProfile = {
   terms: { league: 'port.profile.npbLeague', farm: 'port.profile.npbFarm', finalSeries: 'port.profile.npbFinal', currencyUnit: 'port.profile.unitManyen' },
   clubs: npbClubs,
   clubData: NPB_CLUB_DATA,
+  weather: NPB_WEATHER,
   names: NPB_NAMES,
   farm: {
     levels: [{ id: 'npb-farm', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',

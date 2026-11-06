@@ -176,6 +176,16 @@ function scatter(g, pts, d, key) {
  *   ここで色を持たせると、昼と夜で作り直しになる。
  */
 const texCache = new Map();
+/* Host lifecycle: discard retained texture canvases when a league/view closes. */
+function clearTextureCache() {
+  texCache.forEach(function (canvas) { canvas.width = 0; canvas.height = 0; });
+  texCache.clear();
+}
+function textureCacheInfo() {
+  let pixels = 0;
+  texCache.forEach(function (canvas) { pixels += canvas.width * canvas.height; });
+  return { entries: texCache.size, backingBytes: pixels * 4 };
+}
 
 function noiseTile(kind) {
   const hit = texCache.get(kind);
@@ -362,7 +372,7 @@ function render(faces, cam, w, h, o) {
 P.stage3d = {
   camera: camera, project: project, viewOf: viewOf, screenOf: screenOf,
   render: render, clipNear: clipNear, normalOf: normalOf, areaOf: areaOf,
-  noiseTile: noiseTile,
+  noiseTile: noiseTile, clearTextureCache: clearTextureCache, textureCacheInfo: textureCacheInfo,
   shade: shade, mix: mix, hash2: hash2, rgbOf: rgbOf, hexOf: hexOf,
   sub: sub, cross: cross, dot: dot, norm: norm,
 };

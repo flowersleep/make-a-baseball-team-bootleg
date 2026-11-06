@@ -1,3 +1,4 @@
+import type { LeagueWeatherPolicy } from '../weather';
 import type { Climate } from '../clubs';
 
 export const KBO_ZONES: Record<string, Climate> = {
@@ -28,4 +29,36 @@ export const KBO_CITY_ZONE: Record<string, keyof typeof KBO_ZONES> = {
   chuncheon: 'gangwon', wonju: 'gangwon',
   jeju: 'island', ulleung: 'island',
   kaesong: 'north1', sariwon: 'north1', nampo: 'north1', pyongyang: 'north2', wonsan: 'north2', sinuiju: 'north2', hamhung: 'north2', songjin: 'north3', chongjin: 'north3',
+};
+
+/** Original weather constants, moved without value or property-order changes. */
+export const KBO_RAIN_IN_GAME = { share: 0.3, from: 2, to: 9 };
+/** 더블헤더: a game called off is played the next day of its series as the first of two, but not in these months. */
+export const KBO_DOUBLEHEADER = { offMonths: [7, 8], withinDays: 2 };
+
+/** Chances a game is called off, by month (1–12), before the home city's weights. */
+export const KBO_WEATHER_CHANCES = {
+  rain: { 3: 0.02, 4: 0.035, 5: 0.04, 6: 0.055, 7: 0.1, 8: 0.065, 9: 0.045, 10: 0.025, 11: 0.02 } as Record<number, number>,
+  heat: { 6: 0.002, 7: 0.01, 8: 0.013, 9: 0.002 } as Record<number, number>,
+  snow: { 3: 0.035, 4: 0.01, 10: 0.008, 11: 0.035 } as Record<number, number>,
+  /** A game called off this many times is played the next time whatever the weather. */
+  maxPostponed: 2,
+};
+
+export const KBO_TYPHOON = {
+  months: [8, 9],
+  perDay: 0.018,
+  /** Chance each zone is in a typhoon's path. */
+  path: { island: 1, south: 1, southwest: 0.6, basin: 0.5, central: 0.25, gangwon: 0.2, north1: 0.1, north2: 0.05, north3: 0 } as Record<string, number>,
+  /** Our ballpark in its path: the chance something is wrecked (a facility a level down, else a repair bill), 만 원. */
+  damage: 0.35,
+  repair: [50_000, 150_000] as [number, number],
+};
+
+export const KBO_WEATHER: LeagueWeatherPolicy = {
+  cancellations: KBO_WEATHER_CHANCES, rainDuring: KBO_RAIN_IN_GAME, doubleheader: KBO_DOUBLEHEADER,
+  makeup: { freeWeekday: 1, freeWeekdayFrom: '09-01' },
+  typhoon: { ...KBO_TYPHOON, minimumDays: 1, maximumDays: 3, repairStep: 1000 },
+  dome: { detection: 'legacy-name-or-size', beforeDamageDraw: false },
+  repairNotice: 'legacy-krw',
 };

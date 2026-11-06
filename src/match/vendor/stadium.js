@@ -127,6 +127,12 @@ function setSolid(on) { solidOn = !!on; }
 function solid() { return solidOn; }
 
 const solidCache = new Map();
+function clearCache() { solidCache.clear(); }
+function cacheInfo() {
+  let encodedChars = 0;
+  solidCache.forEach(function (url) { encodedChars += url.length; });
+  return { entries: solidCache.size, encodedChars: encodedChars };
+}
 const SOLID_W = 1500, SOLID_H = 750;      // SVGの地の比（1320:660）と同じ 2:1
 
 /* 何画素で焼くか。**窓の幅と画面の細かさから決める。**
@@ -191,7 +197,12 @@ function parkImage(o) {
     cv = S3.render(built.faces, B.camera(camKind === 'lineup' ? 'wide' : 'title', sh), w, h,
       { sky: built.sky, before: built.before, after: built.after });
   }
-  const url = cv.toDataURL('image/jpeg', 0.88);
+  let url;
+  try { url = cv.toDataURL('image/jpeg', 0.88); }
+  finally {
+    if (P.gl3d && P.gl3d.releaseCanvas) P.gl3d.releaseCanvas(cv);
+    else { cv.width = 0; cv.height = 0; }
+  }
   if (solidCache.size > 48) solidCache.clear();
   solidCache.set(key, url);
   return url;
@@ -413,5 +424,5 @@ function artSolid(url, opt, pal, home) {
 }
 
 P.stadium = { art, timeOf, setImage, imageOf, setCrowd, crowdOf, TIME, setSolid, solid,
-  parkImage: parkImage, projectorFor: projectorFor };
+  parkImage: parkImage, projectorFor: projectorFor, clearCache: clearCache, cacheInfo: cacheInfo };
 })(window.KaspenaPresentation = window.KaspenaPresentation || {});
