@@ -154,9 +154,9 @@ export function currentValue(s: LeagueState, item: BoardItem, season: number): n
     case 'minSalary':
       return boardValue(item, season) ?? 100;
     case 'foreignChanges':
-      return boardValue(item, season) ?? rules().foreign.replacementsPerSeason;
+      return rules().foreign ? (boardValue(item, season) ?? rules().foreign!.replacementsPerSeason) : 0;
     case 'postingSeasons':
-      return boardValue(item, season) ?? rules().posting.seasons;
+      return rules().posting ? (boardValue(item, season) ?? rules().posting!.seasons) : 0;
     case 'rosterLimit':
       return r.rosterLimit;
     case 'draftRounds':
@@ -192,7 +192,13 @@ export const fullTimeManager = (season: number) => (boardValue('nationalManager'
 export function items(s: LeagueState, season: number): BoardItem[] {
   const clubs = firstTeamIds(s, season).length;
   const two = currentValue(s, 'twoLeagues', season) === 1;
+  const rule = rules();
   return (Object.keys(BOARD_ITEMS) as BoardItem[]).filter((item) => {
+    if (['foreign', 'asiaQuota', 'foreignCap', 'foreignTotal', 'foreignChanges'].includes(item) && !rule.foreign) return false;
+    if (item === 'asiaQuota' && !rule.foreign?.asiaQuota) return false;
+    if ((item === 'cap' || item === 'birdRule') && !rule.salaryCap) return false;
+    if (item === 'postingSeasons' && !rule.posting) return false;
+    if (item === 'secondDraft' && !rule.secondaryDraft) return false;
     if (item === 'twoLeagues') return clubs >= 8 && clubs % 2 === 0;
     if (item === 'postseason') return !two;
     if (item === 'games') return !s.twelve?.teamId || !firstTeamIds(s, season).includes(s.twelve.teamId);
@@ -369,7 +375,7 @@ export function committeeMotions(s: LeagueState, year: number): BoardMotion[] {
   const share = all > 0 ? war((f) => f) / all : 0.2;
   const over = ids.filter((id) => payroll(s, id, next) > salaryCapFor(next)).length;
   const pool: { item: BoardItem; up: boolean; weight: number; push: number }[] = [
-    share > 0.28 ? { item: 'foreign', up: false, weight: 2, push: 0.2 } : share < 0.18 ? { item: 'foreign', up: true, weight: 2, push: 0.2 } : { item: 'foreign', up: r() < 0.5, weight: 0.6, push: 0.05 },
+    share > 0.28 ? { item: 'foreign', up: false, weight: 2, push: 0.2 } : share < 0.18 ? { item: 'foreign', up: true, weight: 2, push: 0.2 } : { item: 'foreign', up: !!rules().foreign && r() < 0.5, weight: 0.6, push: 0.05 },
     over >= 3 ? { item: 'cap', up: true, weight: 1.5, push: 0.15 } : { item: 'cap', up: false, weight: over ? 0.3 : 0.6, push: 0.05 },
     { item: 'games', up: r() < 0.5, weight: 0.5, push: 0.05 },
     { item: 'postseason', up: currentValue(s, 'postseason', next) === 4, weight: 0.6, push: 0.1 },
@@ -378,14 +384,14 @@ export function committeeMotions(s: LeagueState, year: number): BoardMotion[] {
     { item: 'firstTeam', up: r() < 0.6, weight: 0.5, push: 0.1 },
     { item: 'twoLeagues', up: currentValue(s, 'twoLeagues', next) === 0, weight: 0.3, push: 0 },
     { item: 'asiaQuota', up: currentValue(s, 'asiaQuota', next) === 0, weight: 0.3, push: 0.05 },
-    { item: 'foreignCap', up: r() < 0.6, weight: 0.5, push: 0.05 },
-    { item: 'foreignTotal', up: r() < 0.6, weight: 0.4, push: 0.05 },
-    { item: 'foreignChanges', up: r() < 0.5, weight: 0.4, push: 0.05 },
+    { item: 'foreignCap', up: !!rules().foreign && r() < 0.6, weight: 0.5, push: 0.05 },
+    { item: 'foreignTotal', up: !!rules().foreign && r() < 0.6, weight: 0.4, push: 0.05 },
+    { item: 'foreignChanges', up: !!rules().foreign && r() < 0.5, weight: 0.4, push: 0.05 },
     { item: 'rosterLimit', up: r() < 0.5, weight: 0.4, push: 0.05 },
     { item: 'ghostRunner', up: currentValue(s, 'ghostRunner', next) === 0, weight: 0.5, push: 0.1 },
     { item: 'threeBatter', up: currentValue(s, 'threeBatter', next) === 0, weight: 0.4, push: 0.05 },
     { item: 'minSalary', up: r() < 0.7, weight: 0.5, push: 0.1 },
-    { item: 'postingSeasons', up: r() < 0.4, weight: 0.3, push: 0.05 },
+    { item: 'postingSeasons', up: !!rules().posting && r() < 0.4, weight: 0.3, push: 0.05 },
     { item: 'draftRounds', up: r() < 0.5, weight: 0.4, push: 0.05 },
     { item: 'secondDraft', up: currentValue(s, 'secondDraft', next) === 0, weight: 0.3, push: 0.05 },
     { item: 'territorial', up: currentValue(s, 'territorial', next) === 0, weight: 0.4, push: 0.05 },

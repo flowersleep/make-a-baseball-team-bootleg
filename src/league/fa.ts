@@ -1,5 +1,5 @@
 import { farmLevel } from './farm';
-import { leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
+import { rules, leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
 import { recordFaClass } from './faclass';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -1022,7 +1022,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   if (from === me && teamId !== me) farewell(s, p, from, __i18n_k("league.fa.signTalk.1046ffcb", { short: short(s, teamId) }), date);
   if (teamId === from) return;
   // Compensation to the club he left (none after a declined option, none for the user's founding signings).
-  if (t.free || (teamId === me && m.userFree) || teamId === m.newClub || m.northClubs?.includes(teamId)) return;
+  if (!rules().freeAgency.compensation || t.free || (teamId === me && m.userFree) || teamId === m.newClub || m.northClubs?.includes(teamId)) return;
   if (t.grade === 'C') {
     moneyFor(s, teamId, from, compensationCash('C', salary).cashOnly, __i18n_k("league.fa.signTalk.a1be4423", { name: p.name }), year);
     return;

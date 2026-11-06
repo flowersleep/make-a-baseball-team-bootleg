@@ -507,7 +507,7 @@ function NextStaff({ v, onPlayer, fix }: { v: View; onPlayer: (id: string) => vo
 // ── The general manager's lineup card (V0.8) ────────────────────────────────────────────────────────
 
 const FIELD: FieldPos[] = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
-const FIELD_NAMES: Record<FieldPos, string> = { C: __i18n_k("ui.lineup.fIELD_NAMES.c.5f31470d"), '1B': __i18n_k("ui.lineup.fIELD_NAMES.46c6f9a9"), '2B': __i18n_k("ui.lineup.fIELD_NAMES.8011eb7c"), '3B': __i18n_k("ui.lineup.fIELD_NAMES.3b17d1b9"), SS: __i18n_k("ui.lineup.fIELD_NAMES.sS.685e1674"), LF: __i18n_k("ui.lineup.fIELD_NAMES.lF.cab5a283"), CF: __i18n_k("ui.lineup.fIELD_NAMES.cF.545b7e1e"), RF: __i18n_k("ui.lineup.fIELD_NAMES.rF.e3d9e0b4"), DH: __i18n_k("ui.lineup.fIELD_NAMES.dH.68a26d9d") };
+const FIELD_NAMES: Record<FieldPos, string> = { P: __i18n_k("ui.lineup.cardEditor.28090143"), C: __i18n_k("ui.lineup.fIELD_NAMES.c.5f31470d"), '1B': __i18n_k("ui.lineup.fIELD_NAMES.46c6f9a9"), '2B': __i18n_k("ui.lineup.fIELD_NAMES.8011eb7c"), '3B': __i18n_k("ui.lineup.fIELD_NAMES.3b17d1b9"), SS: __i18n_k("ui.lineup.fIELD_NAMES.sS.685e1674"), LF: __i18n_k("ui.lineup.fIELD_NAMES.lF.cab5a283"), CF: __i18n_k("ui.lineup.fIELD_NAMES.cF.545b7e1e"), RF: __i18n_k("ui.lineup.fIELD_NAMES.rF.e3d9e0b4"), DH: __i18n_k("ui.lineup.fIELD_NAMES.dH.68a26d9d") };
 const emptyCard = (): LineupCard => ({ R: Array(9).fill(null), L: Array(9).fill(null), rotation: [], rest: true });
 const fixedCount = (list: (LineupSlot | null)[], places: unknown[] = []) => list.filter(Boolean).length + places.length;
 /** A card as saved: no `places` when nobody is fixed at a position only (1.7.0). */
@@ -599,7 +599,7 @@ function CardEditor({ league, vs, lineup, starters, onAct }: { league: LeagueSta
                 const now = lineup[i];
                 const who = slot ? hitters.find((p) => p.id === slot.id) : undefined;
                 // Main and listed positions marked (V0.11): anywhere else costs him more in the field.
-                const mark = (pos: FieldPos) => (pos === 'DH' || !who ? '' : who.position === pos ? __i18n_k("ui.lineup.cardEditor.mark.2f822934") : (who.alt ?? []).includes(pos as Exclude<FieldPos, 'DH'>) ? __i18n_k("ui.lineup.cardEditor.mark.d4d0388e") : __i18n_k("ui.lineup.cardEditor.mark.43ae42e9"));
+                const mark = (pos: FieldPos) => (pos === 'DH' || pos === 'P' || !who ? '' : who.position === pos ? __i18n_k("ui.lineup.cardEditor.mark.2f822934") : (who.alt ?? []).includes(pos as Exclude<FieldPos, 'DH' | 'P'>) ? __i18n_k("ui.lineup.cardEditor.mark.d4d0388e") : __i18n_k("ui.lineup.cardEditor.mark.43ae42e9"));
                 return (
                   <tr key={i}>
                     <td class="num">{__i18n_display(i + 1)}</td>

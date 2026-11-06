@@ -1,3 +1,4 @@
+import { asiaQuotaValue } from '../rules/access';
 import { farmLevel } from './farm';
 import { autoNaturalize, naturalizeDecision, resolveNaturalize } from './naturalize';
 import { k as __i18n_k } from '../i18n/index';
@@ -156,7 +157,7 @@ export function foundingRisks(settings: ExpansionSettings): string[] {
   const city = cityById(settings.cityId)!;
   const out: string[] = [];
   const eok = (n: number) => __i18n_k("league.expansion.foundingRisks.eok.db0fc332", { value: Math.round(n / 10000) });
-  const foreign = Math.round((OFFSEASON.foreign.newReserveUSD * 3 + rules().foreign.asiaQuotaCapUSD) * MANWON_PER_USD);
+  const foreign = Math.round((OFFSEASON.foreign.newReserveUSD * 3 + asiaQuotaValue('asiaQuotaCapUSD')) * MANWON_PER_USD);
   out.push(__i18n_k("league.expansion.foundingRisks.fa4f3aab", { eok: eok(foreign), eok2: eok(b.payrollBudget), value: Math.round((foreign / b.payrollBudget) * 100) }));
   if (city.market < 50) out.push(__i18n_k("league.expansion.foundingRisks.b43324b9", { market: city.market }));
   else if (city.market >= 75) out.push(__i18n_k("league.expansion.foundingRisks.a334a86c", { market: city.market, competition: city.competition }));
@@ -486,7 +487,7 @@ export function foreignReserve(s: LeagueState, teamId: TeamId, next: number): nu
   const usd =
     ending.reduce((a, p) => a + foreignRenewalAsk(p, next), 0) +
     Math.max(0, slots.regular - count(false)) * OFFSEASON.foreign.newReserveUSD +
-    Math.max(0, slots.asia - count(true)) * rules().foreign.asiaQuotaCapUSD;
+    Math.max(0, slots.asia - count(true)) * asiaQuotaValue('asiaQuotaCapUSD');
   return Math.round(usd * MANWON_PER_USD);
 }
 
@@ -783,7 +784,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */
-export const newSigningCap = (p: Player) => (p.origin.asiaQuota ? rules().foreign.asiaQuotaCapUSD : foreignNewCapUsd());
+export const newSigningCap = (p: Player) => (p.origin.asiaQuota ? asiaQuotaValue('asiaQuotaCapUSD') : foreignNewCapUsd());
 
 /** A round of foreign talks (1.3.0): the offered answer, the others may sign elsewhere; the next round, or null when the
     talks are over (every slot filled, nobody left, or three rounds). */

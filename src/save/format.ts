@@ -1,3 +1,4 @@
+import { leagueSaveProblem } from './profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Save files. Like Draft Room, a save stores the seed and the user's decisions ("inputs") and the rest
    is recomputed. Unlike Draft Room, a league run for decades would take too long to replay from the
@@ -39,7 +40,7 @@ export interface SaveFile {
   slotMeta?: { name: string };
 }
 
-export type SaveProblem = 'notSave' | 'newerFormat' | 'otherSim' | 'damaged';
+export type SaveProblem = 'notSave' | 'newerFormat' | 'otherSim' | 'damaged' | 'leagueUnavailable' | 'leagueVersion';
 
 export class SaveError extends Error {
   constructor(
@@ -92,6 +93,8 @@ export function parseSaveValue(raw:unknown):SaveFile {
   const snapshotOk = s.snapshot === null || (typeof s.snapshot === 'object' && isDate(s.snapshot?.at));
   if (typeof s.seed !== 'string' || !s.seed || !inputsOk || !snapshotOk || typeof s.savedAt !== 'string')
     throw new SaveError('damaged', __i18n_k("save.format.parseSave.9d8aef42"));
+  const profileProblem = leagueSaveProblem(s.snapshot?.state);
+  if (profileProblem) throw new SaveError(profileProblem.problem, profileProblem.message);
   if (migrate) {
     const from = String(s.sim);
     const state = (s.snapshot as Snapshot).state as { teams?: unknown; rosters?: unknown } | undefined;

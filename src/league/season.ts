@@ -1,3 +1,4 @@
+import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The regular season, one game day at a time: registered days, games, injuries and roster moves. */
@@ -164,7 +165,7 @@ function playFuturesDay(s: LeagueState, date: string) {
       { teamId: g.away, ids: futuresSquad(s, g.away), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
     );
     if (!home || !away) continue;
-    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1 }, gameRng(s, g.id));
+    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, rules: gameRules({ year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings }) }, gameRng(s, g.id));
     f.scores.push({ id: g.id, date: g.date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     const r = rng(`${s.seed}|injury|${g.id}`);
     for (const box of [out.home, out.away]) {
@@ -356,7 +357,7 @@ function gameRng(s: LeagueState, id: string) {
   return rng(`${s.seed}|game|${id}`);
 }
 
-export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: string, date: string, maxInnings: number | null, log?: PlayEvent[], rain?: { inning: number; top: boolean } | null): GameOut | null {
+export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: string, date: string, maxInnings: number | null, log?: PlayEvent[], rain?: { inning: number; top: boolean } | null, decisive = false): GameOut | null {
   const { home: home0, away: away0 } = matchInputs(s, date, { teamId: homeId }, { teamId: awayId });
   if (!home0 || !away0) return null;
   // 2.0.22: a side that came from another city for this series plays its first game tired (travel.ts).
@@ -365,7 +366,7 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
     away = tired(away0, trip.away);
   const park = s.teams.find((t) => t.id === homeId)?.stadium.park ?? parkFactor(homeId);
   // 1.9.9: the board's game rules (board.ts), the 승부치기 in the regular season only.
-  const ghost = maxInnings !== null ? boardValue('ghostRunner', s.year) : undefined;
+  const resolved = gameRules({ year: s.year, homeId, awayId, phase: s.phase === 'postseason' ? 'postseason' : 'regular', legacyMaxInnings: maxInnings, decisive });
   const three = boardValue('threeBatter', s.year) === 1;
   // 2.0.1: the batted-ball stream, apart from the game's so the plays stay as they were drawn.
   const balls = rng(`${s.seed}|balls|${id}`);
@@ -376,7 +377,7 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
   const framing = framingWeight(s.year);
   // 2.0.70: the official ball (ball.ts).
   const ball = ballShift(s, date);
-  const input: GameIn = { gameId: id, home, away, maxInnings, park, balls, ...(layout ? { layout } : {}), ...(ghost ? { ghostFrom: 10 } : {}), ...(three ? { threeBatter: true } : {}), ...(framing ? { framing } : {}), ...(ball ? { ball } : {}) };
+  const input: GameIn = { gameId: id, home, away, maxInnings, park, balls, rules: resolved, ...(layout ? { layout } : {}), ...(three ? { threeBatter: true } : {}), ...(framing ? { framing } : {}), ...(ball ? { ball } : {}) };
   if (!rain) return simulateGame(input, gameRng(s, id), log);
   // 2.0.59: rain during the game (weather.ts). The game is drawn whole, then what the rain makes of it; a game called
   // with its score standing is drawn again to that point (the same draws, so the same game up to there).

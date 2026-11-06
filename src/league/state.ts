@@ -681,6 +681,8 @@ export interface LeagueState {
   /** League profile plan (rules/profile.ts, era.ts): the league this game plays. Missing: the KBO (every game so
       far; it is never written for the KBO, so KBO saves and the golden file are unchanged). */
   league?: import('../rules/profile').LeagueId;
+  /** Only non-KBO profiles write this; their simulation version is independent of SIM_VERSION. */
+  leagueVersion?: string;
   year: number;
   phase: LeaguePhase;
   teams: Team[];

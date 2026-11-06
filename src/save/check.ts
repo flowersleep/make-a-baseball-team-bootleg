@@ -1,3 +1,4 @@
+import { leagueSaveProblem } from './profile';
 import { k as __i18n_k } from '../i18n/index';
 /* What a league state needs before the screen can show it (1.4.1, from the 1.4 review): a save can be a well-formed
    file and still miss the league inside it (cut short, edited by hand, written by a broken build). Checked on every
@@ -10,6 +11,8 @@ const PHASES = new Set(['regular', 'postseason', 'offseason']);
 /** Why this cannot be played, or null when it can. */
 export function stateProblem(raw: unknown): string | null {
   if (!isObj(raw)) return __i18n_k("save.check.stateProblem.9d5d2f50");
+  const profileProblem = leagueSaveProblem(raw);
+  if (profileProblem) return profileProblem.message;
   const s = raw as Partial<LeagueState> & Record<string, unknown>;
   if (typeof s.seed !== 'string' || !s.seed) return __i18n_k("save.check.stateProblem.fe6731a4");
   if (!Number.isInteger(s.year)) return __i18n_k("save.check.stateProblem.7de6b214");

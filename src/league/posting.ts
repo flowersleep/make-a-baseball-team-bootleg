@@ -1,3 +1,4 @@
+import { requiredRule } from '../rules/access';
 import { leagueFeatures, postingSeasons, rules } from '../rules/profile';
 import { rulesFor } from '../rules/history';
 import { k as __i18n_k } from '../i18n/index';
@@ -24,7 +25,7 @@ import { moveNews } from './movenews';
 import { joinMlb, joinNpb } from './mlb';
 import { staysHome } from './abroad';
 
-const P = () => rules().posting;
+const P = () => requiredRule('posting');
 
 export interface PostingResult {
   id: PlayerId;
@@ -35,6 +36,7 @@ export interface PostingResult {
 
 /** Release fee for a guaranteed major league contract (US dollars). */
 export function postingFee(total: number): number {
+  if (!rules().posting) return 0;
   let fee = 0,
     rest = total,
     from = 0;
@@ -50,7 +52,7 @@ export function postingFee(total: number): number {
 
 /** Players who could be posted this winter and want to go: seven seasons, good enough, young enough. */
 export function postingCandidates(s: LeagueState, teamId: TeamId, next: number): Player[] {
-  if (!leagueFeatures().overseasMoves) return [];
+  if (!leagueFeatures().overseasMoves || !rules().posting) return [];
   // 1.9.5: no posting before the 1998 Korea–US agreement in a league that plays history.
   if (!rulesFor(next - 1).posting) return [];
   return orgPlayers(s, teamId)
@@ -100,7 +102,7 @@ export function npbMarket(p: Player, next: number, r: () => number, minGrade: nu
 
 /** Posts `id` for his club; he signs abroad or stays. The club receives the fee in 만 원. */
 export function post(s: LeagueState, id: PlayerId, next: number): PostingResult {
-  if (!leagueFeatures().overseasMoves) throw new Error('Overseas moves are disabled for this league');
+  if (!leagueFeatures().overseasMoves || !rules().posting) throw new Error('Overseas moves are disabled for this league');
   const p = s.players[id]!;
   const teamId = p.teamId!;
   const market = mlbMarket(p, next, rng(`${s.seed}|posting|${next}|${id}`));
@@ -151,9 +153,10 @@ export function post(s: LeagueState, id: PlayerId, next: number): PostingResult 
 /** AI clubs: each lets its most wanted candidate go, most of the time. */
 /** 2.0.24 (the user's request): how many players a club may post in a winter — the KBO's one unless the game says
     more (settings). */
-export const postingMax = (s: Pick<LeagueState, 'postingMax'>) => s.postingMax ?? rules().posting.perClubPerWinter;
+export const postingMax = (s: Pick<LeagueState, 'postingMax'>) => rules().posting ? (s.postingMax ?? P().perClubPerWinter) : 0;
 
 export function runAiPosting(s: LeagueState, next: number) {
+  if (!rules().posting || !leagueFeatures().overseasMoves) return;
   const r = rng(`${s.seed}|posting-ai|${next}`);
   for (const t of s.teams) {
     if (!s.rosters[t.id] || t.id === s.user?.teamId) continue;

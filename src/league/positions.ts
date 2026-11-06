@@ -12,7 +12,7 @@ import type { LeagueState } from './state';
 
 export const POSITIONS: Position[] = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
 
-export const POSITION_SHORT: Record<FieldPos, string> = { C: __i18n_k("league.positions.pOSITION_SHORT.c.5f31470d"), '1B': __i18n_k("league.positions.pOSITION_SHORT.46c6f9a9"), '2B': __i18n_k("league.positions.pOSITION_SHORT.8011eb7c"), '3B': __i18n_k("league.positions.pOSITION_SHORT.3b17d1b9"), SS: __i18n_k("league.positions.pOSITION_SHORT.sS.685e1674"), LF: __i18n_k("league.positions.pOSITION_SHORT.lF.cab5a283"), CF: __i18n_k("league.positions.pOSITION_SHORT.cF.545b7e1e"), RF: __i18n_k("league.positions.pOSITION_SHORT.rF.e3d9e0b4"), DH: __i18n_k("league.positions.pOSITION_SHORT.dH.68a26d9d") };
+export const POSITION_SHORT: Record<FieldPos, string> = { P: __i18n_k("ui.lineup.cardEditor.28090143"), C: __i18n_k("league.positions.pOSITION_SHORT.c.5f31470d"), '1B': __i18n_k("league.positions.pOSITION_SHORT.46c6f9a9"), '2B': __i18n_k("league.positions.pOSITION_SHORT.8011eb7c"), '3B': __i18n_k("league.positions.pOSITION_SHORT.3b17d1b9"), SS: __i18n_k("league.positions.pOSITION_SHORT.sS.685e1674"), LF: __i18n_k("league.positions.pOSITION_SHORT.lF.cab5a283"), CF: __i18n_k("league.positions.pOSITION_SHORT.cF.545b7e1e"), RF: __i18n_k("league.positions.pOSITION_SHORT.rF.e3d9e0b4"), DH: __i18n_k("league.positions.pOSITION_SHORT.dH.68a26d9d") };
 
 const EXPERIENCED = POSITION_FIT.experienced;
 
@@ -76,7 +76,7 @@ export function secondaryPositions(s: LeagueState | null, p: Player): Position[]
 export function learnPositions(p: Player, season: Partial<Record<FieldPos, number>> | undefined) {
   if (!p.position || !season) return;
   for (const [pos, n] of Object.entries(season) as [FieldPos, number][]) {
-    if (pos === 'DH' || pos === p.position || listed(p, pos) || n < POSITION_FIT.learn) continue;
+    if (pos === 'DH' || pos === 'P' || pos === p.position || listed(p, pos) || n < POSITION_FIT.learn) continue;
     if ((p.alt ?? []).length >= POSITION_FIT.most) break;
     (p.alt ??= []).push(pos);
   }

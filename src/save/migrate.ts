@@ -1,3 +1,4 @@
+import { leagueSaveProblem } from './profile';
 /* Carrying a snapshot from an older simulation version into this one. A save holds the whole league
    state, so an older game can go on under the current rules: fields added since are filled in, and
    everything simulated from here follows the new rules (the history already played stays as it was).
@@ -37,6 +38,9 @@ type Loose = Record<string, unknown>;
 
 export function migrateState(raw: unknown, from: string): LeagueState {
   const s = raw as LeagueState & Loose;
+  const problem = leagueSaveProblem(s);
+  if (problem) throw new Error(problem.message);
+  if (s.league && s.league !== 'kbo') throw new Error('No migration is registered for this league profile');
   // 0.2 → 0.3: the user's club, decisions, the staged offseason and the futures year.
   s.user ??= null;
   s.pending ??= null;
@@ -181,7 +185,13 @@ export function migrateState(raw: unknown, from: string): LeagueState {
 /** Repairs safe on any save, of any version, run at every load (format.ts). 2.0.43 (user report): a player signed from
     the pool before the fix kept his free agent's status and could never play — a player on a club is active. */
 export function repairState(raw: unknown) {
+  const problem = leagueSaveProblem(raw);
+  if (problem) throw new Error(problem.message);
   const s = raw as LeagueState;
+  return withEra(s, () => repairCurrentState(s));
+}
+
+function repairCurrentState(s: LeagueState) {
   for (const p of Object.values(s.players ?? {})) if (p.teamId && p.status === 'freeAgent' && p.contract?.teamId === p.teamId) p.status = 'active';
   // 2.0.64 (user report): a club that became independent before the fix still had the owner's budget and goals — its
   // own budget now, once (independentBudget clears the owner's breakdown, so a reload does not refill it).

@@ -1,3 +1,4 @@
+import { requiredRule } from '../rules/access';
 import { rulesFor } from '../rules/history';
 import { k as __i18n_k } from '../i18n/index';
 /* The second draft (2차 드래프트, RULES.md §6): every other winter since 2023. Each club protects 35;
@@ -15,7 +16,7 @@ import { logTransaction } from './trade';
 import { moveNews } from './movenews';
 import { SECOND } from './tuning';
 
-const R = () => rules().secondaryDraft;
+const R = () => requiredRule('secondaryDraft');
 
 export interface SecondDraftState {
   year: number;
@@ -31,7 +32,7 @@ export interface SecondDraftState {
 }
 
 /** 1.9.4: from the year-by-year rules (rules/history.ts): every other winter from 2023 in the game's years. */
-export const isSecondDraftYear = (calendarYear: number) => rulesFor(calendarYear).secondDraft;
+export const isSecondDraftYear = (calendarYear: number) => !!rules().secondaryDraft && rulesFor(calendarYear).secondDraft;
 
 /** Players who never need protecting. */
 const exempt = (p: Player, year: number) =>
@@ -39,6 +40,7 @@ const exempt = (p: Player, year: number) =>
 
 /** Everyone a club could lose: its players and its soldiers, less the exempt. */
 export function exposable(s: LeagueState, teamId: TeamId, year: number): Player[] {
+  if (!rules().secondaryDraft) return [];
   const soldiers = Object.values(s.players).filter((p) => p.teamId === teamId && p.status === 'military');
   return [...orgPlayers(s, teamId), ...soldiers].filter((p) => !exempt(p, year));
 }
@@ -46,6 +48,7 @@ export function exposable(s: LeagueState, teamId: TeamId, year: number): Player[
 const clubsIn = (s: LeagueState, year: number) => firstTeamIds(s, year).filter((id) => id !== s.user?.teamId || s.user.firstTeamYear <= year);
 
 export function openSecondDraft(s: LeagueState, year: number): SecondDraftState {
+  if (!rules().secondaryDraft) return { year, slots: [], next: 0, protected: {}, losses: {}, passed: [] };
   const table = s.history.find((h) => h.year === year)?.table ?? [];
   const clubs = clubsIn(s, year);
   const order = [...table].reverse().map((r) => r.teamId).filter((id) => clubs.includes(id));
@@ -66,15 +69,17 @@ export function openSecondDraft(s: LeagueState, year: number): SecondDraftState 
 
 /** Players `teamId` may take on its turn. */
 export function secondPool(s: LeagueState, sd: SecondDraftState, teamId: TeamId): Player[] {
+  if (!rules().secondaryDraft) return [];
   return Object.keys(sd.protected)
     .filter((t) => t !== teamId && (sd.losses[t] ?? 0) < R().maxLossPerClub)
     .flatMap((t) => exposable(s, t, sd.year).filter((p) => !sd.protected[t]!.includes(p.id) && !sd.picked?.includes(p.id)))
     .sort((a, b) => keepValue(b, sd.year + 1) - keepValue(a, sd.year + 1));
 }
 
-export const feeFor = (round: number) => R().fees[round - 1] ?? R().laterRoundFee;
+export const feeFor = (round: number) => rules().secondaryDraft ? (R().fees[round - 1] ?? R().laterRoundFee) : 0;
 
 export function makeSecondPick(s: LeagueState, sd: SecondDraftState, id: PlayerId | null) {
+  if (!rules().secondaryDraft) return;
   const slot = sd.slots[sd.next]!;
   sd.next++;
   if (!id) {
@@ -108,6 +113,7 @@ export function makeSecondPick(s: LeagueState, sd: SecondDraftState, id: PlayerI
 
 /** Runs AI picks until the user is on the clock or the draft is over. */
 export function runSecondDraft(s: LeagueState, sd: SecondDraftState): 'wait' | 'done' {
+  if (!rules().secondaryDraft) return 'done';
   while (sd.next < sd.slots.length) {
     const slot = sd.slots[sd.next]!;
     if (sd.passed.includes(slot.teamId)) {

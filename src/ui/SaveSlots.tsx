@@ -1,3 +1,4 @@
+import { profileOf } from '../rules/profile';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { listNamedSaves, type NamedSaveSummary } from '../save/slots';
 import type { SaveStore } from '../save/store';
@@ -112,7 +113,7 @@ export function SaveSlots({ store, mode: initialMode, defaultName = '', canSave,
         <li key={row.slot} data-save-slot={row.slot}>
           <div class="save-slot-description">
             <strong>{row.name}</strong>
-            {row.mode!=='unknown'&&<span class="muted small">{t(row.mode==='american'?'port.league.american':'port.league.korean')}</span>}
+            {row.mode!=='unknown'&&<span class="muted small">{t(row.league ? profileOf(row.league).terms.league : row.mode==='american'?'port.league.american':'port.league.korean')}</span>}
             <span>{[row.team, row.status || (row.year ? t('port.save.yearPhase', { year: row.year, phase: row.phase }) : '')].filter(Boolean).join(' · ')}</span>
             <span class="muted small">{t('port.save.savedAt', { time: savedWhen(row.savedAt) })}</span>
             {row.problem && <SaveProblem message={row.problem} inline />}

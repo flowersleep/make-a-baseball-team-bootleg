@@ -1,3 +1,4 @@
+import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 /* League-side player helpers: ages, the values clubs judge players by (public scouting only), yearly
    draft pools, and foreign players. */
@@ -80,6 +81,7 @@ export function draftClass(seed: string, draftYear: number, north?: { since: num
     pool.players.map((p) => fromDraftProspect(shiftProspect(p, draftYear - DRAFT_ROOM_YEAR), draftYear, ps)),
     ps,
   ), ps);
+  if (!militaryServiceOn()) for (const p of south) p.service.military = 'exempt';
   return withEra(north && draftYear >= north.since ? withNorth(seed, draftYear, north.since, south) : south, ps);
 }
 

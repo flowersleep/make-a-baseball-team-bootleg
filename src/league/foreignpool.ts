@@ -1,3 +1,4 @@
+import { asiaQuotaValue } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteForeignOut } from './moves';
 /* Foreign players with KBO experience on the market (V0.7.3). A foreign player whose club lets him go —
@@ -69,7 +70,7 @@ export function foreignPoolAsk(s: LeagueState, p: Player): number {
   const form = war >= 4 ? 1.3 : war >= 2.5 ? 1.15 : war >= 1 ? 0.95 : war >= 0 ? 0.75 : 0.55;
   const jitter = 0.95 + hashUnit(`${p.id}-pool-ask-${poolEntry(s, p.id)?.since ?? 0}`) * 0.1;
   const round = (n: number) => Math.round(n / 10_000) * 10_000;
-  if (asia) return round(Math.max(POOL.asiaFloorUSD, Math.min(rules().foreign.asiaQuotaCapUSD, (90_000 + (p.scouting.current - 45) * 5_000) * form * jitter)));
+  if (asia) return round(Math.max(POOL.asiaFloorUSD, Math.min(asiaQuotaValue('asiaQuotaCapUSD'), (90_000 + (p.scouting.current - 45) * 5_000) * form * jitter)));
   return round(Math.max(POOL.floorUSD, Math.min(foreignNewCapUsd(), (450_000 + (p.scouting.current - 50) * 45_000) * form * jitter)));
 }
 

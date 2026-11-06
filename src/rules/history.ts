@@ -228,7 +228,20 @@ export function rulesOfYear(year: number, history = true): YearRules {
 /** The rules in force in a calendar year of this game (a game started in 2016 reads 2026's in 2016: era.ts). A league
     that plays history (1.9.5, the 1982 legacy start) reads the KBO's own year: its era shift keeps only the money in
     today's terms. */
-export const rulesFor = (calendarYear: number) => withBoard(leagueProfile().rulesOfYear(playsHistory() ? calendarYear : ruleYear(calendarYear), playsHistory()), calendarYear);
+export const rulesFor = (calendarYear: number) => {
+  const profile = leagueProfile();
+  const year = withBoard(profile.rulesOfYear(playsHistory() ? calendarYear : ruleYear(calendarYear), playsHistory()), calendarYear);
+  const r = profile.rules;
+  // An absent subsystem stays off even if an old save's board settings asked for it.
+  if (r.foreign && r.development && r.secondaryDraft && r.posting && r.salaryCap && r.foreign.asiaQuota != null && profile.features.overseasMoves) return year;
+  return { ...year,
+    foreign: r.foreign ? { ...year.foreign, asia: r.foreign.asiaQuota ? year.foreign.asia : 0 } : { hold: 0, play: 0, asia: 0, signing: 'none' as const, capUsd: null },
+    development: !!r.development && year.development,
+    secondDraft: !!r.secondaryDraft && year.secondDraft,
+    posting: !!r.posting && profile.features.overseasMoves && year.posting,
+    salaryCap: !!r.salaryCap && year.salaryCap,
+  };
+};
 
 /** 1.9.9 (board.ts): the rules the board changed, over the year's own (none: the year's rules as they are). Two
     leagues take the two leagues' postseason (postseason.ts); the cap is read by kbo2026.ts `salaryCapFor`. */

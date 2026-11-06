@@ -24,6 +24,8 @@ import { openEntries, postseasonUpkeep, restoreFirstTeams, settleOurEntry } from
 import { drawHistoric, historicNext } from './historic';
 import { rulesFor } from '../rules/history';
 import { boardValue } from './era';
+import { leagueProfile, scheduleShapes } from '../rules/profile';
+import { drawProfilePostseason, advanceProfilePostseason } from './profile-postseason';
 
 export const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 
@@ -33,6 +35,8 @@ export interface LiveSeries {
   high: TeamId;
   low: TeamId;
   need: number;
+  /** Only profile brackets carry an explicit tie/extension policy. */
+  completion?: { atLimit: 'higherSeed' | 'extend'; decisiveAfter?: number };
   /** Whether the higher seed is at home, game by game. */
   homes: boolean[];
   /** The next game's date and number (0-based), and the wins so far. */
@@ -60,7 +64,8 @@ export interface Bracket {
       1.8.1, 'cross' (the two-league default since): each league's top three, a wild card for a league's 4th with a
       better record than the other league's 3rd, then cross-league semi-playoffs and playoffs (seeds 6 and 7 are the
       two 4ths). A two-league bracket with no style is the 1999–2000 rule it replaced, kept for a postseason under way. */
-  style?: 'npb' | 'cross' | 'ladder' | 'halves';
+  style?: 'npb' | 'cross' | 'ladder' | 'halves' | 'mlb12';
+  profileFormat?: true;
   /** 1.9.5 (a league that plays history): wins needed in each round, when they are not today's. */
   needs?: Partial<Record<SeriesResult['round'], number>>;
 }
@@ -72,9 +77,10 @@ const three = [true, true, false];
 const allHome = (n: number) => Array<boolean>(n).fill(true);
 
 export const live = (round: SeriesResult['round'], high: TeamId, low: TeamId, need: number, homes: boolean[], date: string, headStart = 0): LiveSeries => ({ round, high, low, need, homes, date, i: 0, hw: headStart, lw: 0, games: [] });
-const over = (x: LiveSeries) => x.hw >= x.need || x.lw >= x.need || x.i >= x.homes.length + 3;
+export const seriesOver = (x: LiveSeries) => x.hw >= x.need || x.lw >= x.need || (x.completion ? x.completion.atLimit === 'higherSeed' && x.i >= x.homes.length : x.i >= x.homes.length + 3);
+const over = seriesOver;
 export function result(x: LiveSeries): SeriesResult {
-  const winner = x.hw >= x.need ? x.high : x.low;
+  const winner = x.completion?.atLimit === 'higherSeed' && x.i >= x.homes.length ? (x.hw >= x.lw ? x.high : x.low) : x.hw >= x.need ? x.high : x.low;
   const mvp = seriesMvp(x, winner);
   return { round: x.round, high: x.high, low: x.low, highWins: x.hw, lowWins: x.lw, winner, games: x.games, ...(mvp ? { mvp } : {}) };
 }
@@ -133,7 +139,8 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
   const id = s.bracket?.mode === 'two' && x.round !== 'ks' ? `${s.year}-${x.round}-${x.high}-${i + 1}` : `${s.year}-${x.round}-${i + 1}`;
   const date = x.date;
   const log: PlayEvent[] | undefined = isUserGame(s, home, away) ? [] : undefined;
-  const out = playGame(s, home, away, id, date, null, log);
+  const decisive = x.completion?.decisiveAfter !== undefined && i >= x.completion.decisiveAfter;
+  const out = playGame(s, home, away, id, date, null, log, undefined, decisive);
   if (out) {
     // 1.4.0: the players' postseason lines (and the arms' use, as before).
     s.postLines ??= {};
@@ -168,6 +175,11 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
 
 /** The next round's series once a round is over, or null when the Korean Series is done. */
 function nextRound(s: LeagueState, b: Bracket, ended: LiveSeries[]): LiveSeries[] | null {
+  if (b.profileFormat) {
+    const format = leagueProfile().postseason;
+    if (format.style === 'legacy') throw new Error('Profile postseason format is unavailable');
+    return advanceProfilePostseason(b, ended, currentStandings(s), format);
+  }
   const end = ended.reduce((m, x) => (x.date > m ? x.date : m), '');
   // 1.9.5, a league that plays history (historic.ts): the ladder of the top four (or three), and the split season's.
   if (b.style === 'ladder' || b.style === 'halves') return historicNext(s, b, ended, end);
@@ -248,6 +260,12 @@ function drawBracket(s: LeagueState) {
   s.phase = 'postseason';
   const last = s.schedule[s.schedule.length - 1]?.date ?? `${s.year}-10-01`;
   const date = addDays(last, 3);
+  const format = leagueProfile().postseason;
+  if (format.style !== 'legacy') {
+    const shape = scheduleShapes().plan({ teamIds: firstTeamIds(s), year: s.year, seed: s.seed });
+    s.bracket = drawProfilePostseason(s.year, date, currentStandings(s), shape, format);
+    return;
+  }
   // 1.9.5: a league that plays history draws its year's postseason (historic.ts); 2015 on, today's.
   // 1.9.9: a board's four-club postseason is drawn the same way.
   if ((s.historical || boardValue('postseason', s.year) !== undefined) && rulesFor(s.year).postseason !== 'five') return void (s.bracket = drawHistoric(s, date));
@@ -478,6 +496,8 @@ export interface BracketSeries {
   hw: number;
   lw: number;
   need: number;
+  /** Only profile brackets carry an explicit tie/extension policy. */
+  completion?: { atLimit: 'higherSeed' | 'extend'; decisiveAfter?: number };
   /** Each game from the higher seed's side: won, lost, tied, and the score that way round. */
   games: { id: string; date: string; mark: 'w' | 'l' | 't'; score: string }[];
   state: 'done' | 'live' | 'waiting';

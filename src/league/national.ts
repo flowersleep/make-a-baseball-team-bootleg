@@ -1,3 +1,4 @@
+import { militaryServiceOn } from '../rules/access';
 import { farmLevel } from './farm';
 import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -147,7 +148,7 @@ export function finishEvent(s: LeagueState, e: InternationalEvent) {
   // 2.0.11: the event's games, for each player's line (their own random stream).
   playNationalGames(s, e, entry);
   const players = entry.squad.map((id) => s.players[id]).filter((p): p is Player => !!p);
-  if (entry.medal)
+  if (entry.medal && militaryServiceOn())
     for (const p of players) {
       if (!pending(p)) continue;
       if (p.status === 'military') {

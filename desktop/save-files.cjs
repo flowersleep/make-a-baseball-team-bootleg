@@ -22,6 +22,7 @@ function slotName(slot) {
  * Its checksum shares the envelope with the payload; it never grants load validity. */
 function metadataOf(save) {
   const state=save.snapshot?.state, american=save.format==='baseball-team-us-save';
+  const profile=!american&&state?.league&&state.league!=='kbo'?{league:state.league,leagueVersion:state.leagueVersion}:{};
   let identity={mode:'unknown',team:'',spectator:false};
   if(american){
     const club=Array.isArray(state?.clubs)?state.clubs.find(c=>c?.id===state.userClub):null;
@@ -29,11 +30,11 @@ function metadataOf(save) {
   }else if(save.format==='kbo-expansion-save'){
     identity={mode:'korean',team:state?.user&&Array.isArray(state.teams)?String(state.teams.find(t=>t?.id===state.user.teamId)?.name??''):'',spectator:!state?.user};
   }
-  return {version:1,format:typeof save.format==='string'?save.format:'',saveVersion:save.version,sim:typeof save.sim==='string'?save.sim:'',seed:save.seed,savedAt:save.savedAt,name:typeof save.slotMeta?.name==='string'?save.slotMeta.name:null,at:Number.isSafeInteger(save.snapshot?.at?.year)&&typeof save.snapshot.at.phase==='string'?{year:save.snapshot.at.year,phase:save.snapshot.at.phase}:null,identity};
+  return {version:1,...profile,format:typeof save.format==='string'?save.format:'',saveVersion:save.version,sim:typeof save.sim==='string'?save.sim:'',seed:save.seed,savedAt:save.savedAt,name:typeof save.slotMeta?.name==='string'?save.slotMeta.name:null,at:Number.isSafeInteger(save.snapshot?.at?.year)&&typeof save.snapshot.at.phase==='string'?{year:save.snapshot.at.year,phase:save.snapshot.at.phase}:null,identity};
 }
 function validMetadata(value) {
   const id=value?.identity;
-  return value?.version===1&&typeof value.format==='string'&&typeof value.sim==='string'&&typeof value.seed==='string'&&typeof value.savedAt==='string'&&(value.name===null||typeof value.name==='string')&&(value.at===null||Number.isSafeInteger(value.at?.year)&&typeof value.at.phase==='string')&&id&&['unknown','korean','american'].includes(id.mode)&&typeof id.spectator==='boolean'&&(id.mode==='american'?id.teamNames&&['ko','en','ja'].every(locale=>typeof id.teamNames[locale]==='string'):typeof id.team==='string');
+  return value?.version===1&&(value.league===undefined||typeof value.league==='string')&&(value.leagueVersion===undefined||typeof value.leagueVersion==='string')&&typeof value.format==='string'&&typeof value.sim==='string'&&typeof value.seed==='string'&&typeof value.savedAt==='string'&&(value.name===null||typeof value.name==='string')&&(value.at===null||Number.isSafeInteger(value.at?.year)&&typeof value.at.phase==='string')&&id&&['unknown','korean','american'].includes(id.mode)&&typeof id.spectator==='boolean'&&(id.mode==='american'?id.teamNames&&['ko','en','ja'].every(locale=>typeof id.teamNames[locale]==='string'):typeof id.team==='string');
 }
 function createSaveFiles(directory) {
   const root = path.resolve(directory);

@@ -3,6 +3,7 @@
    `assumed` are the game's own choices where real KBO has no precedent (RULES.md §9). Money is in
    만 원 (10,000 KRW) unless the name says USD. */
 import { boardValue, ruleYear } from '../league/era';
+import type { LeagueRules, ExpansionTerms } from './types';
 
 export interface SalaryCapYear {
   year: number;
@@ -143,9 +144,11 @@ export const KBO_2026 = {
     firstYear: 2023, // held every other year since 2023
   },
 
+  military: { system: 'conscription' },
+
   // §7 Injured list
   injuredList: { lengths: [10, 15, 30], countsAsRegistered: true, retroactiveClaimsPerYear: 3 },
-} as const;
+} as const satisfies LeagueRules;
 
 /* Expansion club terms (RULES.md §8 precedents, §9 assumptions). Every number is a setting. */
 export const EXPANSION_DEFAULTS = {
@@ -160,7 +163,7 @@ export const EXPANSION_DEFAULTS = {
   extraFirstTeamSpots: 1, // assumed, first two first-team seasons
   benefitSeasons: 2, // assumed
   promotion: 'afterFutures' as 'afterFutures' | 'immediate',
-} as const;
+} as const satisfies ExpansionTerms;
 
 /* 11-club schedule (RULES.md §9, assumed): 144 games = 15 against four opponents + 14 against six. */
 export const ELEVEN_CLUB_SCHEDULE = { gamesPerClub: 144, heavyOpponents: 4, heavyGames: 15, lightGames: 14 } as const;

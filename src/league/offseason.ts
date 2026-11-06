@@ -1,3 +1,5 @@
+import { asiaQuotaValue } from '../rules/access';
+import { militaryServiceOn } from '../rules/access';
 import { farmLevel, farmSettings } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { addSituations } from './engine/situation';
@@ -438,6 +440,7 @@ export function persuadeChance(p: Player, season: number): number {
 const founding = (s: LeagueState, teamId: TeamId, next: number) => !!s.twelve && s.twelve.teamId === teamId && next <= s.twelve.firstTeam;
 
 export function enlist(s: LeagueState, p: Player, next: number, r: () => number, onlyMust = false) {
+  if (!militaryServiceOn()) return;
   const M = O.military;
   const age = ageIn(p, next);
   const last = lastRecord(p, next - 1);
@@ -462,6 +465,7 @@ export function enlist(s: LeagueState, p: Player, next: number, r: () => number,
 
 /** Chance that 상무 (the armed forces athletic corps) accepts the player: grade, age and first-team experience. */
 export function sangmuChance(p: Player, next: number): number {
+  if (!militaryServiceOn()) return 0;
   const M = O.military;
   const grade = p.scouting.current;
   const played = p.career.some((c) => c.days > 0);
@@ -472,6 +476,7 @@ export function sangmuChance(p: Player, next: number): number {
 
 /** Starts service before season `next`: 18 months (상무, 현역) or 21 months (사회복무). */
 export function enlistAs(s: LeagueState, p: Player, next: number, route: 'sangmu' | 'army' | 'social') {
+  if (!militaryServiceOn()) return;
   removeFromRoster(s, p);
   p.status = 'military';
   p.service.military = 'serving';
@@ -836,7 +841,7 @@ export function foreignRenewalAsk(p: Player, next: number) {
   const raise = Math.max(0, war - 2) * 150_000 + 50_000;
   // 1.9.6: a history game's cap holds for a renewal too (12만 달러 to 2004).
   const cap = historicForeignCap(next) ?? 1_800_000;
-  const asked = prevUsd + (p.origin.asiaQuota ? Math.min(rules().foreign.asiaQuotaRaisePerYearUSD, raise) : raise);
+  const asked = prevUsd + (p.origin.asiaQuota ? Math.min(asiaQuotaValue('asiaQuotaRaisePerYearUSD'), raise) : raise);
   // 2.0.39 (the user's report): a replacement signed late in the season was paid for the weeks left (a few tens of
   // thousands of dollars) and re-signed from that; now he asks at least what a full season of him is worth.
   return Math.round(Math.min(cap, Math.max(asked, foreignWorth(p, war))) / 10_000) * 10_000;
@@ -849,7 +854,7 @@ export function foreignWorth(p: Player, war: number): number {
   const W = p.origin.asiaQuota ? FOREIGN_WORTH.asia : FOREIGN_WORTH.regular;
   const form = war >= 4 ? 1.3 : war >= 2.5 ? 1.15 : war >= 1 ? 0.95 : war >= 0 ? 0.75 : 0.55;
   const worth = (W.base + (p.scouting.current - W.from) * W.perGrade) * form;
-  return Math.max(0, p.origin.asiaQuota ? Math.min(rules().foreign.asiaQuotaCapUSD, worth) : worth);
+  return Math.max(0, p.origin.asiaQuota ? Math.min(asiaQuotaValue('asiaQuotaCapUSD'), worth) : worth);
 }
 
 /** A star foreign player may leave for MLB or NPB whatever the club offers (chance by his season). 2.0.27: less
@@ -911,6 +916,7 @@ export const foreignOn = (s: LeagueState, teamId: TeamId) => orgPlayers(s, teamI
 
 /** Keeps each AI club at three foreign players (two pitchers, one hitter) plus the Asia quota from 2026. */
 export function refreshForeigners(s: LeagueState, next: number, r: () => number) {
+  if (!rules().foreign) return;
   // 1.9.6: in a tryout year (1998–1999 of a history game) the clubs keep or let go their own first, then draft.
   if (tryoutYear(next)) {
     for (const t of s.teams)
@@ -1062,6 +1068,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         break;
       }
       case 'military': {
+        if (!militaryServiceOn()) break;
         medicalReview(s, year);
         const r = rng(`${s.seed}|military|${year}`);
         for (const p of Object.values(s.players)) {

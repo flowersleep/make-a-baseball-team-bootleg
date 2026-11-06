@@ -36,7 +36,8 @@ export function leagueContext(bat: BatTotals, pit: PitTotals): LeagueContext {
   return { woba: lw || 0.33, ra9, wobaScale: 1.2 };
 }
 
-const POS_RUNS: Record<FieldPos, number> = { C: 12, SS: 7, '2B': 3, CF: 2.5, '3B': 2, RF: -7, LF: -7, '1B': -12, DH: -17 };
+// Pitching value is already measured by pitcherWar; P gets no hitter-position credit.
+const POS_RUNS: Record<FieldPos, number> = { P: 0, C: 12, SS: 7, '2B': 3, CF: 2.5, '3B': 2, RF: -7, LF: -7, '1B': -12, DH: -17 };
 const RUNS_PER_WIN = 10;
 
 /** Hitter WAR for a season (share of 144 games sets the positional and replacement credit). */

@@ -11116,5 +11116,10 @@
   "port.us.scenario.legacy": "This save predates the scenario effects. Its saved finances and results are preserved; the new effects are not applied retroactively.",
   "port.us.scenario.past": "The source preset starts in {year}. Your edited year is preserved; rules and finances use the approved 2026 framework. There is no championship deadline.",
   "port.us.scenario.pastActive": "Founded in {year} · Fixed 2026 rules · Continue without a championship deadline",
-  "port.us.scenario.resetYear": "Use source preset year: {year}"
+  "port.us.scenario.resetYear": "Use source preset year: {year}",
+  "port.profile.featureUnavailable": "This feature is not used in this league.",
+  "port.profile.unitManwon": "10,000 KRW",
+  "port.profile.unexpectedVersion": "The save's league identifier and rule version are inconsistent.",
+  "port.profile.saveUnavailable": "This build cannot open saves for league {league}. Open the save with a build that supports this league.",
+  "port.profile.saveVersion": "The saved {league} rules ({version}) differ from this build ({current}). Open the save with a compatible version."
 }

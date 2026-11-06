@@ -121,5 +121,5 @@ export function tired(team: TeamIn, points: number): TeamIn {
   if (!points) return team;
   const bat = <T extends BatterIn>(b: T): T => ({ ...b, contact: b.contact - points, power: b.power - points, eye: b.eye - points });
   const arm = <T extends TeamIn['starter']>(p: T): T => ({ ...p, stuff: p.stuff - points * TRAVEL.pitchers, command: p.command - points * TRAVEL.pitchers });
-  return { ...team, lineup: team.lineup.map(bat), ...(team.bench ? { bench: team.bench.map(bat) } : {}), starter: arm(team.starter), bullpen: team.bullpen.map(arm) };
+  return { ...team, lineup: team.lineup.map(bat), ...(team.bench ? { bench: team.bench.map(bat) } : {}), starter: arm(team.starter), bullpen: team.bullpen.map(arm), ...(team.pitcherBatters ? { pitcherBatters: Object.fromEntries(Object.entries(team.pitcherBatters).map(([id, b]) => [id, bat(b)])) } : {}) };
 }

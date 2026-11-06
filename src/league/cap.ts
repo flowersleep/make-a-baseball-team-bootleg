@@ -1,3 +1,4 @@
+import { requiredRule } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 /* The competitive balance tax (경쟁균형세, RULES.md §3): each club's top-40 pay after the season is
    measured against the cap. Over it: 30% of the excess the first season, 50% the second in a row,
@@ -12,11 +13,12 @@ import { birdShare } from './bird';
 import { isForeign } from './players';
 import { firstTeamIds, orgPlayers, type LeagueState } from './state';
 
-const C = () => rules().salaryCap;
+const C = () => requiredRule('salaryCap');
 
 export function capFloorFor(year: number): number | null {
-  if (year < C().floor.from) return null;
-  return Math.round(C().floor.amount * (1 + C().floor.growth) ** (year - C().floor.from));
+  const floor = rules().salaryCap?.floor;
+  if (!floor || year < floor.from) return null;
+  return Math.round(floor.amount * (1 + floor.growth) ** (year - floor.from));
 }
 
 /** A club's top-40 total for `year` (its players and soldiers under contract that season): salaries, free-agent
@@ -26,6 +28,7 @@ export function capFloorFor(year: number): number | null {
     expect; `without`: players to leave out (the free agents on the market, whose offers count instead). The FA
     market's cap line and the season's settlement read the same total. */
 export function capTotal(s: LeagueState, teamId: TeamId, year: number, opts: { estimate?: boolean; without?: Set<PlayerId> } = {}) {
+  if (!rules().salaryCap) return 0;
   const soldiers = Object.values(s.players).filter((p) => p.teamId === teamId && p.status === 'military');
   const pay = [...orgPlayers(s, teamId), ...soldiers]
     .filter((p) => !isForeign(p) && !opts.without?.has(p.id))
@@ -53,7 +56,7 @@ export const FORFEIT = { streak: 3, share: 0.1 };
 
 /** Measures every club after the season and applies the sanctions. */
 export function settleCap(s: LeagueState, year: number) {
-  if (year < C().from) return;
+  if (!rules().salaryCap || year < C().from) return;
   const cap = salaryCapFor(year);
   const floor = capFloorFor(year);
   for (const teamId of firstTeamIds(s, year)) {
@@ -90,6 +93,7 @@ export function settleCap(s: LeagueState, year: number) {
 
 /** A club's first-round pick drops nine places when it was over the cap three seasons running. */
 export function applyPickDrop<T extends { teamId: TeamId }>(s: LeagueState, draftYear: number, slots: T[]): T[] {
+  if (!rules().salaryCap) return slots;
   const drop = s.pickDrop?.[draftYear];
   const forfeit = s.pickForfeit?.[draftYear] ?? [];
   if (!drop?.length && !forfeit.length) return slots;

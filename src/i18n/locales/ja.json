@@ -11116,5 +11116,10 @@
   "port.us.scenario.legacy": "このセーブはシナリオ効果の実装前に作成されました。保存済みの財務と結果を維持し、新しい効果はさかのぼって適用しません。",
   "port.us.scenario.past": "原作の既定創設年は{year}年です。手動で編集した年は維持し、規則と経済は採用済みの2026年基準を使用します。優勝期限はありません。",
   "port.us.scenario.pastActive": "{year}年創設・固定の2026年規則・優勝期限なしでプレイ",
-  "port.us.scenario.resetYear": "原作の既定年（{year}年）を適用"
+  "port.us.scenario.resetYear": "原作の既定年（{year}年）を適用",
+  "port.profile.featureUnavailable": "このリーグでは使用しない機能です。",
+  "port.profile.unitManwon": "万ウォン",
+  "port.profile.unexpectedVersion": "セーブデータのリーグ識別子とルールバージョンが一致しません。",
+  "port.profile.saveUnavailable": "このバージョンでは {league} リーグのセーブを開けません。対応するバージョンで開いてください。",
+  "port.profile.saveVersion": "{league} の保存済みルール（{version}）と現在のルール（{current}）が異なります。互換性のあるバージョンで開いてください。"
 }

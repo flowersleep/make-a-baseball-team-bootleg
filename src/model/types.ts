@@ -283,9 +283,9 @@ export interface Player {
   bats: '좌' | '우' | '양';
   role: Role;
   /** Everyday position for hitters; pitchers use `role` (SP/RP). */
-  position: Exclude<FieldPos, 'DH'> | null;
+  position: Exclude<FieldPos, 'DH' | 'P'> | null;
   /** Other positions he handles (V0.11, up to three; hitters only). Anywhere else costs him more in the field. */
-  alt?: Exclude<FieldPos, 'DH'>[];
+  alt?: Exclude<FieldPos, 'DH' | 'P'>[];
   archetype: string;
   personality: string;
   /** Top velocity when he was drafted or signed (km/h); `velocityStuff` is his hidden 구위 then. */

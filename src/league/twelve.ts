@@ -30,7 +30,10 @@ export const twelveClubs = (s: LeagueState, year = s.year) => !!s.twelve && firs
 export function sidesOf(s: LeagueState, year = s.year): Record<TeamId, LeagueSide> | undefined {
   if (s.twelve?.format === 'two' && twelveClubs(s, year) && s.twelve.leagues) return s.twelve.leagues;
   const sides = s.leagueSides?.sides;
-  return sides && firstTeamIds(s, year).every((id) => sides[id]) ? sides : undefined;
+  if (sides && firstTeamIds(s, year).every((id) => sides[id])) return sides;
+  const shape = scheduleShapes().plan({ teamIds: firstTeamIds(s, year), year, seed: s.seed });
+  if (shape.opponents.kind === 'legacy' || shape.leagues.length !== 2) return undefined;
+  return Object.fromEntries(shape.leagues.flatMap((l, i) => l.divisions.flat().map((id) => [id, i === 0 ? 'dream' : 'magic'])));
 }
 
 /** Two leagues this season. */
@@ -79,7 +82,8 @@ export function rivalPairs(s: LeagueState, teams: TeamId[]): Map<TeamId, TeamId>
 
 /** Games between two clubs this season with twelve clubs, or undefined for the usual 10- and 11-club rules. */
 export function twelveGames(s: LeagueState, teams: TeamId[], year: number): ((a: TeamId, b: TeamId) => number) | undefined {
-  if (teams.length !== 12 || !s.twelve || !teams.includes(s.twelve.teamId)) return undefined;
+  const shape = scheduleShapes().twelve;
+  if (!shape || teams.length !== 12 || !s.twelve || !teams.includes(s.twelve.teamId)) return undefined;
   if (s.twelve.format === 'two' && s.twelve.leagues) {
     const leagues = s.twelve.leagues;
     const dream = teams.filter((id) => leagues[id] === 'dream');
@@ -93,15 +97,15 @@ export function twelveGames(s: LeagueState, teams: TeamId[], year: number): ((a:
     }
     const near = new Set<string>();
     dream.forEach((d, i) => {
-      for (let k = 0; k < scheduleShapes().twelve.two.nearOpponents; k++) {
+      for (let k = 0; k < shape.two.nearOpponents; k++) {
         const m = order[(i + k) % order.length]!;
         near.add(`${d}|${m}`).add(`${m}|${d}`);
       }
     });
-    return (a, b) => (leagues[a] === leagues[b] ? scheduleShapes().twelve.two.same : near.has(`${a}|${b}`) ? scheduleShapes().twelve.two.near : scheduleShapes().twelve.two.far);
+    return (a, b) => (leagues[a] === leagues[b] ? shape.two.same : near.has(`${a}|${b}`) ? shape.two.near : shape.two.far);
   }
   const pairs = rivalPairs(s, teams);
-  return (a, b) => (pairs.get(a) === b ? scheduleShapes().twelve.single.rival : scheduleShapes().twelve.single.other);
+  return (a, b) => (pairs.get(a) === b ? shape.single.rival : shape.single.other);
 }
 
 /** A standings table split by league, ranks and games behind recounted inside each (two leagues). */

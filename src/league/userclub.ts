@@ -1,3 +1,4 @@
+import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 import { applyEntry, checkEntry } from './postentry';
@@ -272,6 +273,7 @@ export const payrollWithout = (s: LeagueState, teamId: string, season: number, w
 // ── Decisions raised during the offseason ────────────────────────────────────────────────────────
 
 export function militaryDecision(s: LeagueState): Decision | null {
+  if (!militaryServiceOn()) return null;
   const u = s.user!;
   const next = nextSeason(s);
   const M = O.military;

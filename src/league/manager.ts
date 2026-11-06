@@ -1,4 +1,5 @@
 import { rulesFor } from '../rules/history';
+import { gameRules, type GameRuleContext } from '../rules/game';
 import { campLean } from './development';
 import { asOther } from './twoway';
 import { fieldingOf } from './fielding';
@@ -224,6 +225,8 @@ function restsToday(s: LeagueState, p: Player, date: string): boolean {
 }
 
 export interface LineupOptions {
+  /** An actual starter occupies P instead of DH; no new player abilities are generated. */
+  pitcher?: Player;
   /** League adapters may disable KBO import preferences and hidden manager insight. Defaults preserve KBO. */
   neutralScouting?: boolean;
   /** A regular-season game on this date: regulars may get the day off. */
@@ -255,6 +258,7 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
     .map((id) => s.players[id]!)
     .map((p) => (isPitcher(p) && p.twoWay ? asOther(p) : p))
     .filter((p) => !isPitcher(p) && available(s, p.id));
+  if (opts.pitcher) hitters = [...hitters.filter((p) => p.id !== opts.pitcher!.id), opts.pitcher];
   const byId = new Map(hitters.map((p) => [p.id, p]));
   // The general manager's fixed spots, for the players who can play (and play once, at one position each). 1.7.0: a
   // spot may fix the order only (no position), and a player may be fixed at a position only (`places`).
@@ -263,6 +267,7 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
   if (opts.card || opts.places) {
     const seen = new Set<string>();
     (opts.card ?? []).forEach((slot, i) => {
+      if (opts.pitcher && slot && (slot.pos === 'DH' || (slot.pos === 'P' && slot.id !== opts.pitcher.id) || (slot.id === opts.pitcher.id && slot.pos && slot.pos !== 'P'))) return;
       if (!slot || i > 8 || seen.has(slot.id) || (slot.pos && seen.has(`@${slot.pos}`)) || !hitters.some((p) => p.id === slot.id)) return;
       seen.add(slot.id);
       if (slot.pos) seen.add(`@${slot.pos}`), placed.set(slot.id, slot.pos);
@@ -270,12 +275,14 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
     });
     const players = new Set([...fixed.values()].map((x) => x.id));
     for (const x of opts.places ?? []) {
+      if (opts.pitcher && (x.pos === 'DH' || (x.pos === 'P' && x.id !== opts.pitcher.id) || (x.id === opts.pitcher.id && x.pos !== 'P'))) continue;
       if (seen.has(x.id) || seen.has(`@${x.pos}`) || !hitters.some((p) => p.id === x.id) || players.size >= 9) continue;
       seen.add(x.id).add(`@${x.pos}`);
       players.add(x.id);
       placed.set(x.id, x.pos);
     }
   }
+  if (opts.pitcher) placed.set(opts.pitcher.id, 'P');
   const fixedIds = new Set([...[...fixed.values()].map((x) => x.id), ...placed.keys()]);
   if (opts.date) {
     // Days off: a resting catcher needs another catcher on the bench.
@@ -284,7 +291,7 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
     // The better players first: when two catchers' days off fall together, the regular gets his (1.1.0; before,
     // the backup rested and the regular, with no catcher left behind him, never did).
     for (const p of [...hitters].sort((a, b) => b.scouting.current - a.scouting.current || a.id.localeCompare(b.id))) {
-      if (!restsToday(s, p, date) || (fixedIds.has(p.id) && opts.cardRest === false)) continue;
+      if (p.id === opts.pitcher?.id || !restsToday(s, p, date) || (fixedIds.has(p.id) && opts.cardRest === false)) continue;
       if (p.position === 'C' && hitters.filter((q) => q.position === 'C' && q !== p && !resting.has(q.id)).length === 0) continue;
       resting.add(p.id);
     }
@@ -319,7 +326,8 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
   // The manager fills the positions nobody was fixed at with the players nobody placed; a player whose spot in the
   // order is fixed without a position plays, at the position the manager finds best for him.
   const takenPos = new Set(placed.values());
-  const openPos = SLOTS.filter((pos) => !takenPos.has(pos));
+  const positions: FieldPos[] = opts.pitcher ? [...SLOTS.filter((pos) => pos !== 'DH'), 'P'] : SLOTS;
+  const openPos = positions.filter((pos) => !takenPos.has(pos));
   const free = hitters.filter((p) => !placed.has(p.id));
   const mustPlay = new Set([...fixed.values()].filter((x) => !placed.has(x.id)).map((x) => x.id));
   const pick = assign(openPos.map((pos) => free.map((p) => fieldValue(p, pos) + (mustPlay.has(p.id) ? MUST_PLAY : 0))));
@@ -371,7 +379,7 @@ export function lineupFor(s: LeagueState, ids: PlayerId[], prefer: Prefer = none
       return f ? order.find((x) => x.p.id === f.id)! : rest.shift()!;
     });
   }
-  return order.map(({ p, pos }) => ({
+  return order.map(({ p, pos }) => pos === 'P' ? pitcherBatter(p) : ({
     id: p.id,
     bats: handOf(p.bats),
     contact: t(p, 'contact'),
@@ -403,6 +411,11 @@ export function benchFor(s: LeagueState, ids: PlayerId[], lineup: BatterIn[]): B
       for (const pos of SLOTS) if (pos !== 'DH') defenseAt[pos] = t(p, 'defense') - fitPenalty(p, pos, games) - adapting;
       return { id: p.id, bats: handOf(p.bats), contact: t(p, 'contact'), power: t(p, 'power'), eye: t(p, 'eye'), speed: t(p, 'speed'), defense: t(p, 'defense'), pos: 'DH' as FieldPos, defenseAt, ...battingProfile(p), ...fieldParts(p, 0, 'C') };
     });
+}
+
+export function pitcherBatter(p: Player): BatterIn {
+  const bat = p.twoWay ? asOther(p) : p;
+  return { id: p.id, bats: handOf(p.bats), pos: 'P', contact: t(bat, 'contact'), power: t(bat, 'power'), eye: t(bat, 'eye'), speed: t(bat, 'speed'), defense: t(p, 'defense'), ...battingProfile(bat) };
 }
 
 export function armIn(p: Player, pitchLimit: number): PitcherIn {
@@ -617,7 +630,7 @@ function withForm(s: LeagueState, date: string, team: TeamIn): TeamIn {
   // 1.8.0, scenario 부상병동: our players are worn out by the trainer's programme.
   const tired = inWard(s, team.teamId) ? WARD.fatigue : 0;
   const today = (p: Player) => formOf(p, date) - adaptPenalty(p, s.year) + (big ? bigGameEdge(p) : 0) - tired + moodEdge(s, p);
-  for (const b of [...team.lineup, ...(team.bench ?? [])]) {
+  for (const b of [...team.lineup, ...(team.bench ?? []), ...Object.values(team.pitcherBatters ?? {}).filter((b) => !team.lineup.some((x) => x.id === b.id))]) {
     // 2.0.28: 클러치 (the engine uses it with runners in scoring position).
     const c = clutchEdge(s.players[b.id]!);
     if (c) b.clutch = c;
@@ -638,7 +651,7 @@ function withForm(s: LeagueState, date: string, team: TeamIn): TeamIn {
   return team;
 }
 
-export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away: SquadSpec): { home: TeamIn | null; away: TeamIn | null } {
+export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away: SquadSpec, phase?: GameRuleContext['phase']): { home: TeamIn | null; away: TeamIn | null } {
   const plan = (x: SquadSpec) => {
     const ids = x.ids ?? s.rosters[x.teamId]!.active;
     const { style, prefer } = managerLean(s, x.teamId, x.prefer);
@@ -650,6 +663,7 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
     const sp = pp?.chosen ? { p: pp.chosen, limit: starterLimit(pp.chosen, date, rest(pp.chosen), hook, eraUsage(s.year)) } : starterFor(s, x.rotationKey ?? x.teamId, date, rotation, hook);
     return { x, ids, prefer, rotation, style, card, sp, allOut: !!pp?.allOut, rest };
   };
+  const designatedHitter = gameRules({ year: s.year, homeId: home.teamId, awayId: away.teamId, phase: phase ?? (home.ids || away.ids ? 'farm' : s.phase === 'postseason' ? 'postseason' : 'regular') }).designatedHitter;
   const h = plan(home),
     a = plan(away);
   const build = (me: typeof h, them: typeof h): TeamIn | null => {
@@ -661,6 +675,7 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
     const lineup = lineupFor(s, me.ids, me.prefer, futures, vs, {
       date: !futures && s.phase === 'regular' ? date : undefined,
       style: me.style,
+      ...(!designatedHitter ? { pitcher: me.sp.p } : {}),
       ...(me.card ? { card: me.card[vs ?? 'R'], places: me.card.places?.[vs ?? 'R'], cardRest: me.card.rest } : {}),
     });
     if (lineup.length < 9) return null;
@@ -670,12 +685,15 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
     const era = eraUsage(s.year);
     const relieve = me.allOut || (!!era?.starterRelief && !futures);
     const exclude = new Set(relieve ? [me.sp.p.id, ...me.rotation.filter((p) => me.rest(p) <= 2).map((p) => p.id)] : [...me.rotation.map((p) => p.id), me.sp.p.id]);
+    const bullpen = bullpenFor(s, me.x.teamId, me.ids, date, exclude, me.prefer, me.allOut);
+    const pitcherBatters = designatedHitter ? undefined : Object.fromEntries([me.sp.p, ...bullpen.map((p) => s.players[p.id]!)].map((p) => [p.id, lineup.find((b) => b.id === p.id) ?? pitcherBatter(p)]));
     return withForm(s, date, {
       teamId: me.x.teamId,
       lineup,
       bench,
       starter: armIn(me.sp.p, Math.max(55, me.sp.limit - (inWard(s, me.x.teamId) ? WARD.pitchLimit : 0))),
-      bullpen: bullpenFor(s, me.x.teamId, me.ids, date, exclude, me.prefer, me.allOut),
+      bullpen,
+      ...(pitcherBatters ? { pitcherBatters } : {}),
       fieldBonus: STAFF.fielding * staffEdge(staffRating(s, me.x.teamId, 'analytics')),
       ...(me.style === 'smallBall' ? { smallBall: true } : {}),
       ...(era && !futures ? { usage: { completeGame: era.completeGame, runsBeforeHook: era.runsBeforeHook, closerFrom: era.closerFrom, closerOuts: era.closerOuts, closerPitches: era.closerPitches } } : {}),

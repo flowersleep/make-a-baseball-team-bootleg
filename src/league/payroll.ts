@@ -97,6 +97,6 @@ export function payrollOf(s: LeagueState, teamId: TeamId): Payroll {
     };
   });
   const totals = seasons.map((_, i) => rows.reduce((a, x) => a + x.pay[i]!, 0));
-  const cap = first >= rules().salaryCap.from ? { total: capTotal(s, teamId, first), cap: salaryCapFor(first), floor: capFloorFor(first) } : null;
+  const cap = first >= (rules().salaryCap?.from ?? Infinity) ? { total: capTotal(s, teamId, first), cap: salaryCapFor(first), floor: capFloorFor(first) } : null;
   return { seasons, rows, totals, cap };
 }

@@ -1,3 +1,4 @@
+import { militaryServiceOn } from '../rules/access';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The military medical grade after an operation (V0.7.7; RULES.md §11).
@@ -39,6 +40,7 @@ export const socialOnly = (p: Player) => (p.service.exam?.grade ?? 0) === 4 && p
 
 /** Winter exams (idempotent within a winter): new operations since the last exam, and worsening knees. */
 export function medicalReview(s: LeagueState, year: number) {
+  if (!militaryServiceOn()) return;
   for (const p of Object.values(s.players)) {
     if (isForeign(p) || !p.teamId) continue;
     const majors = majorSurgeries(p);

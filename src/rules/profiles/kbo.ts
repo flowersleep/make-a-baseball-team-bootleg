@@ -1,6 +1,7 @@
 import { KBO_LINEAGE, KBO_HISTORIC_PARKS } from './kbo-lineage';
 import { k as __i18n_k } from '../../i18n/index';
-import { FUTURES, INJURY } from '../../league/tuning';
+import { FUTURES, INJURY, ENGINE } from '../../league/tuning';
+import { boardValue } from '../../league/era';
 import { KBO_FEATURE_FROM } from './kbo-features';
 import { kboClubs, kboParkFactor, KBO_FICTIONAL_LABELS } from './kbo-clubs';
 import { KBO_ALL_STAR_FIRST_SIDE, KBO_NATURAL_RIVALS, KBO_POPULARITY, KBO_BOOM, KBO_HISTORIC_BOOM, kboSponsor } from './kbo-club-data';
@@ -22,6 +23,7 @@ export const KBO_PROFILE: LeagueProfile = {
   rulesOfYear: (year, history) => rulesOfYear(year, history),
   money: { salaryCapFor, minimumSalaryFor, foreignNewCapUsd, foreignTotalCapUsd, foreignReplacements, postingSeasons },
   currency: KBO_CURRENCY,
+  terms: { league: 'port.league.korean', farm: 'ui.myClub.steps.label.51439b09', finalSeries: 'league.postseason.rOUND_NAME.ks.3c8e7785', currencyUnit: 'port.profile.unitManwon' },
   clubs: () => kboClubs(),
   clubData: {
     lineage: () => KBO_LINEAGE,
@@ -49,5 +51,15 @@ export const KBO_PROFILE: LeagueProfile = {
   featureYears: KBO_FEATURE_FROM,
   engine: { bb: 1.0, hbp: 1.0, k: 1.0, hr: 1.0, babip: 1.0 },
   expansion: EXPANSION_DEFAULTS,
-  schedules: { eleven: ELEVEN_CLUB_SCHEDULE, twelve: TWELVE_CLUB_SCHEDULE },
+  postseason: { style: 'legacy' },
+  game: ({ year, phase, legacyMaxInnings }) => {
+    const maxInnings = legacyMaxInnings === undefined ? phase === 'postseason' ? null : ENGINE.maxInnings : legacyMaxInnings;
+    return { maxInnings, ties: maxInnings !== null, designatedHitter: true,
+      ...(phase === 'regular' && maxInnings !== null && boardValue('ghostRunner', year) ? { ghostRunner: { from: 10, base: 2, scope: 'regular' } as const } : {}) };
+  },
+  schedules: { eleven: ELEVEN_CLUB_SCHEDULE, twelve: TWELVE_CLUB_SCHEDULE,
+    plan: ({ teamIds, seasonGames, sides }) => ({ games: seasonGames ?? ELEVEN_CLUB_SCHEDULE.gamesPerClub,
+      leagues: sides ? [0, 1].map((side) => ({ id: side === 0 ? 'dream' : 'magic', divisions: [teamIds.filter((_, i) => sides[i] === side)] })) : [{ id: 'single', divisions: [teamIds] }],
+      opponents: { kind: 'legacy' }, interleague: { kind: 'mixed' } }),
+  },
 };

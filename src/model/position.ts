@@ -4,7 +4,7 @@
 import type { Role, Tools } from '../draftroom';
 import type { FieldPos } from '../league/engine/types';
 
-export type Position = Exclude<FieldPos, 'DH'>;
+export type Position = Exclude<FieldPos, 'DH' | 'P'>;
 
 const g = (t: Tools, k: keyof Tools) => t[k] ?? 40;
 

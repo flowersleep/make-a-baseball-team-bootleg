@@ -4,7 +4,7 @@
 import type { BattedBall, BattedTotals } from '../battedball';
 import type { FieldTotals } from '../fielding';
 
-export type FieldPos = 'C' | '1B' | '2B' | '3B' | 'SS' | 'LF' | 'CF' | 'RF' | 'DH';
+export type FieldPos = 'P' | 'C' | '1B' | '2B' | '3B' | 'SS' | 'LF' | 'CF' | 'RF' | 'DH';
 export type Hand = 'L' | 'R' | 'S';
 
 export interface BatterIn {
@@ -70,6 +70,8 @@ export interface TeamIn {
   /** 1.7.0: hitters on the bench for pinch hitting, pinch running and late defence. */
   bench?: BenchIn[];
   starter: PitcherIn;
+  /** Without a DH, every available pitcher carries his existing batting tools. */
+  pitcherBatters?: Record<string, BatterIn>;
   bullpen: RelieverIn[]; // available arms, best first within each role
   /** Analytics: positioning adds to team fielding (z units). */
   fieldBonus?: number;
@@ -104,6 +106,9 @@ export interface GameIn {
   park: number;
   /** 1.9.9 (board.ts): extra innings from this one start with a runner on second (승부치기). */
   ghostFrom?: number;
+  ghostBase?: 1 | 2 | 3;
+  /** Resolved by the active league profile; omitted for explicitly configured standalone games. */
+  rules?: import('../../rules/game').ResolvedGameRules;
   /** 1.9.9: a reliever faces three batters or ends the inning before he may be taken out. */
   threeBatter?: boolean;
   /** 2.0.1: the batted-ball stream (battedball.ts); given, every ball in play gets its flight, kept on the lines. */

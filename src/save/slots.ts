@@ -1,3 +1,4 @@
+import type { LeagueId } from '../rules/profile';
 import type { SaveFile } from './format';
 import { k } from '../i18n/index';
 import { AUTO_SLOT, BACKUP_SLOTS, UNDO_SLOT, type SaveStore } from './store';
@@ -14,6 +15,7 @@ export interface NamedSaveSummary {
   status: string;
   problem: string | null;
   mode:'korean'|'american'|'unknown';
+  league?:LeagueId;
 }
 
 const MANUAL = /^manual-[a-z0-9-]{1,100}$/i;

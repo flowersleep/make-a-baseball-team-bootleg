@@ -36,9 +36,9 @@ if (process.env.LEAGUE_CACHE === '1') {
   vi.doMock('../../src/league/history', async (importOriginal) => {
     const real = await importOriginal<typeof import('../../src/league/history')>();
     const { setEra } = await import('../../src/league/era');
-    const createLeague: typeof real.createLeague = (seed, onYear, shift, historical, observe) => {
+    const createLeague: typeof real.createLeague = (seed, onYear, shift, historical, observe, options) => {
       // A progress callback wants the seasons as they are played: build it.
-      if (onYear || observe) return real.createLeague(seed, onYear, shift, historical, observe);
+      if (onYear || observe || (options?.league && options.league !== 'kbo')) return real.createLeague(seed, onYear, shift, historical, observe, options);
       const key = createHash('sha1').update(JSON.stringify([hashSources(), seed, shift ?? 0, !!historical])).digest('hex');
       const file = join(DIR, `${key}.json`);
       if (existsSync(file)) {

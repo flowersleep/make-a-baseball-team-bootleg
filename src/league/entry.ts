@@ -1,3 +1,4 @@
+import { requiredRule, ruleUnavailable } from '../rules/access';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* First-team registration by the general manager (콜업·말소), squad moves below the first team, and
@@ -64,11 +65,12 @@ export function movePlayer(s: LeagueState, id: PlayerId, to: Squad) {
 }
 
 export function canRegister(s: LeagueState, id: PlayerId): string | null {
+  if (!rules().development) return ruleUnavailable();
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId) return __i18n_k("league.entry.canRegister.60e00321");
   if (!isDevelopment(p)) return __i18n_k("league.entry.canRegister.27805a63");
-  if (s.phase !== 'regular' || today(s) < `${s.year}-${rules().development.registerFrom}`) return __i18n_k("league.entry.canRegister.b12e8868");
+  if (s.phase !== 'regular' || today(s) < `${s.year}-${requiredRule('development').registerFrom}`) return __i18n_k("league.entry.canRegister.b12e8868");
   // 2.0.37: a development foreign player takes a foreign slot instead of a place under the limit (devforeign.ts).
   if (isDevForeign(p)) return slotOpen(s, u.teamId, s.year) ? null : __i18n_k("league.entry.text.5810114f");
   if (registeredIds(s, u.teamId).length >= rosterLimit(s.year)) return __i18n_k("league.entry.canRegister.c85619fe", { rosterLimit: rosterLimit(s.year) });

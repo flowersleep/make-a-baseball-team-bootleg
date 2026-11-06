@@ -1,3 +1,4 @@
+import { militaryServiceOn } from '../rules/access';
 /* The one-level farm adapter. Storage stays active/futures/third and LeagueState.futures, so old saves and
    the golden projection remain byte-for-byte compatible. Do not silently collapse a future multi-level profile. */
 import { leagueProfile } from '../rules/profile';
@@ -11,7 +12,7 @@ export function farmLevels() {
 export const farmLevel = () => farmLevels()[0]!;
 export const farmSettings = () => leagueProfile().farm.settings();
 export const reserveSquad = () => leagueProfile().farm.reserveKey;
-export const militaryFarmTeam = () => leagueProfile().farm.militaryTeam;
+export const militaryFarmTeam = () => militaryServiceOn() ? leagueProfile().farm.militaryTeam : null;
 export const squadKeys = (): Squad[] => ['active', ...farmLevels().map((level) => level.rosterKey), reserveSquad()];
 export const farmInjuryScale = () => leagueProfile().farm.injuryScale();
 export const militaryFarmLabel = () => leagueProfile().farm.militaryLabel();

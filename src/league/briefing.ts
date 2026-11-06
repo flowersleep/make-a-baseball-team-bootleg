@@ -16,7 +16,7 @@ import { poolAsk, replacementsLeft } from './trade';
 import { rates, standingsView } from './views';
 import type { Player, PlayerId, TeamId } from '../model/types';
 
-export type Spot = Exclude<FieldPos, 'DH'> | 'SP' | 'RP';
+export type Spot = Exclude<FieldPos, 'DH' | 'P'> | 'SP' | 'RP';
 
 /** Where a choice is made. */
 export type BriefGo =

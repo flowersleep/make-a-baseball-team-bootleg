@@ -3,6 +3,13 @@
    an odd count one club rests each block (the 9-club era's bye, RULES.md §9). */
 import { rng } from '../draftroom';
 import { scheduleShapes } from '../rules/profile';
+import { profileSchedule } from './profile-schedule';
+
+const legacyEleven = () => {
+  const shape = scheduleShapes().eleven;
+  if (!shape) throw new Error('This profile does not have the legacy pairing rules');
+  return shape;
+};
 
 export interface ScheduledGame {
   id: string;
@@ -38,13 +45,13 @@ export function roundRobin(n: number): [number, number][][] {
 
 /** Games between each pair: 16 with ten clubs; with eleven, four opponents 15 and six 14 (a 4-regular circulant).
     1.9.1: any number of clubs and games (`any`), and two leagues of the same size (`sides`). */
-export function pairGames(n: number, seed: string, year: number, games: number = scheduleShapes().eleven.gamesPerClub, sides?: number[]): (a: number, b: number) => number {
-  if (sides || games !== scheduleShapes().eleven.gamesPerClub || (n !== 10 && n !== 11)) return anyPairGames(n, seed, year, games, sides);
+export function pairGames(n: number, seed: string, year: number, games: number = legacyEleven().gamesPerClub, sides?: number[]): (a: number, b: number) => number {
+  if (sides || games !== legacyEleven().gamesPerClub || (n !== 10 && n !== 11)) return anyPairGames(n, seed, year, games, sides);
   if (n % 2 === 0) {
-    const perPair = Math.round((scheduleShapes().eleven.gamesPerClub * 1) / (n - 1));
+    const perPair = Math.round((legacyEleven().gamesPerClub * 1) / (n - 1));
     return () => perPair;
   }
-  const S = scheduleShapes().eleven;
+  const S = legacyEleven();
   // Shuffle positions each year so the heavier pairings change.
   const r = rng(`${seed}|pairs|${year}`);
   const pos = Array.from({ length: n }, (_, i) => i);
@@ -209,6 +216,12 @@ export function openingDay(year: number): Date {
     season and the two leagues' sides (0/1 by club) for any other league; a pair outside 12–18 games takes the pool
     layout (the six-cycle one, unchanged for 10–12 clubs, needs six series a pair). */
 export function makeSchedule(teamIds: string[], year: number, seed: string, pairs?: (a: string, b: string) => number, seasonGames?: number, sides?: number[]): ScheduledGame[] {
+  const shape = scheduleShapes().plan({ teamIds, year, seed, pairs, seasonGames, sides });
+  if (shape.opponents.kind !== 'legacy') return profileSchedule(teamIds, year, seed, shape);
+  return legacySchedule(teamIds, year, seed, pairs, seasonGames, sides);
+}
+
+function legacySchedule(teamIds: string[], year: number, seed: string, pairs?: (a: string, b: string) => number, seasonGames?: number, sides?: number[]): ScheduledGame[] {
   const r = rng(`${seed}|schedule|${year}`);
   const n = teamIds.length;
   const perPair = pairs ? (a: number, b: number) => pairs(teamIds[a]!, teamIds[b]!) : pairGames(n, seed, year, seasonGames, sides);

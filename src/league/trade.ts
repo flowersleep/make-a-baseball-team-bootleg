@@ -1,3 +1,4 @@
+import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* Moving players during the year (V0.5, RULES.md §5–6): trades until July 31 and after the season,
@@ -532,7 +533,7 @@ export function clearPool(s: LeagueState) {
 
 /** 2.0.24 (the user's request): the Asia quota player is replaced on a count of his own (once a year, RULES.md §5),
     apart from the other foreign players' replacements. */
-export const asiaReplacements = () => rules().foreign.asiaQuotaReplacementsPerYear;
+export const asiaReplacements = () => asiaQuotaValue('asiaQuotaReplacementsPerYear');
 export const replacementsLeft = (s: LeagueState, teamId: TeamId) => ({
   regular: Math.max(0, foreignReplacements() - (s.foreignChanges?.[teamId] ?? 0)),
   asia: Math.max(0, asiaReplacements() - (s.asiaChanges?.[teamId] ?? 0)),
@@ -541,8 +542,9 @@ export const replacementsLeft = (s: LeagueState, teamId: TeamId) => ({
 /** Why the club cannot replace a foreign player now: of the Asia quota (`asia` true), of the others (false), or any
     (left out: closed only when both counts are spent). */
 export function foreignWindow(s: LeagueState, teamId: TeamId, asia?: boolean): string | null {
+  if (!rules().foreign) return ruleUnavailable();
   if (s.phase !== 'regular') return __i18n_k("league.trade.foreignWindow.8f1829b0");
-  if (today(s) > `${s.year}-${rules().foreign.replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
+  if (today(s) > `${s.year}-${requiredRule('foreign').replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
   const left = replacementsLeft(s, teamId);
   if (asia === true && !left.asia) return __i18n_k("league.trade.text.0786eecf", { n: asiaReplacements() });
   if (asia !== true && !left.regular && (asia === false || !left.asia)) return __i18n_k("league.trade.foreignWindow.1f6cbcf8", { replacementsPerSeason: foreignReplacements() });
@@ -551,6 +553,7 @@ export function foreignWindow(s: LeagueState, teamId: TeamId, asia?: boolean): s
 
 /** Counts one replacement against the right count. */
 export function countReplacement(s: LeagueState, teamId: TeamId, asia: boolean) {
+  if (!rules().foreign) return;
   const counts = asia ? (s.asiaChanges ??= {}) : (s.foreignChanges ??= {});
   counts[teamId] = (counts[teamId] ?? 0) + 1;
 }
@@ -558,6 +561,7 @@ export function countReplacement(s: LeagueState, teamId: TeamId, asia: boolean) 
 /** Candidates for a mid-season signing (the same list until the club uses a replacement), and the
     foreign players with KBO experience other clubs let go (foreignpool.ts). */
 export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
+  if (!rules().foreign) return [];
   const used = (s.foreignChanges?.[teamId] ?? 0) + (s.asiaChanges?.[teamId] ?? 0);
   const out: Player[] = [];
   const specs: ['pitcher' | 'hitter', boolean, number][] = [

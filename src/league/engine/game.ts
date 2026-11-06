@@ -64,6 +64,7 @@ interface Side {
   leadZ: number;
   /** 2.0.17: the catcher's framing (z). */
   frameZ: number;
+  pitcherReplaced?: boolean;
 }
 
 /** 2.0.3: how much a pitcher's ground-ball or fly-ball step weighs against a hitter's. */
@@ -103,6 +104,10 @@ function fielding(side: Pick<Side, 'lineup' | 'team' | 'fieldZ' | 'catcherZ' | '
 const fieldLine = (side: Side, slot: number) => (side.bat[slot]!.fld ??= emptyField());
 
 function makeSide(team: TeamIn): Side {
+  if (team.pitcherBatters) {
+    if (team.lineup.filter((b) => b.pos === 'P').length !== 1 || !team.lineup.some((b) => b.pos === 'P' && b.id === team.starter.id) || team.lineup.some((b) => b.pos === 'DH')) throw new Error('Invalid lineup without a designated hitter');
+    for (const arm of [team.starter, ...team.bullpen]) if (!team.pitcherBatters[arm.id]) throw new Error(`Missing pitcher batting tools: ${arm.id}`);
+  }
   const box: TeamBox = { teamId: team.teamId, runs: 0, hits: 0, errors: 0, lineScore: [], batting: [], pitching: [] };
   const bat = team.lineup.map(emptyBatting);
   const side: Side = {
@@ -135,6 +140,7 @@ type Sub = { kind: 'PH' | 'PR' | 'DEF'; in: string; out: string; pos: FieldPos |
 function substitute(side: Side, slot: number, b: BenchIn, kind: Sub['kind']): Sub {
   const out = side.lineup[slot]!.id;
   const pos = side.lineup[slot]!.pos;
+  if (pos === 'P' && side.team.pitcherBatters) side.pitcherReplaced = true;
   const defense = pos === 'DH' ? b.defense : (b.defenseAt[pos] ?? b.defense - 15);
   // 2.0.3: his fielding parts lose what his grade loses away from his own positions.
   const off = b.defense - defense;
@@ -161,6 +167,7 @@ function pinchHit(side: Side, slot: number, throws: 'L' | 'R', inning: number, m
   const S = E.subs;
   if (inning < S.fromInning || side.subs.ph >= S.phMax || Math.abs(myLead) > S.close || !side.bench.length) return null;
   const cur = side.lineup[slot]!;
+  if (cur.pos === 'P' && !side.pen.length) return null;
   const pool = cur.pos === 'C' ? side.bench.filter(canCatch) : side.bench;
   let best: BenchIn | null = null;
   for (const b of pool) if (!best || batValue(b, throws) > batValue(best, throws)) best = b;
@@ -175,7 +182,7 @@ function pinchRun(side: Side, slots: number[], inning: number, myLead: number): 
   if (inning < S.prInning || side.subs.pr >= 1 || Math.abs(myLead) > S.prClose || !side.bench.length) return null;
   for (const slot of slots) {
     const cur = side.lineup[slot]!;
-    if (cur.speed >= S.prSlow) continue;
+    if (cur.speed >= S.prSlow || (cur.pos === 'P' && !side.pen.length)) continue;
     const pool = cur.pos === 'C' ? side.bench.filter(canCatch) : side.bench;
     let best: BenchIn | null = null;
     for (const b of pool) if (!best || b.speed > best.speed) best = b;
@@ -193,7 +200,7 @@ function defensiveSub(side: Side, inning: number, myLead: number): Sub | null {
   let pick: { slot: number; b: BenchIn; gain: number } | null = null;
   side.lineup.forEach((cur, slot) => {
     // Not again in a slot a substitute has taken (no glove-for-a-bat-for-a-glove in extra innings).
-    if (cur.pos === 'DH' || side.subbed.has(slot)) return;
+    if (cur.pos === 'DH' || cur.pos === 'P' || side.subbed.has(slot)) return;
     for (const b of side.bench) {
       const glove = b.defenseAt[cur.pos] ?? 0;
       const gain = (glove - cur.defense) * (FIELD_WEIGHT[cur.pos] ?? 0);
@@ -209,6 +216,10 @@ function defensiveSub(side: Side, inning: number, myLead: number): Sub | null {
 /** Everything that happens in one game. */
 export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
   const baseRates = engineBaseRates();
+  const maxInnings = game.rules ? game.rules.maxInnings : game.maxInnings;
+  const ghostFrom = game.rules ? game.rules.ghostFrom : game.ghostFrom;
+  const ghostBase = game.rules ? game.rules.ghostBase : game.ghostBase;
+  if (game.rules?.designatedHitter === false && (!game.home.pitcherBatters || !game.away.pitcherBatters)) throw new Error('Pitcher batting inputs required without a DH');
   const regulation = game.regulationInnings ?? 9;
   if (regulation !== 7 && regulation !== 9) throw new RangeError('Invalid regulation innings');
   const home = makeSide(game.home),
@@ -242,7 +253,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     const snapshot = (): TraceState => ({ outs, bases: bases.map((x) => x ? bat.bat[x.bat]!.id : null) as TraceState['bases'], score: [away.box.runs, home.box.runs] });
     const defense = (): TraceFielder[] => [
       { id: current().arm.id, pos: 'P' },
-      ...field.lineup.filter((x) => x.pos !== 'DH').map((x) => ({ id: x.id, pos: x.pos as Exclude<FieldPos, 'DH'> })),
+      ...field.lineup.filter((x) => x.pos !== 'DH' && x.pos !== 'P').map((x) => ({ id: x.id, pos: x.pos as Exclude<FieldPos, 'DH'> })),
     ];
     const beginTrace = (kind: ResolvedTrace['kind'], batter?: string): TraceDraft | undefined => log ?
       { kind, inning, top: !isHome, defense: defense(), before: snapshot(), batter, scored: [], retired: new Set() } : undefined;
@@ -372,6 +383,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
       }
       // 1.9.9: three batters or the end of an inning before a reliever may go (not at a new inning's start).
       if (pull && game.threeBatter && app.role !== 'SP' && line.bf < 3 && half0 !== null) pull = false;
+      if (field.pitcherReplaced) pull = true;
       if (!pull || field.pen.length === 0) return;
       const want: BullpenRole[] = [];
       const close = myLead >= 0 && myLead <= 3;
@@ -393,6 +405,16 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
       if (pick < 0) return;
       const pitchTrace = beginTrace('substitution');
       const arm = field.pen.splice(pick, 1)[0]!;
+      if (field.team.pitcherBatters) {
+        const slot = field.lineup.findIndex((b) => b.pos === 'P');
+        const batter = field.team.pitcherBatters[arm.id]!;
+        const line = emptyBatting(batter);
+        line.sub = 'DEF';
+        field.lines.splice(field.lines.indexOf(field.bat[slot]!) + 1, 0, line);
+        field.lineup[slot] = batter;
+        field.bat[slot] = line;
+        field.pitcherReplaced = false;
+      }
       app.exitLead = myLead;
       field.apps.push({ arm, role: arm.role, line: emptyPitching(arm.id, false), entryLead: myLead, entryRunners: runnersOn(), minLead: myLead, exitLead: myLead });
       if (log) {
@@ -404,9 +426,9 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     };
 
     // 1.9.9, 승부치기: an extra inning starts with the batter before the leadoff man on second (no pitcher charged).
-    if (game.ghostFrom && inning >= game.ghostFrom) {
+    if (ghostFrom && inning >= ghostFrom) {
       const placement = beginTrace('placedRunner');
-      bases[1] = { bat: (bat.next + bat.lineup.length - 1) % bat.lineup.length, resp: field.apps.length - 1, unearned: true };
+      bases[(ghostBase ?? 2) - 1] = { bat: (bat.next + bat.lineup.length - 1) % bat.lineup.length, resp: field.apps.length - 1, unearned: true };
       queueTrace(placement);
     }
     // 1.7.0: protecting a late lead, the fielding side's best bench glove comes in.
@@ -809,7 +831,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     if (over) break;
     if (game.stopAfter && inning >= game.stopAfter.inning) break;
     if (inning >= regulation && home.box.runs !== away.box.runs) break;
-    if (game.maxInnings !== null && inning >= game.maxInnings) break;
+    if (maxInnings !== null && inning >= maxInnings) break;
   }
 
   if (log && pendingTraces.length && log.length) {

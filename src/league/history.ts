@@ -1,9 +1,10 @@
+import { leagueProfile, profileOf, type LeagueId } from '../rules/profile';
 import { farmLevel } from './farm';
 /* The league before the player arrives. KBO has had ten clubs since 2015, so the simulated history
    starts there: a quick 20-year bootstrap (development and turnover only, no games) builds the 2015
    rosters, then 2015–2025 are played in full. Records therefore start in 2015; earlier careers exist
    only as ability, service time and salary. Club results before 2026 are fictional. */
-import { era, setEra, startYear } from './era';
+import { era, leagueId, setEra, startYear } from './era';
 import { rng } from '../draftroom';
 import { SIM_VERSION } from '../core/version';
 import { learnWinter } from './newpitch';
@@ -37,6 +38,7 @@ function emptyState(seed: string, legacy = false): LeagueState {
   return {
     sim: SIM_VERSION,
     seed,
+    ...(leagueId() !== 'kbo' ? { league: leagueId(), leagueVersion: leagueProfile().version } : {}),
     ...(era() ? { era: era() } : {}),
     // 1.9.7: with its state from the start, so the first opening is on the league's timeline.
     ...(legacy ? { historical: true, legacy: { clubs: [] } } : {}),
@@ -164,10 +166,13 @@ export function playFullSeason(s: LeagueState) {
 /** A new league, played through 2025, waiting at 2026 opening day (`shift` years earlier for 「백 투 더 패스트」).
     1.9.5, `historical` (the 1982 legacy start): no fictional history, the league of 1982 waiting at its first opening
     day, its era shift keeping the money in today's terms while the rules follow the KBO's own years. */
-export function createLeague(seed: string, onYear?: (year: number) => void, shift = 0, historical = false, observe?:BootstrapSeasonObserver): LeagueState {
+export interface CreateLeagueOptions { league?: LeagueId }
+export function createLeague(seed: string, onYear?: (year: number) => void, shift = 0, historical = false, observe?:BootstrapSeasonObserver, options: CreateLeagueOptions = {}): LeagueState {
+  const profile = profileOf(options.league); // Reject unavailable profiles before generating anything.
   // 1.9.5: the legacy start's shift is its own (the scenario's era, LEGACY_ERA).
   if (shift === LEGACY_ERA) historical = true;
-  setEra(historical ? { era: LEGACY_ERA, historical: true } : shift);
+  if (profile.id !== 'kbo' && historical) throw new Error('This historical scenario requires the KBO profile');
+  setEra(profile.id !== 'kbo' ? { era: shift, league: profile.id } : historical ? { era: LEGACY_ERA, historical: true } : shift);
   if (historical) {
     const s = bootstrap(seed, true,observe);
     // The clubs history founds later join `s.legacy.clubs` (legacy1982.ts); it also runs the AI clubs' founding steps.

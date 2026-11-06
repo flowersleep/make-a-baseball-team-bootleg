@@ -58,6 +58,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-06 추가: 6장 2단계도 완료했습니다. 타입 검사·빠른 확인·전체 검사(1513 통과, 기존 실패 2, 건너뜀 2)가 기준선과 같고, golden 및 `SIM_VERSION`은 유지했습니다. 변경 목록과 검증 기록은 [LEAGUE-PROFILE-STEP2.md](LEAGUE-PROFILE-STEP2.md)를 참조하세요. 3단계 이후와 7장 결정은 진행하지 않았습니다.
 
+2026-11-06 추가: 새 ROADMAP 3단계를 완료했습니다. 타입 검사·빠른 확인 54개·전체 검사(1528 통과, 기존 실패 2, 건너뜀 2), KBO golden·SIM_VERSION 보존을 확인했습니다. 자세한 경계와 다음 4단계는 [LEAGUE-PROFILE-STEP3.md](LEAGUE-PROFILE-STEP3.md)를 참조하세요.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`

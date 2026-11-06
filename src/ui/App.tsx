@@ -1,3 +1,4 @@
+import { quarantineFailedAutosave } from '../save/recovery';
 import { display as __i18n_display, k as __i18n_k, t as __i18n_t, getLocale } from '../i18n/index';
 import { scenarioDef } from '../league/scenarios';
 import { setEra, startYear } from '../league/era';
@@ -17,7 +18,7 @@ import type { CalendarPhase, Player, PlayerId } from '../model/types';
 import { makeSave, parseSave, SaveError, serializeSave,type SaveFile } from '../save/format';
 import {US_SAVE_FORMAT} from '../leagues/us/save-check';
 import {LeagueSelect} from './LeagueSelect';
-import { AUTO_SLOT, autosaveHold, BACKUP_EVERY, openStore, rotateBackups, setAsideDamaged, UNDO_SLOT, type SaveStore } from '../save/store';
+import { AUTO_SLOT, autosaveHold, BACKUP_EVERY, openStore, rotateBackups, UNDO_SLOT, type SaveStore } from '../save/store';
 import { createNamedSave, loadNamedSave, overwriteNamedSave } from '../save/slots';
 import { autoSaver, type AutoSaver } from '../save/autosave';
 import { packText, readSaveFile } from '../save/compress';
@@ -328,7 +329,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       } catch (e) {
         // 1.4.1: a damaged autosave is set aside (never copied over a good backup) and the recovery choices come up.
         // A disk/permission failure is not evidence that the save is corrupt.
-        if (st.kind !== 'native' || e instanceof SaveError) await setAsideDamaged(st).catch(() => undefined);
+        await quarantineFailedAutosave(st, e).catch(() => undefined);
         setNotice(__i18n_k("ui.app.app.e6f5b9c2", { value: e instanceof Error ? e.message : String(e) }));
         setRecovering(true);
       } finally {

@@ -1,3 +1,4 @@
+import { requiredRule } from '../rules/access';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -70,13 +71,14 @@ export function tempWindow(s: LeagueState, teamId: TeamId, forId: PlayerId): str
   const closed = featureClosed('tempForeign', s.year);
   if (closed) return closed;
   if (s.phase !== 'regular') return __i18n_k("league.tempforeign.text.bff9d532");
-  if (today(s) > `${s.year}-${rules().foreign.replacementDeadline}`) return __i18n_k("league.tempforeign.text.d457abc2");
+  if (today(s) > `${s.year}-${requiredRule('foreign').replacementDeadline}`) return __i18n_k("league.tempforeign.text.d457abc2");
   if (!tempEligible(s, teamId).some((p) => p.id === forId)) return __i18n_k("league.tempforeign.text.7b8ea04f");
   return null;
 }
 
 /** The stand-ins on offer for an injured player: the same kind (pitcher or hitter) and the same quota. */
 export function tempMarket(s: LeagueState, teamId: TeamId, forId: PlayerId): Player[] {
+  if (!rules().foreign) return [];
   const injured = s.players[forId];
   if (!injured) return [];
   return Array.from({ length: TEMP_FOREIGN.candidates }, (_, k) => {
@@ -162,13 +164,14 @@ function removeFrom(s: LeagueState, teamId: TeamId, id: PlayerId) {
 /** The day's business: the other clubs sign stand-ins for long injuries; an injured player back (or gone) settles
     his stand-in. */
 export function tempForeignDay(s: LeagueState, date: string) {
+  if (!rules().foreign) return;
   for (const t of [...(s.tempForeign ?? [])]) {
     const injured = s.players[t.for];
     const back = !injured || injured.teamId !== t.teamId || !s.injuries[t.for];
     if (!back) continue;
     const mine = t.teamId === s.user?.teamId;
     const temp = s.players[t.id];
-    const windowOpen = date <= `${s.year}-${rules().foreign.replacementDeadline}` && !!injured && (injured.origin.asiaQuota ? replacementsLeft(s, t.teamId).asia : replacementsLeft(s, t.teamId).regular) > 0;
+    const windowOpen = date <= `${s.year}-${requiredRule('foreign').replacementDeadline}` && !!injured && (injured.origin.asiaQuota ? replacementsLeft(s, t.teamId).asia : replacementsLeft(s, t.teamId).regular) > 0;
     const better = !!temp && !!injured && temp.scouting.current >= injured.scouting.current + TEMP_FOREIGN.keepMargin;
     settle(s, t, !!injured && injured.teamId === t.teamId && windowOpen && (mine ? t.keep === 'temp' : better));
   }

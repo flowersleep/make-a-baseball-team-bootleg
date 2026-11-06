@@ -1,3 +1,4 @@
+import { requiredRule, asiaQuotaValue } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 /* The foreign players' salary cap (V0.7.8, RULES.md §5; KBO 2023~).
 
@@ -21,13 +22,13 @@ import { isForeign, isPitcher } from './players';
 import { firstTeamIds, orgPlayers, type DraftSlot, type LeagueState } from './state';
 import { OFFSEASON } from './tuning';
 
-const F = () => rules().foreign;
+const F = () => requiredRule('foreign');
 
 /** Seasons he has played for the club before `season` (what a re-signing's tenure counts). */
 export const tenureWith = (p: Player, teamId: TeamId, season: number) => p.career.filter((c) => c.teamId === teamId && !c.level && c.year < season).length;
 
 /** An Asia quota player's own cap for `season`: $200K, and $100K more for each season with the club. */
-export const asiaCapFor = (p: Player, teamId: TeamId, season: number) => F().asiaQuotaCapUSD + F().asiaQuotaRaisePerYearUSD * tenureWith(p, teamId, season);
+export const asiaCapFor = (p: Player, teamId: TeamId, season: number) => asiaQuotaValue('asiaQuotaCapUSD') + asiaQuotaValue('asiaQuotaRaisePerYearUSD') * tenureWith(p, teamId, season);
 
 /** First-team seasons he has played in the league before `season`. */
 export const kboSeasons = (p: Pick<Player, 'career'>, season: number) => new Set(p.career.filter((c) => !c.level && c.year < season).map((c) => c.year)).size;
@@ -35,6 +36,7 @@ export const kboSeasons = (p: Pick<Player, 'career'>, season: number) => new Set
 /** Under the optional veteran rule (1.2.0, LeagueState.foreignVeteran): a foreign player long enough in the league
     to be counted as one of its own — no foreign slot, outside the foreign salary cap. */
 export const slotExempt = (s: LeagueState, p: Player, season: number) =>
+  !rules().foreign ||
   (!!s.foreignVeteran && isForeign(p) && kboSeasons(p, season) >= s.foreignVeteran) ||
   // 2.0.37: a development foreign player still in development (devforeign.ts).
   (isForeign(p) && !!p.origin.devForeign && p.contract?.kind === 'development');
@@ -80,12 +82,14 @@ function foreignBooks(s: LeagueState, teamId: TeamId) {
 
 /** Opening day: every first-team club's books for the season. */
 export function openForeignBooks(s: LeagueState) {
+  if (!rules().foreign) return;
   s.foreignBooks = {};
   for (const teamId of firstTeamIds(s)) foreignBooks(s, teamId);
 }
 
 /** An in-season signing goes on the books (the Asia quota player does not count). */
 export function chargeForeign(s: LeagueState, teamId: TeamId, p: Player) {
+  if (!rules().foreign) return;
   if (p.origin.asiaQuota || !firstTeamIds(s).includes(teamId)) return;
   foreignBooks(s, teamId).spent += guaranteed(p);
 }
@@ -151,6 +155,7 @@ export function settleForeignCap(s: LeagueState, year: number) {
 
 /** A club over the foreign cap two seasons running picks nine places later in the second round. */
 export function applyForeignPickDrop(s: LeagueState, draftYear: number, slots: DraftSlot[]): DraftSlot[] {
+  if (!rules().foreign) return slots;
   const drop = s.foreignPickDrop?.[draftYear];
   if (!drop?.length) return slots;
   const out = [...slots];

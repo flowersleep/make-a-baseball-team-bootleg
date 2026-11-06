@@ -11117,5 +11117,10 @@ export const koSource = {
   "port.us.scenario.legacy": "이 저장 파일은 시나리오 효과가 연결되기 전에 만들어졌습니다. 저장된 재정과 결과를 유지하며, 새 시나리오 효과는 소급 적용하지 않습니다.",
   "port.us.scenario.past": "원본처럼 기본 창단 연도는 {year}년입니다. 직접 수정한 연도는 유지하며, 규칙과 경제는 승인한 2026년 기준을 사용합니다. 우승 기한은 없습니다.",
   "port.us.scenario.pastActive": "{year}년 창단 · 2026년 고정 규칙 · 우승 기한 없이 계속 플레이",
-  "port.us.scenario.resetYear": "원본 기본 연도 {year}년 적용"
+  "port.us.scenario.resetYear": "원본 기본 연도 {year}년 적용",
+  "port.profile.featureUnavailable": "이 리그에서는 사용하지 않는 기능입니다.",
+  "port.profile.unitManwon": "만 원",
+  "port.profile.unexpectedVersion": "리그 식별자와 규정 버전이 일치하지 않는 저장입니다.",
+  "port.profile.saveUnavailable": "이 버전에서는 {league} 리그 저장을 열 수 없습니다. 해당 리그를 지원하는 버전으로 열어 주세요.",
+  "port.profile.saveVersion": "{league} 리그의 저장 규정 버전({version})이 현재 버전({current})과 다릅니다. 호환 버전으로 열어 주세요."
 } as const;
