@@ -23,15 +23,27 @@ function assertWithin(root, file) {
   }
 }
 
-function resolveInstalled(root, from, name) {
+/** Only the project's explicit node_modules directory may redirect the dependency tree.
+ * Keep logical paths for lockfile/provenance lookup; nested package links must not widen this root. */
+function dependencyTree(root) {
+  const logical = path.join(root, 'node_modules');
+  return { logical, physical: fs.existsSync(logical) ? fs.realpathSync(logical) : logical };
+}
+
+function resolveInstalled(root, tree, from, name) {
   if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(name)) throw new Error(`Invalid package name: ${name}`);
   let current = from;
   while (true) {
     assertWithin(root, current);
     const manifest = path.join(current, 'node_modules', name, 'package.json');
     if (fs.existsSync(manifest)) {
-      const directory = fs.realpathSync(path.dirname(manifest));
-      assertWithin(root, directory);
+      const directory = path.dirname(manifest);
+      assertWithin(tree.logical, directory);
+      const physical = fs.realpathSync(directory);
+      assertWithin(tree.physical, physical);
+      const expected = path.resolve(tree.physical, path.relative(tree.logical, directory));
+      if (path.relative(expected, physical) !== '') throw new Error(`Unexpected dependency symlink: ${directory}`);
+      if (fs.lstatSync(manifest).isSymbolicLink()) throw new Error(`Unexpected symlink in package: ${manifest}`);
       return directory;
     }
     if (current === root) return null;
@@ -54,8 +66,9 @@ function noticeFiles(directory) {
   return files.sort(sort);
 }
 
-function readNotice(root, file, extra = {}) {
+function readNotice(root, file, extra = {}, physicalRoot = root) {
   assertWithin(root, file);
+  assertWithin(physicalRoot, fs.realpathSync(file));
   const bytes = fs.readFileSync(file);
   const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   if (!text.trim()) throw new Error(`Empty notice: ${posix(path.relative(root, file))}`);
@@ -73,6 +86,7 @@ function readNotice(root, file, extra = {}) {
 
 export function collectNotices(projectRoot = sourceRoot) {
   const root = fs.realpathSync(projectRoot);
+  const tree = dependencyTree(root);
   const manifestFile = path.join(root, 'package.json');
   const lockFile = path.join(root, 'package-lock.json');
   const manifest = readJson(manifestFile);
@@ -100,7 +114,7 @@ export function collectNotices(projectRoot = sourceRoot) {
     }
     for (const name of Object.keys(optional)) delete required[name];
     for (const name of Object.keys({ ...required, ...optional }).sort(sort)) {
-      const installed = resolveInstalled(root, directory, name);
+      const installed = resolveInstalled(root, tree, directory, name);
       if (!installed) {
         if (name in optional) {
           optionalNotInstalled.push({ parent: rootPackage ? '(root)' : `${pkg.name}@${pkg.version}`, name });
@@ -115,7 +129,7 @@ export function collectNotices(projectRoot = sourceRoot) {
       const locked = lock.packages[location];
       if (!locked || locked.version !== child.version) throw new Error(`Installed version differs from lockfile: ${location}`);
       if (typeof child.license !== 'string' || !child.license.trim()) throw new Error(`Missing declared license: ${name}@${child.version}`);
-      const notices = noticeFiles(installed).map((file) => readNotice(root, file, { origin: 'installed-package' }));
+      const notices = noticeFiles(installed).map((file) => readNotice(root, file, { origin: 'installed-package' }, tree.physical));
       const rootLicense = notices.some(({ record }) => path.dirname(path.resolve(root, record.path)) === installed && licenseName.test(path.basename(record.path)));
       if (!rootLicense) {
         const id = `${child.name}@${child.version}`;
