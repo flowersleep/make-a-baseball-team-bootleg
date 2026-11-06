@@ -20,7 +20,8 @@ import { clubState } from './fans';
 import { payroll } from './offseason';
 import { isForeign } from './players';
 import { rulesFor } from '../rules/history';
-import { KBO_2026, salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { firstTeamIds, type Decision, type LeagueSide, type LeagueState } from './state';
 import { assignLeagues, twelveClubs } from './twelve';
 
@@ -154,9 +155,9 @@ export function currentValue(s: LeagueState, item: BoardItem, season: number): n
     case 'minSalary':
       return boardValue(item, season) ?? 100;
     case 'foreignChanges':
-      return boardValue(item, season) ?? KBO_2026.foreign.replacementsPerSeason;
+      return boardValue(item, season) ?? rules().foreign.replacementsPerSeason;
     case 'postingSeasons':
-      return boardValue(item, season) ?? KBO_2026.posting.seasons;
+      return boardValue(item, season) ?? rules().posting.seasons;
     case 'rosterLimit':
       return r.rosterLimit;
     case 'draftRounds':

@@ -9,7 +9,7 @@ import { k as __i18n_k } from '../i18n/index';
    development. Each player has his own random stream, so nothing else moves with it. */
 import { rng } from '../draftroom';
 import type { Player } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { addAlert } from './alerts';
 import { salaryIn } from './contracts';
 import { iga } from './josa';
@@ -50,7 +50,7 @@ export function walkYear(p: Player, year: number): boolean {
   const need = faSeasonsNeeded(p, year + 1);
   if (need === Infinity) return false;
   const sv = p.service;
-  return sv.lastFreeAgencyAt === undefined ? sv.creditedSeasons + 1 >= need : sv.creditedSeasons + 1 - sv.lastFreeAgencyAt >= KBO_2026.freeAgency.seasonsToRequalify;
+  return sv.lastFreeAgencyAt === undefined ? sv.creditedSeasons + 1 >= need : sv.creditedSeasons + 1 - sv.lastFreeAgencyAt >= rules().freeAgency.seasonsToRequalify;
 }
 
 /** The first season of a free-agent deal signed this past winter. */

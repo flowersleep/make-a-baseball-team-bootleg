@@ -11,7 +11,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { rng } from '../draftroom';
 import type { ParentCompanyType } from '../club/types';
 import type { TeamId } from '../model/types';
-import { EXPANSION_DEFAULTS } from '../rules/kbo2026';
+import { expansionTerms } from '../rules/profile';
 import { addAlert } from './alerts';
 import { clubState } from './fans';
 import { milestone } from './milestones';
@@ -63,7 +63,7 @@ export function foundNorthClubs(s: LeagueState, year: number, firstTeam: number,
       kind: 'expansion',
       founded: year,
       firstTeamFrom: firstTeam,
-      benefitsUntil: firstTeam + EXPANSION_DEFAULTS.benefitSeasons - 1,
+      benefitsUntil: firstTeam + expansionTerms().benefitSeasons - 1,
       parent: { type: OWNERS[i % OWNERS.length]!, name: NORTH_COMPANIES[(start + i * 2) % NORTH_COMPANIES.length]! },
       stadium: { name: city.stadium.name, size: seats < 10_000 ? 'small' : seats >= 20_000 ? 'large' : 'medium', capacity: seats, ownership: 'municipalLease' },
     });

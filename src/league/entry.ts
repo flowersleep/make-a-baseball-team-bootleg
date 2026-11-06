@@ -8,7 +8,7 @@ import type { PlayerId } from '../model/types';
 import type { FieldPos } from './engine/types';
 import { isForeign, isPitcher } from './players';
 import { eunneun, iga } from './josa';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { firstTeamSize, pinnedIds, rotationSize } from './manager';
 import { offRoster } from './injuries';
 import { rosterLimit } from './offseason';
@@ -67,7 +67,7 @@ export function canRegister(s: LeagueState, id: PlayerId): string | null {
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId) return __i18n_k("league.entry.canRegister.60e00321");
   if (!isDevelopment(p)) return __i18n_k("league.entry.canRegister.27805a63");
-  if (s.phase !== 'regular' || today(s) < `${s.year}-${KBO_2026.development.registerFrom}`) return __i18n_k("league.entry.canRegister.b12e8868");
+  if (s.phase !== 'regular' || today(s) < `${s.year}-${rules().development.registerFrom}`) return __i18n_k("league.entry.canRegister.b12e8868");
   // 2.0.37: a development foreign player takes a foreign slot instead of a place under the limit (devforeign.ts).
   if (isDevForeign(p)) return slotOpen(s, u.teamId, s.year) ? null : __i18n_k("league.entry.text.5810114f");
   if (registeredIds(s, u.teamId).length >= rosterLimit(s.year)) return __i18n_k("league.entry.canRegister.c85619fe", { rosterLimit: rosterLimit(s.year) });

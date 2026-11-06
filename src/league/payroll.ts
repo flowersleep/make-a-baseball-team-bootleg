@@ -4,7 +4,8 @@ import { k as __i18n_k } from '../i18n/index';
    with each season's total against the competitive balance cap. Pay is what the cap counts (salary, a free-agent
    bonus spread over the deal, incentives paid); it reads what the contracts already hold and changes nothing. */
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026, salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { capFloorFor, capTotal } from './cap';
 import { capPay } from './contracts';
 import { faOutlook, type FaOutlook } from './faclock';
@@ -96,6 +97,6 @@ export function payrollOf(s: LeagueState, teamId: TeamId): Payroll {
     };
   });
   const totals = seasons.map((_, i) => rows.reduce((a, x) => a + x.pay[i]!, 0));
-  const cap = first >= KBO_2026.salaryCap.from ? { total: capTotal(s, teamId, first), cap: salaryCapFor(first), floor: capFloorFor(first) } : null;
+  const cap = first >= rules().salaryCap.from ? { total: capTotal(s, teamId, first), cap: salaryCapFor(first), floor: capFloorFor(first) } : null;
   return { seasons, rows, totals, cap };
 }

@@ -9,7 +9,7 @@
    qualify again. Unsigned at the end, his club does not take him back: he joins the market of KBO-experienced
    foreigners (or goes home). */
 import type { Contract, Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { MANWON_PER_USD } from './contracts';
 import { isDevForeign } from './devforeign';
 import { foreignSlots } from './manager';
@@ -30,7 +30,7 @@ export function isForeignFreeAgent(s: LeagueState, p: Player, next: number): boo
   const need = faSeasonsNeeded(p, next);
   if (need === Infinity) return false;
   const sv = p.service;
-  return sv.lastFreeAgencyAt === undefined ? sv.creditedSeasons >= need : sv.creditedSeasons - sv.lastFreeAgencyAt >= KBO_2026.freeAgency.seasonsToRequalify;
+  return sv.lastFreeAgencyAt === undefined ? sv.creditedSeasons >= need : sv.creditedSeasons - sv.lastFreeAgencyAt >= rules().freeAgency.seasonsToRequalify;
 }
 
 /** The foreign places a club has open for `next` (its regular places less those under contract for it). */

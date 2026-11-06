@@ -15,7 +15,8 @@ import { CITIES, cityById } from '../club/cities';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { EXPANSION_DEFAULTS, minimumSalaryFor } from '../rules/kbo2026';
+import { minimumSalaryFor } from '../rules/kbo2026';
+import { expansionTerms } from '../rules/profile';
 import { addAlert } from './alerts';
 import { renewSalary } from './contracts';
 import { clubState } from './fans';
@@ -138,7 +139,7 @@ export function foundRival(s: LeagueState, settings: RivalSettings, year: number
     kind: 'expansion',
     founded: year,
     firstTeamFrom: firstTeam,
-    benefitsUntil: firstTeam + EXPANSION_DEFAULTS.benefitSeasons - 1,
+    benefitsUntil: firstTeam + expansionTerms().benefitSeasons - 1,
     parent: { type: settings.parentType, name: settings.parentName.trim() },
     stadium: { name: city.stadium.real ? city.stadium.name : __i18n_k("league.rival.stadium.name.fcdb7146", { name: city.name }), size: seats < 15_000 ? 'small' : 'medium', capacity: seats, ownership: 'municipalLease' },
   };
@@ -170,7 +171,7 @@ export function foundRival(s: LeagueState, settings: RivalSettings, year: number
     title: __i18n_k("league.rival.foundRival.title.5d640ae1", { name: team.name }),
     lines: [
       __i18n_k("league.rival.foundRival.lines.b88843a6", { name: city.name, value: year + 1, firstTeam: firstTeam, format: format }),
-      __i18n_k("league.rival.foundRival.lines.ce66483c", { value: year + 1, protected: EXPANSION_DEFAULTS.specialDraft.protected, eok: eok(EXPANSION_DEFAULTS.specialDraft.feePerPlayer) }),
+      __i18n_k("league.rival.foundRival.lines.ce66483c", { value: year + 1, protected: expansionTerms().specialDraft.protected, eok: eok(expansionTerms().specialDraft.feePerPlayer) }),
     ],
   });
   milestone(s, year, __i18n_k("league.rival.foundRival.8b44c495", { name: team.name, name2: city.name }), 'rivalFounded');
@@ -231,7 +232,7 @@ export function rivalProtectDecision(s: LeagueState, next: number): Decision | n
   const legacy = (s.legacy?.clubs ?? []).filter((c) => c.firstTeam === next && !c.picks);
   const tw = s.twelve?.firstTeam === next && s.twelve.teamId !== u?.teamId ? s.twelve : (s.unified?.clubs.find((c) => c.firstTeam === next) ?? legacy[0]);
   if (!tw || !u || tw.firstTeam !== next || tw.picks || !firstTeamIds(s, next - 1).includes(u.teamId)) return null;
-  const P = EXPANSION_DEFAULTS.specialDraft;
+  const P = expansionTerms().specialDraft;
   const candidates = specialEligible(s, u.teamId, next);
   if (candidates.length <= P.protected) return null;
   const club = legacy.includes(tw as FoundingClub) ? legacy.map((c) => s.teams.find((t) => t.id === c.teamId)?.name ?? c.teamId).join('·') : undefined;
@@ -262,7 +263,7 @@ export const autoProtect = (s: LeagueState, d: Extract<Decision, { kind: 'rivalP
 export function rivalSpecialDraft(s: LeagueState, next: number, club?: FoundingClub) {
   const tw = club ?? s.twelve;
   if (!tw || tw.firstTeam !== next || tw.picks) return;
-  const P = EXPANSION_DEFAULTS.specialDraft;
+  const P = expansionTerms().specialDraft;
   const u = s.user;
   const picks: { from: TeamId; id: PlayerId; name: string }[] = [];
   for (const teamId of firstTeamIds(s, next - 1)) {

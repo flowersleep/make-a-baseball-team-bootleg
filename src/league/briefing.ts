@@ -3,7 +3,7 @@ import { k as __i18n_k } from '../i18n/index';
    what was seen, why it matters, what could be done about it at what cost, and a button to the screen that does
    it. Everything comes from what the club can see — scouting grades, the numbers, injuries, the books, the owner's
    goals — never from players' hidden abilities, and nothing here decides anything. */
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import type { FieldPos } from './engine/types';
 import { today } from './entry';
 import { projectedPayroll } from './expansion';
@@ -151,7 +151,7 @@ export function briefing(s: LeagueState): BriefItem[] {
           __i18n_k("league.briefing.briefing.facts.afe64a9e", { label: label, others: others, value: best ? __i18n_k("league.briefing.briefing.facts.00fafe48", { name: best.name, current: best.scouting.current, won: won(poolAsk(s, best)) }) : '' }),
         ],
         options: [
-          { label: __i18n_k("league.briefing.options.label.4fdc1049", { label: label }), note: s.phase === 'regular' && date > `${s.year}-${KBO_2026.trade.deadline}` ? __i18n_k("league.briefing.options.note.c9708ec9") : __i18n_k("league.briefing.options.note.ca7714ff"), go: { tab: 'market', view: 'search', spot } },
+          { label: __i18n_k("league.briefing.options.label.4fdc1049", { label: label }), note: s.phase === 'regular' && date > `${s.year}-${rules().trade.deadline}` ? __i18n_k("league.briefing.options.note.c9708ec9") : __i18n_k("league.briefing.options.note.ca7714ff"), go: { tab: 'market', view: 'search', spot } },
           ...(prospect ? [{ label: __i18n_k("league.briefing.options.label.16fdf68b", { name: prospect.name }), note: __i18n_k("league.briefing.options.note.aa02397a"), go: { tab: 'player' as const, id: prospect.id } }] : []),
         ],
         weight: (worst.league - worst.ours) * 3,
@@ -225,7 +225,7 @@ export function briefing(s: LeagueState): BriefItem[] {
     const table = standingsView(s);
     const fifth = table[Math.min(4, table.length - 1)]!;
     const chase = row.rank <= 5 || row.pct >= fifth.pct - 0.03;
-    const left = Math.round((Date.parse(`${s.year}-${KBO_2026.trade.deadline}`) - Date.parse(date)) / 86_400_000);
+    const left = Math.round((Date.parse(`${s.year}-${rules().trade.deadline}`) - Date.parse(date)) / 86_400_000);
     if (left >= 0)
       items.push({
         id: 'deadline',

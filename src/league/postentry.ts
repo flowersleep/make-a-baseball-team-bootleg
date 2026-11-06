@@ -11,7 +11,7 @@ import { k as __i18n_k } from '../i18n/index';
    may be in the entry; he plays once he is back. During the postseason the days pass for them too (upkeep below): an
    injury heals, a stay in the futures and a suspension end on their dates. */
 import type { PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { chooseActive } from './manager';
 import { isForeign, isPitcher } from './players';
 import { registeredIds, type Decision, type LeagueState, type SeriesResult } from './state';
@@ -19,7 +19,8 @@ import { registeredIds, type Decision, type LeagueState, type SeriesResult } fro
 const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 import { stopsOf } from './stops';
 
-export const ENTRY = KBO_2026.league.postseasonEntry;
+/** The postseason entry of the league in force (read when used: the league may change). */
+export const entryRules = () => rules().league.postseasonEntry;
 /** Pitchers in an entry the manager's way (KBO postseason entries carry 13–15). */
 const ENTRY_PITCHERS = 14;
 /** The fewest a user's entry may have, and the hitters and pitchers a game needs. */
@@ -42,8 +43,8 @@ const stateOf = (s: LeagueState): PostEntryState => (s.postEntry?.year === s.yea
 export function noteEligibility(s: LeagueState) {
   if (s.phase !== 'regular') return;
   const next = s.schedule[s.next]?.date ?? `${s.year}-12-31`;
-  const late = next > `${s.year}-${ENTRY.deadline}`,
-    lateForeign = next > `${s.year}-${ENTRY.foreignDeadline}`;
+  const late = next > `${s.year}-${entryRules().deadline}`,
+    lateForeign = next > `${s.year}-${entryRules().foreignDeadline}`;
   if (!late) return;
   const e = stateOf(s);
   const clubs = s.teams.filter((t) => s.rosters[t.id]).map((t) => t.id);
@@ -82,7 +83,7 @@ export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string) => 
 
 /** The manager's entry: the first team's shape, thirty strong, from the eligible players. */
 export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string) =>
-  chooseActive(s, teamId, { size: ENTRY.registered, pitchers: ENTRY_PITCHERS, from: entryCandidates(s, teamId, by), vetted: true });
+  chooseActive(s, teamId, { size: entryRules().registered, pitchers: ENTRY_PITCHERS, from: entryCandidates(s, teamId, by), vetted: true });
 
 /** What the scouts suggest for the user's club: the general manager's first team as it stands (the eligible ones),
     filled up to thirty the manager's way. 2.0.47: one out now but back by the first game goes in when the manager
@@ -93,11 +94,11 @@ export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string): Pla
   const pick = chooseEntry(s, teamId, by);
   const want = new Set(pick);
   let out = [...new Set([...keep, ...pick.filter((id) => backOn(s, id) !== null)])];
-  while (out.length > ENTRY.registered) {
+  while (out.length > entryRules().registered) {
     const drop = [...out].reverse().find((id) => !want.has(id)) ?? out.at(-1)!;
     out = out.filter((id) => id !== drop);
   }
-  for (const id of pick) if (out.length < ENTRY.registered && !out.includes(id)) out.push(id);
+  for (const id of pick) if (out.length < entryRules().registered && !out.includes(id)) out.push(id);
   return out;
 }
 
@@ -105,7 +106,7 @@ export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string): Pla
 export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?: string): string | null {
   const ok = new Set(entryCandidates(s, teamId, by));
   if (new Set(ids).size !== ids.length || ids.some((id) => !ok.has(id))) return __i18n_k("league.postentry.text.6fa5ccf1");
-  if (ids.length > ENTRY.registered) return __i18n_k("league.postentry.text.51d475e7", { max: ENTRY.registered });
+  if (ids.length > entryRules().registered) return __i18n_k("league.postentry.text.51d475e7", { max: entryRules().registered });
   if (ids.length < ENTRY_MIN.players) return __i18n_k("league.postentry.text.1716fc61", { min: ENTRY_MIN.players });
   const pitchers = ids.filter((id) => isPitcher(s.players[id]!)).length;
   if (pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters) return __i18n_k("league.postentry.text.19606fb4", { pitchers: ENTRY_MIN.pitchers, hitters: ENTRY_MIN.hitters });
@@ -131,7 +132,7 @@ export function entryDecision(s: LeagueState, round: SeriesResult['round'], opp:
   const late = registeredIds(s, teamId).filter((id) => entryProblem(s, teamId, id, by) === 'late');
   // 2.0.47: those out now who are back by the first game, with the day.
   const back = Object.fromEntries(candidates.map((id) => [id, backOn(s, id)]).filter((x): x is [PlayerId, string] => typeof x[1] === 'string'));
-  return { kind: 'postEntry', round, opp, candidates, late, size: ENTRY.registered, suggested: suggestedEntry(s, teamId, by), ...(by ? { from: by } : {}), ...(Object.keys(back).length ? { back } : {}) };
+  return { kind: 'postEntry', round, opp, candidates, late, size: entryRules().registered, suggested: suggestedEntry(s, teamId, by), ...(by ? { from: by } : {}), ...(Object.keys(back).length ? { back } : {}) };
 }
 
 /** A new round's series: every club in them hands in its entry (the user's club through a decision with `stops`). */

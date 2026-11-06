@@ -12,7 +12,7 @@ import { noteMove } from './moves';
 import { NEUTRAL, shifted } from './layout';
 import { rng } from '../draftroom';
 import type { Team, TeamId } from '../model/types';
-import { EXPANSION_DEFAULTS } from '../rules/kbo2026';
+import { expansionTerms } from '../rules/profile';
 import { ruleChanges, rulesFor, type YearRules } from '../rules/history';
 import { addAlert } from './alerts';
 import { existingTeams } from './clubs';
@@ -110,7 +110,7 @@ export function legacyFoundings(s: LeagueState, year: number) {
   const legacy = (s.legacy ??= { clubs: [] });
   for (const l of now) {
     const base = existingTeams().find((t) => t.id === l.id)!;
-    const team: Team = { ...asIn(base, year), kind: 'expansion', benefitsUntil: l.firstTeam + EXPANSION_DEFAULTS.benefitSeasons - 1 };
+    const team: Team = { ...asIn(base, year), kind: 'expansion', benefitsUntil: l.firstTeam + expansionTerms().benefitSeasons - 1 };
     s.teams.push(team);
     s.rosters[l.id] = emptyRoster();
     const gm = GM_KEYS[Math.floor(r() * GM_KEYS.length)]!;

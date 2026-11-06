@@ -12,7 +12,7 @@ import { noteMove } from './moves';
    market screen and says beforehand which of the two it keeps (the injured player, unless it says otherwise). */
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { foreignContract } from './contracts';
 import { today } from './entry';
 import { featureClosed, featureOpen } from './features';
@@ -69,7 +69,7 @@ export function tempWindow(s: LeagueState, teamId: TeamId, forId: PlayerId): str
   const closed = featureClosed('tempForeign', s.year);
   if (closed) return closed;
   if (s.phase !== 'regular') return __i18n_k("league.tempforeign.text.bff9d532");
-  if (today(s) > `${s.year}-${KBO_2026.foreign.replacementDeadline}`) return __i18n_k("league.tempforeign.text.d457abc2");
+  if (today(s) > `${s.year}-${rules().foreign.replacementDeadline}`) return __i18n_k("league.tempforeign.text.d457abc2");
   if (!tempEligible(s, teamId).some((p) => p.id === forId)) return __i18n_k("league.tempforeign.text.7b8ea04f");
   return null;
 }
@@ -167,7 +167,7 @@ export function tempForeignDay(s: LeagueState, date: string) {
     if (!back) continue;
     const mine = t.teamId === s.user?.teamId;
     const temp = s.players[t.id];
-    const windowOpen = date <= `${s.year}-${KBO_2026.foreign.replacementDeadline}` && !!injured && (injured.origin.asiaQuota ? replacementsLeft(s, t.teamId).asia : replacementsLeft(s, t.teamId).regular) > 0;
+    const windowOpen = date <= `${s.year}-${rules().foreign.replacementDeadline}` && !!injured && (injured.origin.asiaQuota ? replacementsLeft(s, t.teamId).asia : replacementsLeft(s, t.teamId).regular) > 0;
     const better = !!temp && !!injured && temp.scouting.current >= injured.scouting.current + TEMP_FOREIGN.keepMargin;
     settle(s, t, !!injured && injured.teamId === t.teamId && windowOpen && (mine ? t.keep === 'temp' : better));
   }

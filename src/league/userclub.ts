@@ -50,7 +50,8 @@ import { toForeignPool } from './foreignpool';
 import { canHoldReturnee, goAbroad, holdReturnee, releaseReturnee, signReturnee } from './returnees';
 import { addAlert, ownerAlert } from './alerts';
 import { splitContract } from './foreign';
-import { KBO_2026, minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { developmentIds, orgIds, orgPlayers, type Decision, type DraftState, type LeagueState, type SalaryRow, type StaffRole, type UserClub } from './state';
 import { OFFSEASON as O, PARENT, TALKS, DIFFICULTY } from './tuning';
 import { developmentOpen } from './features';
@@ -1055,7 +1056,7 @@ export function salariesDecision(s: LeagueState): Decision | null {
       prev,
       merit,
       ask,
-      arbitration: next - p.proSince >= KBO_2026.arbitration.minProYears,
+      arbitration: next - p.proSince >= rules().arbitration.minProYears,
       extension: four ? { annual: four.annual, years: four.years } : null,
     });
   }

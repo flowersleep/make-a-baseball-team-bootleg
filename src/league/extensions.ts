@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
    security), and the deal starts next season. He answers at once; a no keeps the door shut for a month. */
 import { rng } from '../draftroom';
 import type { Player, PlayerId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { renewSalary, salaryIn } from './contracts';
 import { today } from './entry';
 import { eok, marketValue } from './fa';

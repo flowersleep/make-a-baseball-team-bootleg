@@ -5,12 +5,12 @@ import { k as __i18n_k } from '../i18n/index';
    projection: the seasons he still needs, as if he spends each one on the first team, and no earlier than the last
    season of a contract he has signed. Every club's players are public, so the outlook is shown for anyone. */
 import type { Player } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { isForeign } from './players';
 import { faSeasonsFor, faSeasonsNeeded } from './offseason';
 import type { LeagueState } from './state';
 
-const F = KBO_2026.freeAgency;
+const F = () => rules().freeAgency;
 
 export interface FaOutlook {
   /** The season after which he files (null: foreign, development or not in the league). */
@@ -45,7 +45,7 @@ export function faOutlook(s: LeagueState, p: Player): FaOutlook {
   if (p.status !== 'active' && p.status !== 'military') return none(__i18n_k("league.faclock.text.d72e5822"));
   const sv = p.service;
   const again = sv.lastFreeAgencyAt !== undefined;
-  const need = again ? sv.lastFreeAgencyAt! + F.seasonsToRequalify : neededSeasons(p, now);
+  const need = again ? sv.lastFreeAgencyAt! + F().seasonsToRequalify : neededSeasons(p, now);
   // This season's days count toward this season while it is played.
   const inSeason = !s.offseason && (s.phase === 'regular' || s.phase === 'postseason');
   const have = sv.creditedSeasons;

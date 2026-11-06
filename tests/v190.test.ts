@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { apply } from '../src/league/actions';
 import { autoDecision, checkDecision } from '../src/league/expansion';
 import { isForeign } from '../src/league/players';
-import { applyEntry, checkEntry, chooseEntry, ENTRY, entryCandidates, entryProblem, openEntries } from '../src/league/postentry';
+import { applyEntry, checkEntry, chooseEntry, entryCandidates, entryRules, entryProblem, openEntries } from '../src/league/postentry';
 import { playPostseason, postseasonDay, startPostseason } from '../src/league/postseason';
 import { registeredIds, type LeagueState } from '../src/league/state';
 import { endRegular, loadSave } from './helpers';
@@ -45,7 +45,7 @@ describe('who may play in the postseason', () => {
     const series = s.bracket!.live;
     const playing = [...new Set(series.flatMap((x) => [x.high, x.low]))];
     for (const id of playing) {
-      expect(s.rosters[id]!.active.length).toBeLessThanOrEqual(ENTRY.registered);
+      expect(s.rosters[id]!.active.length).toBeLessThanOrEqual(entryRules().registered);
       expect(s.rosters[id]!.active.length).toBeGreaterThanOrEqual(26);
       // 2.0.47: eligible by the series' first game (one back from an injury by then may be in it).
       const first = series.find((x) => x.high === id || x.low === id)!.date;
@@ -93,7 +93,7 @@ describe('our entry', () => {
     const d = s.pending!;
     expect(d.kind).toBe('postEntry');
     if (d.kind !== 'postEntry') return;
-    expect(d.suggested.length).toBe(ENTRY.registered);
+    expect(d.suggested.length).toBe(entryRules().registered);
     expect(d.suggested.every((id) => d.candidates.includes(id))).toBe(true);
     // The opponent's entry is in already.
     expect(s.postEntry!.round![opp]).toBe('semipo');
@@ -128,7 +128,7 @@ describe('our entry', () => {
     const me = s.user!.teamId;
     const opp = b.live[0]!.high === me ? b.live[0]!.low : b.live[0]!.high;
     // Our entry still to hand in for a series.
-    s.pending = { kind: 'postEntry', round: b.live[0]!.round, opp, candidates: entryCandidates(s, me), late: [], size: ENTRY.registered, suggested: chooseEntry(s, me) };
+    s.pending = { kind: 'postEntry', round: b.live[0]!.round, opp, candidates: entryCandidates(s, me), late: [], size: entryRules().registered, suggested: chooseEntry(s, me) };
     const games = b.live.map((x) => x.games.length);
     expect(postseasonDay(s)).toBe(true);
     expect(b.live.map((x) => x.games.length)).toEqual(games);

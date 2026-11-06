@@ -9,7 +9,8 @@ import { k as __i18n_k } from '../i18n/index';
    anchored on recent deals: two-year deals for fringe players, four to six years for stars). */
 import { hashUnit, rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026, postingSeasons } from '../rules/kbo2026';
+import { postingSeasons } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { MANWON_PER_USD } from './contracts';
 import { usd } from './foreign';
 import { eulreul, iga } from './josa';
@@ -24,7 +25,7 @@ import { moveNews } from './movenews';
 import { joinMlb, joinNpb } from './mlb';
 import { staysHome } from './abroad';
 
-const P = KBO_2026.posting;
+const P = () => rules().posting;
 
 export interface PostingResult {
   id: PlayerId;
@@ -38,7 +39,7 @@ export function postingFee(total: number): number {
   let fee = 0,
     rest = total,
     from = 0;
-  for (const tier of P.feeTiers) {
+  for (const tier of P().feeTiers) {
     const span = tier.upTo === null ? rest : Math.min(rest, tier.upTo - from);
     fee += span * tier.rate;
     rest -= span;
@@ -147,7 +148,7 @@ export function post(s: LeagueState, id: PlayerId, next: number): PostingResult 
 /** AI clubs: each lets its most wanted candidate go, most of the time. */
 /** 2.0.24 (the user's request): how many players a club may post in a winter — the KBO's one unless the game says
     more (settings). */
-export const postingMax = (s: Pick<LeagueState, 'postingMax'>) => s.postingMax ?? KBO_2026.posting.perClubPerWinter;
+export const postingMax = (s: Pick<LeagueState, 'postingMax'>) => s.postingMax ?? rules().posting.perClubPerWinter;
 
 export function runAiPosting(s: LeagueState, next: number) {
   const r = rng(`${s.seed}|posting-ai|${next}`);

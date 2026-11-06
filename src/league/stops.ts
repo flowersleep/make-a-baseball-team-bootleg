@@ -4,7 +4,7 @@ import { k as __i18n_k } from '../i18n/index';
    first first-team game, and when our place in the postseason is settled either way. Each is a setting (all on by
    default). A stop only ends the run: the days played are the same days, so the season itself does not change. */
 import type { Player, PlayerId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { addAlert } from './alerts';
 import { firstTeamIds, type LeagueState } from './state';
 import { standings } from './standings';
@@ -43,7 +43,7 @@ export const stopsOf = (s: LeagueState): StopKind[] => {
 };
 
 const deadlineWeek = (year: number) => {
-  const [m, d] = KBO_2026.trade.deadline.split('-').map(Number);
+  const [m, d] = rules().trade.deadline.split('-').map(Number);
   const t = new Date(Date.UTC(year, m! - 1, d! - 7));
   return t.toISOString().slice(0, 10);
 };

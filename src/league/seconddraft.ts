@@ -7,7 +7,7 @@ import { k as __i18n_k } from '../i18n/index';
    most four players. */
 import { iga, ro } from './josa';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { movePlayer } from './market';
 import { isForeign, keepValue } from './players';
 import { firstTeamIds, orgPlayers, type Decision, type LeagueState } from './state';
@@ -15,7 +15,7 @@ import { logTransaction } from './trade';
 import { moveNews } from './movenews';
 import { SECOND } from './tuning';
 
-const R = KBO_2026.secondaryDraft;
+const R = () => rules().secondaryDraft;
 
 export interface SecondDraftState {
   year: number;
@@ -35,7 +35,7 @@ export const isSecondDraftYear = (calendarYear: number) => rulesFor(calendarYear
 
 /** Players who never need protecting. */
 const exempt = (p: Player, year: number) =>
-  isForeign(p) || p.proSince >= year - (R.exemptProYears - 1) || (p.contract?.kind === 'freeAgent' && p.contract.signedIn === year);
+  isForeign(p) || p.proSince >= year - (R().exemptProYears - 1) || (p.contract?.kind === 'freeAgent' && p.contract.signedIn === year);
 
 /** Everyone a club could lose: its players and its soldiers, less the exempt. */
 export function exposable(s: LeagueState, teamId: TeamId, year: number): Player[] {
@@ -50,15 +50,15 @@ export function openSecondDraft(s: LeagueState, year: number): SecondDraftState 
   const clubs = clubsIn(s, year);
   const order = [...table].reverse().map((r) => r.teamId).filter((id) => clubs.includes(id));
   const slots: SecondDraftState['slots'] = [];
-  for (let round = 1; round <= R.rounds; round++) for (const teamId of order) slots.push({ teamId, round });
-  const bottom = order.slice(0, R.extraPicksBottomClubs.clubs);
-  for (let k = 0; k < R.extraPicksBottomClubs.picks; k++) for (const teamId of bottom) slots.push({ teamId, round: R.rounds + 1 + k });
+  for (let round = 1; round <= R().rounds; round++) for (const teamId of order) slots.push({ teamId, round });
+  const bottom = order.slice(0, R().extraPicksBottomClubs.clubs);
+  for (let k = 0; k < R().extraPicksBottomClubs.picks; k++) for (const teamId of bottom) slots.push({ teamId, round: R().rounds + 1 + k });
   const prot: Record<TeamId, PlayerId[]> = {};
   for (const teamId of clubs) {
     if (teamId === s.user?.teamId) continue;
     prot[teamId] = exposable(s, teamId, year)
       .sort((a, b) => keepValue(b, year + 1) - keepValue(a, year + 1))
-      .slice(0, R.protected)
+      .slice(0, R().protected)
       .map((p) => p.id);
   }
   return { year, slots, next: 0, protected: prot, losses: {}, passed: [] };
@@ -67,12 +67,12 @@ export function openSecondDraft(s: LeagueState, year: number): SecondDraftState 
 /** Players `teamId` may take on its turn. */
 export function secondPool(s: LeagueState, sd: SecondDraftState, teamId: TeamId): Player[] {
   return Object.keys(sd.protected)
-    .filter((t) => t !== teamId && (sd.losses[t] ?? 0) < R.maxLossPerClub)
+    .filter((t) => t !== teamId && (sd.losses[t] ?? 0) < R().maxLossPerClub)
     .flatMap((t) => exposable(s, t, sd.year).filter((p) => !sd.protected[t]!.includes(p.id) && !sd.picked?.includes(p.id)))
     .sort((a, b) => keepValue(b, sd.year + 1) - keepValue(a, sd.year + 1));
 }
 
-export const feeFor = (round: number) => R.fees[round - 1] ?? R.laterRoundFee;
+export const feeFor = (round: number) => R().fees[round - 1] ?? R().laterRoundFee;
 
 export function makeSecondPick(s: LeagueState, sd: SecondDraftState, id: PlayerId | null) {
   const slot = sd.slots[sd.next]!;
@@ -128,7 +128,7 @@ export function secondProtectDecision(s: LeagueState, sd: SecondDraftState): Dec
   const candidates = exposable(s, s.user!.teamId, sd.year)
     .sort((a, b) => keepValue(b, sd.year + 1) - keepValue(a, sd.year + 1))
     .map((p) => p.id);
-  return { kind: 'secondProtect', candidates, protect: R.protected };
+  return { kind: 'secondProtect', candidates, protect: R().protected };
 }
 
 export function secondPickDecision(s: LeagueState, sd: SecondDraftState): Decision {

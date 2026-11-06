@@ -21,7 +21,8 @@ import { milestone, unlock } from './milestones';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { EXPANSION_DEFAULTS, foreignNewCapUsd, KBO_2026, minimumSalaryFor } from '../rules/kbo2026';
+import { foreignNewCapUsd, minimumSalaryFor } from '../rules/kbo2026';
+import { expansionTerms, rules } from '../rules/profile';
 import { foreignContract, MANWON_PER_USD, renewSalary, salaryIn, usdTotal } from './contracts';
 import { splitContract, usd } from './foreign';
 import { dealTotal, reply, signsElsewhere, suggestedOffer, termsFor, type ForeignOffer } from './foreigntalks';
@@ -125,9 +126,9 @@ export function budgetFor(settings: ExpansionSettings) {
   return {
     fund: Math.round(m.fund * k * (sc?.fund ?? 1)),
     payrollBudget: Math.round((m.payroll + marketAdj + stadiumAdj) * k * (sc?.payroll ?? 1)),
-    entryFee: EXPANSION_DEFAULTS.entryFee,
+    entryFee: expansionTerms().entryFee,
     developmentFund: m.developmentFund,
-    deposit: EXPANSION_DEFAULTS.deposit,
+    deposit: expansionTerms().deposit,
   };
 }
 
@@ -155,7 +156,7 @@ export function foundingRisks(settings: ExpansionSettings): string[] {
   const city = cityById(settings.cityId)!;
   const out: string[] = [];
   const eok = (n: number) => __i18n_k("league.expansion.foundingRisks.eok.db0fc332", { value: Math.round(n / 10000) });
-  const foreign = Math.round((OFFSEASON.foreign.newReserveUSD * 3 + KBO_2026.foreign.asiaQuotaCapUSD) * MANWON_PER_USD);
+  const foreign = Math.round((OFFSEASON.foreign.newReserveUSD * 3 + rules().foreign.asiaQuotaCapUSD) * MANWON_PER_USD);
   out.push(__i18n_k("league.expansion.foundingRisks.fa4f3aab", { eok: eok(foreign), eok2: eok(b.payrollBudget), value: Math.round((foreign / b.payrollBudget) * 100) }));
   if (city.market < 50) out.push(__i18n_k("league.expansion.foundingRisks.b43324b9", { market: city.market }));
   else if (city.market >= 75) out.push(__i18n_k("league.expansion.foundingRisks.a334a86c", { market: city.market, competition: city.competition }));
@@ -201,7 +202,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
     kind: 'expansion',
     founded: y0,
     firstTeamFrom: firstTeamYear,
-    benefitsUntil: firstTeamYear + EXPANSION_DEFAULTS.benefitSeasons - 1,
+    benefitsUntil: firstTeamYear + expansionTerms().benefitSeasons - 1,
     parent: { type: settings.parentType, name: settings.parentName.trim() },
     stadium: { name: city.stadium.name, size: city.stadium.seats < 10_000 ? 'small' : city.stadium.seats >= 20_000 ? 'large' : 'medium', capacity: city.stadium.seats, ownership: 'municipalLease' },
   };
@@ -302,12 +303,12 @@ function draftSlots(s: LeagueState, draftYear: number, order: TeamId[]): DraftSl
   for (const c of aiFoundingClubs(s)) if (!order.includes(c.teamId) && draftYear + 1 <= c.firstTeam) founding.push({ teamId: c.teamId, first: draftYear === c.founded });
   if (!founding.length) return standardSlots(order, draftYear);
   const slots: DraftSlot[] = [];
-  for (const f of founding) if (f.first) for (let i = 0; i < EXPANSION_DEFAULTS.rookiePriorityPicks; i++) slots.push({ teamId: f.teamId, label: __i18n_k("league.expansion.draftSlots.label.b31947fa") });
+  for (const f of founding) if (f.first) for (let i = 0; i < expansionTerms().rookiePriorityPicks; i++) slots.push({ teamId: f.teamId, label: __i18n_k("league.expansion.draftSlots.label.b31947fa") });
   const rounds = standardSlots(order, draftYear).length / order.length;
   for (let round = 1; round <= rounds; round++) {
     for (const f of founding) slots.push({ teamId: f.teamId, label: `${round}R` });
     for (const teamId of order) slots.push({ teamId, label: `${round}R` });
-    if (round === 2) for (const f of founding) if (f.first) for (let i = 0; i < EXPANSION_DEFAULTS.extraPicksAfterRound2; i++) slots.push({ teamId: f.teamId, label: __i18n_k("league.expansion.draftSlots.label.c6ab1579") });
+    if (round === 2) for (const f of founding) if (f.first) for (let i = 0; i < expansionTerms().extraPicksAfterRound2; i++) slots.push({ teamId: f.teamId, label: __i18n_k("league.expansion.draftSlots.label.c6ab1579") });
   }
   return slots;
 }
@@ -321,7 +322,7 @@ export function protectedLists(s: LeagueState, next: number) {
       .map((id) => s.players[id]!)
       .filter((p) => !isForeign(p) && p.proSince < next && !(p.contract?.kind === 'freeAgent' && p.contract.signedIn === next - 1));
     const ranked = eligible.sort((a, b) => keepValue(b, next) - keepValue(a, next));
-    lists[teamId] = ranked.slice(EXPANSION_DEFAULTS.specialDraft.protected).map((p) => p.id);
+    lists[teamId] = ranked.slice(expansionTerms().specialDraft.protected).map((p) => p.id);
   }
   return lists;
 }
@@ -410,7 +411,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
       if (isFantasyWinter(s, o.year) || (entering && u.settings.scenario === 'steel')) return null;
       // Our own special draft in our founding winter; later, the twelfth club's, where we protect our 20.
       if (!entering) return rivalProtectDecision(s, next);
-      return { kind: 'specialDraft', lists: protectedLists(s, next), protectedCount: EXPANSION_DEFAULTS.specialDraft.protected, fee: EXPANSION_DEFAULTS.specialDraft.feePerPlayer };
+      return { kind: 'specialDraft', lists: protectedLists(s, next), protectedCount: expansionTerms().specialDraft.protected, fee: expansionTerms().specialDraft.feePerPlayer };
     case 'check': {
       // The AI never cuts the user's club; over the limit (after foreign signings), the user chooses whom to release.
       const size = registeredIds(s, u.teamId).length;
@@ -485,7 +486,7 @@ export function foreignReserve(s: LeagueState, teamId: TeamId, next: number): nu
   const usd =
     ending.reduce((a, p) => a + foreignRenewalAsk(p, next), 0) +
     Math.max(0, slots.regular - count(false)) * OFFSEASON.foreign.newReserveUSD +
-    Math.max(0, slots.asia - count(true)) * KBO_2026.foreign.asiaQuotaCapUSD;
+    Math.max(0, slots.asia - count(true)) * rules().foreign.asiaQuotaCapUSD;
   return Math.round(usd * MANWON_PER_USD);
 }
 
@@ -782,7 +783,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */
-export const newSigningCap = (p: Player) => (p.origin.asiaQuota ? KBO_2026.foreign.asiaQuotaCapUSD : foreignNewCapUsd());
+export const newSigningCap = (p: Player) => (p.origin.asiaQuota ? rules().foreign.asiaQuotaCapUSD : foreignNewCapUsd());
 
 /** A round of foreign talks (1.3.0): the offered answer, the others may sign elsewhere; the next round, or null when the
     talks are over (every slot filled, nobody left, or three rounds). */

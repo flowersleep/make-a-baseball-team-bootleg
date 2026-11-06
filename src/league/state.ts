@@ -677,6 +677,9 @@ export interface LeagueState {
   /** 1.9.4: the league plays the KBO's own history (the 1982 legacy start, 1.9.5): the year-by-year rules before 2015
       (rules/history.ts) and the clubs' names of each year (lineage.ts). Absent: today's rules in every year. */
   historical?: boolean;
+  /** League profile plan (rules/profile.ts, era.ts): the league this game plays. Missing: the KBO (every game so
+      far; it is never written for the KBO, so KBO saves and the golden file are unchanged). */
+  league?: import('../rules/profile').LeagueId;
   year: number;
   phase: LeaguePhase;
   teams: Team[];

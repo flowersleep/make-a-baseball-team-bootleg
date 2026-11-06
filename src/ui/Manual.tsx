@@ -5,22 +5,22 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
 import { DISCLAIMER } from '../core/about';
 import { GENERATIVE_STORY_ENABLED } from '../core/distribution';
 import { steamCopy } from '../presentation/steam-copy';
-import { EXPANSION_DEFAULTS, KBO_2026 } from '../rules/kbo2026';
+import { expansionTerms, rules } from '../rules/profile';
 import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from './Settings';
 import { decisionTips } from './tutorial';
 import { GROWTH_LABELS, GROWTH_NOTES, GROWTH_ORDER } from '../league/traits';
 import { ALL_STAR, COMBINE, POSTSEASON_GATE } from '../league/tuning';
 import { SWEEP } from '../league/sweep';
-import { ENTRY } from '../league/postentry';
+import { entryRules } from '../league/postentry';
 import { useState } from 'preact/hooks';
 import { Help } from './Help';
 import { useUi } from './useDisplay';
 
-const K = KBO_2026;
+const K = () => rules();
 const eok = (manwon: number) => __i18n_k("ui.manual.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 const usd = (n: number) => __i18n_k("ui.manual.usd.f2e37495", { value: n / 10_000 });
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const capNow = K.salaryCap.years.find((y) => y.year === K.season)!.cap;
+const capNow = K().salaryCap.years.find((y) => y.year === K().season)!.cap;
 
 const SCREENS: [string, string][] = [
   [__i18n_k("ui.manual.sCREENS.2d179fd7"), __i18n_k("ui.manual.sCREENS.0e544d5f")],
@@ -46,16 +46,16 @@ const GLOSSARY: [string, string][] = [
   ['OPS', __i18n_k("ui.manual.gLOSSARY.25338277")],
   ['FIP', __i18n_k("ui.manual.gLOSSARY.05546b18")],
   ['QS', __i18n_k("ui.manual.gLOSSARY.9603d846")],
-  [__i18n_k("ui.manual.gLOSSARY.d10ef256"), __i18n_k("ui.manual.gLOSSARY.bea0fd90", { daysPerSeason: K.freeAgency.daysPerSeason, seasonsHighSchool: K.freeAgency.seasonsHighSchool, seasonsCollege: K.freeAgency.seasonsCollege })],
-  [__i18n_k("ui.manual.gLOSSARY.6e374b87"), __i18n_k("ui.manual.gLOSSARY.b2a6ec7c", { rosterLimit: K.league.rosterLimit, registered: K.league.firstTeam.registered, active: K.league.firstTeam.active })],
-  [__i18n_k("ui.manual.gLOSSARY.cf7b6b60"), __i18n_k("ui.manual.gLOSSARY.516fa8e9", { number: Number(K.development.registerFrom.slice(0, 2)), number2: Number(K.development.registerFrom.slice(3)) })],
+  [__i18n_k("ui.manual.gLOSSARY.d10ef256"), __i18n_k("ui.manual.gLOSSARY.bea0fd90", { daysPerSeason: K().freeAgency.daysPerSeason, seasonsHighSchool: K().freeAgency.seasonsHighSchool, seasonsCollege: K().freeAgency.seasonsCollege })],
+  [__i18n_k("ui.manual.gLOSSARY.6e374b87"), __i18n_k("ui.manual.gLOSSARY.b2a6ec7c", { rosterLimit: K().league.rosterLimit, registered: K().league.firstTeam.registered, active: K().league.firstTeam.active })],
+  [__i18n_k("ui.manual.gLOSSARY.cf7b6b60"), __i18n_k("ui.manual.gLOSSARY.516fa8e9", { number: Number(K().development.registerFrom.slice(0, 2)), number2: Number(K().development.registerFrom.slice(3)) })],
   [__i18n_k("ui.manual.gLOSSARY.c26bc9f8"), __i18n_k("ui.manual.gLOSSARY.85b1428d")],
-  [__i18n_k("ui.manual.gLOSSARY.23312f7a"), __i18n_k("ui.manual.gLOSSARY.b9f2913b", { protected: K.freeAgency.compensation.A.protected, pct: pct(K.freeAgency.compensation.A.withPlayer), pct2: pct(K.freeAgency.compensation.A.cashOnly), protected2: K.freeAgency.compensation.B.protected, pct3: pct(K.freeAgency.compensation.B.withPlayer), pct4: pct(K.freeAgency.compensation.B.cashOnly), pct5: pct(K.freeAgency.compensation.C.cashOnly) })],
-  [__i18n_k("ui.manual.gLOSSARY.0fc4f291"), __i18n_t("ui.manual.text.b12755bb", { topPlayers: K.salaryCap.topPlayers, season: K.season, eok: eok(capNow), value: K.salaryCap.levies.map(pct).join('·'), pickDropFrom: K.salaryCap.pickDropFrom, pickDrop: K.salaryCap.pickDrop })],
-  [__i18n_k("ui.manual.gLOSSARY.353853ad"), __i18n_k("ui.manual.gLOSSARY.637e98ce", { regular: K.foreign.regular, asiaQuota: K.foreign.asiaQuota, usd: usd(K.foreign.newContractCapUSD), usd2: usd(K.foreign.clubTotalCapUSD), replacementsPerSeason: K.foreign.replacementsPerSeason })],
-  [__i18n_k("ui.manual.gLOSSARY.6734925e"), __i18n_k("ui.manual.gLOSSARY.8d92a7f4", { seasons: K.posting.seasons, perClubPerWinter: K.posting.perClubPerWinter })],
-  [__i18n_k("ui.manual.gLOSSARY.7021a262"), __i18n_k("ui.manual.gLOSSARY.3720f353", { protected: K.secondaryDraft.protected, rounds: K.secondaryDraft.rounds })],
-  [__i18n_k("ui.manual.gLOSSARY.ec00e5fd"), __i18n_k("ui.manual.gLOSSARY.20aad329", { protected: EXPANSION_DEFAULTS.specialDraft.protected, eok: eok(EXPANSION_DEFAULTS.specialDraft.feePerPlayer), freeAgentSigns: EXPANSION_DEFAULTS.freeAgentSigns, benefitSeasons: EXPANSION_DEFAULTS.benefitSeasons, extraForeignPlayers: EXPANSION_DEFAULTS.extraForeignPlayers, extraFirstTeamSpots: EXPANSION_DEFAULTS.extraFirstTeamSpots })],
+  [__i18n_k("ui.manual.gLOSSARY.23312f7a"), __i18n_k("ui.manual.gLOSSARY.b9f2913b", { protected: K().freeAgency.compensation.A.protected, pct: pct(K().freeAgency.compensation.A.withPlayer), pct2: pct(K().freeAgency.compensation.A.cashOnly), protected2: K().freeAgency.compensation.B.protected, pct3: pct(K().freeAgency.compensation.B.withPlayer), pct4: pct(K().freeAgency.compensation.B.cashOnly), pct5: pct(K().freeAgency.compensation.C.cashOnly) })],
+  [__i18n_k("ui.manual.gLOSSARY.0fc4f291"), __i18n_t("ui.manual.text.b12755bb", { topPlayers: K().salaryCap.topPlayers, season: K().season, eok: eok(capNow), value: K().salaryCap.levies.map(pct).join('·'), pickDropFrom: K().salaryCap.pickDropFrom, pickDrop: K().salaryCap.pickDrop })],
+  [__i18n_k("ui.manual.gLOSSARY.353853ad"), __i18n_k("ui.manual.gLOSSARY.637e98ce", { regular: K().foreign.regular, asiaQuota: K().foreign.asiaQuota, usd: usd(K().foreign.newContractCapUSD), usd2: usd(K().foreign.clubTotalCapUSD), replacementsPerSeason: K().foreign.replacementsPerSeason })],
+  [__i18n_k("ui.manual.gLOSSARY.6734925e"), __i18n_k("ui.manual.gLOSSARY.8d92a7f4", { seasons: K().posting.seasons, perClubPerWinter: K().posting.perClubPerWinter })],
+  [__i18n_k("ui.manual.gLOSSARY.7021a262"), __i18n_k("ui.manual.gLOSSARY.3720f353", { protected: K().secondaryDraft.protected, rounds: K().secondaryDraft.rounds })],
+  [__i18n_k("ui.manual.gLOSSARY.ec00e5fd"), __i18n_k("ui.manual.gLOSSARY.20aad329", { protected: expansionTerms().specialDraft.protected, eok: eok(expansionTerms().specialDraft.feePerPlayer), freeAgentSigns: expansionTerms().freeAgentSigns, benefitSeasons: expansionTerms().benefitSeasons, extraForeignPlayers: expansionTerms().extraForeignPlayers, extraFirstTeamSpots: expansionTerms().extraFirstTeamSpots })],
   [__i18n_k("ui.manual.gLOSSARY.82af035c"), __i18n_k("ui.manual.gLOSSARY.5fe68170")],
   [__i18n_k("ui.manual.gLOSSARY.4343db9f"), __i18n_k("ui.manual.gLOSSARY.dc821aaa")],
   [__i18n_k("ui.manual.gLOSSARY.0466bf9b"), __i18n_k("ui.manual.gLOSSARY.358bfad5")],
@@ -83,14 +83,14 @@ const GLOSSARY: [string, string][] = [
   [__i18n_k("ui.manual.gLOSSARY.efd6260e"), __i18n_k("ui.manual.gLOSSARY.ca87286d")],
   [__i18n_k("ui.manual.gLOSSARY.0d653027"), __i18n_k("ui.manual.gLOSSARY.9c78929a")],
   [__i18n_k("ui.manual.gLOSSARY.5672f8d9"), __i18n_k("ui.manual.gLOSSARY.ebd7f0a7")],
-  [__i18n_t("ui.manual.text.eb55a24f"), __i18n_t("ui.manual.text.e402ce27", { hs: K.freeAgency.seasonsHighSchool, col: K.freeAgency.seasonsCollege, again: K.freeAgency.seasonsToRequalify })],
+  [__i18n_t("ui.manual.text.eb55a24f"), __i18n_t("ui.manual.text.e402ce27", { hs: K().freeAgency.seasonsHighSchool, col: K().freeAgency.seasonsCollege, again: K().freeAgency.seasonsToRequalify })],
   [__i18n_t("ui.manual.text.1c39ef4c"), __i18n_t("ui.manual.text.181808f4")],
   [__i18n_t("ui.manual.text.5aa18de4"), __i18n_t("ui.manual.text.af32c9d1")],
   [__i18n_t("ui.manual.text.763fd2e7"), __i18n_t("ui.manual.text.76588ec4")],
   [__i18n_t("ui.manual.text.a53ca2a8"), __i18n_t("ui.manual.text.6e1e1ae1", { years: SWEEP.years, big: eok(SWEEP.threshold.conglomerate), small: eok(SWEEP.threshold.citizen) })],
   [__i18n_t("ui.manual.text.4190932a"), __i18n_t("ui.manual.text.05cb18ed", { league: Math.round(POSTSEASON_GATE.league * 100), home: Math.round(POSTSEASON_GATE.home * 100), away: Math.round(POSTSEASON_GATE.away * 100), champion: Math.round(POSTSEASON_GATE.champion * 100), wc: POSTSEASON_GATE.price.wildcard, semi: POSTSEASON_GATE.price.semipo, po: POSTSEASON_GATE.price.po, ks: POSTSEASON_GATE.price.ks })],
   [__i18n_t("ui.manual.text.3a159eee"), __i18n_t("ui.manual.text.cccb2160", { early: Math.round(POSTSEASON_GATE.npb.early.club * 100), league: Math.round(POSTSEASON_GATE.npb.early.league * 100), players: Math.round(POSTSEASON_GATE.npb.early.players * 100), winners: (POSTSEASON_GATE.npb.early.winners * 100).toFixed(1), losers: (POSTSEASON_GATE.npb.early.losers * 100).toFixed(1), late: (POSTSEASON_GATE.npb.late.club * 100).toFixed(1), late_league: Math.round(POSTSEASON_GATE.npb.late.league * 100) })],
-  [__i18n_t("ui.manual.text.2bfab379"), __i18n_t("ui.manual.text.f4e79f70", { size: ENTRY.registered, active: ENTRY.active })],
+  [__i18n_t("ui.manual.text.2bfab379"), __i18n_t("ui.manual.text.f4e79f70", { size: entryRules().registered, active: entryRules().active })],
 ];
 
 const YEAR: [string, string][] = [

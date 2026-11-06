@@ -13,7 +13,8 @@ import { k as __i18n_k } from '../i18n/index';
    the season. An expansion club's extra foreign slot adds one new-signing cap (game assumption). */
 import { featureOpen } from './features';
 import type { Player, TeamId } from '../model/types';
-import { foreignNewCapUsd, foreignTotalCapUsd, KBO_2026 } from '../rules/kbo2026';
+import { foreignNewCapUsd, foreignTotalCapUsd } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { MANWON_PER_USD, usdTotal } from './contracts';
 import { addAlert } from './alerts';
 import { foreignSlots } from './manager';
@@ -21,13 +22,13 @@ import { isForeign, isPitcher } from './players';
 import { firstTeamIds, orgPlayers, type DraftSlot, type LeagueState } from './state';
 import { OFFSEASON } from './tuning';
 
-const F = KBO_2026.foreign;
+const F = () => rules().foreign;
 
 /** Seasons he has played for the club before `season` (what a re-signing's tenure counts). */
 export const tenureWith = (p: Player, teamId: TeamId, season: number) => p.career.filter((c) => c.teamId === teamId && !c.level && c.year < season).length;
 
 /** An Asia quota player's own cap for `season`: $200K, and $100K more for each season with the club. */
-export const asiaCapFor = (p: Player, teamId: TeamId, season: number) => F.asiaQuotaCapUSD + F.asiaQuotaRaisePerYearUSD * tenureWith(p, teamId, season);
+export const asiaCapFor = (p: Player, teamId: TeamId, season: number) => F().asiaQuotaCapUSD + F().asiaQuotaRaisePerYearUSD * tenureWith(p, teamId, season);
 
 /** First-team seasons he has played in the league before `season`. */
 export const kboSeasons = (p: Pick<Player, 'career'>, season: number) => new Set(p.career.filter((c) => !c.level && c.year < season).map((c) => c.year)).size;
@@ -49,8 +50,8 @@ export const capPlayers = (s: LeagueState, teamId: TeamId, season: number) =>
 /** The club's cap for `season` with these players: $4M, the tenure raises, and an expansion club's extra slot. */
 export function foreignCap(s: LeagueState, teamId: TeamId, season: number, players = capPlayers(s, teamId, season)): number {
   if (!foreignCapOn(season)) return NO_CAP;
-  const extra = Math.max(0, foreignSlots(s, teamId, season).regular - F.regular);
-  return foreignTotalCapUsd() + extra * foreignNewCapUsd() + players.reduce((a, p) => a + F.tenureRaiseUSD * tenureWith(p, teamId, season), 0);
+  const extra = Math.max(0, foreignSlots(s, teamId, season).regular - F().regular);
+  return foreignTotalCapUsd() + extra * foreignNewCapUsd() + players.reduce((a, p) => a + F().tenureRaiseUSD * tenureWith(p, teamId, season), 0);
 }
 
 /** 2.0.50: whether the cap is there in `season` (a league that plays history: from 2023, features.ts). */
@@ -126,9 +127,9 @@ export function settleForeignCap(s: LeagueState, year: number) {
     const past = s.foreignCap?.[teamId] ?? [];
     const prev = past.find((r) => r.year === year - 1);
     const streak = over > 0 ? (prev && prev.over > 0 ? prev.streak + 1 : 1) : 0;
-    const levy = over > 0 ? Math.round(over * F.capLevies[Math.min(streak, F.capLevies.length) - 1]! * MANWON_PER_USD) : 0;
+    const levy = over > 0 ? Math.round(over * F().capLevies[Math.min(streak, F().capLevies.length) - 1]! * MANWON_PER_USD) : 0;
     ((s.foreignCap ??= {})[teamId] ??= []).push({ year, spent, cap: b.cap, over, streak, levy });
-    if (streak >= F.capPickDropFrom) ((s.foreignPickDrop ??= {})[year + 1] ??= []).push(teamId);
+    if (streak >= F().capPickDropFrom) ((s.foreignPickDrop ??= {})[year + 1] ??= []).push(teamId);
     const u = s.user;
     if (u && teamId === u.teamId && over > 0) {
       u.fund -= levy;
@@ -141,7 +142,7 @@ export function settleForeignCap(s: LeagueState, year: number) {
         title: __i18n_k("league.foreigncap.settleForeignCap.title.122abbe1"),
         lines: [
           __i18n_k("league.foreigncap.settleForeignCap.lines.772be2fd", { usd: usd(spent), usd2: usd(b.cap), usd3: usd(over) }),
-          __i18n_k("league.foreigncap.settleForeignCap.lines.d5f4b489", { value: Math.round(levy / 10000), value2: Math.round(F.capLevies[Math.min(streak, F.capLevies.length) - 1]! * 100), value3: streak >= F.capPickDropFrom ? __i18n_k("league.foreigncap.settleForeignCap.lines.4d009d66", { value: year + 2 }) : '' }),
+          __i18n_k("league.foreigncap.settleForeignCap.lines.d5f4b489", { value: Math.round(levy / 10000), value2: Math.round(F().capLevies[Math.min(streak, F().capLevies.length) - 1]! * 100), value3: streak >= F().capPickDropFrom ? __i18n_k("league.foreigncap.settleForeignCap.lines.4d009d66", { value: year + 2 }) : '' }),
         ],
         tone: 'bad',
       });

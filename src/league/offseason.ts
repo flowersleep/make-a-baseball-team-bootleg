@@ -26,7 +26,8 @@ import { moodWinter } from './contractmood';
 import { schoolBoost, schoolPick } from './schools';
 import { hashUnit, observe, overall, rng, toGrade, type Tools } from '../draftroom';
 import type { Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
-import { KBO_2026, minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { developmentOpen } from './features';
 import { budgetBonus, foreignContract, MANWON_PER_USD, renewSalary, rookieContract, salaryIn, slotBonus, usdTotal } from './contracts';
 import { splitContract } from './foreign';
@@ -122,8 +123,8 @@ export function closeSeason(s: LeagueState) {
     // 2.0.15: the season's venues join his career's.
     if (line.venues) addVenues((p.venues ??= emptyVenues()), line.venues);
     p.service.carriedDays += line.days;
-    while (p.service.carriedDays >= KBO_2026.freeAgency.daysPerSeason) {
-      p.service.carriedDays -= KBO_2026.freeAgency.daysPerSeason;
+    while (p.service.carriedDays >= rules().freeAgency.daysPerSeason) {
+      p.service.carriedDays -= rules().freeAgency.daysPerSeason;
       p.service.creditedSeasons++;
     }
   }
@@ -494,7 +495,7 @@ export const faSeasonsNeeded = (p: Player, next: number) => {
 export function faSeasonsFor(p: Player, season: number): number {
   const board = boardValue('faSeasons', season);
   if (board !== undefined) return board - (p.origin.entryCategory === 'college' ? 1 : 0);
-  return p.origin.entryCategory === 'college' ? KBO_2026.freeAgency.seasonsCollege : KBO_2026.freeAgency.seasonsHighSchool;
+  return p.origin.entryCategory === 'college' ? rules().freeAgency.seasonsCollege : rules().freeAgency.seasonsHighSchool;
 }
 
 export function isFreeAgent(p: Player, next: number) {
@@ -504,7 +505,7 @@ export function isFreeAgent(p: Player, next: number) {
   // A declined period option or an opt-out (V0.8) frees him whatever his service.
   if (s.optionFree === next - 1) return true;
   if (faSeasonsNeeded(p, next) === Infinity) return false;
-  return s.lastFreeAgencyAt === undefined ? s.creditedSeasons >= faSeasonsNeeded(p, next) : s.creditedSeasons - s.lastFreeAgencyAt >= KBO_2026.freeAgency.seasonsToRequalify;
+  return s.lastFreeAgencyAt === undefined ? s.creditedSeasons >= faSeasonsNeeded(p, next) : s.creditedSeasons - s.lastFreeAgencyAt >= rules().freeAgency.seasonsToRequalify;
 }
 
 /** 2.0.77 (returnees.ts): home from abroad a free agent, on this winter's market. */
@@ -557,7 +558,7 @@ const TARGET_SHARE: Record<string, number> = { SP: 0.26, RP: 0.26, C: 0.08, IF: 
 /** 1.9.7: the rounds are the year's (a history game's draft grows; today's eleven otherwise). The draft held in
     September of `draftYear` fills the next season. */
 export const standardSlots = (order: TeamId[], draftYear?: number): DraftSlot[] =>
-  Array.from({ length: draftYear === undefined ? KBO_2026.draft.rounds : rulesFor(draftYear + 1).draftRounds }, (_, i) => order.map((teamId) => ({ teamId, label: `${i + 1}R` }))).flat();
+  Array.from({ length: draftYear === undefined ? rules().draft.rounds : rulesFor(draftYear + 1).draftRounds }, (_, i) => order.map((teamId) => ({ teamId, label: `${i + 1}R` }))).flat();
 
 /** Puts the September draft of `draftYear` on the board. */
 export function openDraft(s: LeagueState, draftYear: number, slots: DraftSlot[]): DraftState {
@@ -835,7 +836,7 @@ export function foreignRenewalAsk(p: Player, next: number) {
   const raise = Math.max(0, war - 2) * 150_000 + 50_000;
   // 1.9.6: a history game's cap holds for a renewal too (12만 달러 to 2004).
   const cap = historicForeignCap(next) ?? 1_800_000;
-  const asked = prevUsd + (p.origin.asiaQuota ? Math.min(KBO_2026.foreign.asiaQuotaRaisePerYearUSD, raise) : raise);
+  const asked = prevUsd + (p.origin.asiaQuota ? Math.min(rules().foreign.asiaQuotaRaisePerYearUSD, raise) : raise);
   // 2.0.39 (the user's report): a replacement signed late in the season was paid for the weeks left (a few tens of
   // thousands of dollars) and re-signed from that; now he asks at least what a full season of him is worth.
   return Math.round(Math.min(cap, Math.max(asked, foreignWorth(p, war))) / 10_000) * 10_000;
@@ -848,7 +849,7 @@ export function foreignWorth(p: Player, war: number): number {
   const W = p.origin.asiaQuota ? FOREIGN_WORTH.asia : FOREIGN_WORTH.regular;
   const form = war >= 4 ? 1.3 : war >= 2.5 ? 1.15 : war >= 1 ? 0.95 : war >= 0 ? 0.75 : 0.55;
   const worth = (W.base + (p.scouting.current - W.from) * W.perGrade) * form;
-  return Math.max(0, p.origin.asiaQuota ? Math.min(KBO_2026.foreign.asiaQuotaCapUSD, worth) : worth);
+  return Math.max(0, p.origin.asiaQuota ? Math.min(rules().foreign.asiaQuotaCapUSD, worth) : worth);
 }
 
 /** A star foreign player may leave for MLB or NPB whatever the club offers (chance by his season). 2.0.27: less

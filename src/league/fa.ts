@@ -13,7 +13,8 @@ import { noteMove } from './moves';
    Compensation follows each signing as before (market.ts). Money in 만 원. */
 import { hashUnit, rng } from '../draftroom';
 import type { FaPromise, FaSpot, FaTerms, IncentiveKind, Player, PlayerId, TeamId } from '../model/types';
-import { EXPANSION_DEFAULTS, minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
+import { expansionTerms } from '../rules/profile';
 import { addAlert } from './alerts';
 import { bonusShare, renewSalary, salaryIn } from './contracts';
 import { capTotal } from './cap';
@@ -630,7 +631,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
     year,
     round: 0,
     limit,
-    userLimit: entering ? EXPANSION_DEFAULTS.freeAgentSigns : limit,
+    userLimit: entering ? expansionTerms().freeAgentSigns : limit,
     userFree: entering,
     ...(s.twelve && s.twelve.firstTeam === next && s.twelve.teamId !== u?.teamId ? { newClub: s.twelve.teamId } : {}),
     ...(aiFoundingClubs(s).some((c) => c.firstTeam === next) ? { northClubs: aiFoundingClubs(s).filter((c) => c.firstTeam === next).map((c) => c.teamId) } : {}),
@@ -740,7 +741,7 @@ const isOpen = (t: FaTalk) => !t.signed && !t.gone;
 export const openDrafts = <T>(m: FaMarket, drafts: Record<PlayerId, T>): Record<PlayerId, T> =>
   Object.fromEntries(Object.entries(drafts).filter(([id]) => !!m.talks[id] && isOpen(m.talks[id]!)));
 const outside = (m: FaMarket, t: FaTalk, teamId: TeamId) => teamId !== t.from && !t.foreign && !t.home;
-const limitOf = (s: LeagueState, m: FaMarket, teamId: TeamId) => (teamId === s.user?.teamId ? m.userLimit : teamId === m.newClub || m.northClubs?.includes(teamId) ? EXPANSION_DEFAULTS.freeAgentSigns : m.limit);
+const limitOf = (s: LeagueState, m: FaMarket, teamId: TeamId) => (teamId === s.user?.teamId ? m.userLimit : teamId === m.newClub || m.northClubs?.includes(teamId) ? expansionTerms().freeAgentSigns : m.limit);
 
 /** Plays the next round: AI clubs bid, raise or pull out, then every player decides. Returns whether anything
     touched the user's club (an answer to its offer, one of its free agents signing, news it waits for). */

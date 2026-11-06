@@ -6,6 +6,8 @@
 
    One league at a time: the shift is set whenever a league is made or acted on (createLeague, apply) and when
    the page shows one. */
+import type { LeagueId } from '../rules/profile';
+
 export const USUAL_START = 2026;
 /** 1.9.5, scenario 레거시: the KBO's first season, and the era shift that makes 1982 the usual 2026 for the money. */
 export const LEGACY_START = 1982;
@@ -19,23 +21,31 @@ let historical = false;
 /** 1.9.9 (board.ts): the rules the board has changed, each from a season on. */
 let board: readonly { from: number; item: string; value: number }[] = [];
 
+/** League profile plan, step 1 (rules/profile.ts): the league whose rules are in force; the KBO when a league does
+    not name one (every save before the profiles). Only the id lives here, so this module imports nothing at run time. */
+let league: LeagueId = 'kbo';
+
 /** Sets the calendar from a league (its `era`, 0 when missing, and whether it plays history) or a shift in years. */
-export function setEra(from: { era?: number; historical?: boolean; board?: { changes: { from: number; item: string; value: number }[] } } | number | null | undefined) {
+export function setEra(from: { era?: number; historical?: boolean; league?: LeagueId; board?: { changes: { from: number; item: string; value: number }[] } } | number | null | undefined) {
   shift = typeof from === 'number' ? from : (from?.era ?? 0);
   historical = typeof from === 'object' && !!from?.historical;
   board = (typeof from === 'object' && from?.board?.changes) || [];
+  league = (typeof from === 'object' && from?.league) || 'kbo';
 }
 
 /** 2.0.73: `fn` under another league's calendar and board (a save being carried forward), the current ones kept. */
 export function withEra<T>(from: Parameters<typeof setEra>[0], fn: () => T): T {
-  const keep = { shift, historical, board };
+  const keep = { shift, historical, board, league };
   setEra(from);
   try {
     return fn();
   } finally {
-    ({ shift, historical, board } = keep);
+    ({ shift, historical, board, league } = keep);
   }
 }
+
+/** The league whose rules are in force (rules/profile.ts reads its profile). */
+export const leagueId = (): LeagueId => league;
 
 /** 2.0.13 (board.ts setRule): the board's changes alone, for a moment, keeping the calendar. */
 export function setEraBoard(changes: readonly { from: number; item: string; value: number }[]) {

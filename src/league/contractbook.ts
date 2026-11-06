@@ -4,7 +4,7 @@ import { k as __i18n_k } from '../i18n/index';
    incentives, a period option, the promises made, and what comes when it ends (free agency, arbitration). It reads
    the contracts and changes nothing. */
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { salaryIn, usdTotal } from './contracts';
 import { faOutlook } from './faclock';
 import { usd } from './foreign';
@@ -69,7 +69,7 @@ function rowOf(s: LeagueState, p: Player, season: number): ContractRow {
   }
   if (c?.temp) lines.push(__i18n_k("league.contractbook.text.e2740c61", { name: s.players[c.temp]?.name ?? '' }));
   const out = faOutlook(s, p);
-  if (!foreign && c?.kind !== 'development' && season - p.proSince >= KBO_2026.arbitration.minProYears) lines.push(__i18n_k("league.contractbook.text.1dd86071", { n: season - p.proSince }));
+  if (!foreign && c?.kind !== 'development' && season - p.proSince >= rules().arbitration.minProYears) lines.push(__i18n_k("league.contractbook.text.1dd86071", { n: season - p.proSince }));
   const total = c?.usd ? usdTotal(c) : (c?.signingBonus ?? 0) + salaries.reduce((a, x) => a + x.amount, 0) + (fa?.options ?? 0);
   return {
     id: p.id,

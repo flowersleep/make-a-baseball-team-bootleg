@@ -2,7 +2,7 @@
    skipping Mondays and an All-Star break, like the KBO calendar. Works for any number of clubs: with
    an odd count one club rests each block (the 9-club era's bye, RULES.md §9). */
 import { rng } from '../draftroom';
-import { ELEVEN_CLUB_SCHEDULE } from '../rules/kbo2026';
+import { scheduleShapes } from '../rules/profile';
 
 export interface ScheduledGame {
   id: string;
@@ -38,13 +38,13 @@ export function roundRobin(n: number): [number, number][][] {
 
 /** Games between each pair: 16 with ten clubs; with eleven, four opponents 15 and six 14 (a 4-regular circulant).
     1.9.1: any number of clubs and games (`any`), and two leagues of the same size (`sides`). */
-export function pairGames(n: number, seed: string, year: number, games: number = ELEVEN_CLUB_SCHEDULE.gamesPerClub, sides?: number[]): (a: number, b: number) => number {
-  if (sides || games !== ELEVEN_CLUB_SCHEDULE.gamesPerClub || (n !== 10 && n !== 11)) return anyPairGames(n, seed, year, games, sides);
+export function pairGames(n: number, seed: string, year: number, games: number = scheduleShapes().eleven.gamesPerClub, sides?: number[]): (a: number, b: number) => number {
+  if (sides || games !== scheduleShapes().eleven.gamesPerClub || (n !== 10 && n !== 11)) return anyPairGames(n, seed, year, games, sides);
   if (n % 2 === 0) {
-    const perPair = Math.round((ELEVEN_CLUB_SCHEDULE.gamesPerClub * 1) / (n - 1));
+    const perPair = Math.round((scheduleShapes().eleven.gamesPerClub * 1) / (n - 1));
     return () => perPair;
   }
-  const S = ELEVEN_CLUB_SCHEDULE;
+  const S = scheduleShapes().eleven;
   // Shuffle positions each year so the heavier pairings change.
   const r = rng(`${seed}|pairs|${year}`);
   const pos = Array.from({ length: n }, (_, i) => i);

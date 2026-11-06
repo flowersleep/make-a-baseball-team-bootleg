@@ -9,7 +9,8 @@ import { homeToMarket, restartFreeAgency } from './returnees';
 import { iga, ro } from './josa';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { foreignReplacements, KBO_2026, minimumSalaryFor } from '../rules/kbo2026';
+import { foreignReplacements, minimumSalaryFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { foreignContract, renewSalary, salaryIn } from './contracts';
 import { today } from './entry';
 import { splitContract } from './foreign';
@@ -69,7 +70,7 @@ export function tradeValue(s: LeagueState, p: Player): number {
 /** Trades are open during the season until July 31 and again once the season is over. */
 export function tradeWindow(s: LeagueState): string | null {
   if (s.pending) return __i18n_k("league.trade.tradeWindow.1418c0c2");
-  if (s.phase === 'regular' && today(s) > `${s.year}-${KBO_2026.trade.deadline}`) return __i18n_k("league.trade.tradeWindow.4889c48d");
+  if (s.phase === 'regular' && today(s) > `${s.year}-${rules().trade.deadline}`) return __i18n_k("league.trade.tradeWindow.4889c48d");
   if (s.phase === 'offseason') return __i18n_k("league.trade.tradeWindow.0769abc5");
   return null;
 }
@@ -412,8 +413,8 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
   removeFromRoster(s, p);
   p.teamId = null;
   if (s.phase === 'regular') {
-    (s.waivers ??= []).push({ id, from: u.teamId, until: addDays(today(s), KBO_2026.waiver.days) });
-    (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.releasePlayer.text.3ced2e91", { name: p.name, addDays: addDays(today(s), KBO_2026.waiver.days) }) });
+    (s.waivers ??= []).push({ id, from: u.teamId, until: addDays(today(s), rules().waiver.days) });
+    (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.releasePlayer.text.3ced2e91", { name: p.name, addDays: addDays(today(s), rules().waiver.days) }) });
     logTransaction(s, __i18n_k("league.trade.releasePlayer.aa556b10", { shortOf: shortOf(s, u.teamId), name: p.name }), [p.id]);
   } else {
     p.contract = null;
@@ -531,7 +532,7 @@ export function clearPool(s: LeagueState) {
 
 /** 2.0.24 (the user's request): the Asia quota player is replaced on a count of his own (once a year, RULES.md §5),
     apart from the other foreign players' replacements. */
-export const asiaReplacements = () => KBO_2026.foreign.asiaQuotaReplacementsPerYear;
+export const asiaReplacements = () => rules().foreign.asiaQuotaReplacementsPerYear;
 export const replacementsLeft = (s: LeagueState, teamId: TeamId) => ({
   regular: Math.max(0, foreignReplacements() - (s.foreignChanges?.[teamId] ?? 0)),
   asia: Math.max(0, asiaReplacements() - (s.asiaChanges?.[teamId] ?? 0)),
@@ -541,7 +542,7 @@ export const replacementsLeft = (s: LeagueState, teamId: TeamId) => ({
     (left out: closed only when both counts are spent). */
 export function foreignWindow(s: LeagueState, teamId: TeamId, asia?: boolean): string | null {
   if (s.phase !== 'regular') return __i18n_k("league.trade.foreignWindow.8f1829b0");
-  if (today(s) > `${s.year}-${KBO_2026.foreign.replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
+  if (today(s) > `${s.year}-${rules().foreign.replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
   const left = replacementsLeft(s, teamId);
   if (asia === true && !left.asia) return __i18n_k("league.trade.text.0786eecf", { n: asiaReplacements() });
   if (asia !== true && !left.regular && (asia === false || !left.asia)) return __i18n_k("league.trade.foreignWindow.1f6cbcf8", { replacementsPerSeason: foreignReplacements() });

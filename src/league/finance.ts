@@ -10,7 +10,7 @@ import { playsHistory, ruleYear } from './era';
 import type { Player, TeamId } from '../model/types';
 import { salaryIn } from './contracts';
 import { isForeign } from './players';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { boom, clubState, leaguePrice } from './fans';
 import { payroll } from './offseason';
 import { staffCost } from './staff';
@@ -22,7 +22,7 @@ import { favouritesMerch } from './life';
 
 /** The league's broadcast money for `year` (990억 for 2024–26; the next deal assumed 10% higher, then flat: V0.16). */
 export function broadcastPool(year: number): number {
-  const B = KBO_2026.broadcast;
+  const B = rules().broadcast;
   // 1.9.6: a league that plays history reads its own calendar, the rights small before 2015 (HISTORIC_BROADCAST).
   if (playsHistory() && year < 2015) return Math.round(B.annual2024 * historicBroadcast(year));
   year = playsHistory() ? year : ruleYear(year);

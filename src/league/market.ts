@@ -8,7 +8,7 @@ import { noteMove } from './moves';
    offseason state. Money in 만 원. */
 import { iga, ro } from './josa';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { KBO_2026 } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { budgetBonus, renewSalary, salaryIn } from './contracts';
 import { removeFromRoster } from './offseason';
 import { ageIn, isForeign, keepValue } from './players';
@@ -29,7 +29,7 @@ export interface FaQueueItem {
   salary: number;
 }
 
-const F = KBO_2026.freeAgency;
+const F = () => rules().freeAgency;
 
 // ── Grades ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -55,19 +55,19 @@ export function faGrades(s: LeagueState, next: number, fas: Player[]): Record<Pl
       continue;
     }
     // (2.0.77: one home from abroad has no club and owes none: returnees.ts.)
-    if (ageIn(p, next) >= F.grade.cFromAge || !p.teamId) {
+    if (ageIn(p, next) >= F().grade.cFromAge || !p.teamId) {
       out[p.id] = 'C';
       continue;
     }
     const club = orgPlayers(s, p.teamId!).filter((x) => !isForeign(x)).map((x) => x.id);
     const [c, l] = [rank(club, p.id), rank(all, p.id)];
-    out[p.id] = c <= F.grade.clubTop[0] && l <= F.grade.leagueTop[0] ? 'A' : c <= F.grade.clubTop[1] && l <= F.grade.leagueTop[1] ? 'B' : 'C';
+    out[p.id] = c <= F().grade.clubTop[0] && l <= F().grade.leagueTop[0] ? 'A' : c <= F().grade.clubTop[1] && l <= F().grade.leagueTop[1] ? 'B' : 'C';
   }
   return out;
 }
 
 /** How many outside free agents each club may sign this winter. */
-export const externalLimit = (count: number) => F.externalLimit.find((x) => count <= x.upTo)!.signs;
+export const externalLimit = (count: number) => F().externalLimit.find((x) => count <= x.upTo)!.signs;
 
 // ── Money ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -99,7 +99,7 @@ export function deadMoneyAhead(s: LeagueState) {
 
 /** What the signing club owes the former club: cash with a player, or cash only (RULES.md §4). */
 export function compensationCash(grade: FaGrade, salary: number) {
-  const c = F.compensation[grade];
+  const c = F().compensation[grade];
   return { withPlayer: c.withPlayer === null ? null : Math.round(salary * c.withPlayer), cashOnly: Math.round(salary * c.cashOnly) };
 }
 
@@ -133,7 +133,7 @@ const onMarket = (s: LeagueState, id: PlayerId) => {
 
 /** The players an AI club protects: its best by keep value (20 for an A-grade signing, 25 for B). */
 export function protectedBy(s: LeagueState, teamId: TeamId, grade: 'A' | 'B', next: number): Set<PlayerId> {
-  const n = F.compensation[grade].protected!;
+  const n = F().compensation[grade].protected!;
   const listable = registeredIds(s, teamId)
     .map((id) => s.players[id]!)
     .filter((p) => !autoProtected(s, p, next))
@@ -198,7 +198,7 @@ export function queuedDecision(s: LeagueState, item: FaQueueItem, next: number):
       .filter((p) => !autoProtected(s, p, next))
       .sort((a, b) => keepValue(b, next) - keepValue(a, next))
       .map((p) => p.id);
-    return { kind: 'faProtect', fa: item.fa, grade: item.grade, from: item.from, protect: F.compensation[item.grade].protected!, candidates };
+    return { kind: 'faProtect', fa: item.fa, grade: item.grade, from: item.from, protect: F().compensation[item.grade].protected!, candidates };
   }
   const list = compensationPool(s, item.to, protectedBy(s, item.to, item.grade, next), next).map((p) => p.id);
   return { kind: 'faCompensation', fa: item.fa, grade: item.grade, to: item.to, list, withPlayer: cash.withPlayer!, cashOnly: cash.cashOnly };

@@ -11,7 +11,8 @@ import { noteForeignOut } from './moves';
    leave the league), so the golden master does not change. */
 import { hashUnit } from '../draftroom';
 import type { Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
-import { foreignNewCapUsd, KBO_2026 } from '../rules/kbo2026';
+import { foreignNewCapUsd } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { usdTotal } from './contracts';
 import { leaveLeague, removeFromRoster } from './offseason';
 import { ageIn, isPitcher } from './players';
@@ -69,7 +70,7 @@ export function foreignPoolAsk(s: LeagueState, p: Player): number {
   const form = war >= 4 ? 1.3 : war >= 2.5 ? 1.15 : war >= 1 ? 0.95 : war >= 0 ? 0.75 : 0.55;
   const jitter = 0.95 + hashUnit(`${p.id}-pool-ask-${poolEntry(s, p.id)?.since ?? 0}`) * 0.1;
   const round = (n: number) => Math.round(n / 10_000) * 10_000;
-  if (asia) return round(Math.max(POOL.asiaFloorUSD, Math.min(KBO_2026.foreign.asiaQuotaCapUSD, (90_000 + (p.scouting.current - 45) * 5_000) * form * jitter)));
+  if (asia) return round(Math.max(POOL.asiaFloorUSD, Math.min(rules().foreign.asiaQuotaCapUSD, (90_000 + (p.scouting.current - 45) * 5_000) * form * jitter)));
   return round(Math.max(POOL.floorUSD, Math.min(foreignNewCapUsd(), (450_000 + (p.scouting.current - 50) * 45_000) * form * jitter)));
 }
 

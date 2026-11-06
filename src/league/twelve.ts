@@ -7,7 +7,7 @@ import { k as __i18n_k } from '../i18n/index';
    other league's runner-up. The KBO has never had twelve clubs; the numbers are game assumptions. */
 import { rng } from '../draftroom';
 import type { Player, TeamId } from '../model/types';
-import { TWELVE_CLUB_SCHEDULE as T } from '../rules/kbo2026';
+import { scheduleShapes } from '../rules/profile';
 import { salaryIn } from './contracts';
 import { ageIn, currentValue, futureValue, isPitcher, keepValue } from './players';
 import type { StandingRow } from './standings';
@@ -99,15 +99,15 @@ export function twelveGames(s: LeagueState, teams: TeamId[], year: number): ((a:
     }
     const near = new Set<string>();
     dream.forEach((d, i) => {
-      for (let k = 0; k < T.two.nearOpponents; k++) {
+      for (let k = 0; k < scheduleShapes().twelve.two.nearOpponents; k++) {
         const m = order[(i + k) % order.length]!;
         near.add(`${d}|${m}`).add(`${m}|${d}`);
       }
     });
-    return (a, b) => (leagues[a] === leagues[b] ? T.two.same : near.has(`${a}|${b}`) ? T.two.near : T.two.far);
+    return (a, b) => (leagues[a] === leagues[b] ? scheduleShapes().twelve.two.same : near.has(`${a}|${b}`) ? scheduleShapes().twelve.two.near : scheduleShapes().twelve.two.far);
   }
   const pairs = rivalPairs(s, teams);
-  return (a, b) => (pairs.get(a) === b ? T.single.rival : T.single.other);
+  return (a, b) => (pairs.get(a) === b ? scheduleShapes().twelve.single.rival : scheduleShapes().twelve.single.other);
 }
 
 /** A standings table split by league, ranks and games behind recounted inside each (two leagues). */

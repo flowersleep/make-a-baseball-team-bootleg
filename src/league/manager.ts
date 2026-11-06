@@ -15,7 +15,7 @@ import { hashUnit } from '../draftroom';
 import { ageIn, batValue, currentValue, isForeign, isPitcher, keepValue, starterValue } from './players';
 import { staffEdge, staffRating } from './staff';
 import { firstTeamIds, hasBenefits, registeredIds, type LeagueState, type LineupSlot, type ManagerStyle } from './state';
-import { EXPANSION_DEFAULTS, KBO_2026 } from '../rules/kbo2026';
+import { expansionTerms, rules } from '../rules/profile';
 import { pitchingLift, platoonFactor } from './pitches';
 import { ENGINE, STAFF } from './tuning';
 import { formOf } from './life';
@@ -31,11 +31,11 @@ const STARTER_LIMIT = ENGINE.starterLimit;
 // 1.9.4: from the year-by-year rules (rules/history.ts), the same 28 before 2026 and 29 from it for the game's years.
 const baseFirstTeam = (year: number) => rulesFor(year).firstTeam.registered;
 /** First-team registration size; an expansion club gets one more spot during its benefit seasons. */
-export const firstTeamSize = (s: LeagueState, teamId: TeamId, year = s.year) => baseFirstTeam(year) + (hasBenefits(s, teamId, year) ? EXPANSION_DEFAULTS.extraFirstTeamSpots : 0);
+export const firstTeamSize = (s: LeagueState, teamId: TeamId, year = s.year) => baseFirstTeam(year) + (hasBenefits(s, teamId, year) ? expansionTerms().extraFirstTeamSpots : 0);
 /** Foreign slots: three plus the Asia quota from 2026, and one more for an expansion club during its benefit seasons. */
 export const foreignSlots = (s: LeagueState, teamId: TeamId, year = s.year) => ({
   // 1.9.5: as many as the year's rules allow (none before 1998 in a league that plays history), one more for a new club.
-  regular: rulesFor(year).foreign.hold + (rulesFor(year).foreign.hold && hasBenefits(s, teamId, year) ? EXPANSION_DEFAULTS.extraForeignPlayers : 0),
+  regular: rulesFor(year).foreign.hold + (rulesFor(year).foreign.hold && hasBenefits(s, teamId, year) ? expansionTerms().extraForeignPlayers : 0),
   asia: rulesFor(year).foreign.asia,
 });
 

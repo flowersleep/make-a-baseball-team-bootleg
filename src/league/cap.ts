@@ -5,18 +5,19 @@ import { k as __i18n_k } from '../i18n/index';
    floor too; the game has a club under it pay the shortfall (game assumption). Only the user's club
    pays money (clubs' finances come in V0.6); the pick penalty applies to everyone. */
 import type { PlayerId, TeamId } from '../model/types';
-import { KBO_2026, salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/kbo2026';
+import { rules } from '../rules/profile';
 import { addAlert } from './alerts';
 import { bonusShare, capPay, renewSalary } from './contracts';
 import { birdShare } from './bird';
 import { isForeign } from './players';
 import { firstTeamIds, orgPlayers, type LeagueState } from './state';
 
-const C = KBO_2026.salaryCap;
+const C = () => rules().salaryCap;
 
 export function capFloorFor(year: number): number | null {
-  if (year < C.floor.from) return null;
-  return Math.round(C.floor.amount * (1 + C.floor.growth) ** (year - C.floor.from));
+  if (year < C().floor.from) return null;
+  return Math.round(C().floor.amount * (1 + C().floor.growth) ** (year - C().floor.from));
 }
 
 /** A club's top-40 total for `year` (its players and soldiers under contract that season): salaries, free-agent
@@ -35,7 +36,7 @@ export function capTotal(s: LeagueState, teamId: TeamId, year: number, opts: { e
       return pay ? Math.round(pay * birdShare(s, p, year)) : opts.estimate ? renewSalary(p, year) + bonusShare(p, year) : 0;
     })
     .sort((a, b) => b - a);
-  return pay.slice(0, C.topPlayers).reduce((a, b) => a + b, 0);
+  return pay.slice(0, C().topPlayers).reduce((a, b) => a + b, 0);
 }
 
 export interface CapRecord {
@@ -53,7 +54,7 @@ export const FORFEIT = { streak: 3, share: 0.1 };
 
 /** Measures every club after the season and applies the sanctions. */
 export function settleCap(s: LeagueState, year: number) {
-  if (year < C.from) return;
+  if (year < C().from) return;
   const cap = salaryCapFor(year);
   const floor = capFloorFor(year);
   for (const teamId of firstTeamIds(s, year)) {
@@ -62,11 +63,11 @@ export function settleCap(s: LeagueState, year: number) {
     const prev = past.find((r) => r.year === year - 1);
     const over = Math.max(0, total - cap);
     const streak = over > 0 ? (prev && prev.over > 0 ? prev.streak + 1 : 1) : 0;
-    let levy = over > 0 ? Math.round(over * C.levies[Math.min(streak, C.levies.length) - 1]!) : 0;
+    let levy = over > 0 ? Math.round(over * C().levies[Math.min(streak, C().levies.length) - 1]!) : 0;
     const short = floor !== null ? Math.max(0, floor - total) : 0;
     levy += short;
     ((s.cap ??= {})[teamId] ??= []).push({ year, total, cap, over, streak, levy });
-    if (streak >= C.pickDropFrom) ((s.pickDrop ??= {})[year + 1] ??= []).push(teamId);
+    if (streak >= C().pickDropFrom) ((s.pickDrop ??= {})[year + 1] ??= []).push(teamId);
     // 2.0.24 (the user's request, a game option): a club far over the cap, or over it three seasons running, loses its
     // next first-round pick outright.
     const forfeit = !!s.capForfeit && over > 0 && (streak >= FORFEIT.streak || over >= cap * FORFEIT.share);
@@ -77,7 +78,7 @@ export function settleCap(s: LeagueState, year: number) {
       u.ledger.push({ year, label: over > 0 ? __i18n_k("league.cap.settleCap.label.ef53c030", { streak: streak }) : __i18n_k("league.cap.settleCap.label.bc31f2ef"), amount: -levy });
       (u.log ??= []).push({
         year,
-        text: over > 0 ? __i18n_k("league.cap.settleCap.text.5233d51f", { value: streak >= C.pickDropFrom ? __i18n_k("league.cap.settleCap.text.284072e6") : '' }) : __i18n_k("league.cap.settleCap.text.980ebad7"),
+        text: over > 0 ? __i18n_k("league.cap.settleCap.text.5233d51f", { value: streak >= C().pickDropFrom ? __i18n_k("league.cap.settleCap.text.284072e6") : '' }) : __i18n_k("league.cap.settleCap.text.980ebad7"),
       });
       if (forfeit) {
         const text = __i18n_k("league.cap.text.0c580fdc", { year: year + 1 });
@@ -104,7 +105,7 @@ export function applyPickDrop<T extends { teamId: TeamId }>(s: LeagueState, draf
     const i = out.findIndex((x) => x.teamId === teamId);
     if (i < 0) continue;
     const [slot] = out.splice(i, 1);
-    out.splice(Math.min(out.length, i + C.pickDrop), 0, slot!);
+    out.splice(Math.min(out.length, i + C().pickDrop), 0, slot!);
   }
   return out;
 }
