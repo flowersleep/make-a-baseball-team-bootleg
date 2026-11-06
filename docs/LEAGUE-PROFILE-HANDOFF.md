@@ -70,6 +70,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 7단계 공용·NPB 구장/기상/3D 중계를 완료했다. 전체1888통과/기존실패2/건너뜀2, 최종 빠른108개·3언어33조건, 독립 브라우저 메모리224비교 최대+1.398%와 KBO해시/SIM_VERSION/보호271파일 불변을 확인했다. 최초 측정 실패와 보완 방법·한계는 [LEAGUE-PROFILE-STEP7.md](LEAGUE-PROFILE-STEP7.md)에 보존했다. 8단계 미국형 도시·지구 편성은 미응답 결정을 기다린다.
 
+2026-11-07 결정 대기: 7단계 커밋 d8a5db2 이후 8단계의 도시→리그·4팀 지구 편성 방식과 초기 후보 도시 두 질문이 미응답이다. CONTINUE 2장5번에 따라 선택지·목업·권장안을 [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md)에 기록했다. 미국형 규칙은 임의 채택하지 않았으며 답변 후 8단계부터 계속한다.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`
