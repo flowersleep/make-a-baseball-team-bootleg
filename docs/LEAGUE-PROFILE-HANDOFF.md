@@ -62,6 +62,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-06 추가: 4단계 NPB 자료·프로필 등록·저장 픽스처를 완료했습니다. FA 2026 고정·산하14팀5/5/4 사용자 결정을 반영했고, 타입 검사·빠른59개·전체1552통과/기존실패2/건너뜀2·번역critical0/major0·KBO 해시 보존을 확인했습니다. [LEAGUE-PROFILE-STEP4.md](LEAGUE-PROFILE-STEP4.md) 이후 5단계 진행 연결을 이어갑니다.
 
+2026-11-07 진행 상태: 5단계는 완료되지 않았다. 웨이버 선수 응답과 CPU 계약 우선순위를 CONTINUE 2장5번에 따라 질문했고, 정원 초과 완주 실패 및 미커밋 진행 소스를 보존했다. 문서 체크포인트와 재개 순서는 [LEAGUE-PROFILE-STEP5.md](LEAGUE-PROFILE-STEP5.md) 참조. 답변 후 5단계를 마치고 6~11단계 연속 진행을 재개한다.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`
