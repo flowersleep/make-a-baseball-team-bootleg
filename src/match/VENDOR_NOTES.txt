@@ -27,3 +27,7 @@ Adaptations:
 Source src/league/pitchfeed.ts still reconstructs pitch-by-pitch presentation after source plate appearances.
 The added structured pitch metadata consumes no extra random draws. The original text/location/results remain byte-identical for the three captured regression games.
 Original pitcher repertoires, source results, league rules and game-state mutations remain authoritative.
+
+club-content C7 (2026-11-07), stadium.js parkImage only:
+- After the still image is taken, the bake's WebGL2 context is released (WEBGL_lose_context) and the canvas shrunk to 0×0. Each bake used to leave a live context behind until garbage collection.
+- The baked-image cache is least-recently-used with 24 entries instead of being cleared whenever it passed 48. The picture for a given key is unchanged.

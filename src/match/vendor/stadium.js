@@ -127,6 +127,8 @@ function setSolid(on) { solidOn = !!on; }
 function solid() { return solidOn; }
 
 const solidCache = new Map();
+/* club-content C7: images kept (each 2560-wide JPEG data URL is several hundred KB). */
+const SOLID_CACHE_MAX = 24;
 const SOLID_W = 1500, SOLID_H = 750;      // SVGの地の比（1320:660）と同じ 2:1
 
 /* 何画素で焼くか。**窓の幅と画面の細かさから決める。**
@@ -170,7 +172,8 @@ function parkImage(o) {
   const key = parkId + '|' + time + '|' + camKind + '|' + w + 'x' + h + '|' +
     park.hr + '|' + park.capacity + '|' + (park.roof ? 1 : 0) + '|' + JSON.stringify(park.shape || null);
   const hit = solidCache.get(key);
-  if (hit) return hit;
+  /* club-content C7: least recently used goes first (Map keeps insertion order), so a hit moves to the back. */
+  if (hit) { solidCache.delete(key); solidCache.set(key, hit); return hit; }
   const B = P.parkBuild, S3 = P.stage3d;
   if (!B || !S3) return null;
   const sh = B.shapeOf(park, parkId);
@@ -192,7 +195,16 @@ function parkImage(o) {
       { sky: built.sky, before: built.before, after: built.after });
   }
   const url = cv.toDataURL('image/jpeg', 0.88);
-  if (solidCache.size > 48) solidCache.clear();
+  /* club-content C7: the bake is a still image, so its WebGL context and canvas memory can go at once. Each bake used
+     to keep a new context alive until garbage collection; browsers keep only about sixteen and drop the oldest. */
+  try {
+    const g = cv.getContext && cv.getContext('webgl2');
+    const lose = g && g.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+  } catch (e) { /* the 2D fallback canvas has no WebGL context */ }
+  cv.width = 0; cv.height = 0;
+  /* Drop the oldest few instead of clearing all 48 at once (a full clear re-baked every park of the day). */
+  while (solidCache.size >= SOLID_CACHE_MAX) solidCache.delete(solidCache.keys().next().value);
   solidCache.set(key, url);
   return url;
 }
