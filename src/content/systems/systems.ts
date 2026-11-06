@@ -4,7 +4,21 @@
 
    Cost to the game: none of them runs per pitch. Policies and museum checks run once a winter or once a game day over
    data the game already keeps; the deadline window is a few extra AI trade rounds on three days; the reel reads the
-   play log the 3D relay already stores; the graph is built when its screen opens. */
+   play log the 3D relay already stores; the graph is built when its screen opens.
+
+   None of them may contradict what the game already does (the user's rule):
+   - Tactics belong to the manager (staff.ts ManagerStyle) and the lineup card; policy cards are the front office's
+     choices only (spending, development, the market, the fans), never how the team plays a game.
+   - Owner events come through ownerask.ts, which an independent club does not get; those clubs see only the city's
+     and the fans' events. Taking money out of the fund for the owner already exists (sweep.ts, spending.ts gift), so
+     no card repeats it.
+   - The trade deadline is the league's own date (rules().trade.deadline) and the AI's trade rounds are trade.ts's
+     (TRADES.ai); the window only shows the last three days in parts and asks the same AI more often. The date and the
+     rules do not move.
+   - The clubhouse mood is views.ts `clubhouse` (display only). The relations graph shows what a trade cuts and warns;
+     it adds no new mood to the simulation.
+   - The museum reads the records the game keeps (feats.ts, milestones.ts, awards.ts, legacy.ts); what it adds is the
+     museum building's own effect (campus). */
 
 // 1. Season policy cards (Civilization's policy slots) ---------------------------------------------------------------
 export interface PolicyCard {
@@ -13,7 +27,7 @@ export interface PolicyCard {
   plus: string[];
   minus: string[];
   /** Effects the simulation reads (C6). */
-  effects: Partial<Record<'defense.positioning' | 'growth.young' | 'fanExpectation' | 'attendance' | 'localFondness' | 'foreignCandidates' | 'veteranMood' | 'boardPressure' | 'stealAttempts' | 'bullpenUse' | 'payrollFlex', number>>;
+  effects: Partial<Record<'defense.positioning' | 'growth.young' | 'fanExpectation' | 'attendance' | 'localFondness' | 'foreignCandidates' | 'veteranMood' | 'boardPressure' | 'upkeep' | 'ticketPrice' | 'prospectTradeValue', number>>;
   /** A facility, equipment or nothing. */
   needs?: { building?: string; equipment?: string };
 }
@@ -26,9 +40,9 @@ export const POLICIES: readonly PolicyCard[] = [
   { id: 'dataBall', label: '데이터 야구', plus: ['수비 위치 +3%'], minus: ['베테랑 불만'], effects: { 'defense.positioning': 0.03, veteranMood: -3 }, needs: { equipment: 'parkRadar' } },
   { id: 'youthFirst', label: '유망주 우선', plus: ['24세 이하 성장 +5%'], minus: ['팬 기대 −10', '이사회 압박'], effects: { 'growth.young': 0.05, fanExpectation: -10, boardPressure: 5 } },
   { id: 'hometown', label: '지역 밀착', plus: ['연고 출신 인기 두 배', '관중 +3%'], minus: ['외국인 후보 −1'], effects: { localFondness: 1, attendance: 0.03, foreignCandidates: -1 }, needs: { building: 'academy' } },
-  { id: 'smallBall', label: '스몰볼', plus: ['도루 시도 +30%'], minus: ['장타 가치 하락'], effects: { stealAttempts: 0.3 } },
-  { id: 'bullpenGame', label: '불펜 야구', plus: ['불펜 기용 확대'], minus: ['불펜 피로 누적'], effects: { bullpenUse: 0.15 } },
-  { id: 'winNow', label: '윈 나우', plus: ['연봉 상한 여유 +5%(이사회 승인)'], minus: ['유망주 성장 −3%'], effects: { payrollFlex: 0.05, 'growth.young': -0.03 } },
+  { id: 'winNow', label: '윈 나우', plus: ['AI가 우리 유망주를 5% 높게 평가'], minus: ['24세 이하 성장 −3%'], effects: { prospectTradeValue: 0.05, 'growth.young': -0.03 } },
+  { id: 'austerity', label: '긴축 운영', plus: ['시설·투자 유지비 −10%'], minus: ['팬 기대 −5', '베테랑 불만'], effects: { upkeep: -0.1, fanExpectation: -5, veteranMood: -2 } },
+  { id: 'fanFirst', label: '팬 우선', plus: ['입장권 가격 동결로 관중 +3%'], minus: ['입장 수입 단가 −4%'], effects: { attendance: 0.03, ticketPrice: -0.04 } },
 ];
 
 // 2. Board event cards (Reigns) --------------------------------------------------------------------------------------
@@ -36,6 +50,8 @@ export interface BoardEvent {
   id: string;
   /** When it can come: a phase and a condition the caller checks. */
   when: 'winter' | 'season' | 'any';
+  /** From the owner (ownerask.ts): never for an independent club. */
+  owner: boolean;
   condition?: 'losingStreak' | 'topOfTable' | 'bigFund' | 'stadiumFull' | 'starUnhappy';
   text: string;
   options: [BoardOption, BoardOption];
@@ -46,11 +62,12 @@ export interface BoardOption {
 }
 
 export const BOARD_EVENTS: readonly BoardEvent[] = [
-  { id: 'groupEvent', when: 'season', text: '그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청', options: [{ label: '받아들인다', effects: { board: 8, gate: -12_000, fans: -3 } }, { label: '정중히 거절한다', effects: { board: -6, fans: 2 } }] },
-  { id: 'managerHeat', when: 'season', condition: 'losingStreak', text: '연패가 길어지자 감독 경질을 검토하라는 지시', options: [{ label: '감독을 믿는다', effects: { board: -8, industry: 3 } }, { label: '코치진 일부를 바꾼다', effects: { board: 4, industry: -2 } }] },
-  { id: 'dividend', when: 'winter', condition: 'bigFund', text: '쌓인 구단 자금 일부를 모기업 배당으로 돌리자는 제안', options: [{ label: '배당한다(자금 −10%)', effects: { board: 10, fund: -0.1 } }, { label: '재투자를 설득한다', effects: { board: -5, fans: 2 } }] },
-  { id: 'ticketPrice', when: 'winter', condition: 'stadiumFull', text: '매진이 이어지니 입장권 가격을 올리자는 의견', options: [{ label: '10% 인상', effects: { gate: 0.06, fans: -5 } }, { label: '동결', effects: { fans: 4, board: -3 } }] },
-  { id: 'cityAsk', when: 'any', text: '시청이 지역 축제에 선수단 참석을 요청', options: [{ label: '참석한다', effects: { goodwill: 5, fans: 2 } }, { label: '훈련 일정상 사양', effects: { goodwill: -3 } }] },
+  { id: 'groupEvent', when: 'season', owner: true, text: '그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청', options: [{ label: '받아들인다', effects: { board: 8, gate: -12_000, fans: -3 } }, { label: '정중히 거절한다', effects: { board: -6, fans: 2 } }] },
+  { id: 'managerHeat', when: 'season', owner: true, condition: 'losingStreak', text: '연패가 길어지자 감독 경질을 검토하라는 지시', options: [{ label: '감독을 믿는다', effects: { board: -8, industry: 3 } }, { label: '코치진 일부를 바꾼다', effects: { board: 4, industry: -2 } }] },
+  { id: 'sponsorNight', when: 'season', owner: true, text: '계열사 신제품 홍보를 위해 홈경기 하나를 테마 데이로 바꾸자는 요청', options: [{ label: '테마 데이로 연다', effects: { board: 5, fans: -1 } }, { label: '팬 행사와 겹친다며 미룬다', effects: { board: -3 } }] },
+  { id: 'fanPetition', when: 'winter', owner: false, condition: 'starUnhappy', text: '팬들이 프랜차이즈 스타와의 연장 계약을 요구하는 서명을 전달', options: [{ label: '협상을 약속한다', effects: { fans: 4, industry: -1 } }, { label: '구단 원칙대로 간다', effects: { fans: -4, industry: 2 } }] },
+  { id: 'ticketPrice', when: 'winter', owner: true, condition: 'stadiumFull', text: '매진이 이어지니 입장권 가격을 올리자는 의견', options: [{ label: '10% 인상', effects: { gate: 0.06, fans: -5 } }, { label: '동결', effects: { fans: 4, board: -3 } }] },
+  { id: 'cityAsk', when: 'any', owner: false, text: '시청이 지역 축제에 선수단 참석을 요청', options: [{ label: '참석한다', effects: { goodwill: 5, fans: 2 } }, { label: '훈련 일정상 사양', effects: { goodwill: -3 } }] },
 ];
 
 // 3. Club museum (a collection) --------------------------------------------------------------------------------------
@@ -75,13 +92,16 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: 'retired', label: '영구결번 액자', trigger: { kind: 'retiredNumber' }, rarity: 3 },
 ];
 
+/** Events this club can get: an independent club has no owner. */
+export const eventsFor = (independent: boolean) => BOARD_EVENTS.filter((e) => !independent || !e.owner);
+
 /** Display slots by museum level (campus building `museum`), and what a full room adds. */
 export const MUSEUM_SLOTS = [0, 8, 20] as const;
 export const exhibitValue = (rarities: number[]) => rarities.reduce((t, r) => t + r, 0) * 0.002; // attendance share
 
 // 4. The trade deadline window (Football Manager's deadline day) ----------------------------------------------------
 export interface DeadlineWindow {
-  /** Days before the deadline it opens (inclusive), and offers per day the AI may make. */
+  /** Days before the league's deadline (rules().trade.deadline) it opens, and how many of trade.ts's AI rounds a day. */
   days: number;
   roundsPerDay: number;
   /** An offer lasts this many rounds unanswered, then it lapses. */
@@ -128,6 +148,7 @@ export function relationGraph(src: GraphSources): Edge[] {
   for (const t of src.together) if (t.seasons >= 4) out.push({ a: t.a, b: t.b, tie: t.seasons >= 7 ? 'friend' : 'teammate', strength: Math.min(1, t.seasons / 10) });
   return out;
 }
-/** How a trade lands in the clubhouse: the ties it cuts (negative) — the screen warns before the user confirms. */
+/** How a trade lands in the clubhouse: the ties it cuts (negative). Display only: the screen warns before the user
+    confirms and the news may mention it; the simulation's clubhouse is views.ts `clubhouse`, unchanged. */
 export const tradeShock = (edges: Edge[], leaving: string, staying: Set<string>) =>
   edges.filter((e) => (e.a === leaving && staying.has(e.b)) || (e.b === leaving && staying.has(e.a))).reduce((t, e) => t - e.strength * (e.tie === 'rival' ? -0.3 : 1), 0);

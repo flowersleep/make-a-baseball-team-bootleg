@@ -1,10 +1,20 @@
 /* The campus map's rules (club-content foundation): where a building may go, what it touches, and what the whole map
-   adds up to. Pure functions over a small serialisable state, so the same code serves the screen (iso.ts), the
-   winter's building work and a save (C1 adds `campus?: CampusState` to the user's club; absent = the old list).
+   adds up to. Pure functions over a small serialisable state, so the same code serves the screen (iso/scene.ts), the
+   winter's building work and a save (C1 adds `campus?: CampusState` to the user's club; absent = the old list, read
+   through campus/legacy.ts `fromFacilities`).
 
-   Coordinates: x grows east, y grows south, cells are whole numbers. A site is the land the club holds; a plot
-   inside it is owned (buildable), for sale (buy first) or the city's (lease through the city relationship). */
-import { BUILDINGS, buildingDef, SYNERGIES, type EffectKey } from './catalog';
+   The game's rules hold here as in facilities.ts:
+   - one work at a time: a new building, a level up or a ballpark part — nothing else starts while one is under way
+     (`busy`, the same test as facilityOptions: a work that opens in the coming season or later);
+   - paid up front, ready from `next + build − 1` (facilities.ts startFacility's `opens`);
+   - the game's own facilities lose nothing: their effects are never halved (work next door disturbs only the new
+     buildings) and their numbers come from facilities.ts (levels.ts);
+   - a history game builds a modern building only from its year.
+
+   Coordinates: x grows east, y grows south, cells are whole numbers. A site is the land the club holds; a plot inside
+   it is owned (buildable), for sale (buy first) or the city's (leased, the city map's goodwill; C4). */
+import { BUILDINGS, EFFECT_CAPS, buildingDef, SYNERGIES, type Effects, type EffectKey } from './catalog';
+import { levelsOf } from './levels';
 
 export type PlotState = 'owned' | 'forSale' | 'cityLand' | 'blocked';
 
@@ -28,15 +38,31 @@ export interface Placement {
   /** Footprint turned a quarter (w and d swap). */
   turned: boolean;
   level: number;
-  /** The season it is ready; work in progress before that. */
+  /** The first season it counts (0 = always, for a migrated building). */
   readyIn: number;
+  /** A level up under way. */
+  upgrade?: { level: number; readyIn: number };
 }
 
 export interface CampusState {
   sites: Site[];
   placements: Placement[];
-  /** Cells bought or leased since the start ("site:x,y"). */
+  /** Cells bought or leased ("site:x,y"). */
   acquired: string[];
+  /** Levels of the ballpark's parts (premium, scoreboard, turf, concessions, remodel), and one under way. */
+  parts?: Record<string, number>;
+  partWork?: { id: string; level: number; readyIn: number };
+}
+
+export interface BuildOptions {
+  /** A history game (era.ts playsHistory): modern buildings wait for their year. */
+  history?: boolean;
+  /** The club bought itself out of its owner (spending.ts `independence`). */
+  independent?: boolean;
+  /** The league's profile allows an international academy (C1 reads the profile). */
+  internationalAcademy?: boolean;
+  /** Only for migrating a save: works already started are placed as they are. */
+  ignoreBusy?: boolean;
 }
 
 const PLOT: Record<string, PlotState> = { o: 'owned', s: 'forSale', c: 'cityLand', x: 'blocked' };
@@ -59,17 +85,29 @@ export function cellsOf(p: Pick<Placement, 'building' | 'turned' | 'x' | 'y'>): 
   return out;
 }
 
-export type PlaceProblem = 'unknownSite' | 'offSite' | 'notOwned' | 'occupied' | 'duplicate' | 'wrongSite';
+/** A work is under way for the coming season `next` (facilities.ts facilityOptions' `busy`). */
+export function busy(state: CampusState, next: number): boolean {
+  return (
+    state.placements.some((p) => (p.readyIn > 0 && p.readyIn >= next) || (p.upgrade && p.upgrade.readyIn >= next)) ||
+    !!(state.partWork && state.partWork.readyIn >= next)
+  );
+}
 
-/** Why a building cannot go here (null when it can). One of each building per club. The park's buildings stand at the
-    park, the farm's (development) at the farm — the dorm at either; training, operations and community at either. */
-export function placeProblem(state: CampusState, p: Omit<Placement, 'level' | 'readyIn'>): PlaceProblem | null {
+export type PlaceProblem = 'unknownSite' | 'offSite' | 'notOwned' | 'occupied' | 'duplicate' | 'wrongSite' | 'busy' | 'era' | 'needs' | 'part';
+
+/** Why a building cannot go here for season `next` (null when it can). */
+export function placeProblem(state: CampusState, p: Omit<Placement, 'level' | 'readyIn' | 'upgrade'>, next: number, o: BuildOptions = {}): PlaceProblem | null {
   const site = state.sites.find((s) => s.id === p.site);
   if (!site) return 'unknownSite';
   const def = buildingDef(p.building);
+  if (def.attach) return 'part';
+  if (def.needs === 'independent' && !o.independent) return 'needs';
+  if (def.needs === 'internationalAcademy' && !o.internationalAcademy) return 'needs';
+  if (o.history && def.from && next < def.from) return 'era';
   if (def.zone === 'stadium' && site.kind !== 'stadium') return 'wrongSite';
   if (def.zone === 'development' && site.kind !== 'farm' && def.id !== 'dorm') return 'wrongSite';
   if (state.placements.some((q) => q.building === p.building)) return 'duplicate';
+  if (!o.ignoreBusy && busy(state, next)) return 'busy';
   const taken = new Set(state.placements.filter((q) => q.site === site.id).flatMap((q) => cellsOf(q).map(([x, y]) => `${x},${y}`)));
   for (const [x, y] of cellsOf(p)) {
     const plot = plotAt(state, site, x, y);
@@ -80,12 +118,55 @@ export function placeProblem(state: CampusState, p: Omit<Placement, 'level' | 'r
   return null;
 }
 
-/** A new state with the building placed (throws when placeProblem says no). Level 1, ready after its build time. */
-export function place(state: CampusState, p: Omit<Placement, 'level' | 'readyIn'>, season: number): CampusState {
-  const problem = placeProblem(state, p);
+const readyFrom = (next: number, build: number) => next + Math.max(build, 1) - 1;
+
+/** A new state with the building placed (throws when placeProblem says no): level 1, ready from its season. */
+export function place(state: CampusState, p: Omit<Placement, 'level' | 'readyIn' | 'upgrade'>, next: number, o: BuildOptions = {}): CampusState {
+  const problem = placeProblem(state, p, next, o);
   if (problem) throw new Error(`Cannot place ${p.building}: ${problem}`);
-  const build = buildingDef(p.building).levels[0]!.build;
-  return { ...state, placements: [...state.placements, { ...p, level: 1, readyIn: season + build }] };
+  const build = levelsOf(buildingDef(p.building))[0]!.build;
+  return { ...state, placements: [...state.placements, { ...p, level: 1, readyIn: build ? readyFrom(next, build) : 0 }] };
+}
+
+/** Starts the next level of a placed building, or of a ballpark part. */
+export function upgradeProblem(state: CampusState, id: string, next: number): 'unknown' | 'max' | 'busy' | 'notReady' | null {
+  const def = buildingDef(id);
+  const levels = levelsOf(def);
+  if (def.attach) {
+    if ((state.parts?.[id] ?? 0) >= levels.length) return 'max';
+    return busy(state, next) ? 'busy' : null;
+  }
+  const p = state.placements.find((q) => q.building === id);
+  if (!p) return 'unknown';
+  if (p.level >= levels.length) return 'max';
+  if (p.readyIn >= next) return 'notReady';
+  return busy(state, next) ? 'busy' : null;
+}
+
+export function upgrade(state: CampusState, id: string, next: number): CampusState {
+  const problem = upgradeProblem(state, id, next);
+  if (problem) throw new Error(`Cannot upgrade ${id}: ${problem}`);
+  const def = buildingDef(id);
+  if (def.attach) {
+    const level = (state.parts?.[id] ?? 0) + 1;
+    return { ...state, partWork: { id, level, readyIn: readyFrom(next, levelsOf(def)[level - 1]!.build) } };
+  }
+  return {
+    ...state,
+    placements: state.placements.map((p) => {
+      if (p.building !== id) return p;
+      return { ...p, upgrade: { level: p.level + 1, readyIn: readyFrom(next, levelsOf(def)[p.level]!.build) } };
+    }),
+  };
+}
+
+/** Finished works count from their season (facilities.ts openFacilities): call at the start of `season`. */
+export function openWorks(state: CampusState, season: number): CampusState {
+  const placements = state.placements.map((p) => (p.upgrade && p.upgrade.readyIn <= season ? { ...p, level: p.upgrade.level, upgrade: undefined } : p));
+  if (state.partWork && state.partWork.readyIn <= season) {
+    return { ...state, placements, parts: { ...state.parts, [state.partWork.id]: state.partWork.level }, partWork: undefined };
+  }
+  return { ...state, placements };
 }
 
 /** Two placements on the same site touch when their footprints share an edge (corners do not count). */
@@ -110,29 +191,45 @@ export function activeSynergies(state: CampusState, season: number) {
   });
 }
 
-/** Work next door halves a ready building's effects (dust and noise), one season at a time. */
+/** Building work next door halves a ready new building's effects (dust and noise), one season at a time. */
 function disturbed(state: CampusState, p: Placement, season: number) {
-  return state.placements.some((q) => q !== p && !ready(q, season) && touches(p, q));
+  return state.placements.some((q) => q !== p && (!ready(q, season) || (q.upgrade && q.upgrade.readyIn > season)) && touches(p, q));
 }
 
-/** Everything the campus adds this season: each ready building's level effects, halved beside work in progress, plus
-    the active synergies. The simulation reads only this sum (C1). */
-export function campusEffects(state: CampusState, season: number): Partial<Record<EffectKey, number>> {
-  const sum: Partial<Record<EffectKey, number>> = {};
-  const add = (effects: Partial<Record<EffectKey, number>>, k = 1) => {
+const clamp = (key: EffectKey, v: number) => {
+  const cap = EFFECT_CAPS[key];
+  if (cap === undefined) return v;
+  return cap < 0 ? Math.max(cap, v) : Math.min(cap, v);
+};
+
+/** Everything the campus adds this season: each ready building at its level (a new one halved beside work), the
+    ballpark's parts, the active synergies, each sum cut at EFFECT_CAPS. The simulation reads only this (C1). */
+export function campusEffects(state: CampusState, season: number): Effects {
+  const sum: Effects = {};
+  const add = (effects: Effects, k = 1) => {
     for (const [key, v] of Object.entries(effects) as [EffectKey, number][]) sum[key] = (sum[key] ?? 0) + v * k;
   };
   for (const p of state.placements) {
     if (!ready(p, season)) continue;
-    const level = buildingDef(p.building).levels[p.level - 1];
-    if (level) add(level.effects, disturbed(state, p, season) ? 0.5 : 1);
+    const def = buildingDef(p.building);
+    const level = p.upgrade && p.upgrade.readyIn <= season ? p.upgrade.level : p.level;
+    const effects = levelsOf(def)[level - 1]?.effects;
+    if (effects) add(effects, !def.legacy && disturbed(state, p, season) ? 0.5 : 1);
+  }
+  for (const [id, level] of Object.entries(state.parts ?? {})) {
+    const effects = level ? levelsOf(buildingDef(id))[level - 1]?.effects : undefined;
+    if (effects) add(effects);
   }
   for (const s of activeSynergies(state, season)) add(s.effects);
+  for (const key of Object.keys(sum) as EffectKey[]) sum[key] = clamp(key, sum[key]!);
   return sum;
 }
 
-export const upkeepOf = (state: CampusState) =>
-  state.placements.reduce((total, p) => total + (buildingDef(p.building).levels.slice(0, p.level).reduce((t, l) => t + l.upkeep, 0)), 0);
+export function upkeepOf(state: CampusState): number {
+  const own = state.placements.reduce((t, p) => t + levelsOf(buildingDef(p.building)).slice(0, p.level).reduce((a, l) => a + l.upkeep, 0), 0);
+  const parts = Object.entries(state.parts ?? {}).reduce((t, [id, level]) => t + levelsOf(buildingDef(id)).slice(0, level).reduce((a, l) => a + l.upkeep, 0), 0);
+  return own + parts;
+}
 
 /** A starting campus for a new club: the park and the office on a 12×10 stadium site, an empty 10×8 farm site. */
 export function starterCampus(): CampusState {
@@ -155,11 +252,10 @@ export function starterCampus(): CampusState {
     id: 'farm', kind: 'farm', w: 10, d: 8, cellPrice: 2_000,
     rows: ['oooooooooo', 'oooooooooo', 'oooooooooo', 'oooooooooo', 'oooooossss', 'oooooossss', 'cccooossss', 'cccooossss'],
   };
-  let s: CampusState = { sites: [stadium, farm], placements: [], acquired: [] };
+  let s: CampusState = { sites: [stadium, farm], placements: [], acquired: [], parts: {} };
   s = place(s, { building: 'ballpark', site: 'stadium', x: 4, y: 2, turned: false }, 0);
   s = place(s, { building: 'office', site: 'stadium', x: 1, y: 1, turned: false }, 0);
   return s;
 }
 
-/** Ids the catalog holds, for checks. */
 export const BUILDING_IDS = BUILDINGS.map((b) => b.id);

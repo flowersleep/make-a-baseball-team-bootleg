@@ -7,7 +7,12 @@
    - `equipment`: needs a device (data/equipment.ts) because the data is "measured" — the engine must start writing it
      (C2b: new per-event fields, no extra random draws, display-only unless the handoff says otherwise).
 
-   `source` lists the engine data it reads; `needs` lists data the engine does not keep yet. */
+   `source` lists the engine data it reads; `needs` lists data the engine does not keep yet.
+
+   The rule that keeps it fair to what exists: an equipment view shows only data the game does not show today (its
+   `needs` is never empty). Today's numbers (the percentiles with OAA and sprint among them, every pitch's speed, spin,
+   movement, release and extension from tracking.ts, the combine's measurements) stay open to every club for every
+   player. Scope (equipment.ts) applies to the new measured data only. */
 
 export type ViewKind = 'percentile' | 'scatter' | 'heatmap' | 'distribution' | 'timeline' | 'table' | 'field' | 'diagram';
 export type ViewGroup = 'overview' | 'batting' | 'pitching' | 'fielding' | 'running' | 'batTracking' | 'scouting';
@@ -50,26 +55,26 @@ export const SAVANT_VIEWS: readonly SavantView[] = [
   { id: 'leaderboards', group: 'overview', kind: 'table', label: '리그 리더보드(지표 선택, 정렬)', gate: free, source: ['savant.percentilesOf'], who: 'both' },
 
   // Measured data (C2b): equipment opens them
-  { id: 'spinRate', group: 'pitching', kind: 'distribution', label: '회전수·액티브 스핀', gate: eq('portableTracker'), source: ['tracking.trackingOf'], needs: ['pitch.activeSpin'], who: 'pit' },
+  { id: 'spinRate', group: 'pitching', kind: 'distribution', label: '액티브 스핀·회전 효율(관측)', gate: eq('portableTracker'), source: ['tracking.trackingOf'], needs: ['pitch.activeSpin'], who: 'pit' },
   { id: 'spinAxis', group: 'pitching', kind: 'diagram', label: '회전축 시계(관측 대 회전 기반 무브먼트)', gate: eq('portableTracker'), source: ['tracking.trackingOf'], needs: ['pitch.observedAxis'], who: 'pit' },
   { id: 'evLaScatter', group: 'batting', kind: 'scatter', label: '타구 속도×발사각 산점도(배럴 영역)', gate: eq('parkRadar'), source: ['battedball'], needs: ['event.exitVelo', 'event.launchAngle'], who: 'both' },
-  { id: 'extension', group: 'pitching', kind: 'percentile', label: '익스텐션·체감 구속', gate: eq('parkRadar'), source: ['tracking.trackingOf'], who: 'pit' },
+  { id: 'extension', group: 'pitching', kind: 'percentile', label: '익스텐션·체감 구속', gate: free, source: ['tracking.trackingOf'], who: 'pit' },
   { id: 'pitchTempo', group: 'pitching', kind: 'table', label: '투구 간격(주자 유무)', gate: eq('parkRadar'), source: [], needs: ['pitch.tempo'], who: 'pit' },
-  { id: 'gripVideo', group: 'pitching', kind: 'diagram', label: '그립·릴리스 영상 카드', gate: eq('highSpeedCam'), source: ['pitches'], who: 'pit' },
-  { id: 'sprintSpeed', group: 'running', kind: 'percentile', label: '스프린트 속도·홈→1루 시간', gate: eq('opticalTracking'), source: ['players.speed'], needs: ['event.homeToFirst'], who: 'bat' },
+  { id: 'gripVideo', group: 'pitching', kind: 'diagram', label: '그립·릴리스 영상 카드', gate: eq('highSpeedCam'), source: ['pitches'], needs: ['pitch.gripCard'], who: 'pit' },
+  { id: 'sprintSpeed', group: 'running', kind: 'percentile', label: '홈→1루 시간·최고 속도 구간(세부)', gate: eq('opticalTracking'), source: ['players.speed'], needs: ['event.homeToFirst'], who: 'bat' },
   { id: 'baserunningValue', group: 'running', kind: 'table', label: '주루 득점 가치(추가 진루·도루)', gate: eq('opticalTracking'), source: ['runvalue'], needs: ['event.extraBase'], who: 'bat' },
-  { id: 'oaaMap', group: 'fielding', kind: 'field', label: 'OAA 방향별 지도(포수 프레이밍 포함)', gate: eq('opticalTracking'), source: ['fielding'], needs: ['event.catchProbability'], who: 'bat' },
+  { id: 'oaaMap', group: 'fielding', kind: 'field', label: 'OAA 방향별 지도(세부)', gate: eq('opticalTracking'), source: ['fielding'], needs: ['event.catchProbability'], who: 'bat' },
   { id: 'jumps', group: 'fielding', kind: 'table', label: '외야수 첫발·경로 효율', gate: eq('opticalTracking'), source: [], needs: ['event.routeEfficiency'], who: 'bat' },
-  { id: 'armStrength', group: 'fielding', kind: 'percentile', label: '송구 속도(포지션별)', gate: eq('opticalTracking'), source: ['positions'], who: 'bat' },
-  { id: 'popTime', group: 'fielding', kind: 'percentile', label: '포수 팝타임', gate: eq('opticalTracking'), source: ['positions'], who: 'bat' },
+  { id: 'armStrength', group: 'fielding', kind: 'percentile', label: '송구 속도(포지션별)', gate: eq('opticalTracking'), source: ['positions'], needs: ['event.throwSpeed'], who: 'bat' },
+  { id: 'popTime', group: 'fielding', kind: 'percentile', label: '포수 팝타임', gate: eq('opticalTracking'), source: ['positions'], needs: ['event.popTime'], who: 'bat' },
   { id: 'batSpeed', group: 'batTracking', kind: 'percentile', label: '배트 스피드·스윙 길이', gate: eq('batSensor'), source: [], needs: ['swing.batSpeed', 'swing.length'], who: 'bat' },
   { id: 'squaredUp', group: 'batTracking', kind: 'percentile', label: '정타율·블라스트', gate: eq('batSensor'), source: [], needs: ['swing.squaredUp'], who: 'bat' },
   { id: 'attackAngle', group: 'batTracking', kind: 'distribution', label: '어택 앵글·스윙 경로', gate: eq('batSensor'), source: [], needs: ['swing.attackAngle'], who: 'bat' },
   { id: 'mechanics', group: 'pitching', kind: 'timeline', label: '투구 동작 일관성·부상 위험 신호', gate: eq('motionCapture'), source: ['injuries'], needs: ['pitch.armSlotDrift'], who: 'pit' },
 
   // Scouting reach (scope, not a page): other clubs, amateurs, abroad
-  { id: 'amateurBoard', group: 'scouting', kind: 'table', label: '아마추어 측정 기록(쇼케이스)', gate: eq('showcaseKit'), source: ['combine', 'amateur'], who: 'both' },
-  { id: 'overseasBoard', group: 'scouting', kind: 'table', label: '해외 리그 선수 추적 기록', gate: eq('globalFeed'), source: ['foreignpool'], who: 'both' },
+  { id: 'amateurBoard', group: 'scouting', kind: 'table', label: '아마추어 측정 기록(컴바인 밖·이전 학년)', gate: eq('showcaseKit'), source: ['combine', 'amateur'], needs: ['amateur.showcase'], who: 'both' },
+  { id: 'overseasBoard', group: 'scouting', kind: 'table', label: '해외 리그 선수 추적 기록', gate: eq('globalFeed'), source: ['foreignpool'], needs: ['overseas.tracking'], who: 'both' },
 ];
 
 export const viewOpen = (v: SavantView, owned: readonly string[]) => v.gate.kind !== 'equipment' || owned.includes(v.gate.id);
