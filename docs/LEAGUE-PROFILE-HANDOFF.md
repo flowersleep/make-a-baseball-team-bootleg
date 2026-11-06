@@ -1,0 +1,160 @@
+# 리그 프로필 작업 인계서 (KBO · NPB · MLB)
+
+작성: 2026-11-06 · 기준 커밋: `league-profile` 브랜치 `8fff8e7`
+
+이 문서 하나로 작업을 이어받을 수 있게 썼습니다. 먼저 끝까지 읽고 시작하세요.
+
+## 1. 목표
+
+이 게임(KBO 신구단, 2.0.77)의 **창단 → 선수단 구성 → 2군 → 1군 → 시즌 → 포스트시즌 → 오프시즌 흐름과 화면을 그대로 쓰면서**, NPB와 MLB 시나리오도 같은 규칙과 진행으로 플레이할 수 있게 만듭니다.
+
+리그마다 다른 것은 "리그 프로필"(숫자와 규정)만 바꿔서 처리합니다. 리그별로 별도 시스템을 새로 만들지 않습니다.
+
+카스페나 3D 중계(`src/match/`)는 공용 경기 엔진의 기록을 그리므로, 프로필이 생기면 모든 리그에서 쓸 수 있어야 합니다.
+
+## 2. 작업 위치
+
+| 항목 | 경로 |
+|---|---|
+| 작업 worktree (여기서 작업) | `C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-profile` (브랜치 `league-profile`) |
+| 원래 폴더 | `...\work\port-project` (브랜치 `main`, 기준 커밋 `7553f5c` 그대로) |
+| node_modules | worktree의 `node_modules`는 `port-project\node_modules`로 연결된 junction입니다. `npm ci`를 다시 하지 마세요 |
+
+`main`에는 아직 병합하지 않았습니다. 병합은 사용자가 정합니다.
+
+## 3. 반드시 지킬 규칙
+
+1. **KBO 결과를 바꾸지 않습니다.** 2단계까지는 동작이 바뀌면 안 됩니다. `tests/league-golden.test.ts`, `tests/golden-projection.test.ts`가 통과해야 하고, `src/core/version.ts`의 `SIM_VERSION`을 올리지 않습니다.
+2. **결정성을 유지합니다.** 같은 시드와 같은 선택이면 같은 결과가 나와야 합니다. 난수를 뽑는 순서와 횟수를 바꾸지 마세요.
+3. **`src/draftroom/*.js`는 한 글자도 고치지 않습니다.** `tests/draftroom-parity.test.ts`가 원본과 같은지 검사합니다. 이름 생성(`draftroom/names.js`)이나 구단(`draftroom/clubs.js`)을 리그별로 바꿀 때는 리그 계층(`src/league/`) 쪽에서 감싸세요.
+4. **규정은 쓸 때마다 읽습니다.** `rules()`, `expansionTerms()`, `scheduleShapes()`(`src/rules/profile.ts`)를 함수 안에서 호출하세요. `const F = rules().freeAgency`처럼 파일 맨 위 상수로 꺼내 두면, 다른 리그 세이브를 불러와도 첫 리그의 값이 남습니다.
+5. **KBO 세이브에는 `league` 칸을 쓰지 않습니다.** 값이 없으면 KBO로 읽습니다. 이 칸을 쓰는 순간 기존 세이브와 golden 파일이 달라집니다.
+6. **줄바꿈을 보존합니다.** CRLF 파일과 LF 파일이 섞여 있습니다. 스크립트로 일괄 수정할 때는 바이트로 읽고, 원래 줄바꿈으로 되돌려 쓰세요. 한 번 전체가 LF로 바뀌는 사고가 있었습니다.
+7. **3개 언어를 모두 채웁니다.** 화면 문구는 한국어·영어·일본어로 모두 넣습니다(`src/i18n/`). 검사는 `npm run i18n:guard`.
+8. **미국형 CBT 세부 회계는 동결합니다.** `src/leagues/us/cbt-*` 등은 건드리지도, 지우지도 않습니다. MLB 프로필은 6장의 방식으로 단순화합니다.
+
+## 4. 검증 명령과 기준선
+
+```bash
+npx tsc --noEmit
+npx vitest run tests/league-golden.test.ts tests/golden-projection.test.ts tests/rules.test.ts tests/league-profile.test.ts   # 빠른 확인
+npx vitest run          # 전체 약 10~11분 (리그를 처음부터 생성)
+LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌릴 때
+```
+
+**기준선** (`main` 7553f5c, `league-profile` 8fff8e7 모두 같음):
+
+- typecheck 통과
+- 1513개 통과(기준 커밋은 1509개 + 프로필 테스트 4개), 2개 건너뜀
+- **기존부터 실패 2개** (환경 관련, 이번 작업과 무관):
+  - `tests/desktop-save-integrity.test.ts` › leaves disk I/O errors distinguishable from damaged-save errors
+  - `tests/native-catalog.test.ts` › lists current native slots without reading their full payload …
+
+단계마다 "이 2개 외에 새 실패 0개"를 확인하고 커밋하세요.
+
+## 5. 완료한 것 (0~1단계)
+
+- git 도입과 기준 커밋 (`main` 7553f5c)
+- `src/rules/profile.ts`
+  - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`
+  - `profileOf()`, `leagueProfile()`, `rules()`, `expansionTerms()`, `scheduleShapes()`, `availableLeagues()`
+  - 빌드에 없는 리그는 KBO로 대신하지 않고 오류를 냅니다.
+- `src/rules/profiles/kbo.ts`: 값을 복사하지 않고 `kbo2026.ts`의 표를 그대로 가리킵니다.
+- `src/league/era.ts`: 지금 리그의 id를 `setEra`/`withEra`가 함께 들고, `leagueId()`로 꺼냅니다. 이 파일은 실행 시점에 아무것도 import하지 않습니다(순환 import 방지).
+- `LeagueState.league?`를 추가했습니다(`src/league/state.ts`).
+- 30개 파일이 `KBO_2026`, `EXPANSION_DEFAULTS`, `ELEVEN_CLUB_SCHEDULE`, `TWELVE_CLUB_SCHEDULE`를 프로필을 거쳐 읽습니다. 파일 맨 위 상수 8개는 함수로 바꿨고, `postentry.ts`의 `ENTRY`는 `entryRules()`가 됐습니다.
+- `tests/league-profile.test.ts`를 추가했습니다.
+- `src/rules/kbo2026.ts`와 `src/rules/history.ts`는 아직 KBO 표를 직접 씁니다. 이 두 파일은 KBO 프로필 자체의 구현입니다. `tests/`도 KBO 표를 직접 import합니다(정상).
+
+## 6. 남은 단계와 완료 조건
+
+### 2단계: 남은 KBO 고정 부분을 프로필로 옮기기 (KBO 결과는 그대로)
+
+| 대상 | 위치 | 할 일 |
+|---|---|---|
+| 연도별 규정 | `src/rules/history.ts`의 `rulesFor`, `rulesOfYear` (20개 파일이 `rulesFor` 사용) | `LeagueProfile`에 `rulesOfYear(year, history)`를 추가하고, `rulesFor`가 프로필을 통해 부르게 합니다. 순환 import에 주의하세요(history.ts → profile.ts → profiles/kbo.ts → history.ts). KBO 프로필에서는 함수를 늦게 참조(`(y, h) => rulesOfYear(y, h)`)하면 안전합니다 |
+| 돈 계산 함수 | `src/rules/kbo2026.ts`의 `salaryCapFor`, `minimumSalaryFor`, `foreignNewCapUsd` 등 | 프로필의 함수 또는 프로필 값을 읽도록 바꿉니다. 이 파일은 profile.ts를 import하면 안 됩니다(프로필 쪽에 두세요) |
+| 통화 표시 | `src/ui/format.ts`의 `money`, `moneyShort`; `src/ui/FaMarket.tsx`의 `eok`, `manwon` | 프로필에 `currency`(단위, 표시 형식)를 둡니다. 내부 저장 단위는 KBO 만 원을 그대로 둡니다 |
+| 기존 구단 | `src/league/clubs.ts`(`STADIUMS`, `existingTeams()`, Draft Room 구단 사용) | 프로필에 `clubs()`를 둡니다. KBO는 지금 함수를 그대로 연결합니다 |
+| KBO 구단 id 직접 사용 | `allstar.ts`, `fans.ts`, `layout.ts`, `lineage.ts`, `scenarios.ts`, `twelve.ts`, `weather.ts` | 리그 공용 로직이면 프로필로 옮기고, 시나리오 전용이면 그대로 둡니다. 어느 쪽인지 목록으로 남기세요 |
+| 선수 이름 | `src/draftroom/names.js`(수정 금지), `src/league/eranames.ts`, `src/i18n/names/` | 프로필에 이름 풀 선택(`ko`/`ja`/`en-us`)을 두고, 리그 계층에서 감쌉니다 |
+| 2군 | `futures`를 참조하는 42개 `src/league` 파일 | 프로필의 `farm` 단계 목록으로 일반화합니다. 지금은 1단계만 지원하면 됩니다 |
+| 아마추어·국가대표·교포 | `amateur.ts`, `kyopo.ts`, `abroad.ts`, `asiaseries.ts` 등 | 프로필이 켜고 끌 수 있게 플래그를 둡니다 |
+| 경기 엔진 튜닝 | `src/league/tuning.ts`(`ENGINE`, KBO 평균에 맞춤) | 프로필에 보정 계수 자리를 만듭니다. KBO는 1.0 |
+
+**완료 조건**: KBO의 golden 해시가 같고, 전체 테스트가 기준선과 같으며, 파일 맨 위에서 규정을 미리 꺼내 두는 곳이 없어야 합니다.
+
+### 3단계: NPB 프로필
+
+- `src/rules/profiles/npb.ts` 파일과 `docs/RULES.md`에 NPB 장을 만듭니다. 값마다 근거(출처)를 적고, 현실에 없는 값은 "게임용 가정"이라고 밝힙니다.
+- 1차 값:
+  - 12개 구단, 센트럴·퍼시픽
+  - 143경기, 무승부 있음(12회 제한)
+  - 지명타자: 퍼시픽은 사용, 센트럴은 2027년부터 도입 예정(근거 확인)
+  - 지배하 선수 70명 + 육성선수
+  - 1군 등록 인원은 **연도별로 바뀌니 근거를 확인**하세요
+  - 외국인: 1군에 4명, 투수나 타자 한쪽만 4명은 불가
+  - 드래프트: 10월, 1라운드 경합 추첨, 이후 웨이버 순
+  - FA: 국내 FA 7~8년 / 해외 FA 9년, 연봉 순위 A·B·C 보상
+  - 포스트시즌: 리그별 상위 3팀의 클라이맥스 시리즈(1위에게 1승 어드밴티지) → 일본시리즈 7판
+  - 포스팅: MLB로
+- 이미 있는 발판:
+  - `postseason.ts`의 `bracket.style === 'npb'`와 `NPB_ROUND_NAME`
+  - `TWELVE_CLUB_SCHEDULE` 양대 리그
+  - 육성선수, 1·2군 등록·말소
+- 구단은 가상 이름이 기본값입니다. 이름 편집 체계는 `src/presentation/fictional-catalog.json`을 따릅니다.
+- `profiles/kbo.ts`에서 쓰는 `Widen<typeof KBO_2026>`는, 이때 직접 작성한 인터페이스로 바꿉니다. NPB에 없는 항목(아시아 쿼터, 2차 드래프트 등)은 선택 항목으로 합니다.
+- 창단 화면에 리그 선택을 넣습니다. 세이브마다 리그 하나로 고정합니다.
+- **완료 조건**: NPB 리그로 창단 → 첫 시즌 → 오프시즌 → 두 번째 시즌까지 완주하는 테스트가 통과하고, 3개 언어 화면이 1280/390 폭에서 넘치지 않으며, KBO golden이 그대로여야 합니다.
+
+### 4단계: 3D 중계
+
+- 구장 형태(`src/league/layout.ts`)를 프로필별로 둡니다.
+- 새 중계 문구는 지금 한국어뿐이라 영어·일본어를 추가합니다(`src/match/`).
+- `src/match/vendor/`는 카스페나 렌더러입니다. 고칠 때는 `src/match/VENDOR_NOTES.txt`에 기록하세요.
+
+### 5단계: MLB 프로필 (단순화)
+
+- 162경기, 30구단 + 신생 2팀 = 32구단, 2개 리그(지구 구성 포함)
+- 26인 / 40인 명단, 9월 28인
+- 마이너 2~3단계(**사용자 결정 필요**)
+- 룰5 드래프트, 연봉조정 3년, FA 서비스 6년, 확장 드래프트
+- 사치세는 **한 단계짜리 단순 사치세**
+- 포스트시즌 12팀(와일드카드 3판 → 디비전시리즈 5판 → 챔피언십시리즈 7판 → 월드시리즈 7판), 연장 승부치기
+- 재사용할 것:
+  - `src/leagues/us/rules.ts`의 값
+  - `src/leagues/us/data/`의 연고지, 산하 구단, 드래프트 슬롯, 별명
+  - `engine-adapter.ts`의 정규 이닝·승부치기 처리
+  - 확장 드래프트 보호 규칙
+- 별도 화면인 `USApp`(`src/leagues/us/ui/App.tsx`)은 KBO 화면을 함께 쓰도록 대체합니다. 기존 미국형 세이브를 어떻게 처리할지는 사용자에게 묻습니다.
+- **완료 조건**: NPB와 같은 완주 테스트 통과, 렌더러 메모리를 KBO 수준으로 유지.
+
+### 6단계: 시나리오 정리
+
+- `src/league/scenarios.ts`의 15종을 "공용"과 "KBO 전용"으로 나누고, 프로필에 `scenarios` 목록을 둡니다.
+  - 공용: 불경기, 불인기, 부상병동, 판타지, 재기 등
+  - KBO 전용: 서울의 왕, 통일 리그, 1982 원년 등
+
+### 7단계: 밸런스
+
+- `npm run calibrate`를 프로필별로 돌립니다.
+- 목표값(실제 NPB·MLB 리그 평균)은 `docs/CALIBRATION.md`에 근거와 함께 적습니다.
+- 결과가 바뀌는 단계이므로 `SIM_VERSION`을 올리고 `npm run golden:write`를 실행합니다.
+
+## 7. 사용자 결정이 필요한 것 (임의로 정하지 마세요)
+
+1. MLB 마이너 단계 수(2단계 / 3단계)
+2. MLB 사치세의 깊이(권장: 단순 사치세 한 단계)
+3. NPB 신생팀 조건(가입금, 특별지명 등). 현대 전례가 없어 게임용 가정이 필요합니다
+4. NPB 신생팀 수(권장: 짝수를 맞추는 2팀)
+5. 기존 미국형(`src/leagues/us`) 세이브와 화면의 처리 방식
+6. `league-profile` 브랜치를 `main`에 병합할 시점
+
+## 8. 하지 말 것
+
+- `src/draftroom/*.js` 수정
+- 2단계까지 `SIM_VERSION`을 올리거나 golden 파일을 다시 쓰는 것
+- KBO 세이브에 `league: 'kbo'`를 기록하는 것
+- 기존부터 실패하는 테스트 2개를 이번 작업에서 고치는 것(별도 작업으로 처리)
+- 미국형 CBT 관련 파일 삭제
+- `push`(원격 저장소 없음), `main`으로의 임의 병합
