@@ -1,0 +1,365 @@
+{
+  "clubs": [
+    {
+      "id": "npb-c01",
+      "league": "central",
+      "catalogId": "overseas:npb:0",
+      "city": {
+        "ko": "도쿄",
+        "en": "Tokyo",
+        "ja": "東京"
+      },
+      "nickname": {
+        "ko": "루미나스",
+        "en": "Luminas",
+        "ja": "ルミナス"
+      },
+      "color": "#4c7c72",
+      "dome": true,
+      "zone": "east"
+    },
+    {
+      "id": "npb-c02",
+      "league": "central",
+      "catalogId": "overseas:npb:1",
+      "city": {
+        "ko": "니시노미야",
+        "en": "Nishinomiya",
+        "ja": "西宮"
+      },
+      "nickname": {
+        "ko": "스톰게일스",
+        "en": "Stormgales",
+        "ja": "ストームゲイルズ"
+      },
+      "color": "#805b92",
+      "dome": false,
+      "zone": "west"
+    },
+    {
+      "id": "npb-c03",
+      "league": "central",
+      "catalogId": "overseas:npb:2",
+      "city": {
+        "ko": "나고야",
+        "en": "Nagoya",
+        "ja": "名古屋"
+      },
+      "nickname": {
+        "ko": "실버윙스",
+        "en": "Silverwings",
+        "ja": "シルバーウィングス"
+      },
+      "color": "#96753e",
+      "dome": true,
+      "zone": "west"
+    },
+    {
+      "id": "npb-c04",
+      "league": "central",
+      "catalogId": "overseas:npb:3",
+      "city": {
+        "ko": "히로시마",
+        "en": "Hiroshima",
+        "ja": "広島"
+      },
+      "nickname": {
+        "ko": "블루핀스",
+        "en": "Bluefins",
+        "ja": "ブルーフィンズ"
+      },
+      "color": "#527e9c",
+      "dome": false,
+      "zone": "west"
+    },
+    {
+      "id": "npb-c05",
+      "league": "central",
+      "catalogId": "overseas:npb:4",
+      "city": {
+        "ko": "도쿄",
+        "en": "Tokyo",
+        "ja": "東京"
+      },
+      "nickname": {
+        "ko": "스타레인스",
+        "en": "Star Rains",
+        "ja": "スターレインズ"
+      },
+      "color": "#a16976",
+      "dome": false,
+      "zone": "east"
+    },
+    {
+      "id": "npb-c06",
+      "league": "central",
+      "catalogId": "overseas:npb:5",
+      "city": {
+        "ko": "요코하마",
+        "en": "Yokohama",
+        "ja": "横浜"
+      },
+      "nickname": {
+        "ko": "웨이브릿츠",
+        "en": "Wavelets",
+        "ja": "ウェーブレッツ"
+      },
+      "color": "#7d823c",
+      "dome": false,
+      "zone": "east"
+    },
+    {
+      "id": "npb-p01",
+      "league": "pacific",
+      "catalogId": "overseas:npb:6",
+      "city": {
+        "ko": "후쿠오카",
+        "en": "Fukuoka",
+        "ja": "福岡"
+      },
+      "nickname": {
+        "ko": "엠버스",
+        "en": "Embers",
+        "ja": "エンバーズ"
+      },
+      "color": "#91587c",
+      "dome": true,
+      "zone": "south"
+    },
+    {
+      "id": "npb-p02",
+      "league": "pacific",
+      "catalogId": "overseas:npb:7",
+      "city": {
+        "ko": "오사카",
+        "en": "Osaka",
+        "ja": "大阪"
+      },
+      "nickname": {
+        "ko": "문크레스트스",
+        "en": "Mooncrests",
+        "ja": "ムーンクレスツ"
+      },
+      "color": "#4a8b87",
+      "dome": true,
+      "zone": "west"
+    },
+    {
+      "id": "npb-p03",
+      "league": "pacific",
+      "catalogId": "overseas:npb:8",
+      "city": {
+        "ko": "도코로자와",
+        "en": "Tokorozawa",
+        "ja": "所沢"
+      },
+      "nickname": {
+        "ko": "그린아크스",
+        "en": "Green Arcs",
+        "ja": "グリーンアークス"
+      },
+      "color": "#94715c",
+      "dome": true,
+      "zone": "east"
+    },
+    {
+      "id": "npb-p04",
+      "league": "pacific",
+      "catalogId": "overseas:npb:9",
+      "city": {
+        "ko": "센다이",
+        "en": "Sendai",
+        "ja": "仙台"
+      },
+      "nickname": {
+        "ko": "스노우핀스",
+        "en": "Snowfins",
+        "ja": "スノーフィンズ"
+      },
+      "color": "#667eae",
+      "dome": false,
+      "zone": "north"
+    },
+    {
+      "id": "npb-p05",
+      "league": "pacific",
+      "catalogId": "overseas:npb:10",
+      "city": {
+        "ko": "지바",
+        "en": "Chiba",
+        "ja": "千葉"
+      },
+      "nickname": {
+        "ko": "타이드스톤스",
+        "en": "Tidestones",
+        "ja": "タイドストーンズ"
+      },
+      "color": "#9a703e",
+      "dome": false,
+      "zone": "east"
+    },
+    {
+      "id": "npb-p06",
+      "league": "pacific",
+      "catalogId": "overseas:npb:11",
+      "city": {
+        "ko": "기타히로시마",
+        "en": "Kitahiroshima",
+        "ja": "北広島"
+      },
+      "nickname": {
+        "ko": "프로스트윙스",
+        "en": "Frostwings",
+        "ja": "フロストウィングス"
+      },
+      "color": "#6f719a",
+      "dome": true,
+      "zone": "north"
+    }
+  ],
+  "cities": {
+    "shizuoka": {
+      "name": {
+        "ko": "시즈오카",
+        "en": "Shizuoka",
+        "ja": "静岡"
+      },
+      "stadium": {
+        "ko": "시즈오카 신도시 파크",
+        "en": "Shizuoka New Town Park",
+        "ja": "静岡ニュータウン球場"
+      }
+    },
+    "niigata": {
+      "name": {
+        "ko": "니가타",
+        "en": "Niigata",
+        "ja": "新潟"
+      },
+      "stadium": {
+        "ko": "니가타 신도시 파크",
+        "en": "Niigata New Town Park",
+        "ja": "新潟ニュータウン球場"
+      }
+    },
+    "kyoto": {
+      "name": {
+        "ko": "교토",
+        "en": "Kyoto",
+        "ja": "京都"
+      },
+      "stadium": {
+        "ko": "교토 신도시 파크",
+        "en": "Kyoto New Town Park",
+        "ja": "京都ニュータウン球場"
+      }
+    },
+    "matsuyama": {
+      "name": {
+        "ko": "마쓰야마",
+        "en": "Matsuyama",
+        "ja": "松山"
+      },
+      "stadium": {
+        "ko": "마쓰야마 신도시 파크",
+        "en": "Matsuyama New Town Park",
+        "ja": "松山ニュータウン球場"
+      }
+    }
+  },
+  "biography": {
+    "high": {
+      "ko": "가상 고교",
+      "en": "Fictional high school",
+      "ja": "架空高校"
+    },
+    "college": {
+      "ko": "가상 대학",
+      "en": "Fictional university",
+      "ja": "架空大学"
+    },
+    "corporate": {
+      "ko": "가상 사회인팀",
+      "en": "Fictional corporate club",
+      "ja": "架空社会人チーム"
+    },
+    "note": {
+      "ko": "일본형 가상 아마추어 경력",
+      "en": "Fictional Japanese amateur history",
+      "ja": "日本型の架空アマチュア経歴"
+    },
+    "nationality": {
+      "ko": "일본",
+      "en": "Japan",
+      "ja": "日本"
+    },
+    "pathway": {
+      "high": {
+        "ko": "고졸",
+        "en": "High school",
+        "ja": "高校"
+      },
+      "college": {
+        "ko": "대졸",
+        "en": "College",
+        "ja": "大学"
+      },
+      "corporate": {
+        "ko": "사회인",
+        "en": "Corporate club",
+        "ja": "社会人"
+      }
+    },
+    "qualification": {
+      "high": {
+        "ko": "고졸 예정",
+        "en": "High-school graduate candidate",
+        "ja": "高校卒業見込"
+      },
+      "college": {
+        "ko": "대학 과정",
+        "en": "University course",
+        "ja": "大学課程"
+      },
+      "corporate": {
+        "ko": "사회인",
+        "en": "Corporate club",
+        "ja": "社会人"
+      }
+    }
+  },
+  "patterns": {
+    "club": {
+      "ko": "{city} {nickname}",
+      "en": "{city} {nickname}",
+      "ja": "{city}{nickname}"
+    },
+    "park": {
+      "ko": "{city} {nickname} 파크",
+      "en": "{city} {nickname} Park",
+      "ja": "{city}・{nickname}球場"
+    },
+    "owner": {
+      "ko": "{nickname} 그룹",
+      "en": "{nickname} Group",
+      "ja": "{nickname}グループ"
+    }
+  },
+  "currency": {
+    "unit": {
+      "ko": " 엔",
+      "en": "JPY",
+      "ja": "円"
+    },
+    "man": {
+      "ko": "만",
+      "en": "10,000",
+      "ja": "万"
+    },
+    "oku": {
+      "ko": "억",
+      "en": "100,000,000",
+      "ja": "億"
+    }
+  }
+}

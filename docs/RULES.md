@@ -800,3 +800,15 @@
 - S122. MLB 구장 펜스 거리·높이(피트를 m로): 펜웨이 파크(좌 310·그린 몬스터 37ft, 우 302 페스키 폴, 우중간 420), 양키 스타디움(318·399·408·385·314), 오라클 파크(339·364·391·421 트리플스 앨리·309, 우측 담장 25ft), 리글리 필드(355·368·400·368·353), 다이킨 파크(315·362·409·373·326, 좌측 19ft), 쿠어스 필드(347·390·415·375·350), 다저 스타디움(330·375·395·375·330) — 위키백과 각 구장 문서(https://en.wikipedia.org/wiki/Fenway_Park 등). 19곳 사이의 값은 게임용 보간
 - S121. 구장 규격: 잠실(나무위키 서울종합운동장 야구장), 사직 2022년 확장·펜스 높이 조정(부산일보 2022-03-07, 스포츠경향 2024-12-04), 문학·수원·라이온즈파크·대전 볼파크(위키백과 각 구장), 고척(위키백과 고척스카이돔), 창원(NC 다이노스 구장 안내), 챔피언스필드(KIA 타이거즈 구장 안내·위키백과) — https://namu.wiki/w/서울종합운동장%20야구장 / https://www.busan.com/view/busan/view.php?code=2022030710495386586 / https://sports.khan.co.kr/article/202412041316003 / https://en.wikipedia.org/wiki/Incheon_SSG_Landers_Field / https://en.wikipedia.org/wiki/Suwon_Baseball_Stadium / https://en.wikipedia.org/wiki/Daegu_Samsung_Lions_Park / https://en.wikipedia.org/wiki/Daejeon_Hanwha_Life_Ballpark / https://ko.wikipedia.org/wiki/고척스카이돔 / https://www.ncdinos.com/dinos/stadium.do / https://tigers.co.kr/tigers/champions-field
 - S120. ABS 시대 잠수함 투수 감소(트위그 2026-09-01), 사이드암 우강훈 평균 151km/h·수직 무브먼트 48cm·수평 51cm(스포츠경향 2026-04-13), 스탯캐스트 팔 각도 정의(MLB.com) — https://www.twig24.com/news/baseball/2026/09/01/20260901500077 / https://sports.khan.co.kr/article/202604131038013 / https://www.mlb.com/news/the-range-of-pitcher-arm-angles-in-the-2024-mlb-postseason
+
+
+## NPB 프로필 자료 (4단계 진행 중, 2026-11-06)
+
+실제 플레이에 아직 등록하지 않은 자료 모듈이다. 규정별 공식 출처와 변경 충돌의 선택 근거는 [NPB-RULES-RESEARCH.md](NPB-RULES-RESEARCH.md), 가상 구단·인물·통화의 모델 값은 [NPB-CATALOG-NOTES.md](NPB-CATALOG-NOTES.md)에 기록한다. KBO 규정과 기존 미국 상세는 변경하지 않는다.
+
+- 사용자가 추가로 확정한 외국인 혜택: 일반 등록5·벤치4, 신생팀 등록6·벤치4를2시즌 적용. 보유 무제한과 CPU의 유한 모집 목표는 별개다.
+- CONTINUE 3-1의 **게임용 가정**: 12구단은 동일리그5팀×25+타리그6팀×3=143, 14구단은 동일리그의 원형 이웃2팀×21+나머지4팀×20+타리그7팀×3=143. 기존 id순서 뒤에 신생팀을 놓는다. 신생팀 소속 리그는 명시적으로 제공해야 한다.
+- 반복 달력은 **게임용 가정 (출처 확인 필요)**으로3월27일 개막·월요일 휴식, 교류전5월24일~6월20일이다. 시리즈 묶음 전의 경기 단위 배치이며, 실제 기상 변경은 이 데이터 검증에 포함하지 않는다.
+- [2026 NPB CS 공식 안내](https://npb.jp/games/2026/info_cs.html)의 조건부2승 어드밴티지를 자료에 반영했다. 실제 대진 연결과 완주 검사는5단계다.
+- FA 개정 전 보상표는 비교용 자료로만 보관한다. [2026-10-30 선수회 발표](https://jpbpa.net/2026/10/30/13504/)에 나온 개정 합의의 공식 시행 상세를 확보하지 못했으므로, 게임에서 어느 제도를 고정할지는 사용자 답변 대기다.
+- [2026 NPB 팜 일정 안내](https://npb.jp/farm/2026/schedule_note.html)는1리그3지구다. 독립 팜2팀 포함 여부와 확장 후 편성은 사용자 답변 대기이며, 공통140경기 자료는 확정된 실제 대진이 아니다.
