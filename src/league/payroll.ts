@@ -1,11 +1,11 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.10 (the user's request, after OOTP's finances screen): the club's payroll at a glance — who is paid what this
    season and the seasons his contract already covers, until when, his service time and when he reaches free agency,
    with each season's total against the competitive balance cap. Pay is what the cap counts (salary, a free-agent
    bonus spread over the deal, incentives paid); it reads what the contracts already hold and changes nothing. */
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { salaryCapFor } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { salaryCapFor, rules } from '../rules/profile';
 import { capFloorFor, capTotal } from './cap';
 import { capPay } from './contracts';
 import { faOutlook, type FaOutlook } from './faclock';
@@ -73,7 +73,7 @@ export function payrollOf(s: LeagueState, teamId: TeamId): Payroll {
   const squadOf = (id: PlayerId) =>
     r?.active.includes(id)
       ? __i18n_k('league.payroll.text.ef2caeba')
-      : r?.futures.includes(id)
+      : r?.[farmLevel().rosterKey].includes(id)
         ? __i18n_k('league.payroll.text.e6607847')
         : r?.third.includes(id)
           ? __i18n_k('league.payroll.text.0dce8d6b')

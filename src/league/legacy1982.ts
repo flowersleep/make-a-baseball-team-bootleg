@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* 1.9.5, scenario 15 (the 1.9 plan's 4.3): the 1982 legacy start. The league begins with the KBO's six clubs of 1982
@@ -170,7 +171,7 @@ export function legacyAllocations(s: LeagueState, next: number) {
         noteMove(s, p, 'special', from, to);
         p.teamId = to;
         if (p.contract) p.contract.teamId = to;
-        s.rosters[to]!.futures.push(p.id);
+        s.rosters[to]![farmLevel().rosterKey].push(p.id);
         got.push(__i18n_k("league.legacy1982.text.0031dde3", { club: s.teams.find((t) => t.id === from)?.short ?? from, name: p.name }));
       }
     }

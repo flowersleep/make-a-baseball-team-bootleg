@@ -36,7 +36,7 @@ import type { LeagueState } from '../league/state';
 import { FA } from '../league/tuning';
 import { positionLabel, shortName, statLine } from '../league/views';
 import type { FaPromise, Player, PlayerId } from '../model/types';
-import { salaryCapFor } from '../rules/kbo2026';
+import { currency, salaryCapFor } from '../rules/profile';
 import { salaryCapOn } from '../league/features';
 import { money, moneyShort, parseEok, shownLevel } from './format';
 import { gradeClass, shownFuture } from './grades';
@@ -53,8 +53,8 @@ interface Props {
   onAct?: (a: Action) => void;
 }
 
-const eok = (manwon: number) => Math.round(manwon / 1000) / 10;
-const manwon = (x: number) => Math.max(0, Math.round((Number.isFinite(x) ? x : 0) * 100) * 100);
+const eok = (amount: number) => currency().offerInput.toInput(amount);
+const manwon = (x: number) => currency().offerInput.fromInput(x);
 const lastWar = (league: LeagueState, id: PlayerId) => league.players[id]!.career.filter((c) => !c.level).at(-1)?.war;
 
 /** 2.0.48: a free agent who has yet to do his military service (미필). */

@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 /* The league before the player arrives. KBO has had ten clubs since 2015, so the simulated history
    starts there: a quick 20-year bootstrap (development and turnover only, no games) builds the 2015
    rosters, then 2015–2025 are played in full. Records therefore start in 2015; earlier careers exist
@@ -107,7 +108,7 @@ function fastOffseason(s: LeagueState) {
       p.service.military = 'served';
       delete p.service.route;
       delete p.service.returnsOn;
-      if (p.teamId) s.rosters[p.teamId]!.futures.push(p.id);
+      if (p.teamId) s.rosters[p.teamId]![farmLevel().rosterKey].push(p.id);
     }
   }
   for (const p of Object.values(s.players)) {

@@ -20,7 +20,7 @@ const K = () => rules();
 const eok = (manwon: number) => __i18n_k("ui.manual.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 const usd = (n: number) => __i18n_k("ui.manual.usd.f2e37495", { value: n / 10_000 });
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const capNow = K().salaryCap.years.find((y) => y.year === K().season)!.cap;
+const capNow = () => K().salaryCap.years.find((y) => y.year === K().season)!.cap;
 
 const SCREENS: [string, string][] = [
   [__i18n_k("ui.manual.sCREENS.2d179fd7"), __i18n_k("ui.manual.sCREENS.0e544d5f")],
@@ -34,7 +34,7 @@ const SCREENS: [string, string][] = [
   [__i18n_k("ui.manual.sCREENS.c14a567e"), __i18n_k("ui.manual.sCREENS.0cae1744")],
 ];
 
-const GLOSSARY: [string, string][] = [
+const glossary = (): [string, string][] => [
   [__i18n_t("ui.manual.text.e03ccaea"), __i18n_t("ui.manual.text.6e4e226c")],
   [__i18n_t("ui.manual.text.a6940a86"), __i18n_t("ui.manual.text.72e9bc37")],
   [__i18n_t("ui.manual.text.d65f371c"), __i18n_t("ui.manual.text.74bff193")],
@@ -51,7 +51,7 @@ const GLOSSARY: [string, string][] = [
   [__i18n_k("ui.manual.gLOSSARY.cf7b6b60"), __i18n_k("ui.manual.gLOSSARY.516fa8e9", { number: Number(K().development.registerFrom.slice(0, 2)), number2: Number(K().development.registerFrom.slice(3)) })],
   [__i18n_k("ui.manual.gLOSSARY.c26bc9f8"), __i18n_k("ui.manual.gLOSSARY.85b1428d")],
   [__i18n_k("ui.manual.gLOSSARY.23312f7a"), __i18n_k("ui.manual.gLOSSARY.b9f2913b", { protected: K().freeAgency.compensation.A.protected, pct: pct(K().freeAgency.compensation.A.withPlayer), pct2: pct(K().freeAgency.compensation.A.cashOnly), protected2: K().freeAgency.compensation.B.protected, pct3: pct(K().freeAgency.compensation.B.withPlayer), pct4: pct(K().freeAgency.compensation.B.cashOnly), pct5: pct(K().freeAgency.compensation.C.cashOnly) })],
-  [__i18n_k("ui.manual.gLOSSARY.0fc4f291"), __i18n_t("ui.manual.text.b12755bb", { topPlayers: K().salaryCap.topPlayers, season: K().season, eok: eok(capNow), value: K().salaryCap.levies.map(pct).join('·'), pickDropFrom: K().salaryCap.pickDropFrom, pickDrop: K().salaryCap.pickDrop })],
+  [__i18n_k("ui.manual.gLOSSARY.0fc4f291"), __i18n_t("ui.manual.text.b12755bb", { topPlayers: K().salaryCap.topPlayers, season: K().season, eok: eok(capNow()), value: K().salaryCap.levies.map(pct).join('·'), pickDropFrom: K().salaryCap.pickDropFrom, pickDrop: K().salaryCap.pickDrop })],
   [__i18n_k("ui.manual.gLOSSARY.353853ad"), __i18n_k("ui.manual.gLOSSARY.637e98ce", { regular: K().foreign.regular, asiaQuota: K().foreign.asiaQuota, usd: usd(K().foreign.newContractCapUSD), usd2: usd(K().foreign.clubTotalCapUSD), replacementsPerSeason: K().foreign.replacementsPerSeason })],
   [__i18n_k("ui.manual.gLOSSARY.6734925e"), __i18n_k("ui.manual.gLOSSARY.8d92a7f4", { seasons: K().posting.seasons, perClubPerWinter: K().posting.perClubPerWinter })],
   [__i18n_k("ui.manual.gLOSSARY.7021a262"), __i18n_k("ui.manual.gLOSSARY.3720f353", { protected: K().secondaryDraft.protected, rounds: K().secondaryDraft.rounds })],
@@ -151,7 +151,7 @@ export function Manual() {
         <h2 id="manual-words">{__i18n_t("ui.manual.manual.e17dd9c5")}</h2>
         <p class="muted small">{__i18n_t("ui.manual.manual.7888bd43")}</p>
         <dl class="manual-list">
-          {__i18n_display(GLOSSARY.map(([k, v]) => (
+          {__i18n_display(glossary().map(([k, v]) => (
             <div key={k}>
               <dt>{__i18n_display(k)}</dt>
               <dd>{__i18n_display(v)}</dd>
@@ -203,7 +203,7 @@ function NextManual() {
   const entries: { part: Part; title: string; body: string }[] = [
     ...YEAR.map(([k, v]) => ({ part: 'year' as const, title: text(k), body: text(v) })),
     ...SCREENS.map(([k, v]) => ({ part: 'screens' as const, title: text(k), body: text(v) })),
-    ...GLOSSARY.map(([k, v]) => ({ part: 'words' as const, title: text(k), body: text(v) })),
+    ...glossary().map(([k, v]) => ({ part: 'words' as const, title: text(k), body: text(v) })),
     ...decisionTips().map(([, tip]) => ({ part: 'decisions' as const, title: text(tip.title), body: tip.body.map(text).join(' ') })),
     ...FAQ.map(([q, a]) => ({ part: 'faq' as const, title: text(q), body: text(a) })),
   ];

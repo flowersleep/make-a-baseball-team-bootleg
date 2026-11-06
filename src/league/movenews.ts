@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteNewsMove } from './moves';
 /* Transaction news (V0.7.2): trades, releases and waivers, unattached signings, foreign replacements,
@@ -78,7 +79,7 @@ function playerFacts(s: LeagueState, p: Player, season: number): string[] {
     if (total) out.push(__i18n_k("league.movenews.playerFacts.0004b697", { name: p.name, length: majors.length, total: total }));
   }
   if (!majors.length && !cur) {
-    const fut = p.career.filter((c) => c.level === 'futures').at(-1);
+    const fut = p.career.filter((c) => c.level === farmLevel().careerLevel).at(-1);
     const futLine = fut ? lineOf(p, fut) : null;
     out.push(futLine ? __i18n_k("league.movenews.playerFacts.ad46ecc5", { name: p.name, year: fut!.year, futLine: futLine }) : __i18n_k("league.movenews.playerFacts.b3832c33", { name: p.name }));
   }

@@ -1,3 +1,4 @@
+import { leagueFeatures, minimumSalaryFor } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 1.9.6: overseas Korean players (해외 교포, 재일동포), for a league that plays history (RULES.md §14, S101–S102). From
    1983 to 2015 a few Korean players from Japan's professional and industrial leagues come over each winter (장명부,
@@ -9,11 +10,10 @@ import { k as __i18n_k } from '../i18n/index';
    Each winter's newcomers: half go straight to an AI club with room for one, the rest wait in the pool of
    unattached players (s.pool) for any club, ours included, until the season ends. */
 import { hashUnit, rng } from '../draftroom';
-import DraftNames from '../draftroom/names.js';
 import { rulesFor } from '../rules/history';
 import type { Player, TeamId } from '../model/types';
 import { playsHistory } from './era';
-import { eraName } from './eranames';
+import { domesticName, eraName } from './names';
 import { foreignName } from './foreign';
 import { addNews } from './news';
 import { addAlert } from './alerts';
@@ -22,14 +22,12 @@ import { sign } from './offseason';
 import { ageIn, keepValue, makeForeign } from './players';
 import { firstTeamIds, orgPlayers, type LeagueState } from './state';
 import { renewSalary } from './contracts';
-import { minimumSalaryFor } from '../rules/kbo2026';
-
-const names = DraftNames as unknown as { makeName: (r: () => number, used: Set<string>) => { name: string } };
 
 export const isKyopo = (p: Pick<Player, 'origin'>) => !!p.origin.kyopo;
 
 /** How many overseas Korean players a club may have on its first team this season (null: no limit). */
 export function kyopoLimit(year: number): number | null {
+  if (!leagueFeatures().overseasKoreans) return null;
   if (!playsHistory()) return null;
   const k = rulesFor(year).kyopo;
   return k.maxPlay ?? k.maxEntry;
@@ -40,6 +38,7 @@ const AI_MAX = 2;
 
 /** The newcomers of the winter before `next` (none unless the year allows them). */
 export function kyopoWinter(s: LeagueState, next: number) {
+  if (!leagueFeatures().overseasKoreans) return;
   if (!playsHistory() || !rulesFor(next).kyopo.allowed) return;
   const key = `${s.seed}|kyopo|${next}`;
   const u = hashUnit(key);
@@ -100,7 +99,7 @@ function makeKyopo(s: LeagueState, id: string, next: number, used: Set<string>):
   for (let k = 1; k < 12 && base.origin.nationality !== '일본'; k++) base = makeForeign(s.seed, `${id}~${k}`, next, { kind, asiaQuota: true });
   const r = rng(`${s.seed}|kyopo-name|${id}`);
   const born = Number(base.birthday.slice(0, 4));
-  const name = eraName(names.makeName(r, used).name, born, `${s.seed}|kyopo|${id}`, used);
+  const name = eraName(domesticName(r, used).name, born, `${s.seed}|kyopo|${id}`, used);
   const japanese = foreignName('japan', r);
   const text = base.origin.background!.text;
   return {

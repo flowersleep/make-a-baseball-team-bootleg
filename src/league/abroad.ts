@@ -1,3 +1,4 @@
+import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.37 (the user's request): talking a player out of going abroad. Two kinds of our players want to go: one who
    has asked to be posted (MLB, or NPB when the majors pass on him), and a free agent Japan is about to sign. The
@@ -76,6 +77,7 @@ function sulks(s: LeagueState, p: Player, next: number, tried: boolean) {
 
 /** Our posting candidates we did not post: talked to (those in `persuade`) or simply refused. */
 export function postingPersuasion(s: LeagueState, candidates: PlayerId[], posted: PlayerId[], persuade: PlayerId[], next: number) {
+  if (!leagueFeatures().overseasMoves) return;
   for (const id of candidates) {
     if (posted.includes(id)) continue;
     const p = s.players[id];
@@ -89,6 +91,7 @@ export function postingPersuasion(s: LeagueState, candidates: PlayerId[], posted
 
 /** Our free agents Japan is about to sign: talked to or let go (toJapan moves those left). */
 export function japanPersuasion(s: LeagueState, ids: PlayerId[], persuade: PlayerId[], next: number) {
+  if (!leagueFeatures().overseasMoves) return;
   for (const id of ids) {
     const p = s.players[id];
     if (!p || !persuade.includes(id)) continue;

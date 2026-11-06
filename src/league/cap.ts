@@ -5,8 +5,7 @@ import { k as __i18n_k } from '../i18n/index';
    floor too; the game has a club under it pay the shortfall (game assumption). Only the user's club
    pays money (clubs' finances come in V0.6); the pick penalty applies to everyone. */
 import type { PlayerId, TeamId } from '../model/types';
-import { salaryCapFor } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { salaryCapFor, rules } from '../rules/profile';
 import { addAlert } from './alerts';
 import { bonusShare, capPay, renewSalary } from './contracts';
 import { birdShare } from './bird';

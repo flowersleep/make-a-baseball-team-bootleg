@@ -22,7 +22,7 @@ import { salaryCapOn } from '../league/features';
 import { usd } from '../league/foreign';
 import { FANS, POSTSEASON_GATE } from '../league/tuning';
 import { checkStadiumName, STADIUM_NAME_MAX } from '../league/userclub';
-import { salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/profile';
 import { money } from './format';
 import { eulreul } from '../league/josa';
 import { Help } from './Help';

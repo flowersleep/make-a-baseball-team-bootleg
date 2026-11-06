@@ -1,0 +1,24 @@
+import type { FUTURES } from '../league/tuning';
+import type { Widen } from './profile';
+
+/** Step 2 supports one playing level. These keys are the existing save ABI, not translated league names.
+    More storage levels require the later minor-league decision and a separate migration. */
+export interface FarmLevel {
+  id: string;
+  rosterKey: 'futures';
+  seasonKey: 'futures';
+  summaryKey: 'futures';
+  careerLevel: 'futures';
+  scheduleSeed: string;
+  gamePrefix: string;
+  rotationSuffix: string;
+  gamesForYear: (year: number) => number;
+}
+export interface LeagueFarm {
+  levels: readonly FarmLevel[];
+  reserveKey: 'third';
+  militaryTeam: string | null;
+  militaryLabel: () => string;
+  injuryScale: () => number;
+  settings: () => Widen<typeof FUTURES>;
+}

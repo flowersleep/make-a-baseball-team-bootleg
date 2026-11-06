@@ -7,7 +7,7 @@ import { k as __i18n_k } from '../i18n/index';
    other league's runner-up. The KBO has never had twelve clubs; the numbers are game assumptions. */
 import { rng } from '../draftroom';
 import type { Player, TeamId } from '../model/types';
-import { scheduleShapes } from '../rules/profile';
+import { leagueProfile, scheduleShapes } from '../rules/profile';
 import { salaryIn } from './contracts';
 import { ageIn, currentValue, futureValue, isPitcher, keepValue } from './players';
 import type { StandingRow } from './standings';
@@ -16,13 +16,7 @@ import { firstTeamIds, type GmStyle, type LeagueSide, type LeagueState, type Sea
 export const LEAGUE_NAMES: Record<LeagueSide, string> = { dream: __i18n_k("league.twelve.lEAGUE_NAMES.dream.6378be04"), magic: __i18n_k("league.twelve.lEAGUE_NAMES.magic.a2ce6db6") };
 
 /** Neighbours among the ten existing clubs (잠실, 낙동강, 영호남, 경인, and the two left over). Game assumption. */
-export const NATURAL_RIVALS: [TeamId, TeamId][] = [
-  ['lg', 'doosan'],
-  ['lotte', 'nc'],
-  ['samsung', 'kia'],
-  ['ssg', 'kt'],
-  ['hanwha', 'kiwoom'],
-];
+export { KBO_NATURAL_RIVALS as NATURAL_RIVALS } from '../rules/profiles/kbo-club-data';
 
 /** The user's club's rival: the twelfth club, or 2.0.43 (clubmove.ts) the club he left when he took the twelfth club over. */
 export const rivalId = (s: LeagueState): TeamId | null =>
@@ -77,7 +71,7 @@ export function rivalPairs(s: LeagueState, teams: TeamId[]): Map<TeamId, TeamId>
   };
   const them = rivalId(s);
   if (s.user && them) link(s.user.teamId, them);
-  for (const [a, b] of NATURAL_RIVALS) link(a, b);
+  for (const [a, b] of leagueProfile().clubData.naturalRivals) link(a, b);
   const left = [...teams].filter((id) => !pairs.has(id)).sort();
   for (let i = 0; i + 1 < left.length; i += 2) link(left[i]!, left[i + 1]!);
   return pairs;

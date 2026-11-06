@@ -1,3 +1,4 @@
+import { farmLevel, isMilitaryFarmTeam, militaryFarmTeam, militaryFarmLabel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { LEAGUE_NAMES, leagueTables, sidesOf } from './twelve';
 /* Read-only views of the league for the screens. Everything here is public: scouting grades, results
@@ -21,7 +22,6 @@ import { currentStandings } from './season';
 import { rulesFor } from '../rules/history';
 import { halfTables } from './historic';
 import type { StandingRow } from './standings';
-import { SANGMU } from './futures';
 import { clubNameIn } from './clubnames';
 import { cardFor, lineupFor, managerLean, penRoles, PEN_ROLE_LABELS, rotationFor, armReady, pinnedIds } from './manager';
 import { isDevelopment, type LeagueState } from './state';
@@ -44,7 +44,7 @@ export const teamOf = (s: LeagueState, id: TeamId | null) => s.teams.find((t) =>
 export { clubNameIn };
 /** A club's short name; with `year`, the one it had that season (clubNameIn). */
 export const shortName = (s: LeagueState, id: TeamId | null, year?: number) =>
-  id === SANGMU ? __i18n_k("league.views.shortName.d2a2ca0f") : id === 'dream' ? __i18n_k("league.views.shortName.c2c3ed38") : id === 'nanum' ? __i18n_k("league.views.shortName.ca6f7a21") : ((year != null ? clubNameIn(s, id, year)?.short : undefined) ?? teamOf(s, id)?.short ?? '-');
+  isMilitaryFarmTeam(id) ? militaryFarmLabel() : id === 'dream' ? __i18n_k("league.views.shortName.c2c3ed38") : id === 'nanum' ? __i18n_k("league.views.shortName.ca6f7a21") : ((year != null ? clubNameIn(s, id, year)?.short : undefined) ?? teamOf(s, id)?.short ?? '-');
 /** A club's full name in `year` (clubNameIn). */
 export const teamNameIn = (s: LeagueState, id: TeamId | null, year: number) => clubNameIn(s, id, year)?.name ?? teamOf(s, id)?.name;
 
@@ -143,14 +143,14 @@ export function pitLine(p: PitTotals | null) {
 
 function statsFor(s: LeagueState, id: PlayerId, group: RosterGroup): { bat: BatTotals | null; pit: PitTotals | null; futures: boolean } {
   const first = s.lines[id];
-  const minor = s.futures?.lines[id];
+  const minor = s[farmLevel().seasonKey]?.lines[id];
   if (group === 'active' || (!minor && first)) return { bat: first?.bat ?? null, pit: first?.pit ?? null, futures: false };
   return { bat: minor?.bat ?? null, pit: minor?.pit ?? null, futures: !!minor };
 }
 
 /** This season's futures line, marked as such. */
 function futuresLine(s: LeagueState, id: PlayerId) {
-  const f = s.futures?.lines[id];
+  const f = s[farmLevel().seasonKey]?.lines[id];
   if (!f) return '';
   const p = s.players[id]!;
   const text = isPitcher(p) ? pitLine(f.pit) : batLine(f.bat);
@@ -224,7 +224,7 @@ export function rosterView(s: LeagueState, teamId: TeamId) {
   const sortRows = (a: ReturnType<typeof row>, b: ReturnType<typeof row>) => Number(a.pitcher) - Number(b.pitcher) || b.grade - a.grade;
   return {
     active: r.active.map((id) => row(id, 'active')).sort(sortRows),
-    futures: r.futures.map((id) => row(id, 'futures')).sort(sortRows),
+    futures: r[farmLevel().rosterKey].map((id) => row(id, farmLevel().rosterKey)).sort(sortRows),
     third: r.third.map((id) => row(id, 'third')).sort(sortRows),
     military: military.sort(sortRows),
   };
@@ -280,14 +280,14 @@ export function careerView(s: LeagueState, p: Player): CareerRow[] {
   const played = (c: { bat: BatTotals | null; pit: PitTotals | null }) => (c.bat?.g ?? 0) + (c.pit?.g ?? 0) > 0;
   const rows: CareerRow[] = p.career
     .filter(played)
-    .map((c: SeasonRecord) => ({ year: c.year, team: shortName(s, c.teamId, c.year), teamId: c.teamId, futures: c.level === 'futures', age: c.age, days: c.days, bat: c.bat, pit: c.pit, war: c.war, current: false, ...(c.parts ? { parts: c.parts.map((x) => ({ ...x, team: shortName(s, x.teamId, c.year) })) } : {}) }));
+    .map((c: SeasonRecord) => ({ year: c.year, team: shortName(s, c.teamId, c.year), teamId: c.teamId, futures: c.level === farmLevel().careerLevel, age: c.age, days: c.days, bat: c.bat, pit: c.pit, war: c.war, current: false, ...(c.parts ? { parts: c.parts.map((x) => ({ ...x, team: shortName(s, x.teamId, c.year) })) } : {}) }));
   // 2.0.10: once the season is closed its record is in the career while its lines stay until the next season
   // starts; the season showed twice (and counted twice in the totals).
-  const closed = (futures: boolean) => p.career.some((c) => c.year === s.year && (c.level === 'futures') === futures);
+  const closed = (futures: boolean) => p.career.some((c) => c.year === s.year && (c.level === farmLevel().careerLevel) === futures);
   const line = s.lines[p.id];
   if (line && played(line) && !closed(false))
     rows.push({ year: s.year, team: shortName(s, line.teamId), teamId: line.teamId, futures: false, age: ageIn(p, s.year), days: line.days, bat: line.bat, pit: line.pit, war: NaN, current: true, ...(line.parts ? { parts: line.parts.map((x) => ({ ...x, team: shortName(s, x.teamId), war: NaN })) } : {}) });
-  const fline = s.futures?.lines[p.id];
+  const fline = s[farmLevel().seasonKey]?.lines[p.id];
   if (fline && played(fline) && !closed(true)) rows.push({ year: s.year, team: shortName(s, fline.teamId), teamId: fline.teamId, futures: true, age: ageIn(p, s.year), days: 0, bat: fline.bat, pit: fline.pit, war: NaN, current: true });
   return rows;
 }

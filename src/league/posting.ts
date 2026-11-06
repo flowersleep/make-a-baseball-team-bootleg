@@ -1,3 +1,4 @@
+import { leagueFeatures, postingSeasons, rules } from '../rules/profile';
 import { rulesFor } from '../rules/history';
 import { k as __i18n_k } from '../i18n/index';
 /* The posting system (포스팅, RULES.md §4): after seven seasons a player may ask his club to post him
@@ -9,8 +10,6 @@ import { k as __i18n_k } from '../i18n/index';
    anchored on recent deals: two-year deals for fringe players, four to six years for stars). */
 import { hashUnit, rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { postingSeasons } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
 import { MANWON_PER_USD } from './contracts';
 import { usd } from './foreign';
 import { eulreul, iga } from './josa';
@@ -51,6 +50,7 @@ export function postingFee(total: number): number {
 
 /** Players who could be posted this winter and want to go: seven seasons, good enough, young enough. */
 export function postingCandidates(s: LeagueState, teamId: TeamId, next: number): Player[] {
+  if (!leagueFeatures().overseasMoves) return [];
   // 1.9.5: no posting before the 1998 Korea–US agreement in a league that plays history.
   if (!rulesFor(next - 1).posting) return [];
   return orgPlayers(s, teamId)
@@ -77,6 +77,7 @@ export function postingCandidates(s: LeagueState, teamId: TeamId, next: number):
 
 /** What the major leagues make of him: a guaranteed deal, or no taker. */
 export function mlbMarket(p: Player, next: number, r: () => number): { years: number; total: number } | null {
+  if (!leagueFeatures().overseasMoves) return null;
   const g = p.scouting.current;
   const age = ageIn(p, next);
   const chance = Math.max(0.05, Math.min(0.95, POSTING.baseChance + (g - POSTING.minGrade) * POSTING.chancePerGrade - Math.max(0, age - 28) * POSTING.agePenalty));
@@ -88,6 +89,7 @@ export function mlbMarket(p: Player, next: number, r: () => number): { years: nu
 
 /** 1.9.3: what NPB makes of him: a guaranteed deal (smaller and shorter than the majors'), or no taker. */
 export function npbMarket(p: Player, next: number, r: () => number, minGrade: number, chance: number): { years: number; total: number } | null {
+  if (!leagueFeatures().overseasMoves) return null;
   const g = p.scouting.current;
   if (g < minGrade || r() > chance) return null;
   const age = ageIn(p, next);
@@ -98,6 +100,7 @@ export function npbMarket(p: Player, next: number, r: () => number, minGrade: nu
 
 /** Posts `id` for his club; he signs abroad or stays. The club receives the fee in 만 원. */
 export function post(s: LeagueState, id: PlayerId, next: number): PostingResult {
+  if (!leagueFeatures().overseasMoves) throw new Error('Overseas moves are disabled for this league');
   const p = s.players[id]!;
   const teamId = p.teamId!;
   const market = mlbMarket(p, next, rng(`${s.seed}|posting|${next}|${id}`));

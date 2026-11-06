@@ -1,3 +1,5 @@
+import { farmLevel } from './farm';
+import { leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
 import { recordFaClass } from './faclass';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -13,8 +15,6 @@ import { noteMove } from './moves';
    Compensation follows each signing as before (market.ts). Money in 만 원. */
 import { hashUnit, rng } from '../draftroom';
 import type { FaPromise, FaSpot, FaTerms, IncentiveKind, Player, PlayerId, TeamId } from '../model/types';
-import { minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
-import { expansionTerms } from '../rules/profile';
 import { addAlert } from './alerts';
 import { bonusShare, renewSalary, salaryIn } from './contracts';
 import { capTotal } from './cap';
@@ -569,6 +569,7 @@ function appetite(s: LeagueState, teamId: TeamId, t: FaTalk, p: Player, next: nu
 
 /** The deal Japan offers this free agent this winter, or null (his own draw, so asking twice gives the same answer). */
 export function japanDeal(s: LeagueState, p: Player, next: number) {
+  if (!leagueFeatures().overseasMoves) return null;
   if (isForeign(p) || p.scouting.current < NPB_MOVE.faMinGrade || ageIn(p, next) > NPB_MOVE.faMaxAge) return null;
   const r = rng(`${s.seed}|fa-npb|${next - 1}|${p.id}`);
   if (r() > NPB_MOVE.faChance) return null;
@@ -579,6 +580,7 @@ export function japanDeal(s: LeagueState, p: Player, next: number) {
     tries there first — a free agent needs no posting; good enough and young enough, a major league club may sign him
     (his own draw). Otherwise Japan's offer, as before. Null: he stays on the KBO market. */
 export function abroadDeal(s: LeagueState, p: Player, next: number): { league: 'mlb' | 'npb'; years: number; total: number } | null {
+  if (!leagueFeatures().overseasMoves) return null;
   if (isForeign(p)) return null;
   if (rulesFor(next - 1).posting && hashUnit(`${p.id}-mlb-dream`) < POSTING.wants && p.scouting.current >= POSTING.minGrade && ageIn(p, next) <= POSTING.maxAge) {
     const m = mlbMarket(p, next, rng(`${s.seed}|fa-mlb|${next - 1}|${p.id}`));
@@ -970,7 +972,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   // (2.0.77: one home from abroad was a free agent outside any club.)
   p.status = 'active';
   delete p.service.homeFree;
-  s.rosters[teamId]!.futures.push(p.id);
+  s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
   p.contract = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined);
   // 2.0.74: a foreign player's deal counts in dollars against the foreign salary cap too (foreignfa.ts).
   if (t.foreign) p.contract = asForeignDeal(p.contract!, o);

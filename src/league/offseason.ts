@@ -1,3 +1,4 @@
+import { farmLevel, farmSettings } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { addSituations } from './engine/situation';
 import { noteForeignOut, noteMove } from './moves';
@@ -26,8 +27,7 @@ import { moodWinter } from './contractmood';
 import { schoolBoost, schoolPick } from './schools';
 import { hashUnit, observe, overall, rng, toGrade, type Tools } from '../draftroom';
 import type { Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
-import { minimumSalaryFor, salaryCapFor } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { minimumSalaryFor, salaryCapFor, rules } from '../rules/profile';
 import { developmentOpen } from './features';
 import { budgetBonus, foreignContract, MANWON_PER_USD, renewSalary, rookieContract, salaryIn, slotBonus, usdTotal } from './contracts';
 import { splitContract } from './foreign';
@@ -64,7 +64,7 @@ import { seasonFans } from './fans';
 import { aiStaffWinter } from './staff';
 import { runAiPosting } from './posting';
 import { mlbWinter } from './mlb';
-import { FUTURES, GROWTH, OFFSEASON as O, STAFF } from './tuning';
+import { GROWTH, OFFSEASON as O, STAFF } from './tuning';
 import { aiTakesKnown, expireForeignPool, foreignPoolAsk, leavePool, poolChoice, toForeignPool } from './foreignpool';
 import { draftReturnees, overseasDirects } from './returnees';
 import { awardAlert, retirementAlert, seasonAlert } from './alerts';
@@ -139,7 +139,7 @@ export function closeSeason(s: LeagueState) {
   if (lastDay) farmMonth(s, lastDay.slice(0, 7), lastDay);
   let userFutures: SeasonSummary['userFutures'];
   let futuresTable: SeasonSummary['futures'];
-  const f = s.futures;
+  const f = s[farmLevel().seasonKey];
   if (f) {
     const ids = new Set([...Object.keys(f.lines), ...Object.keys(f.training)]);
     for (const id of ids) {
@@ -147,7 +147,7 @@ export function closeSeason(s: LeagueState) {
       if (!p) continue;
       const line = f.lines[id];
       const thirdDays = f.training[id] ?? 0;
-      p.career.push({ year: s.year, teamId: line?.teamId ?? p.teamId ?? '', level: 'futures', age: ageIn(p, s.year), days: 0, bat: line?.bat ?? null, pit: line?.pit ?? null, war: 0, ...(thirdDays ? { thirdDays } : {}) });
+      p.career.push({ year: s.year, teamId: line?.teamId ?? p.teamId ?? '', level: farmLevel().careerLevel, age: ageIn(p, s.year), days: 0, bat: line?.bat ?? null, pit: line?.pit ?? null, war: 0, ...(thirdDays ? { thirdDays } : {}) });
     }
     futuresTable = standings(f.teams, f.scores);
   }
@@ -164,7 +164,7 @@ export function closeSeason(s: LeagueState) {
       else userFutures.t++;
     }
   }
-  s.futures = null;
+  s[farmLevel().seasonKey] = null;
   payIncentives(s, s.year);
   applyDemotionCuts(s, s.year);
   judgeStarterPromises(s, s.year);
@@ -219,10 +219,10 @@ const lastRecord = (p: Player, year: number) => p.career.find((r) => r.year === 
  * the third squad. Neutral (1) for seasons without a futures league and for players past the age limit.
  */
 export function growthScale(p: Player, year: number, futuresLeague: boolean): number {
-  const G = FUTURES.growth;
+  const G = farmSettings().growth;
   if (!futuresLeague || (isForeign(p) && !p.origin.devForeign) || ageIn(p, year) > G.maxAge) return 1;
   const major = lastRecord(p, year);
-  const minor = p.career.find((c) => c.year === year && c.level === 'futures');
+  const minor = p.career.find((c) => c.year === year && c.level === farmLevel().careerLevel);
   const reps = isPitcher(p)
     ? ((major?.pit?.outs ?? 0) + (minor?.pit?.outs ?? 0) * G.futuresWeight) / 3 / G.fullInnings
     : ((major?.bat?.pa ?? 0) + (minor?.bat?.pa ?? 0) * G.futuresWeight) / G.fullPA;
@@ -360,7 +360,7 @@ function removeFromRoster(s: LeagueState, p: Player) {
   const r = s.rosters[p.teamId];
   if (r) {
     r.active = r.active.filter((id) => id !== p.id);
-    r.futures = r.futures.filter((id) => id !== p.id);
+    r[farmLevel().rosterKey] = r[farmLevel().rosterKey].filter((id) => id !== p.id);
     r.third = r.third.filter((id) => id !== p.id);
   }
 }
@@ -748,7 +748,7 @@ export function sign(s: LeagueState, p: Player, teamId: TeamId, contract: Player
   p.teamId = teamId;
   p.contract = contract;
   s.players[p.id] = p;
-  s.rosters[teamId]!.futures.push(p.id);
+  s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
 }
 
 // ── Roster limits and foreign players ────────────────────────────────────────────────────────────
@@ -818,7 +818,7 @@ export function placeReleased(s: LeagueState, released: Player[], next: number, 
       const to = room[Math.floor(r() * room.length)]!;
       p.teamId = to.id;
       noteMove(s, p, 'signReleased', null, to.id);
-      s.rosters[to.id]!.futures.push(p.id);
+      s.rosters[to.id]![farmLevel().rosterKey].push(p.id);
       p.contract = { teamId: to.id, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] };
     } else leaveLeague(s, p, 'retired');
   }
@@ -1023,7 +1023,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         if (takeNationalWatch(s)) return 'waiting';
         break;
       case 'develop': {
-        const futuresLeague = !!s.history.find((h) => h.year === year)?.futures;
+        const futuresLeague = !!s.history.find((h) => h.year === year)?.[farmLevel().summaryKey];
         // 2.0.8: new pitches learned over the winter (ours as planned, other clubs' now and then).
         learnWinter(s, year);
         // 2.0.12: the other side grows or fades; other clubs' two-way and turned-around players.
@@ -1070,7 +1070,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
             p.service.military = 'served';
             delete p.service.route;
             delete p.service.returnsOn;
-            if (p.teamId) s.rosters[p.teamId]!.futures.push(p.id);
+            if (p.teamId) s.rosters[p.teamId]![farmLevel().rosterKey].push(p.id);
           } else if (p.status === 'active' && p.service.military === 'pending' && !isForeign(p) && p.teamId && p.teamId !== s.user?.teamId) enlist(s, p, next, r, founding(s, p.teamId, next));
         }
         break;

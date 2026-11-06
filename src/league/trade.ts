@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* Moving players during the year (V0.5, RULES.md §5–6): trades until July 31 and after the season,
    releases through seven-day waivers, unattached players anyone can sign, and replacing foreign
@@ -9,8 +10,7 @@ import { homeToMarket, restartFreeAgency } from './returnees';
 import { iga, ro } from './josa';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { foreignReplacements, minimumSalaryFor } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { foreignReplacements, minimumSalaryFor, rules } from '../rules/profile';
 import { foreignContract, renewSalary, salaryIn } from './contracts';
 import { today } from './entry';
 import { splitContract } from './foreign';
@@ -396,7 +396,7 @@ export function makeDevelopment(s: LeagueState, id: PlayerId) {
   const r = s.rosters[u.teamId]!;
   if (r.active.includes(id)) {
     r.active = r.active.filter((x) => x !== id);
-    if (!r.futures.includes(id)) r.futures.push(id);
+    if (!r[farmLevel().rosterKey].includes(id)) r[farmLevel().rosterKey].push(id);
   }
   (u.log ??= []).push({ year: s.offseason!.year, text: __i18n_k("league.trade.text.da64f900", { name: p.name, next }) });
 }
@@ -452,7 +452,7 @@ export function processWaivers(s: LeagueState, date: string) {
     if (claimer) {
       p.teamId = claimer;
       if (p.contract) p.contract.teamId = claimer;
-      s.rosters[claimer]!.futures.push(p.id);
+      s.rosters[claimer]![farmLevel().rosterKey].push(p.id);
       // The claiming club takes the contract: the releasing club no longer owes it (his own lines only — another
       // released player can share his name; saves before V0.16 have no id on the line).
       if (s.user && w.from === s.user.teamId) s.user.deadMoney = (s.user.deadMoney ?? []).filter((x) => (x.id ? x.id !== p.id : x.label !== __i18n_k("league.trade.processWaivers.9f76e5f8", { name: p.name })));
@@ -507,7 +507,7 @@ export function signFromPool(s: LeagueState, id: PlayerId) {
   p.contract = { teamId: u.teamId, kind: 'standard', signedIn: s.year, signingBonus: 0, salaries: [{ season, amount: poolAsk(s, p) }] };
   // 2.0.67: one home from abroad starts his free agency over (returnees.ts).
   restartFreeAgency(p);
-  s.rosters[u.teamId]!.futures.push(id);
+  s.rosters[u.teamId]![farmLevel().rosterKey].push(id);
   s.pool = (s.pool ?? []).filter((x) => x !== id);
   (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.signFromPool.text.663461c2", { name: p.name }) });
   logTransaction(s, __i18n_k("league.trade.signFromPool.31de607d", { shortOf: shortOf(s, u.teamId), name: p.name }), [p.id]);
@@ -643,7 +643,7 @@ export function replaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId, in
   p.contract = foreignContract(teamId, s.year, splitContract(price, r), !!p.origin.asiaQuota);
   s.players[p.id] = p;
   chargeForeign(s, teamId, p);
-  s.rosters[teamId]![wasActive ? 'active' : 'futures'].push(p.id);
+  s.rosters[teamId]![wasActive ? 'active' : farmLevel().rosterKey].push(p.id);
   countReplacement(s, teamId, !!p.origin.asiaQuota);
   const text = old
     ? __i18n_k("league.trade.replaceForeign.text.979c0f32", { shortOf: shortOf(s, teamId), name: old.name, name2: p.name, text: p.origin.background!.text })

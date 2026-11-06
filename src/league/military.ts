@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The military medical grade after an operation (V0.7.7; RULES.md §11).
 
@@ -60,7 +61,7 @@ export function medicalReview(s: LeagueState, year: number) {
       p.status = 'active';
       delete p.service.route;
       delete p.service.returnsOn;
-      s.rosters[p.teamId]?.futures.push(p.id);
+      s.rosters[p.teamId]?.[farmLevel().rosterKey].push(p.id);
       examAlert(s, p, year, true);
     }
   }

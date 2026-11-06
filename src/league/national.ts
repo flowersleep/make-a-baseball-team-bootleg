@@ -1,3 +1,5 @@
+import { farmLevel } from './farm';
+import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The national team (V0.7, reworked in V0.12; events in international.ts). A squad is named for every event: the
    best players by grade within the event's limits, at most three from one club for the Asian Games. An in-season
@@ -85,6 +87,7 @@ function fill(squad: Player[], pool: Player[], n: number, perClub: number | unde
 
 /** Names the squad for an event (once). */
 export function selectNationalTeam(s: LeagueState, e: InternationalEvent): NationalEntry {
+  if (!leagueFeatures().nationalTeams) throw new Error('National-team events are disabled for this league');
   const existing = s.international.find((x) => x.id === e.id);
   if (existing) return existing;
   // 2.0.65: the amateurs' national team (before 1998): on record, no league player named.
@@ -116,6 +119,7 @@ function replace(s: LeagueState, e: InternationalEvent, entry: NationalEntry, id
 
 /** The event is over: its result, the exemptions it brings, the hurt from a March tournament, and the fans. */
 export function finishEvent(s: LeagueState, e: InternationalEvent) {
+  if (!leagueFeatures().nationalTeams) throw new Error('National-team events are disabled for this league');
   const entry = selectNationalTeam(s, e);
   if (entry.finish) return entry;
   // 2.0.65 (the user's request): the amateurs' event — only its result, and what it did to the crowds.
@@ -148,7 +152,7 @@ export function finishEvent(s: LeagueState, e: InternationalEvent) {
       if (!pending(p)) continue;
       if (p.status === 'military') {
         p.status = 'active';
-        if (p.teamId) s.rosters[p.teamId]!.futures.push(p.id);
+        if (p.teamId) s.rosters[p.teamId]![farmLevel().rosterKey].push(p.id);
       }
       p.service.military = 'exempt';
       delete p.service.route;
@@ -248,6 +252,7 @@ export function nationalTeamBack(s: LeagueState, date: string) {
 
 /** Squads named in the winter step for November events, and at the end of the winter for March ones. */
 export function winterSquads(s: LeagueState, events: InternationalEvent[]) {
+  if (!leagueFeatures().nationalTeams) return;
   for (const e of events) {
     if (s.international.some((x) => x.id === e.id)) continue;
     const entry = selectNationalTeam(s, e);
@@ -264,6 +269,7 @@ export const marchEvents = (year: number) => eventsIn(year).filter((e) => timing
 
 /** Our players named for `e`, and what the club may say (once per event). */
 export function nationalDecision(s: LeagueState, e: InternationalEvent): Decision | null {
+  if (!leagueFeatures().nationalTeams) return null;
   const u = s.user;
   const entry = s.international.find((x) => x.id === e.id);
   if (!u || !entry || entry.asked) return null;

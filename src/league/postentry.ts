@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The postseason entry (1.9.0, from the 1.9 plan): before each series a club hands in thirty players (KBO since 2017:
    30 registered, 28 in uniform each game; the game lets all thirty play, as the regular season lets the whole first
@@ -120,7 +121,7 @@ export function applyEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], roun
   (e.before ??= {})[teamId] ??= [...r.active];
   (e.round ??= {})[teamId] = round;
   const leaving = r.active.filter((id) => !ids.includes(id));
-  r.futures = [...r.futures.filter((id) => !ids.includes(id)), ...leaving];
+  r[farmLevel().rosterKey] = [...r[farmLevel().rosterKey].filter((id) => !ids.includes(id)), ...leaving];
   r.third = r.third.filter((id) => !ids.includes(id));
   r.active = [...ids];
 }
@@ -165,9 +166,9 @@ export function restoreFirstTeams(s: LeagueState) {
   for (const [teamId, ids] of Object.entries(e.before)) {
     const r = s.rosters[teamId];
     if (!r) continue;
-    const back = ids.filter((id) => r.active.includes(id) || r.futures.includes(id) || r.third.includes(id));
+    const back = ids.filter((id) => r.active.includes(id) || r[farmLevel().rosterKey].includes(id) || r.third.includes(id));
     const leaving = r.active.filter((id) => !back.includes(id));
-    r.futures = [...r.futures.filter((id) => !back.includes(id)), ...leaving];
+    r[farmLevel().rosterKey] = [...r[farmLevel().rosterKey].filter((id) => !back.includes(id)), ...leaving];
     r.third = r.third.filter((id) => !back.includes(id));
     r.active = back;
   }

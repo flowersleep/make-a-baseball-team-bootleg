@@ -15,7 +15,7 @@ import type { Difficulty, ExpansionSettings } from '../../league/state';
 import { accentStyle } from '../display';
 import { money } from '../format';
 import { Help } from '../Help';
-import { COLORS, recommended, TAKEN, type FoundingForm } from '../NewGame';
+import { COLORS, recommended, takenClubNames, type FoundingForm } from '../NewGame';
 import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from '../Settings';
 import { TwelveSettingField } from '../Twelve';
 
@@ -63,7 +63,7 @@ export function NextNewGame({
   const parentName = f.parentName.trim() || (f.parentType === 'citizen' ? __i18n_k("ui.newGame.newGame.7afbb51f", { name: city.name }) : rec.parentName);
   const settings: ExpansionSettings = { ...f.settings, name, short, parentName };
   const b = budgetFor(settings);
-  const problems = [name.length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"), short.length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"), TAKEN.includes(short) && __i18n_k("ui.newGame.newGame.problems.45ec712a")].filter(Boolean) as string[];
+  const problems = [name.length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"), short.length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"), takenClubNames().includes(short) && __i18n_k("ui.newGame.newGame.problems.45ec712a")].filter(Boolean) as string[];
   const parentTypes = Object.keys(PARENT_COMPANY_TYPES) as ParentCompanyType[];
   const money3 = parentTypes.map((t) => ({ t, b: budgetFor({ ...settings, parentType: t }), support: PARENT.support[t] }));
   const maxFund = Math.max(...money3.map((x) => x.b.fund)),

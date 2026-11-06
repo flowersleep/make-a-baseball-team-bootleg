@@ -1,3 +1,4 @@
+import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* A prospect's road to the draft, stage by stage (2.0.27, the user's request: his high school, college, independent
    or foreign-league years and what he did there, easy to see).
@@ -121,6 +122,7 @@ export function drawnRecord(p: Prospect, ready: number, key: string): AmateurRec
 /** His stages, first to last, each with its record (a high school's split by its events; `seed`: the league's, so a
     draft class's school results are the ones its awards name). */
 export function careerStages(p: Prospect, seed?: string): Stage[] {
+  if (!leagueFeatures().amateurCareer) return [];
   const history = p.education.history ?? [];
   if (!history.length) return [];
   const last = history.length - 1;

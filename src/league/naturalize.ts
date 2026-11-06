@@ -16,7 +16,7 @@ import { addNews } from './news';
 import { ageIn, isForeign, keepValue } from './players';
 import { traitsOf } from './traits';
 import { firstTeamIds, orgPlayers, type Decision, type LeagueState } from './state';
-import { minimumSalaryFor } from '../rules/kbo2026';
+import { minimumSalaryFor } from '../rules/profile';
 
 export const NATURALIZE = {
   /** KBO seasons first (the law's five years' residence), and an age limit. */

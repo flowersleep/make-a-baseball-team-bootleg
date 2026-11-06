@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { DISCLAIMER, ISSUES_URL, OPEN_SOURCE, RULES_URL } from '../core/about';
 import { RELEASE, SIM_VERSION } from '../core/version';
 import { PARENT_COMPANY_TYPES } from '../club/types';
-import { FICTIONAL_LABELS, labelOf, labelProblems, realLabels, CLUB_NAME, CLUB_SHORT, COMPANY_NAME, BALLPARK_NAME, type ClubLabel } from '../league/clubs';
+import { fictionalLabels, labelOf, labelProblems, realLabels, CLUB_NAME, CLUB_SHORT, COMPANY_NAME, BALLPARK_NAME, type ClubLabel } from '../league/clubs';
 import { DOMESTIC_CLUB_IDS } from '../presentation/fictional-labels';
 import { FictionalNames } from './FictionalNames';
 import { sixManAllowed } from '../league/manager';
@@ -454,7 +454,7 @@ function ClubNames({ league, busy, onAct }: { league: LeagueState; busy: boolean
       {STEAM_DISTRIBUTION && <FictionalNames busy={busy} />}
       <p class="muted">{STEAM_DISTRIBUTION ? '직접 창단한 구단의 이름·약칭·색·모기업·구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.' : __i18n_t("ui.settings.clubNames.0b606764")}</p>
       <div class="row-actions">
-        {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(FICTIONAL_LABELS)}>{__i18n_t("ui.settings.clubNames.f2a27bbc")}</button>}
+        {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(fictionalLabels())}>{__i18n_t("ui.settings.clubNames.f2a27bbc")}</button>}
         {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(realLabels())}>{__i18n_t("ui.settings.clubNames.f420b8d9")}</button>}
       </div>
       <div class="club-names">

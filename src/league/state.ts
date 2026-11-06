@@ -1,3 +1,4 @@
+import { farmLevel, farmLevels, reserveSquad, squadKeys } from './farm';
 /* League state: everything the season loop reads and writes. Plain JSON, so a snapshot is just
    JSON.stringify(state). All randomness is derived from `seed` plus a purpose string. */
 import type { BatTotals, PitTotals, Player, PlayerId, Team, TeamId } from '../model/types';
@@ -887,7 +888,7 @@ export const rightsHeld = (s: Pick<LeagueState, 'otherSport' | 'voluntary'>, id:
 /** Everyone under contract with the club who is not serving: first team, futures squad and third squad. */
 export const orgIds = (s: LeagueState, teamId: TeamId): PlayerId[] => {
   const r = s.rosters[teamId]!;
-  return [...r.active, ...r.futures, ...r.third];
+  return [...r.active, ...farmLevels().flatMap((level) => r[level.rosterKey]), ...r[reserveSquad()]];
 };
 export const orgPlayers = (s: LeagueState, teamId: TeamId): Player[] => orgIds(s, teamId).map((id) => s.players[id]!);
 /** Registered players (소속선수), the ones the 68-player limit counts. */
@@ -898,19 +899,17 @@ export function squadOf(s: LeagueState, id: PlayerId): Squad | null {
   const p = s.players[id];
   const r = p?.teamId ? s.rosters[p.teamId] : undefined;
   if (!r) return null;
-  return r.active.includes(id) ? 'active' : r.futures.includes(id) ? 'futures' : r.third.includes(id) ? 'third' : null;
+  return r.active.includes(id) ? 'active' : r[farmLevel().rosterKey].includes(id) ? farmLevel().rosterKey : r[reserveSquad()].includes(id) ? reserveSquad() : null;
 }
 
 /** Moves a player between squads of his club (no rule checks: callers check). */
 export function moveTo(s: LeagueState, id: PlayerId, squad: Squad) {
   const p = s.players[id]!;
   const r = s.rosters[p.teamId!]!;
-  r.active = r.active.filter((x) => x !== id);
-  r.futures = r.futures.filter((x) => x !== id);
-  r.third = r.third.filter((x) => x !== id);
+  for (const key of squadKeys()) r[key] = r[key].filter((x) => x !== id);
   r[squad].push(id);
 }
 
-export const emptyRoster = (): ClubRoster => ({ active: [], futures: [], third: [] });
+export const emptyRoster = (): ClubRoster => ({ active: [], [farmLevel().rosterKey]: [], [reserveSquad()]: [] });
 
 /** The owner pays for a free agent (V0.7.7): the offer it makes, outside the payroll budget. */

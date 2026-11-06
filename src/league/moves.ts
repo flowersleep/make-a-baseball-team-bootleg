@@ -9,7 +9,7 @@ import type { Player, PlayerId, TeamId } from '../model/types';
 import { today } from './entry';
 import type { Move } from './movenews';
 import type { LeagueState } from './state';
-import { SANGMU } from './futures';
+import { isMilitaryFarmTeam, militaryFarmTeam, militaryFarmLabel } from './farm';
 import { clubNameIn } from './clubnames';
 
 export type MoveKind =
@@ -82,7 +82,7 @@ const dateOf = (s: LeagueState) => (s.phase === 'regular' ? today(s) : `${s.year
 // 2.0.43 (user report: 「sangmu」): 상무 by its name, as everywhere else (views.ts shortName).
 // 2.0.49: a club by the name it had that year (clubnames.ts), not a new one it took after a merger or a sale.
 const short = (s: LeagueState, id: TeamId | null, year?: number) =>
-  id === SANGMU ? __i18n_k("league.views.shortName.d2a2ca0f") : id ? ((year != null ? clubNameIn(s, id, year)?.short : undefined) ?? s.teams.find((t) => t.id === id)?.short ?? id) : '';
+  isMilitaryFarmTeam(id) ? militaryFarmLabel() : id ? ((year != null ? clubNameIn(s, id, year)?.short : undefined) ?? s.teams.find((t) => t.id === id)?.short ?? id) : '';
 
 /** Notes a move on the player. */
 export function noteMove(s: LeagueState, p: Player | undefined, kind: MoveKind, from: TeamId | null, to: TeamId | null, note?: string, date = dateOf(s), ids: PlayerId[] = []) {
@@ -161,7 +161,7 @@ export function moveHistory(s: LeagueState, p: Pick<Player, 'id' | 'career' | 'o
   // 2.0.43 (user report: 팀 → 상무 → 팀 shown twice): 상무 is service, not a club change — his seasons there are left
   // out of the club changes and shown once each way as 입대 and 전역 below.
   const all = [...p.career].sort((a, b) => a.year - b.year);
-  const career = all.filter((c) => c.teamId !== SANGMU);
+  const career = all.filter((c) => !isMilitaryFarmTeam(c.teamId));
   const first = career[0];
   // 2.0.41 (the user's report: a 2차 first pick read "1R · 전체 12순위" after eleven 1차 picks): a 2차 pick by its
   // number among the 2차 picks.
@@ -180,7 +180,7 @@ export function moveHistory(s: LeagueState, p: Pick<Player, 'id' | 'career' | 'o
   // 상무: each run of seasons there, 입대 the winter before the first and 전역 in June of the last (18 months).
   // He goes in and comes back as his club's: enlisting is a winter thing, so a club season in the year of his last
   // one there is the one he came back to; else the club he next left (a 2차 pick, a release) or his next club.
-  const years = [...new Set(all.filter((c) => c.teamId === SANGMU).map((c) => c.year))].sort((a, b) => a - b);
+  const years = [...new Set(all.filter((c) => isMilitaryFarmTeam(c.teamId)).map((c) => c.year))].sort((a, b) => a - b);
   const dated = [...noted].sort((a, b) => a.date.localeCompare(b.date));
   const yearOf = (date: string) => Number(date.slice(0, 4));
   for (let i = 0; i < years.length; ) {
@@ -196,9 +196,9 @@ export function moveHistory(s: LeagueState, p: Pick<Player, 'id' | 'career' | 'o
     const left = dated.find((m) => m.date > discharged && m.from && (!later || yearOf(m.date) <= later.year));
     const back = career.find((c) => c.year === y1)?.teamId ?? left?.from ?? later?.teamId ?? p.teamId ?? null;
     // With no club season before (he went straight in), he went in as the club he came back to.
-    row(enlisted, 'enlist', moved?.to ?? before?.teamId ?? (pick && pick.year < y0 ? pick.teamId : null) ?? back, SANGMU);
+    row(enlisted, 'enlist', moved?.to ?? before?.teamId ?? (pick && pick.year < y0 ? pick.teamId : null) ?? back, militaryFarmTeam());
     const serving = p.status === 'military' && p.service?.route === 'sangmu' && j === years.length - 1;
-    if (!serving) row(discharged, 'discharge', SANGMU, back);
+    if (!serving) row(discharged, 'discharge', militaryFarmTeam(), back);
     i = j + 1;
   }
   for (const m of noted) {

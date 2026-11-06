@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 import { ALLOCATION, legacyAllocations } from './legacy1982';
@@ -15,8 +16,7 @@ import { CITIES, cityById } from '../club/cities';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/kbo2026';
-import { expansionTerms } from '../rules/profile';
+import { minimumSalaryFor, expansionTerms } from '../rules/profile';
 import { addAlert } from './alerts';
 import { renewSalary } from './contracts';
 import { clubState } from './fans';
@@ -284,7 +284,7 @@ export function rivalSpecialDraft(s: LeagueState, next: number, club?: FoundingC
     noteMove(s, p, 'special', teamId, tw.teamId);
     p.teamId = tw.teamId;
     if (p.contract) p.contract.teamId = tw.teamId;
-    s.rosters[tw.teamId]!.futures.push(p.id);
+    s.rosters[tw.teamId]![farmLevel().rosterKey].push(p.id);
     picks.push({ from: teamId, id: p.id, name: p.name });
     if (mine) {
       crossing(s, p, teamId, tw.teamId, __i18n_k("league.rival.rivalSpecialDraft.c6ab1579"), `${next - 1}-11-28`, false);

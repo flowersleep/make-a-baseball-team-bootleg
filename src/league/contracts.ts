@@ -2,7 +2,7 @@
    and free-agent contracts priced from recent WAR. Amounts in 만 원. Calibrated to the 2026 salary
    facts in docs/CALIBRATION.md §2 (average of non-rookie domestic players about 1억 7,500만 원). */
 import type { Contract, Player, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/kbo2026';
+import { minimumSalaryFor } from '../rules/profile';
 import { ageIn } from './players';
 import { SALARY } from './tuning';
 

@@ -20,8 +20,7 @@ import { clubState } from './fans';
 import { payroll } from './offseason';
 import { isForeign } from './players';
 import { rulesFor } from '../rules/history';
-import { salaryCapFor } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { salaryCapFor, rules } from '../rules/profile';
 import { firstTeamIds, type Decision, type LeagueSide, type LeagueState } from './state';
 import { assignLeagues, twelveClubs } from './twelve';
 

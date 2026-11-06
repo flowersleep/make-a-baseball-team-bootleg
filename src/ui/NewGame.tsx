@@ -23,7 +23,7 @@ import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from './Settings';
 
 export const COLORS = ['#0f6e8c', '#1b7f5a', '#6b3fa0', '#c2572b', '#2f4858', '#b3261e', '#0b5394', '#8a6d1d'];
 /** The existing clubs' short names, as a new league has them (renamed later in the settings, if at all). */
-export const TAKEN = existingTeams().map((t) => t.short);
+export const takenClubNames = () => existingTeams().map((t) => t.short);
 
 type Stadium = ExpansionSettings['stadium'];
 
@@ -151,7 +151,7 @@ export function useFoundingForm(initialSeed: string) {
     name.trim().length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"),
     !short.trim() && __i18n_k("ui.newGame.newGame.problems.3d9fbf16"),
     short.trim().length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"),
-    TAKEN.includes(short.trim()) && __i18n_k("ui.newGame.newGame.problems.45ec712a"),
+    takenClubNames().includes(short.trim()) && __i18n_k("ui.newGame.newGame.problems.45ec712a"),
     !parentName.trim() && __i18n_k("ui.newGame.newGame.problems.628ec02e"),
   ].filter(Boolean) as string[];
 

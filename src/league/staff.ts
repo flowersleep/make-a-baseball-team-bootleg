@@ -14,17 +14,14 @@ import { k as __i18n_k } from '../i18n/index';
    Salaries: managers 3–10억 a year (2025: most 3억–8억 base), department heads 1억–3억, plus the
    assistants' payroll per department (game estimate). */
 import { overall, rng, toGrade } from '../draftroom';
-import DraftNames from '../draftroom/names.js';
 import type { PlayerId, TeamId } from '../model/types';
 import { alumnusHired, alumnusStaff, legendFired, ownLegend, pickAlumnus } from './alumni';
 import type { LeagueState, StaffMember, StaffRole, ManagerStyle } from './state';
 import { clubState } from './fans';
 import { ALUMNI, COMBINE, STAFF, DIFFICULTY } from './tuning';
 import { playsHistory } from './era';
-import { eraName } from './eranames';
+import { domesticName, eraName } from './names';
 import { foreignName, staffNation } from './foreign';
-
-const names = DraftNames as unknown as { makeName: (r: () => number, used: Set<string>) => { name: string } };
 
 export const STAFF_ROLES: StaffRole[] = ['manager', 'hitting', 'pitching', 'fielding', 'farm', 'scouting', 'medical', 'analytics'];
 
@@ -78,7 +75,7 @@ export function makeStaff(s: LeagueState, role: StaffRole, key: string, year: nu
   const m: StaffMember = {
     id: `st-${key}`,
     // 1.9.6: a name of his decade when the league plays history (eranames.ts).
-    name: playsHistory() ? eraName(names.makeName(r, used).name, year - age, `${s.seed}|staff|${key}`, used) : names.makeName(r, used).name,
+    name: playsHistory() ? eraName(domesticName(r, used).name, year - age, `${s.seed}|staff|${key}`, used) : domesticName(r, used).name,
     role,
     rating,
     age,

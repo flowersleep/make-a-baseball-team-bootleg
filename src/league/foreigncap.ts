@@ -13,8 +13,7 @@ import { k as __i18n_k } from '../i18n/index';
    the season. An expansion club's extra foreign slot adds one new-signing cap (game assumption). */
 import { featureOpen } from './features';
 import type { Player, TeamId } from '../model/types';
-import { foreignNewCapUsd, foreignTotalCapUsd } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { foreignNewCapUsd, foreignTotalCapUsd, rules } from '../rules/profile';
 import { MANWON_PER_USD, usdTotal } from './contracts';
 import { addAlert } from './alerts';
 import { foreignSlots } from './manager';

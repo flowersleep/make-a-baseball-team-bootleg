@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The general manager's briefing (1.5.0, from the 1.4 review): the few things that matter most right now, each with
    what was seen, why it matters, what could be done about it at what cost, and a button to the screen that does
@@ -242,7 +243,7 @@ export function briefing(s: LeagueState): BriefItem[] {
 
   // A futures player better than the one playing his spot.
   if (inSeason) {
-    const futures = s.rosters[me]!.futures.map((id) => s.players[id]!).filter((p) => p && playing(p) && !hurt(s, p.id, date));
+    const futures = s.rosters[me]![farmLevel().rosterKey].map((id) => s.players[id]!).filter((p) => p && playing(p) && !hurt(s, p.id, date));
     let best: { p: Player; over: number; spot: Spot; starter: Player | null } | null = null;
     for (const p of futures) {
       const spot: Spot | null = isPitcher(p) ? (p.role as Spot) : (p.position ?? null);

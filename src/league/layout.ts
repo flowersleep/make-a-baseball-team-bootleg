@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.2 (the 2.0 plan's third stage, the user's request): ballpark layouts — each park's fence distance and height to
    left, left-centre, centre, right-centre and right field, and what they do to home runs.
@@ -34,20 +35,10 @@ const HR_TOTAL = HR_WEIGHT.reduce((a, b) => a + b, 0);
 const lay = (dist: number[], wall: number | number[]): ParkLayout => ({ dist, wall: typeof wall === 'number' ? dist.map(() => wall) : wall });
 const ft = (x: number) => Math.round(x * 0.3048 * 10) / 10;
 
-/** Today's parks by club (S121: club and press figures; the alleys of 고척 and 라이온즈파크 are estimates). */
-export const LAYOUTS: Record<string, ParkLayout> = {
-  lg: lay([100, 120, 125, 120, 100], 2.6),
-  doosan: lay([100, 120, 125, 120, 100], 2.6),
-  kiwoom: lay([99, 113, 122, 113, 99], 4),
-  ssg: lay([95, 115, 120, 115, 95], 2.8),
-  kt: lay([98, 115, 120, 115, 98], 4),
-  lotte: lay([95.8, 113, 120.5, 113, 95.8], 4.8),
-  samsung: lay([99.5, 107, 122.5, 107, 99.5], 3.6),
-  kia: lay([99, 117, 121, 117, 99], 3.4),
-  nc: lay([101, 123, 122, 123, 101], 3.3),
-  // The 8 m "monster wall" runs along right field only (fine grid: the last four points).
-  hanwha: lay([99, 104, 108, 111, 113, 115, 117, 119, 121, 122, 120, 118, 116, 114, 112, 106, 101, 97, 95], [2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 8, 8, 8, 8]),
-};
+/** Compatibility exports for the original KBO fixtures/editor catalogue. */
+export { KBO_LAYOUTS as LAYOUTS, KBO_NEUTRAL as NEUTRAL } from '../rules/profiles/kbo-parks';
+export const leagueLayouts = () => leagueProfile().clubData.layouts();
+export const neutralLayout = () => leagueProfile().clubData.neutralLayout();
 
 /** Famous major-league parks to start the editor from (S122: the parks' published distances, rounded from feet). */
 export const MLB_PRESETS: Record<string, ParkLayout> = {
@@ -73,8 +64,6 @@ export const MLB_PRESETS: Record<string, ParkLayout> = {
   dodger: lay([ft(330), ft(375), ft(395), ft(375), ft(330)], 2.4),
 };
 
-/** A park built to the KBO's recommended size (98 m down the lines, 122 m to centre). */
-export const NEUTRAL: ParkLayout = lay([98, 117, 122, 117, 98], 3.4);
 
 /** Bounds the editor allows: a point on (or next to) a foul line, any other point, and the wall. */
 export const LAYOUT_BOUNDS = { lines: [85, 112], field: [95, 140], wall: [1, 15] } as const;
@@ -100,19 +89,32 @@ export const clearance = (l: ParkLayout, dir: number) => {
 /** The layout on the fine grid (every 5°), for the editor's fine mode. */
 export const refine = (l: ParkLayout): ParkLayout => ({ dist: FINE.map((a) => Math.round(fenceAt(l, a).dist * 10) / 10), wall: FINE.map((a) => Math.round(fenceAt(l, a).wall * 10) / 10) });
 
-const parks = Object.values(LAYOUTS);
-/** The league's parks on average, every 5°: the line the effects are drawn from. */
-const REFERENCE = FINE.map((a) => parks.reduce((t, l) => t + clearance(l, a), 0) / parks.length);
 const meanDist = (l: ParkLayout) => FINE.reduce((t, a) => t + fenceAt(l, a).dist, 0) / FINE.length;
-const REF_DIST = parks.reduce((t, l) => t + meanDist(l), 0) / parks.length;
+const rawHr = (l: ParkLayout, reference: number[]) => Math.log(FINE.reduce((t, a, j) => t + (HR_WEIGHT[j]! / HR_TOTAL) * Math.exp(-PER_METRE * (clearance(l, a) - reference[j]!)), 0));
+interface ParkReference { reference: number[]; distance: number; centre: number }
+// Cache by the immutable profile table, never by whichever league happened to load first.
+const references = new WeakMap<Record<string, ParkLayout>, ParkReference>();
+function parkReference(): ParkReference {
+  const layouts = leagueLayouts();
+  let ref = references.get(layouts);
+  if (!ref) {
+    const parks = Object.values(layouts);
+    if (!parks.length) throw new Error('A league profile must provide reference ballparks');
+    const reference = FINE.map((a) => parks.reduce((t, l) => t + clearance(l, a), 0) / parks.length);
+    ref = {
+      reference,
+      distance: parks.reduce((t, l) => t + meanDist(l), 0) / parks.length,
+      centre: parks.reduce((t, l) => t + rawHr(l, reference), 0) / parks.length,
+    };
+    references.set(layouts, ref);
+  }
+  return ref;
+}
 
-const rawHr = (l: ParkLayout) => Math.log(FINE.reduce((t, a, j) => t + (HR_WEIGHT[j]! / HR_TOTAL) * Math.exp(-PER_METRE * (clearance(l, a) - REFERENCE[j]!)), 0));
-/** Centred so the league's parks average to nothing. */
-const CENTRE = parks.reduce((t, l) => t + rawHr(l), 0) / parks.length;
-
-/** What a layout does: the home-run log-odds and the in-play hit log-odds (more room, more hits in the gaps). */
+/** What a layout does, relative to the selected league's own parks. */
 export function layoutEffects(l: ParkLayout): { hr: number; babip: number } {
-  return { hr: Math.round((rawHr(l) - CENTRE) * 1000) / 1000, babip: Math.round(0.004 * (meanDist(l) - REF_DIST) * 1000) / 1000 };
+  const ref = parkReference();
+  return { hr: Math.round((rawHr(l, ref.reference) - ref.centre) * 1000) / 1000, babip: Math.round(0.004 * (meanDist(l) - ref.distance) * 1000) / 1000 };
 }
 
 /** The home-run factor a screen shows (1 = the league's average park). */
@@ -127,10 +129,10 @@ export function shifted(base: ParkLayout, factor: number): ParkLayout {
 /** A club's park as it plays today: its own layout (the editor's), else its real park's (moved by an old run factor). */
 export function layoutOf(team: Pick<Team, 'id' | 'stadium'>): ParkLayout {
   if (team.stadium.layout) return team.stadium.layout;
-  const base = LAYOUTS[team.id];
+  const base = leagueLayouts()[team.id];
   const park = team.stadium.park;
   if (base) return park === undefined ? base : shifted(base, park / parkFactor(team.id));
-  return park === undefined ? NEUTRAL : shifted(NEUTRAL, park);
+  return park === undefined ? neutralLayout() : shifted(neutralLayout(), park);
 }
 
 /** What a change from one layout to another costs (만 원): a base for the works, then by the metre of fence moved and

@@ -11,8 +11,7 @@ import { noteForeignOut } from './moves';
    leave the league), so the golden master does not change. */
 import { hashUnit } from '../draftroom';
 import type { Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
-import { foreignNewCapUsd } from '../rules/kbo2026';
-import { rules } from '../rules/profile';
+import { foreignNewCapUsd, rules } from '../rules/profile';
 import { usdTotal } from './contracts';
 import { leaveLeague, removeFromRoster } from './offseason';
 import { ageIn, isPitcher } from './players';

@@ -9,7 +9,7 @@ import { k as __i18n_k } from '../i18n/index';
    as they were (roster limits, the trade window); the plan adds two of its own: a club keeps its last catchers
    and enough starting pitchers, and does not take on pay that would put it over the salary cap. */
 import type { Player, TeamId } from '../model/types';
-import { salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/profile';
 import { capTotal } from './cap';
 import { salaryIn } from './contracts';
 import { ageIn, currentValue, futureValue, isForeign, isPitcher } from './players';

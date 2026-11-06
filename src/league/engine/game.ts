@@ -1,3 +1,4 @@
+import { engineBaseRates } from './calibration';
 /* One game, plate appearance by plate appearance.
 
    Each PA draws walk / hit-by-pitch / strikeout / home run from logit-linear rates (tuning.ts ENGINE),
@@ -207,6 +208,7 @@ function defensiveSub(side: Side, inning: number, myLead: number): Sub | null {
 
 /** Everything that happens in one game. */
 export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
+  const baseRates = engineBaseRates();
   const regulation = game.regulationInnings ?? 9;
   if (regulation !== 7 && regulation !== 9) throw new RangeError('Invalid regulation innings');
   const home = makeSide(game.home),
@@ -523,11 +525,11 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
       const callZ = game.balls ? field.leadZ : 0;
       // 2.0.17: with the umpires calling the pitches (no ABS, or challenges), the catcher's framing too.
       const frameZ = (game.framing ?? 0) * field.frameZ;
-      const pBB = inv(logit(E.base.bb) + b.bb.eye * ze + b.bb.contact * zc + q.bb.command * command + q.bb.stuff * stuff + E.platoon.bb * same - E.catcher.lead * callZ - E.catcher.frame * frameZ);
-      const pHBP = inv(logit(E.base.hbp) + q.hbp.command * command);
-      const pK = inv(logit(E.base.k) + b.k.contact * zc + b.k.power * zp + b.k.eye * ze + q.k.stuff * stuff + q.k.breaking * breaking + q.k.command * command + E.platoon.k * same + E.catcher.lead * callZ + E.catcher.frame * frameZ);
+      const pBB = inv(logit(baseRates.bb) + b.bb.eye * ze + b.bb.contact * zc + q.bb.command * command + q.bb.stuff * stuff + E.platoon.bb * same - E.catcher.lead * callZ - E.catcher.frame * frameZ);
+      const pHBP = inv(logit(baseRates.hbp) + q.hbp.command * command);
+      const pK = inv(logit(baseRates.k) + b.k.contact * zc + b.k.power * zp + b.k.eye * ze + q.k.stuff * stuff + q.k.breaking * breaking + q.k.command * command + E.platoon.k * same + E.catcher.lead * callZ + E.catcher.frame * frameZ);
       const pHR = inv(
-        logit(E.base.hr) + b.hr.power * zp + b.hr.contact * zc + q.hr.stuff * stuff + q.hr.command * command + q.hr.breaking * breaking + E.platoon.hr * same + E.home.hr * hb + parkHr +
+        logit(baseRates.hr) + b.hr.power * zp + b.hr.contact * zc + q.hr.stuff * stuff + q.hr.command * command + q.hr.breaking * breaking + E.platoon.hr * same + E.home.hr * hb + parkHr +
           homeRunShift(batter.edge ?? 0) +
           homeRunShift(p.lift ?? 0) * PITCHER_LIFT,
       );
@@ -641,7 +643,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         const R = E.fielding.ref;
         const pErr0 = inv(errBase + E.fielding.error * (fielder ? 0.7 * R.hands + 0.3 * field.handsZ : field.handsZ));
         const hitBase =
-          logit(E.base.babip) + b.babip.contact * zc + b.babip.speed * zs + q.babip.stuff * stuff + q.babip.breaking * breaking + E.platoon.babip * same + E.home.babip * hb + parkBabip;
+          logit(baseRates.babip) + b.babip.contact * zc + b.babip.speed * zs + q.babip.stuff * stuff + q.babip.breaking * breaking + E.platoon.babip * same + E.home.babip * hb + parkBabip;
         // Range runs higher than the old 수비 grade (speed goes into it): counted from the regulars' average of each.
         const shift = R.range - E.fielding.defense;
         const pHit = inv(hitBase + E.fielding.babip * ((fielder ? 0.5 * Z(fielder.range ?? fielder.defense) + 0.5 * field.fieldZ : field.fieldZ) - shift));

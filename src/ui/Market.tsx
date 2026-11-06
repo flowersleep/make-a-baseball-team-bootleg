@@ -34,7 +34,7 @@ import {
   extrasText,
   tradeWindow,
 } from '../league/trade';
-import { foreignReplacements } from '../rules/kbo2026';
+import { foreignReplacements } from '../rules/profile';
 import { positionLabel, shortName } from '../league/views';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { money } from './format';

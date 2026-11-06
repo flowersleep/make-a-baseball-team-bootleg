@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.36 (the user's request): 문책성 2군행 — a manager (or the general manager himself) sends a player down for a set
    time after a slump or a row in the papers. Every club's manager does it: every two weeks he looks at what each
@@ -96,7 +97,7 @@ function sendDown(s: LeagueState, p: Player, why: DisciplineWhy, days: number, d
   // Down today: the manager fills the place from the futures (manager.ts goes by offRoster).
   const roster = s.rosters[team]!;
   roster.active = roster.active.filter((x) => x !== p.id);
-  if (!roster.futures.includes(p.id)) roster.futures.push(p.id);
+  if (!roster[farmLevel().rosterKey].includes(p.id)) roster[farmLevel().rosterKey].push(p.id);
   (s.demoted ??= {})[p.id] = date;
   const mine = ours(s, p);
   // His form and his fans are kept for our players only (life.ts).

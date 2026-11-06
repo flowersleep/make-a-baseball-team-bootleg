@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { rng } from '../draftroom';
 import type { Tools } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/kbo2026';
+import { minimumSalaryFor } from '../rules/profile';
 import { addAlert } from './alerts';
 import { eunneun, iga, ro } from './josa';
 import { farewell, note } from './life';

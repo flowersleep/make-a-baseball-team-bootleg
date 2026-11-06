@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* 2.0.18 (the user's request): the injury replacement foreign player (부상 대체 외국인 선수, the KBO's from 2024,
@@ -113,7 +114,7 @@ export function signTemp(s: LeagueState, teamId: TeamId, forId: PlayerId, inId: 
   p.contract = { ...foreignContract(teamId, s.year, { bonus: 0, salary: price, options: 0 }, !!p.origin.asiaQuota, price), temp: forId };
   s.players[p.id] = p;
   const r = s.rosters[teamId]!;
-  r[r.active.length < firstTeamSize(s, teamId) ? 'active' : 'futures'].push(p.id);
+  r[r.active.length < firstTeamSize(s, teamId) ? 'active' : farmLevel().rosterKey].push(p.id);
   (s.tempForeign ??= []).push({ teamId, id: p.id, for: forId, from: today(s) });
   const text = __i18n_k("league.tempforeign.text.868c4b32", { club: short(s, teamId), injured: injured.name, name: p.name, usd: price.toLocaleString('en-US') });
   logTransaction(s, text, [injured.id, p.id]);

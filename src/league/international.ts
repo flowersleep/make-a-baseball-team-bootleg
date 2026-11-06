@@ -1,3 +1,4 @@
+import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 import { playsHistory, startYear } from './era';
 /* National-team events (V0.7, reworked in V0.12). The Asian Games and the Olympics decide military exemptions
@@ -185,6 +186,7 @@ export const CROWD_EFFECT: Record<EventKind, Partial<Record<Finish, number>>> = 
 
 /** The league's crowds × this on `date`, from the national team's finishes in the year before (fading over it). */
 export function internationalCrowd(entries: { id: string; finish?: Finish }[], date: string): number {
+  if (!leagueFeatures().nationalTeams) return 1;
   let k = 1;
   const now = Date.parse(date);
   for (const x of entries) {
@@ -196,7 +198,7 @@ export function internationalCrowd(entries: { id: string; finish?: Finish }[], d
   }
   return k;
 }
-export const eventsIn = (year: number) => INTERNATIONAL.filter((e) => e.year === year && (!e.legacyOnly || playsHistory()));
+export const eventsIn = (year: number) => leagueFeatures().nationalTeams ? INTERNATIONAL.filter((e) => e.year === year && (!e.legacyOnly || playsHistory())) : [];
 
 /** The result an event ends with when it is on record (an event before the game's start; 2.0.65: in the 1982 legacy
     start, every event through 2015), or null for the game to decide it. */

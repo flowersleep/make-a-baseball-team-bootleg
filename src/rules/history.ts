@@ -9,6 +9,7 @@
    RULES.md §14 says so. The years before 2015 are for the 1982 legacy start (1.9.5). */
 import { boardValue, playsHistory, ruleYear } from '../league/era';
 import { KBO_2026 } from './kbo2026';
+import { leagueProfile } from './profile';
 
 /** The first year the table hands over to today's game. */
 export const MODERN_FROM = 2015;
@@ -227,7 +228,7 @@ export function rulesOfYear(year: number, history = true): YearRules {
 /** The rules in force in a calendar year of this game (a game started in 2016 reads 2026's in 2016: era.ts). A league
     that plays history (1.9.5, the 1982 legacy start) reads the KBO's own year: its era shift keeps only the money in
     today's terms. */
-export const rulesFor = (calendarYear: number) => withBoard(playsHistory() ? rulesOfYear(calendarYear, true) : rulesOfYear(ruleYear(calendarYear), false), calendarYear);
+export const rulesFor = (calendarYear: number) => withBoard(leagueProfile().rulesOfYear(playsHistory() ? calendarYear : ruleYear(calendarYear), playsHistory()), calendarYear);
 
 /** 1.9.9 (board.ts): the rules the board changed, over the year's own (none: the year's rules as they are). Two
     leagues take the two leagues' postseason (postseason.ts); the cap is read by kbo2026.ts `salaryCapFor`. */

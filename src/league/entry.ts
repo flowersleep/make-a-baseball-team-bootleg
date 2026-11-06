@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* First-team registration by the general manager (콜업·말소), squad moves below the first team, and
    registering development players. In 'auto' mode the manager keeps doing all of it; in 'manual' mode
@@ -87,9 +88,9 @@ export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]
   const u = s.user!;
   const r = s.rosters[u.teamId]!;
   const size = firstTeamSize(s, u.teamId);
-  for (const id of r.active.filter((x) => offRoster(s, x))) moveTo(s, id, 'futures');
+  for (const id of r.active.filter((x) => offRoster(s, x))) moveTo(s, id, farmLevel().rosterKey);
   while (r.active.length < Math.min(size, MIN_FIRST_TEAM)) {
-    const candidates = [...r.futures, ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!));
+    const candidates = [...r[farmLevel().rosterKey], ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!));
     const next = pick(candidates);
     if (!next) break;
     moveTo(s, next, 'active');

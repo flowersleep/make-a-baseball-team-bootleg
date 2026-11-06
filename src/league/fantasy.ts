@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* 판타지 드래프트 (1.6.0, scenario 5): in the winter of 2027 every domestic player under contract leaves his club
@@ -10,7 +11,7 @@ import { noteMove } from './moves';
    against the salary cap. Our club picks for itself, or hands its picks to the scouts (who pick the same way). */
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { salaryCapFor } from '../rules/kbo2026';
+import { salaryCapFor } from '../rules/profile';
 import { addAlert } from './alerts';
 import { applyCombine } from './combine';
 import { rookieContract, salaryIn, slotBonus } from './contracts';
@@ -63,7 +64,7 @@ export function openFantasy(s: LeagueState, year: number): FantasyDraft {
   for (const p of pros) {
     const r = s.rosters[p.teamId!]!;
     r.active = r.active.filter((id) => id !== p.id);
-    r.futures = r.futures.filter((id) => id !== p.id);
+    r[farmLevel().rosterKey] = r[farmLevel().rosterKey].filter((id) => id !== p.id);
     r.third = r.third.filter((id) => id !== p.id);
     p.teamId = null;
   }
@@ -150,7 +151,7 @@ export function makeFantasyPick(s: LeagueState, f: FantasyDraft, p: Player) {
   } else if (p.contract) p.contract.teamId = teamId;
   noteMove(s, p, 'special', p.teamId, teamId, __i18n_k("league.fantasy.text.bc92c419"));
   p.teamId = teamId;
-  s.rosters[teamId]!.futures.push(p.id);
+  s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
   f.picks.push({ teamId, id: p.id });
   f.next++;
 }

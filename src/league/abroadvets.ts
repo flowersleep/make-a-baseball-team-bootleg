@@ -1,3 +1,4 @@
+import { leagueFeatures, minimumSalaryFor } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.41 (the user's request: 추신수·서재응 같은 무소속 해외파): now and then a winter brings a Korean veteran home from a
    long career abroad — a big-league name who went to America out of high school, or one who made his name in Japan.
@@ -8,18 +9,14 @@ import { k as __i18n_k } from '../i18n/index';
    club sign him from the pool of unattached players instead — the same way as the overseas Koreans of kyopo.ts.
    Some sign with an AI club at once; the rest wait in the pool (시장 → 방출·자유계약) until the season ends. */
 import { hashUnit, rng } from '../draftroom';
-import DraftNames from '../draftroom/names.js';
 import type { Player, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/kbo2026';
 import { addAlert } from './alerts';
-import { eraName } from './eranames';
+import { domesticName, eraName } from './names';
 import { marketValue } from './fa';
 import { addNews } from './news';
 import { rosterLimit, sign } from './offseason';
 import { ageIn, keepValue, makeForeign } from './players';
 import { firstTeamIds, registeredIds, type LeagueState } from './state';
-
-const names = DraftNames as unknown as { makeName: (r: () => number, used: Set<string>) => { name: string } };
 
 export const ABROAD_VETS = {
   /** Chance of one in a winter (a second, rarely). */
@@ -42,6 +39,7 @@ export const isAbroadVet = (p: Pick<Player, 'origin'>) => !!p.origin.abroadVet;
 
 /** The winter before `next`: the veterans who come home (none most winters). */
 export function abroadVetsWinter(s: LeagueState, next: number) {
+  if (!leagueFeatures().overseasKoreans) return;
   if (next < ABROAD_VETS.from) return;
   const key = `${s.seed}|abroadvet|${next}`;
   const u = hashUnit(key);
@@ -109,7 +107,7 @@ function makeAbroadVet(s: LeagueState, id: string, next: number, used: Set<strin
   const age = lo + Math.floor(hashUnit(`${s.seed}|${id}|age`) * (hi - lo + 1));
   const birthday = `${next - age - 1}${base.birthday.slice(4)}`;
   const r = rng(`${s.seed}|abroadvet-name|${id}`);
-  const name = eraName(names.makeName(r, used).name, next - age - 1, `${s.seed}|abroadvet|${id}`, used);
+  const name = eraName(domesticName(r, used).name, next - age - 1, `${s.seed}|abroadvet|${id}`, used);
   used.add(name);
   const text = base.origin.background!.text;
   // His hometown: one of a domestic player's (the generators' own places, rendered in every language).

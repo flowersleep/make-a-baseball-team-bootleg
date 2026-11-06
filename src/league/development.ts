@@ -1,3 +1,4 @@
+import { farmLevel, squadKeys } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.28 (the user's request): the autumn and winter for the prospects, as KBO clubs run them.
 
@@ -72,7 +73,7 @@ export function devCandidates(s: LeagueState, kind: 'fall' | 'abl'): Player[] {
   const r = s.rosters[u.teamId];
   const year = devYear(s);
   const max = kind === 'fall' ? DEV.fall.maxAge : DEV.abl.maxAge;
-  return [...(r?.futures ?? []), ...(r?.third ?? [])]
+  return [...(r?.[farmLevel().rosterKey] ?? []), ...(r?.third ?? [])]
     .map((id) => s.players[id]!)
     .filter((p) => p && p.status === 'active' && !isForeign(p) && !s.injuries[p.id] && !s.away?.[p.id] && ageIn(p, year + 1) <= max);
 }
@@ -213,7 +214,7 @@ export function holdCamp(s: LeagueState, site: CampSite) {
   u.fund -= C.cost;
   if (C.cost) u.ledger.push({ year, label: __i18n_k("league.development.text.752375ba", { place: C.name() }), amount: -C.cost });
   const base = DEV.camp.gain * (site === 'home' ? 0.5 : 1);
-  const ids = ['active', 'futures', 'third'].flatMap((k) => (s.rosters[u.teamId] as unknown as Record<string, PlayerId[]>)[k] ?? []);
+  const ids = squadKeys().flatMap((k) => (s.rosters[u.teamId] as unknown as Record<string, PlayerId[]>)[k] ?? []);
   let grew = 0;
   let rested = 0;
   const best: [string, number][] = [];

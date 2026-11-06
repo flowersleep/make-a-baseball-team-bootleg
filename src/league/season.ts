@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The regular season, one game day at a time: registered days, games, injuries and roster moves. */
 import { recordVenues } from './venues';
@@ -125,7 +126,7 @@ export function startSeason(s: LeagueState) {
   seasonMoods(s);
   // The foreign players' salary cap: the season's books open with their guaranteed money (V0.7.8).
   openForeignBooks(s);
-  s.futures = makeFuturesLeague(s);
+  s[farmLevel().seasonKey] = makeFuturesLeague(s);
   for (const t of s.teams) if (s.rosters[t.id]) assignSquads(s, t.id);
   ensureNumbers(s);
   // Every club's business side (fans, prices, staff) exists from its first season.
@@ -149,7 +150,8 @@ export function startSeason(s: LeagueState) {
 // ── Futures league ──────────────────────────────────────────────────────────────────────────────
 
 function playFuturesDay(s: LeagueState, date: string) {
-  const f = s.futures;
+  const level = farmLevel();
+  const f = s[farmLevel().seasonKey];
   if (!f) return;
   const prefer = futuresPreference(s);
   while (f.next < f.schedule.length && f.schedule[f.next]!.date <= date) {
@@ -158,8 +160,8 @@ function playFuturesDay(s: LeagueState, date: string) {
     const { home, away } = matchInputs(
       s,
       g.date,
-      { teamId: g.home, ids: futuresSquad(s, g.home), rotationKey: `${g.home}:futures`, prefer },
-      { teamId: g.away, ids: futuresSquad(s, g.away), rotationKey: `${g.away}:futures`, prefer },
+      { teamId: g.home, ids: futuresSquad(s, g.home), rotationKey: `${g.home}:${level.rotationSuffix}`, prefer },
+      { teamId: g.away, ids: futuresSquad(s, g.away), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
     );
     if (!home || !away) continue;
     const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1 }, gameRng(s, g.id));
@@ -169,7 +171,7 @@ function playFuturesDay(s: LeagueState, date: string) {
       record(s, box, g.date, f.lines);
       // 2.0.66 (the user's request): the futures player's last ten games and months, as the first team's (gamelog.ts).
       logGame(f.lines, box, g.date, box === out.home ? g.away : g.home, box === out.home);
-      rollInjuries(s, box, g.date, r, (id, teamId) => lineOf(s, id, teamId), 'futures');
+      rollInjuries(s, box, g.date, r, (id, teamId) => lineOf(s, id, teamId), level.careerLevel);
     }
   }
 }
@@ -213,7 +215,7 @@ export function keepPinnedUp(s: LeagueState) {
 function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[]) {
   const r = s.rosters[teamId]!;
   const leaving = r.active.filter((id) => !active.includes(id));
-  r.futures = [...r.futures.filter((id) => !active.includes(id)), ...leaving];
+  r[farmLevel().rosterKey] = [...r[farmLevel().rosterKey].filter((id) => !active.includes(id)), ...leaving];
   r.third = r.third.filter((id) => !active.includes(id));
   r.active = active;
 }
@@ -266,7 +268,8 @@ function countDays(s: LeagueState, date: string) {
   for (const teamId of firstTeamIds(s)) for (const id of s.rosters[teamId]!.active) add(id, teamId);
   for (const [id, inj] of Object.entries(s.injuries)) if (inj.onList && s.players[id]?.teamId) add(id, s.players[id]!.teamId!);
   for (const id of Object.keys(s.away)) if (s.players[id]?.teamId) add(id, s.players[id]!.teamId!);
-  if (s.futures) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) s.futures.training[id] = (s.futures.training[id] ?? 0) + days;
+  const farm = s[farmLevel().seasonKey];
+  if (farm) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) farm.training[id] = (farm.training[id] ?? 0) + days;
   s.countedThrough = date;
 }
 
@@ -551,7 +554,7 @@ function returnFromService(s: LeagueState, date: string) {
       p.service.military = 'served';
       delete p.service.route;
       delete p.service.returnsOn;
-      if (p.teamId) s.rosters[p.teamId]!.futures.push(p.id);
+      if (p.teamId) s.rosters[p.teamId]![farmLevel().rosterKey].push(p.id);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { farmLevel, farmInjuryScale } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* Injuries (V0.7.7): what goes wrong, for how long, and what it leaves behind.
 
@@ -202,7 +203,7 @@ export function rollInjuries(s: LeagueState, box: TeamBox, date: string, r: () =
     const care = (1 - facilityInjury(s, p.teamId)) * (p.life?.conditioned === s.year ? TRAINING.conditioned : 1) * INTENSITY[intensityOf(p)].injury;
     // 1.8.0, scenario 부상병동: our club alone, twice as often and longer out.
     const ward = inWard(s, p.teamId);
-    const scale = (p.hidden.injuryRisk / INJURY.riskScale) * (1 + age * INJURY.perYearOver) * (1 - STAFF.injury * medical) * (level === 'futures' ? INJURY.futures : 1) * care * (ward ? WARD.injury : 1);
+    const scale = (p.hidden.injuryRisk / INJURY.riskScale) * (1 + age * INJURY.perYearOver) * (1 - STAFF.injury * medical) * (level === farmLevel().careerLevel ? farmInjuryScale() : 1) * care * (ward ? WARD.injury : 1);
     const serious = base * workload * scale;
     const knock = (pitcher ? INJURY.knock.pitcher : INJURY.knock.hitter) * scale;
     if (u >= serious + knock) continue;
@@ -220,7 +221,7 @@ export function rollInjuries(s: LeagueState, box: TeamBox, date: string, r: () =
     const quicker = STAFF.injuryDays * medical * (t.surgery === 'major' ? 0.5 : 1) + facilityRehab(s, p.teamId);
     const days = Math.max(7, Math.round((t.days[0] + (t.days[1] - t.days[0]) * spread) * (1 - quicker) * (ward ? WARD.rehab : 1)));
     s.injuries[id] = { until: addDays(date, days), days, onList: level === 'first', part: t.part, ...(t.surgery ? { surgery: t.surgery } : {}) };
-    const rec: InjuryRecord = { date, days, part: t.part, ...(level === 'futures' ? { futures: true } : {}), ...(t.surgery ? { surgery: t.surgery } : {}) };
+    const rec: InjuryRecord = { date, days, part: t.part, ...(level === farmLevel().careerLevel ? { futures: true } : {}), ...(t.surgery ? { surgery: t.surgery } : {}) };
     (p.injuries ??= []).push(rec);
     if (t.surgery === 'major') {
       aftermath(p, t, r2);
@@ -272,7 +273,7 @@ function injuryNews(s: LeagueState, p: Player, t: InjuryType, days: number, date
     date,
     kind: 'injury',
     title: __i18n_k("league.injuries.injuryNews.title.c991627b", { short: team.short, name: p.name, value: surgery ? `${t.part}…${surgery.trim()}` : __i18n_k("league.injuries.injuryNews.title.3e93d178", { part: ro(t.part) }) }),
-    body: __i18n_k("league.injuries.injuryNews.body.35f45b23", { name: team.name, who: iga(who), value: level === 'futures' ? __i18n_k("league.injuries.injuryNews.body.2a84aeb4") : '', part: t.part, weeks: weeks(days), when: when, value2: t.surgery === 'major' ? __i18n_k("league.injuries.injuryNews.body.131a4941") : '' }),
+    body: __i18n_k("league.injuries.injuryNews.body.35f45b23", { name: team.name, who: iga(who), value: level === farmLevel().careerLevel ? __i18n_k("league.injuries.injuryNews.body.2a84aeb4") : '', part: t.part, weeks: weeks(days), when: when, value2: t.surgery === 'major' ? __i18n_k("league.injuries.injuryNews.body.131a4941") : '' }),
     quotes: [],
     facts: { 선수: p.name, 구단: team.name, 부상: t.part, '예상 기간': __i18n_k("league.injuries.injuryNews.facts.e1aa3431", { days: days }), '복귀 예정': back, ...(t.surgery ? { 수술: t.surgery === 'major' ? __i18n_k("league.injuries.facts.message.471cda0c") : __i18n_k("league.injuries.facts.message.98a2b68d") } : {}) },
     players: [p.id],

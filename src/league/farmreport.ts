@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.66 (the user's request): the coaches' monthly report on our futures (2군) and reserve (잔류군) players — how the
    month's training went (훈련 성과), how he went about it (훈련 태도), what got better and what still needs work, and
@@ -97,7 +98,7 @@ function weakest(p: Player): ToolKey | undefined {
 /** The month `month` ('YYYY-MM') for ours below the first team, written on `date` (the day after it). */
 export function farmMonth(s: LeagueState, month: string, date: string) {
   const u = s.user;
-  const f = s.futures;
+  const f = s[farmLevel().seasonKey];
   if (!u || !f) return;
   const r0 = s.rosters[u.teamId];
   if (!r0) return;
@@ -109,7 +110,7 @@ export function farmMonth(s: LeagueState, month: string, date: string) {
   const days = (farm.days ??= {});
   const rows: FarmRow[] = [];
   for (const [squad, ids] of [
-    ['futures', r0.futures],
+    [farmLevel().rosterKey, r0[farmLevel().rosterKey]],
     ['third', r0.third],
   ] as const) {
     for (const id of ids) {
@@ -181,7 +182,7 @@ export function farmMonth(s: LeagueState, month: string, date: string) {
       const advice: FarmAdvice =
         hurtNow || hurt
           ? 'patience'
-          : squad === 'futures' && score >= 70 && goodPlay
+          : squad === farmLevel().rosterKey && score >= 70 && goodPlay
             ? 'callUp'
             : intensity === 'hard' && attitude < 45
               ? 'lighter'

@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { autoNaturalize, naturalizeDecision, resolveNaturalize } from './naturalize';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -21,8 +22,7 @@ import { milestone, unlock } from './milestones';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { foreignNewCapUsd, minimumSalaryFor } from '../rules/kbo2026';
-import { expansionTerms, rules } from '../rules/profile';
+import { foreignNewCapUsd, minimumSalaryFor, expansionTerms, rules } from '../rules/profile';
 import { foreignContract, MANWON_PER_USD, renewSalary, salaryIn, usdTotal } from './contracts';
 import { splitContract, usd } from './foreign';
 import { dealTotal, reply, signsElsewhere, suggestedOffer, termsFor, type ForeignOffer } from './foreigntalks';
@@ -699,7 +699,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
         noteMove(s, p, 'special', p.teamId, u.teamId);
         p.teamId = u.teamId;
         if (p.contract) p.contract.teamId = u.teamId;
-        s.rosters[u.teamId]!.futures.push(p.id);
+        s.rosters[u.teamId]![farmLevel().rosterKey].push(p.id);
         spend(s, __i18n_k("league.expansion.resolveDecision.306fab83", { short: s.teams.find((t) => t.id === teamId)?.short, name: p.name }), fee);
       }
       break;

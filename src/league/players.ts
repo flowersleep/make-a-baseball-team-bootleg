@@ -10,7 +10,7 @@ import { FOREIGN } from './tuning';
 import { rollPersonality, rollTraits } from './traits';
 import { makeNorthern } from './northevents';
 import { playsHistory } from './era';
-import { eraName } from './eranames';
+import { eraName, nameDraftClass } from './names';
 import { rulesFor } from '../rules/history';
 
 export const ageIn = (p: Player, year: number) => ageOn(p.birthday, `${year}-04-01`);
@@ -76,10 +76,10 @@ export const poolSeed = (seed: string, draftYear: number) => (draftYear === DRAF
 export function draftClass(seed: string, draftYear: number, north?: { since: number } | null): Player[] {
   const ps = poolSeed(seed, draftYear);
   const pool = generateDraftPool(ps);
-  const south = placeClass(
+  const south = nameDraftClass(placeClass(
     pool.players.map((p) => fromDraftProspect(shiftProspect(p, draftYear - DRAFT_ROOM_YEAR), draftYear, ps)),
     ps,
-  );
+  ), ps);
   return withEra(north && draftYear >= north.since ? withNorth(seed, draftYear, north.since, south) : south, ps);
 }
 

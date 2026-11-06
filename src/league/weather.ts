@@ -1,3 +1,5 @@
+import { leagueProfile } from '../rules/profile';
+import type { Climate } from '../rules/clubs';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.59 (the user's request): games called off for the weather — rain (우천 취소), a heat wave (폭염 취소) and, in the
    north of a unified Korea, snow and cold (폭설·한파 취소) — weighted by where the home ballpark is: the south coast
@@ -41,42 +43,6 @@ export const WEATHER = {
   maxPostponed: 2,
 };
 
-/** A climate: weights on the monthly chances. */
-interface Climate {
-  rain: number;
-  heat: number;
-  snow: number;
-}
-const ZONES: Record<string, Climate> = {
-  /** The south coast (부산·창원·울산…): the most rain, the summer milder by the sea. */
-  south: { rain: 1.25, heat: 0.8, snow: 0 },
-  /** 대구 and the basin round it: the heat. */
-  basin: { rain: 0.85, heat: 2, snow: 0 },
-  /** 광주 and 전북: wet and hot. */
-  southwest: { rain: 1.15, heat: 1.35, snow: 0.05 },
-  /** 서울, 인천, 경기, 충청 and 대전. */
-  central: { rain: 1, heat: 1, snow: 0.15 },
-  /** 강원. */
-  gangwon: { rain: 1.05, heat: 0.7, snow: 0.6 },
-  /** 제주 and 울릉: rain and wind off the sea, little heat. */
-  island: { rain: 1.4, heat: 0.4, snow: 0.2 },
-  /** The north, by how far north (unified Korea). */
-  north1: { rain: 1.05, heat: 0.6, snow: 1 },
-  north2: { rain: 1.1, heat: 0.45, snow: 1.6 },
-  north3: { rain: 1, heat: 0.3, snow: 2.4 },
-};
-
-/** The climate of each home: the existing clubs by id, the other homes by city id. */
-const CLUB_ZONE: Record<string, keyof typeof ZONES> = { kia: 'southwest', samsung: 'basin', lg: 'central', doosan: 'central', kt: 'central', ssg: 'central', nc: 'south', kiwoom: 'central', hanwha: 'central', lotte: 'south' };
-const CITY_ZONE: Record<string, keyof typeof ZONES> = {
-  ulsan: 'south', busan: 'south', changwon: 'south', gimhae: 'south', jinju: 'south', yeosu: 'south', pohang: 'basin', gyeongju: 'basin', daegu: 'basin',
-  gwangju: 'southwest', jeonju: 'southwest', gunsan: 'southwest',
-  goyang: 'central', seongnam: 'central', hwaseong: 'central', yongin: 'central', bucheon: 'central', pyeongtaek: 'central', incheon: 'central', seoul: 'central', suwon: 'central', cheongju: 'central', cheonan: 'central', sejong: 'central', daejeon: 'central',
-  chuncheon: 'gangwon', wonju: 'gangwon',
-  jeju: 'island', ulleung: 'island',
-  kaesong: 'north1', sariwon: 'north1', nampo: 'north1', pyongyang: 'north2', wonsan: 'north2', sinuiju: 'north2', hamhung: 'north2', songjin: 'north3', chongjin: 'north3',
-};
-
 /** The home city of a club (ours, the twelfth, the north's; the others by id). */
 function homeCity(s: LeagueState, teamId: TeamId): string | undefined {
   if (s.user?.teamId === teamId) return s.user.settings.cityId;
@@ -86,12 +52,12 @@ function homeCity(s: LeagueState, teamId: TeamId): string | undefined {
   return undefined;
 }
 
-type Zone = keyof typeof ZONES;
+type Zone = string;
 export const zoneOf = (s: LeagueState, teamId: TeamId): Zone => {
   const city = homeCity(s, teamId);
-  return (city && CITY_ZONE[city]) || CLUB_ZONE[teamId] || 'central';
+  return (city && leagueProfile().clubData.weather.cityZones[city]) || leagueProfile().clubData.weather.clubZones[teamId] || leagueProfile().clubData.weather.defaultZone;
 };
-export const climateOf = (s: LeagueState, teamId: TeamId): Climate => ZONES[zoneOf(s, teamId)]!;
+export const climateOf = (s: LeagueState, teamId: TeamId): Climate => leagueProfile().clubData.weather.zones[zoneOf(s, teamId)]!;
 
 /** 2.0.59 (the user's request): typhoons in August and September — the south coast and the islands always in the
     path, the rest less often the further north. One that comes in stops the games in its path for one to three days,

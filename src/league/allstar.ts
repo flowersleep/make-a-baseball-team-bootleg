@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The All-Star game (1.2.0, from the 1.0 feedback), the KBO's way (RULES.md §9, game assumptions on the dates).
 
@@ -36,7 +37,6 @@ import { ALL_STAR as A } from './tuning';
 export type AllStarSide = 'dream' | 'nanum';
 export const SIDES: AllStarSide[] = ['dream', 'nanum'];
 export const SIDE_LABEL: Record<AllStarSide, string> = { dream: __i18n_k("league.allstar.sIDE_LABEL.dream.58e7ade7"), nanum: __i18n_k("league.allstar.sIDE_LABEL.nanum.6f46ad29") };
-const DREAM = new Set(['ssg', 'lotte', 'samsung', 'doosan', 'kt']);
 
 export type Spot = 'SP' | 'RP' | 'CL' | 'C' | '1B' | '2B' | '3B' | 'SS' | 'OF' | 'DH';
 export const SPOTS: Spot[] = ['SP', 'RP', 'CL', 'C', '1B', '2B', '3B', 'SS', 'OF', 'DH'];
@@ -108,7 +108,7 @@ export function allStarSides(s: LeagueState): Record<TeamId, AllStarSide> {
   const ids = firstTeamIds(s);
   if (twoLeagues(s)) return Object.fromEntries(ids.map((id) => [id, sideOf(s, id) === 'dream' ? 'dream' : 'nanum']));
   const out: Record<TeamId, AllStarSide> = {};
-  for (const id of ids) if (s.teams.find((t) => t.id === id)?.kind === 'existing') out[id] = DREAM.has(id) ? 'dream' : 'nanum';
+  for (const id of ids) if (s.teams.find((t) => t.id === id)?.kind === 'existing') out[id] = leagueProfile().clubData.allStarFirstSide.includes(id) ? 'dream' : 'nanum';
   // New clubs: each to the side with fewer clubs (the 나눔 side first).
   for (const id of ids.filter((x) => !(x in out))) {
     const n = (side: AllStarSide) => Object.values(out).filter((x) => x === side).length;

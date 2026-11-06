@@ -1,4 +1,10 @@
-/* League profiles (the league-profile plan, step 1). One game, several leagues: the founding, the seasons, the
+import type { LeagueFarm } from './farm';
+import type { LeagueFeatures } from './features';
+import type { EngineCalibration } from './engine';
+import type { Feature } from '../league/features';
+import type { LeagueClubData, LeagueClubs } from './clubs';
+import type { LeagueNames } from './names';
+/* League profiles (the league-profile plan, steps 1-2). One game, several leagues: the founding, the seasons, the
    winters and the screens are the same; a profile carries what differs — the rules' numbers, the expansion
    terms, the schedule shapes. The KBO is the only profile so far (profiles/kbo.ts); NPB and MLB come next.
 
@@ -6,6 +12,8 @@
    league's `league` field; the KBO when missing, so every existing save and the golden file stay as they are).
    Read the rules through `rules()` at the moment they are used, never into a module-level constant: a constant
    would keep the first league's numbers after another league is loaded. */
+import type { YearRules } from './history';
+import type { LeagueCurrency } from './currency';
 import { leagueId } from '../league/era';
 import type { ELEVEN_CLUB_SCHEDULE, EXPANSION_DEFAULTS, KBO_2026, TWELVE_CLUB_SCHEDULE } from './kbo2026';
 import { KBO_PROFILE } from './profiles/kbo';
@@ -36,6 +44,23 @@ export interface LeagueProfile {
   /** Saved with the league once a non-KBO league exists; bumped when the profile's numbers change results. */
   version: string;
   rules: LeagueRules;
+  rulesOfYear: (year: number, history: boolean) => YearRules;
+  money: {
+    salaryCapFor: (calendarYear: number) => number;
+    minimumSalaryFor: (calendarYear: number) => number;
+    foreignNewCapUsd: () => number;
+    foreignTotalCapUsd: () => number;
+    foreignReplacements: () => number;
+    postingSeasons: () => number;
+  };
+  currency: LeagueCurrency;
+  clubs: LeagueClubs;
+  clubData: LeagueClubData;
+  names: LeagueNames;
+  farm: LeagueFarm;
+  features: LeagueFeatures;
+  featureYears: Readonly<Record<Feature, number>>;
+  engine: EngineCalibration;
   expansion: ExpansionTerms;
   schedules: {
     eleven: Widen<typeof ELEVEN_CLUB_SCHEDULE>;
@@ -64,3 +89,19 @@ export const rules = () => leagueProfile().rules;
 export const expansionTerms = () => leagueProfile().expansion;
 /** The schedule shapes of the league in force. */
 export const scheduleShapes = () => leagueProfile().schedules;
+
+/** Year/board-aware values are dispatched at use time, just like rules(). */
+export const salaryCapFor = (year: number) => leagueProfile().money.salaryCapFor(year);
+export const minimumSalaryFor = (year: number) => leagueProfile().money.minimumSalaryFor(year);
+export const foreignNewCapUsd = () => leagueProfile().money.foreignNewCapUsd();
+export const foreignTotalCapUsd = () => leagueProfile().money.foreignTotalCapUsd();
+export const foreignReplacements = () => leagueProfile().money.foreignReplacements();
+export const postingSeasons = () => leagueProfile().money.postingSeasons();
+export const futuresGamesFor = (year: number) => {
+  const levels = leagueProfile().farm.levels;
+  if (levels.length !== 1) throw new Error('This build supports exactly one playing farm level');
+  return levels[0]!.gamesForYear(year);
+};
+export const currency = () => leagueProfile().currency;
+
+export const leagueFeatures = () => leagueProfile().features;

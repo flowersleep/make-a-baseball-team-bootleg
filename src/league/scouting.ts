@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* A future that moves (V0.12). A young player's ceiling is not fixed at the draft: every winter it can jump (a
    breakout), stall, or drift a little, and a season that says so makes the jump or the stall likelier. During
@@ -18,7 +19,7 @@ const young = (p: Player, season: number) => !isForeign(p) && ageIn(p, season) <
 /** What last season said about him: +1 a season that points up, −1 one that points down, 0 otherwise. */
 function lastSeasonSignal(p: Player, year: number): number {
   const major = p.career.find((c) => c.year === year && !c.level);
-  const minor = p.career.find((c) => c.year === year && c.level === 'futures');
+  const minor = p.career.find((c) => c.year === year && c.level === farmLevel().careerLevel);
   const W = S.winter;
   if (major && ((major.bat?.pa ?? 0) >= W.majorPA || (major.pit?.outs ?? 0) >= W.majorOuts)) return major.war >= W.goodWar ? 1 : major.war <= W.badWar ? -1 : 0;
   if (minor?.bat && minor.bat.pa >= W.minorPA) {

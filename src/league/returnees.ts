@@ -1,3 +1,4 @@
+import { leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* Players coming home from abroad (V0.7.3, RULES.md §6).
@@ -278,6 +279,7 @@ export const isOverseasDirect = (p: Pick<Player, 'origin'>) => !!p.origin.overse
 
 /** This draft's players straight from abroad (none most years). */
 export function overseasDirects(s: LeagueState, draftYear: number, classOf: (year: number) => Player[]): Player[] {
+  if (!leagueFeatures().overseasMoves) return [];
   const key = `${s.seed}|direct|${draftYear}`;
   const u = hashUnit(key);
   const count = u < DIRECT.chance * DIRECT.second ? 2 : u < DIRECT.chance ? 1 : 0;

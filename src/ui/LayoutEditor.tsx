@@ -9,7 +9,7 @@ import { t as __i18n_t } from '../i18n/index';
    major-league ones can be loaded as a start. */
 import { useRef, useState } from 'preact/hooks';
 import { layoutOption } from '../league/ballpark';
-import { angleOf, homeRunFactor, LAYOUT_BOUNDS, LAYOUTS, layoutOf, MLB_PRESETS, NEUTRAL, refine, type ParkLayout } from '../league/layout';
+import { angleOf, homeRunFactor, LAYOUT_BOUNDS, leagueLayouts, layoutOf, MLB_PRESETS, neutralLayout, refine, type ParkLayout } from '../league/layout';
 import type { Action } from '../league/actions';
 import type { LeagueState } from '../league/state';
 import { money } from './format';
@@ -35,7 +35,7 @@ const PRESET_LABEL = (): Record<string, string> => ({
   coors: __i18n_t("ui.layoutEditor.text.215aa164"),
   dodger: __i18n_t("ui.layoutEditor.text.9e56ff2b"),
 });
-const presetOf = (key: string): ParkLayout | undefined => (key === 'neutral' ? NEUTRAL : (LAYOUTS[key] ?? MLB_PRESETS[key]));
+const presetOf = (key: string): ParkLayout | undefined => (key === 'neutral' ? neutralLayout() : (leagueLayouts()[key] ?? MLB_PRESETS[key]));
 
 const copy = (l: ParkLayout): ParkLayout => ({ dist: [...l.dist], wall: [...l.wall] });
 const boundsAt = (l: ParkLayout, i: number) => (Math.abs(angleOf(l, i)) >= 40 ? LAYOUT_BOUNDS.lines : LAYOUT_BOUNDS.field);

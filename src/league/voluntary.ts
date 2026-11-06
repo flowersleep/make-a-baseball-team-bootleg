@@ -6,7 +6,7 @@ import { k as __i18n_k } from '../i18n/index';
    sign him while he is on it. A player who left for another sport (othersport.ts) is held the same way, but comes
    back on his own. */
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/kbo2026';
+import { minimumSalaryFor } from '../rules/profile';
 import { salaryIn } from './contracts';
 import { today } from './entry';
 import { eulreul, iga } from './josa';

@@ -1,3 +1,4 @@
+import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* Free-agent rules around the negotiation (V0.5, RULES.md §4): grades from salary rank, the limit on
@@ -166,7 +167,7 @@ export function movePlayer(s: LeagueState, p: Player, to: TeamId) {
   removeFromRoster(s, p);
   p.teamId = to;
   if (p.contract) p.contract.teamId = to;
-  s.rosters[to]!.futures.push(p.id);
+  s.rosters[to]![farmLevel().rosterKey].push(p.id);
 }
 
 // ── The user's decisions ─────────────────────────────────────────────────────────────────────────
