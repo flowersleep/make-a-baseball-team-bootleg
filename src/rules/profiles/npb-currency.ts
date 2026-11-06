@@ -18,6 +18,8 @@ function format(amount: number, short: boolean): string {
   return `${sign}${parts.join(locale === 'ja' ? '' : ' ')}${unit}`;
 }
 export const NPB_CURRENCY: LeagueCurrency = {
+  // Fixed game assumption: 150 JPY/USD, stored in units of 10,000 JPY.
+  storagePerUSD: 0.015,
   code: 'JPY', storageUnit: 10_000, format,
   offerInput: {
     toInput: (amount) => amount / 10_000,

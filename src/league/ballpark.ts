@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Ballpark projects (V0.6, RULES.md §13). In the winter the user's club can
    - expand its ballpark (+3,000 seats, up to 40,000 since 1.8.1; the club's share 150억, ready next season),
@@ -32,25 +33,26 @@ export function projectOptions(s: LeagueState): ProjectOption[] {
   const busy = (u.projects ?? []).some((p) => p.opens >= next);
   const planned = u.settings.stadium !== 'existing' && (u.projects ?? []).every((p) => p.kind !== 'newPark') && team.stadium.capacity < 15_000;
   const cap = team.stadium.capacity;
+  const prices = leagueProfile().economy?.projects;
   const common = (cost: number) => (busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > u.fund ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
   return [
     {
       kind: 'expand',
       label: __i18n_k("league.ballpark.projectOptions.label.5d3212d6", { value: B.expandSeats.toLocaleString('ko-KR') }),
-      cost: B.expandCost,
+      cost: prices?.expand ?? B.expandCost,
       opens: next,
       // 2.0.43 (user report: a 23,000-seat dome stuck at 38,000): the last expansion fills up to the 40,000 cap, so the
       // mega expansion can follow from any size.
       note: __i18n_k("league.ballpark.projectOptions.note.163bcfa3", { value: cap.toLocaleString('ko-KR'), value2: Math.min(B.maxSeats, cap + B.expandSeats).toLocaleString('ko-KR') }),
-      blocked: cap >= B.maxSeats ? __i18n_k("league.ballpark.projectOptions.blocked.b238d74e", { value: B.maxSeats.toLocaleString('ko-KR') }) : common(B.expandCost),
+      blocked: cap >= B.maxSeats ? __i18n_k("league.ballpark.projectOptions.blocked.b238d74e", { value: B.maxSeats.toLocaleString('ko-KR') }) : common(prices?.expand ?? B.expandCost),
     },
     {
       kind: 'newPark',
       label: __i18n_k("league.ballpark.projectOptions.label.b3041d23", { value: B.newSeats.toLocaleString('ko-KR') }),
-      cost: B.newCost,
+      cost: prices?.newPark ?? B.newCost,
       opens: next + B.newYears - 1,
       note: __i18n_k("league.ballpark.projectOptions.note.e1639571", { value: next + B.newYears - 1 }),
-      blocked: planned ? __i18n_k("league.ballpark.projectOptions.blocked.a335d518") : cap >= B.newSeats ? __i18n_k("league.ballpark.projectOptions.blocked.2b425661") : (u.projects ?? []).some((p) => p.kind === 'newPark' && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(B.newCost),
+      blocked: planned ? __i18n_k("league.ballpark.projectOptions.blocked.a335d518") : cap >= B.newSeats ? __i18n_k("league.ballpark.projectOptions.blocked.2b425661") : (u.projects ?? []).some((p) => p.kind === 'newPark' && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.newPark ?? B.newCost),
     },
     // 2.0.42 (the user's request): past 40,000 seats, a Camp Nou of our own.
     {
@@ -65,16 +67,16 @@ export function projectOptions(s: LeagueState): ProjectOption[] {
     {
       kind: 'dome',
       label: __i18n_k("league.ballpark.text.01f40aa1", { seats: B.domeSeats.toLocaleString('ko-KR') }),
-      cost: B.domeCost,
+      cost: prices?.dome ?? B.domeCost,
       opens: next + B.domeYears - 1,
       note: __i18n_k("league.ballpark.text.15b22bf3", { opens: next + B.domeYears - 1 }),
-      blocked: team.stadium.size === 'dome' ? __i18n_k("league.ballpark.text.bb64c0a7") : (u.projects ?? []).some((p) => (p.kind === 'newPark' || p.kind === 'dome') && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(B.domeCost),
+      blocked: team.stadium.size === 'dome' ? __i18n_k("league.ballpark.text.bb64c0a7") : (u.projects ?? []).some((p) => (p.kind === 'newPark' || p.kind === 'dome') && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.dome ?? B.domeCost),
     },
   ];
 }
 
 /** 2.0.42: a mega expansion's cost — a quarter more for each one already built. */
-export const megaCost = (s: LeagueState) => Math.round(B.megaCost * (1 + B.megaStep * (s.user?.projects ?? []).filter((p) => p.kind === 'mega').length));
+export const megaCost = (s: LeagueState) => Math.round((leagueProfile().economy?.projects.mega ?? B.megaCost) * (1 + B.megaStep * (s.user?.projects ?? []).filter((p) => p.kind === 'mega').length));
 
 /** 2.0.2: rebuilding the fences to `layout` (the editor): what it costs, when it opens, its home-run factor, and why it
     cannot start now. */
@@ -84,7 +86,7 @@ export function layoutOption(s: LeagueState, layout: ParkLayout): ProjectOption 
   const now = layoutOf(team);
   const next = s.phase === 'offseason' ? (s.offseason?.year ?? s.year) + 1 : s.year + 1;
   const busy = (u.projects ?? []).some((p) => p.opens >= next);
-  const cost = layoutCost(now, layout);
+  const cost = layoutCost(now, layout, leagueProfile().economy?.projects.layout);
   const blocked = checkLayout(layout) ?? (cost === 0 ? __i18n_k("league.ballpark.text.2e952b61") : busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > u.fund ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
   return { kind: 'layout', label: __i18n_k("league.ballpark.text.766c7278"), cost, opens: next, note: __i18n_k("league.ballpark.text.db11260d", { from: homeRunFactor(now).toFixed(2), to: homeRunFactor(layout).toFixed(2) }), blocked, now, factor: { from: homeRunFactor(now), to: homeRunFactor(layout) } };
 }

@@ -26,7 +26,14 @@ export const boom = (year: number) => (playsHistory() ? (leagueProfile().clubDat
 /** Average ticket price (만 원) for the league in `year`: 16,600원 in 2025 (2,046억 / 1,231만), +3% a year up to
     2026. After that the game keeps money in today's terms (V0.16): salaries never inflated, so rising prices
     alone made every club richer each year (docs/BALANCE.md). */
-export const leaguePrice = (year: number) => FANS.price2025 * (1 + FANS.priceGrowth) ** (Math.min(ruleYear(year), FANS.priceUntil) - 2025);
+export const leaguePrice = (year: number) => {
+  const price = leagueProfile().economy?.ticket;
+  return price ? price.price * (1 + price.annualGrowth) ** (Math.min(year, price.growthUntil) - price.baseYear) : FANS.price2025 * (1 + FANS.priceGrowth) ** (Math.min(ruleYear(year), FANS.priceUntil) - 2025);
+};
+export const marketingBase = () => leagueProfile().economy?.marketing.base ?? FANS.marketing.base;
+export const marketingMaximum = () => leagueProfile().economy?.marketing.maximum ?? FANS.marketing.max;
+export const marketingStep = () => leagueProfile().economy?.marketing.step ?? 10_000;
+export const namingBase = () => leagueProfile().economy?.namingBase ?? PARENT.naming.base;
 
 export function initialClubState(s: LeagueState, teamId: TeamId): ClubState {
   const team = s.teams.find((t) => t.id === teamId)!;
@@ -41,7 +48,7 @@ export function initialClubState(s: LeagueState, teamId: TeamId): ClubState {
   const u = s.user?.teamId === teamId ? s.user : null;
   const sponsor =
     leagueProfile().clubData.attendance.sponsor(teamId, startYear()) ?? (u && team.parent.type === 'namingRights'
-        ? { name: u.settings.parentName, annual: Math.round((PARENT.naming.base * (0.8 + (cityById(u.settings.cityId)?.market ?? 50) / 250)) / 1000) * 1000, until: u.firstTeamYear + 4 }
+        ? { name: u.settings.parentName, annual: Math.round((namingBase() * (0.8 + (cityById(u.settings.cityId)?.market ?? 50) / 250)) / 1000) * 1000, until: u.firstTeamYear + 4 }
         : undefined);
   return {
     ...(sponsor ? { sponsor } : {}),
@@ -49,7 +56,7 @@ export function initialClubState(s: LeagueState, teamId: TeamId): ClubState {
     // A new club starts on a wave of curiosity.
     interest: team.kind === 'expansion' ? FANS.newClub.novelty : 0,
     price: 1,
-    marketing: FANS.marketing.base,
+    marketing: marketingBase(),
     reports: [],
   };
 }
@@ -160,7 +167,7 @@ export function seasonFans(s: LeagueState, year: number, table: { teamId: TeamId
   ids.forEach((teamId, i) => {
     const c = clubState(s, teamId);
     const team = s.teams.find((t) => t.id === teamId)!;
-    const marketing = ((c.marketing - FANS.marketing.base) / FANS.marketing.base) * FANS.marketing.effect;
+    const marketing = ((c.marketing - marketingBase()) / marketingBase()) * FANS.marketing.effect;
     const target = pull[i]! - mean + marketing;
     c.interest = Math.max(FANS.interestMin, Math.min(FANS.interestMax, c.interest * FANS.memory + target));
     c.popularity = Math.round(Math.max(FANS.popularityMin, c.popularity * (1 + c.interest * FANS.growth)));

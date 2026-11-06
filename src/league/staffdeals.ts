@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
 import type { LeagueState, StaffMember, StaffRole } from './state';
 import { addNews } from './news';
 import { iga, wagwa } from './josa';
-import { makeStaff, staffOf, STAFF_LABELS } from './staff';
+import { makeStaff, staffOf, STAFF_LABELS, roundStaffPay } from './staff';
 import { eok as money } from './fa';
 import { legendFired } from './alumni';
 
@@ -26,7 +26,7 @@ export const STAFF_DEAL = {
 export const yearsFor = (role: StaffRole): readonly number[] => (role === 'manager' ? STAFF_DEAL.years.manager : STAFF_DEAL.years.head);
 export const defaultYears = (role: StaffRole) => (role === 'manager' ? 3 : 2);
 /** A manager's signing bonus for a deal of `years` (만 원); coaches sign for salary alone. */
-export const signingBonus = (role: StaffRole, salary: number, years: number) => (role === 'manager' ? Math.round((salary * STAFF_DEAL.bonusShare * years) / 1000) * 1000 : 0);
+export const signingBonus = (role: StaffRole, salary: number, years: number) => (role === 'manager' ? roundStaffPay(salary * STAFF_DEAL.bonusShare * years) : 0);
 
 /** The season being played, or the one just finished in the winter. */
 const seasonNow = (s: LeagueState) => (s.offseason ? s.offseason.year : s.year);
@@ -52,7 +52,7 @@ export function extendProblem(s: LeagueState, role: StaffRole): string | null {
 }
 
 /** The raise he asks for an extension. */
-export const extensionSalary = (m: StaffMember) => Math.round((m.salary * (1 + (m.rating >= 65 ? STAFF_DEAL.raiseGood : STAFF_DEAL.raise))) / 1000) * 1000;
+export const extensionSalary = (m: StaffMember) => roundStaffPay(m.salary * (1 + (m.rating >= 65 ? STAFF_DEAL.raiseGood : STAFF_DEAL.raise)));
 
 /** Extends him by `years` from the end of his contract, on a raise (a manager's bonus paid now). */
 export function extendStaff(s: LeagueState, role: StaffRole, years: number) {

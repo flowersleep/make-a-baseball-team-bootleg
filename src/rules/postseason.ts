@@ -6,9 +6,18 @@ export interface SeriesRules {
   atLimit: 'higherSeed' | 'extend';
   /** Games after this number must produce a winner even if ordinary postseason games allow ties. */
   decisiveAfter?: number;
+  /** End when the higher seed can no longer finish behind, even with games still scheduled. */
+  clinchWhenCannotPass?: boolean;
+  /** At the last permitted inning, a draw that clinches for the home higher seed ends the game. */
+  homeTieClinches?: boolean;
+  /** One-based game numbers followed by one travel day. Empty means consecutive dates. */
+  restAfterGames?: number[];
 }
 
 export type ProfilePostseason =
   | { style: 'legacy' }
-  | { style: 'climax'; first: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number }
+  | { style: 'climax'; first: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number;
+      enhancedLeagueFinal?: { gamesBehindAtLeast: number; challengerPercentageBelow: number; series: SeriesRules };
+      /** League hosting games 1/2/6/7, independent of the two champions' records. */
+      finalFirstHomeLeague?: { even: string; odd: string } }
   | { style: 'mlb12'; wildcard: SeriesRules; division: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number };

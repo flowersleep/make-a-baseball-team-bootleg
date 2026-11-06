@@ -26,6 +26,9 @@ import { inWard, WARD } from './ward';
 import { isKyopo, kyopoLimit } from './kyopo';
 import { eraUsage, type EraUsage } from '../rules/history';
 import { moodEdge } from './contractmood';
+import { filterProfileRoster, profileRegistration, registrationAvailable, registrationDate, type RegistrationScope } from './profile-registration';
+import { profileGameContext } from './profile-founding';
+import { profileActivityBlocked } from './profile-registration';
 
 const STARTER_LIMIT = ENGINE.starterLimit;
 
@@ -36,7 +39,7 @@ export const firstTeamSize = (s: LeagueState, teamId: TeamId, year = s.year) => 
 /** Foreign slots: three plus the Asia quota from 2026, and one more for an expansion club during its benefit seasons. */
 export const foreignSlots = (s: LeagueState, teamId: TeamId, year = s.year) => ({
   // 1.9.5: as many as the year's rules allow (none before 1998 in a league that plays history), one more for a new club.
-  regular: rulesFor(year).foreign.hold + (rulesFor(year).foreign.hold && hasBenefits(s, teamId, year) ? expansionTerms().extraForeignPlayers : 0),
+  regular: profileRegistration()?.foreign.cpuRecruitingTarget ?? (rulesFor(year).foreign.hold + (rulesFor(year).foreign.hold && hasBenefits(s, teamId, year) ? expansionTerms().extraForeignPlayers : 0)),
   asia: rulesFor(year).foreign.asia,
 });
 
@@ -51,13 +54,13 @@ function fieldParts(p: Player, off: number, pos: FieldPos) {
 const pub = (p: Player, k: string) => (p.scouting.tools as Record<string, number>)[k] ?? 30;
 
 /** Can play today: not hurt (a knock included) and not with the national team. */
-export const available = (s: LeagueState, id: PlayerId) => !sidelined(s, id);
+export const available = (s: LeagueState, id: PlayerId) => !sidelined(s, id) && !profileActivityBlocked(s, id);
 
 type Prefer = (p: Player) => number;
 const none: Prefer = () => 0;
 
 /** Choose the first-team roster: 13–14 pitchers (5 starters), two catchers, the best of the rest. */
-export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: number; pitchers?: number; from?: PlayerId[]; vetted?: boolean }): PlayerId[] {
+export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: number; pitchers?: number; from?: PlayerId[]; vetted?: boolean; date?: string; scope?: RegistrationScope }): PlayerId[] {
   const size = opts?.size ?? firstTeamSize(s, teamId);
   const pitchersWanted = opts?.pitchers ?? (size >= 29 ? 14 : 13);
   // Development players cannot be registered until they are converted (RULES.md §6). 1.9.0: a postseason entry
@@ -85,7 +88,8 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   const pool = (opts?.from ?? registeredIds(s, teamId))
     .map((id) => s.players[id]!)
     // 2.0.47: a postseason entry's `from` is vetted already (one back by the first game may be out today).
-    .filter((p) => (opts?.vetted || !offRoster(s, p.id)) && p.status === 'active' && !kyopo.has(p.id) && !below.has(p.id));
+    .filter((p) => (opts?.vetted || !offRoster(s, p.id)) && p.status === 'active' && !kyopo.has(p.id) && !below.has(p.id))
+    .filter((p) => !profileRegistration() || opts?.vetted || opts?.scope === 'candidates' || registrationAvailable(s, p.id, opts?.date ?? registrationDate(s)));
   const pitchers = pool.filter(isPitcher).sort((a, b) => val(b) - val(a));
   const hitters = pool.filter((p) => !isPitcher(p)).sort((a, b) => val(b) - val(a));
   const arms: Player[] = pitchers.filter((p) => pinned.has(p.id));
@@ -95,7 +99,8 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   for (const p of pitchers) if (arms.length < pitchersWanted && !arms.includes(p)) arms.push(p);
   for (const p of hitters.filter((x) => x.position === 'C').slice(0, 2)) if (!bats.includes(p)) bats.push(p);
   for (const p of hitters) if (arms.length + bats.length < size && !bats.includes(p)) bats.push(p);
-  return [...arms, ...bats].map((p) => p.id);
+  const chosen = [...arms, ...bats].map((p) => p.id);
+  return profileRegistration() ? filterProfileRoster(s, teamId, [...chosen, ...pool.map((p) => p.id)], opts?.scope ?? 'registered', opts?.date, opts?.vetted, size) : chosen;
 }
 
 /** 2.0.64: the players the general manager fixed on the lineup card — a spot against either hand, a position, a place
@@ -663,7 +668,7 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
     const sp = pp?.chosen ? { p: pp.chosen, limit: starterLimit(pp.chosen, date, rest(pp.chosen), hook, eraUsage(s.year)) } : starterFor(s, x.rotationKey ?? x.teamId, date, rotation, hook);
     return { x, ids, prefer, rotation, style, card, sp, allOut: !!pp?.allOut, rest };
   };
-  const designatedHitter = gameRules({ year: s.year, homeId: home.teamId, awayId: away.teamId, phase: phase ?? (home.ids || away.ids ? 'farm' : s.phase === 'postseason' ? 'postseason' : 'regular') }).designatedHitter;
+  const designatedHitter = gameRules(profileGameContext(s, { year: s.year, homeId: home.teamId, awayId: away.teamId, phase: phase ?? (home.ids || away.ids ? 'farm' : s.phase === 'postseason' ? 'postseason' : 'regular') })).designatedHitter;
   const h = plan(home),
     a = plan(away);
   const build = (me: typeof h, them: typeof h): TeamIn | null => {
@@ -672,20 +677,32 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
     // A futures squad comes with its own list (pitchers bat when short of hitters); first-team
     // regular-season games give regulars their days off, futures games and October do not.
     const futures = !!me.x.ids;
-    const lineup = lineupFor(s, me.ids, me.prefer, futures, vs, {
+    // A registered first team or championship candidate list is larger than today's game roster.
+    // Keep the announced starter, catching cover and legal fixed hitters, then rank the available
+    // players. Other rotation starters are last; none of these selections consumes random draws.
+    let gameIds = me.ids;
+    if (profileRegistration() && !futures) {
+      const ready = me.ids.filter((id) => available(s, id));
+      const ranked = chooseActive(s, me.x.teamId, { from: ready, size: ready.length, vetted: true, scope: 'candidates', date });
+      const rotation = new Set(me.rotation.map((p) => p.id));
+      const fixed = [...(me.card?.[vs ?? 'R'] ?? []), ...(me.card?.places?.[vs ?? 'R'] ?? [])].flatMap((slot) => slot && ready.includes(slot.id) ? [slot.id] : []);
+      const catchers = ranked.filter((id) => s.players[id]!.position === 'C').slice(0, 2);
+      gameIds = filterProfileRoster(s, me.x.teamId, [me.sp.p.id, ...catchers, ...fixed, ...ranked.filter((id) => !rotation.has(id)), ...ranked], 'game', date, true);
+    }
+    const lineup = lineupFor(s, gameIds, me.prefer, futures, vs, {
       date: !futures && s.phase === 'regular' ? date : undefined,
       style: me.style,
       ...(!designatedHitter ? { pitcher: me.sp.p } : {}),
       ...(me.card ? { card: me.card[vs ?? 'R'], places: me.card.places?.[vs ?? 'R'], cardRest: me.card.rest } : {}),
     });
     if (lineup.length < 9) return null;
-    const bench = benchFor(s, me.ids, lineup);
+    const bench = benchFor(s, gameIds, lineup);
     // All out: only today's starter and the starters who pitched in the last two days stay out of the bullpen.
     // 1.9.8: so too in the eras when starters relieved between starts (eraUsage), the first team only.
     const era = eraUsage(s.year);
     const relieve = me.allOut || (!!era?.starterRelief && !futures);
     const exclude = new Set(relieve ? [me.sp.p.id, ...me.rotation.filter((p) => me.rest(p) <= 2).map((p) => p.id)] : [...me.rotation.map((p) => p.id), me.sp.p.id]);
-    const bullpen = bullpenFor(s, me.x.teamId, me.ids, date, exclude, me.prefer, me.allOut);
+    const bullpen = bullpenFor(s, me.x.teamId, gameIds, date, exclude, me.prefer, me.allOut);
     const pitcherBatters = designatedHitter ? undefined : Object.fromEntries([me.sp.p, ...bullpen.map((p) => s.players[p.id]!)].map((p) => [p.id, lineup.find((b) => b.id === p.id) ?? pitcherBatter(p)]));
     return withForm(s, date, {
       teamId: me.x.teamId,

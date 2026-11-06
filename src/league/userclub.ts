@@ -1,3 +1,4 @@
+import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -16,7 +17,7 @@ import { foreignSlots } from './manager';
 import { draftContracts, rng, type Difficulty, type Role, type ToolKey } from '../draftroom';
 import type { Player, PlayerId } from '../model/types';
 import type { Position } from '../model/position';
-import { foreignContract, MANWON_PER_USD, renewSalary, salaryIn, slotBonus } from './contracts';
+import { foreignContract, storedFromUsd, storagePerUsd, contractPolicy, formatStored, renewalFloor, renewSalary, salaryIn, slotBonus } from './contracts';
 import { usd } from './foreign';
 import { cityById } from '../club/cities';
 import { budgetFor, foreignSigningDecision, STADIUM_PLANS } from './expansion';
@@ -28,7 +29,7 @@ import {
   setSalary,
   enlistAs,
   removeFromRoster,
-  OFFSEASON_STEPS,
+  offseasonSteps,
   persuadeChance,
   retiring,
   sangmuChance,
@@ -36,14 +37,14 @@ import {
 } from './offseason';
 import { ageIn, futureValue, isForeign, isPitcher, keepValue } from './players';
 import { extensionOptions, extensionProblem } from './extensions';
-import { aiCompensation, movePlayer, projectedPayroll } from './market';
+import { aiCompensation, canReceiveCompensation, movePlayer, projectedPayroll } from './market';
 import { autoRound, checkRound, faPrice, guaranteed, marketValue, resolveRound, settleClubOptions, type RoundInput } from './fa';
-import { makeSecondPick } from './seconddraft';
+import { makeSecondPick, checkSecondSubmission, submitSecondCandidates, checkSecondPick, recommendedSecondSubmission } from './seconddraft';
 import { baseSupport, evaluate, goalText, nextBudget, ownerEvents, signSponsor, sponsorDue, sponsorOffers, sponsorReview } from './parent';
 import { clubState } from './fans';
 import { iga } from './josa';
 import { changePosition, positionMove } from './positions';
-import { STAFF_LABELS, STAFF_ROLES, staffCandidates, staffOf } from './staff';
+import { STAFF_LABELS, STAFF_ROLES, staffCandidates, staffOf, roundStaffPay } from './staff';
 import { defaultYears, signingBonus, yearsFor } from './staffdeals';
 import { alumnusHired, employedAlumni, legendFired } from './alumni';
 import { post, postingCandidates, postingMax, postingNote } from './posting';
@@ -51,7 +52,7 @@ import { toForeignPool } from './foreignpool';
 import { canHoldReturnee, goAbroad, holdReturnee, releaseReturnee, signReturnee } from './returnees';
 import { addAlert, ownerAlert } from './alerts';
 import { splitContract } from './foreign';
-import { minimumSalaryFor, salaryCapFor, rules } from '../rules/profile';
+import { minimumSalaryFor, salaryCapFor, rules, leagueProfile } from '../rules/profile';
 import { developmentIds, orgIds, orgPlayers, type Decision, type DraftState, type LeagueState, type SalaryRow, type StaffRole, type UserClub } from './state';
 import { OFFSEASON as O, PARENT, TALKS, DIFFICULTY } from './tuning';
 import { developmentOpen } from './features';
@@ -95,6 +96,7 @@ export interface CampPlan {
 }
 
 export type AnnualInput =
+  | import('./profile-development-decision').DevelopmentRightsInput
   | { kind: 'military'; orders: Record<PlayerId, MilitaryOrder> }
   | { kind: 'rookieBonus'; offers: Record<PlayerId, number> }
   | { kind: 'development'; ids: PlayerId[] }
@@ -105,6 +107,7 @@ export type AnnualInput =
   | { kind: 'faCompensation'; player: PlayerId | null }
   | { kind: 'salaries'; choices: Record<PlayerId, SalaryChoice> }
   | { kind: 'secondProtect'; ids: PlayerId[] }
+  | { kind: 'secondSubmit'; ids: PlayerId[] }
   /** 1.9.0 (postentry.ts): our entry for a postseason series. */
   | { kind: 'postEntry'; ids: PlayerId[] }
   | { kind: 'secondPick'; id: PlayerId | null }
@@ -138,6 +141,7 @@ export type SalaryChoice = 'ask' | 'merit' | 'freeze' | 'extension';
 
 /** 만 원 as "1억 7,500만" for club news. */
 const money = (n: number) => {
+  if (contractPolicy()) return formatStored(n);
   const eok = Math.floor(n / 10000),
     rest = n % 10000;
   return eok ? (rest ? __i18n_k("league.userclub.money.a0e34170", { eok: eok, value: rest.toLocaleString('ko-KR') }) : __i18n_k("league.userclub.money.0b019595", { eok: eok })) : __i18n_k("league.userclub.money.cd1481f0", { value: rest.toLocaleString('ko-KR') });
@@ -194,7 +198,7 @@ function payForeignOptions(s: LeagueState) {
     if (!isForeign(p) || !opt || !p.contract?.salaries.some((x) => x.season === year)) continue;
     const war = p.career.find((c) => c.year === year && !c.level)?.war ?? 0;
     if (war < (isPitcher(p) ? O.foreign.keepWarPitcher : O.foreign.keepWarHitter)) continue;
-    const amount = Math.round(opt * MANWON_PER_USD);
+    const amount = storedFromUsd(opt);
     u.fund -= amount;
     u.ledger.push({ year, label: __i18n_k("league.userclub.payForeignOptions.label.cc99a4b8", { name: p.name, usd: usd(opt) }), amount: -amount });
   }
@@ -236,7 +240,7 @@ export function yearlyGrant(s: LeagueState) {
   const h = handicap(s);
   const b = nextBudget(
     // 2.0.23: and the conditions added to the game (conditions.ts).
-    { support: baseSupport(u.settings.parentType) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) },
+    { support: baseSupport(u.settings.parentType) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
     u.budgetScale ?? 1,
     event,
   );
@@ -247,7 +251,7 @@ export function yearlyGrant(s: LeagueState) {
   // 2.0.34 (the user's report of a frozen budget): what made it, for the club's office to show.
   u.budgetWhy = {
     season: next,
-    base: Math.round((budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll')) / salaryCapFor(startYear() + 1)),
+    base: rules().salaryCap ? Math.round((budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll')) / salaryCapFor(startYear() + 1)) : Math.round(budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll')),
     scale: u.budgetScale ?? 1,
     dynamic: 1 - DYNAMIC.payroll * h,
     floor,
@@ -287,19 +291,29 @@ export function militaryDecision(s: LeagueState): Decision | null {
 }
 
 /** The rookie's asking bonus: Draft Room's demand (slot of the pick blended with the slot his rank would get). */
-export function bonusAsk(p: Player): number {
-  const slot = p.contract?.signingBonus ?? 0;
+export function bonusAsk(p: Player, clubs?: number, heldSlot?: number): number {
+  const slot = heldSlot ?? p.contract?.signingBonus ?? 0;
+  const policy = contractPolicy()?.salary.rookieBonus.negotiation;
+  if (policy) {
+    const rankSlot = slotBonus(p.amateur.draftRank, clubs ?? leagueProfile().clubs().length);
+    const base = Math.max(slot, slot * (1 - policy.rankWeight) + rankSlot * policy.rankWeight);
+    return Math.max(policy.round, Math.round(base * policy.intentMultiplier[p.amateur.intent ?? 'none'] / policy.round) * policy.round);
+  }
   return Math.round(draftContracts.demand({ rank: p.amateur.draftRank, intent: p.amateur.intent ?? null }, { slot: slot / 100 }, false) * 100);
 }
 
 export function rookieBonusDecision(s: LeagueState, d: DraftState): Decision | null {
   const u = s.user!;
   const clubs = new Set(d.slots.map((x) => x.teamId)).size;
+  if (d.profile) {
+    const picks = heldDraftRights(s, u.teamId, d.year).filter((right) => right.kind === 'registered' && right.agreedBonus === undefined).map((right) => ({ id: right.id, slot: right.bonus, ask: bonusAsk(s.players[right.id]!, clubs, right.bonus) }));
+    return picks.length ? { kind: 'rookieBonus', picks, final: false } : null;
+  }
   const picks = orgPlayers(s, u.teamId)
     // 2.0.67: one back from abroad takes no bonus (returnees.ts).
     .filter((p) => p.origin.draftYear === d.year && p.origin.overallPick && p.contract?.kind === 'rookie' && !p.origin.overseasDirect)
     .sort((a, b) => a.origin.overallPick! - b.origin.overallPick!)
-    .map((p) => ({ id: p.id, slot: slotBonus(p.origin.overallPick!, clubs), ask: bonusAsk(p) }));
+    .map((p) => ({ id: p.id, slot: slotBonus(p.origin.overallPick!, clubs), ask: bonusAsk(p, clubs) }));
   return picks.length ? { kind: 'rookieBonus', picks, final: false } : null;
 }
 
@@ -380,6 +394,8 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
   const u = s.user!;
   const next = nextSeason(s);
   switch (input.kind) {
+    case 'developmentRights':
+      return d.kind === 'developmentRights' ? checkDevelopmentRightsInput(s, d, input) : developmentRightsText('unavailable');
     case 'military': {
       const dd = d as Extract<Decision, { kind: 'military' }>;
       if (Object.keys(input.orders).some((id) => !dd.candidates.includes(id))) return __i18n_k("league.userclub.checkAnnual.98ce3a2b");
@@ -398,6 +414,7 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       const total = Object.values(input.offers).reduce((a, b) => a + b, 0);
       // V0.16: up to the slot a pick can always be paid, into the red if need be (the owner tops up an empty fund
       // after the season, at a cost in trust); only more than that needs the money.
+      if (leagueProfile().draftPolicy && total > Math.max(0, u.fund)) return draftMessage('budget');
       const slots = dd.picks.reduce((a, pk) => a + Math.min(input.offers[pk.id] ?? 0, pk.slot), 0);
       if (total > 0 && total > Math.max(0, u.fund) + slots) return __i18n_k("league.userclub.checkAnnual.610ce349", { value: Math.round(total / 1000) / 10 });
       return null;
@@ -494,8 +511,14 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       if (input.ids.length > dd.protect) return __i18n_k("league.userclub.checkAnnual.a472dff3", { protect: dd.protect });
       return null;
     }
+    case 'secondSubmit':
+      return checkSecondSubmission(s, s.offseason!.second!, u.teamId, input.ids);
     case 'secondPick': {
       const dd = d as Extract<Decision, { kind: 'secondPick' }>;
+      if (s.offseason?.second?.active) {
+        const problem = checkSecondPick(s, s.offseason.second, input.id);
+        if (problem) return problem;
+      }
       if (input.id && !dd.candidates.includes(input.id)) return __i18n_k("league.userclub.checkAnnual.64427f12");
       if (input.id && dd.fee > u.fund) return __i18n_k("league.userclub.checkAnnual.2ffbf119");
       return null;
@@ -504,7 +527,7 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       const dd = d as Extract<Decision, { kind: 'foreignRenew' }>;
       if (input.keep.some((id) => !dd.rows.some((r) => r.id === id && !r.leaving))) return __i18n_k("league.userclub.checkAnnual.afdef777");
       for (const [id, o] of Object.entries(input.offers ?? {})) if (!(o.amount > 0) || ![1, 2].includes(o.years)) return __i18n_k("league.userclub.checkAnnual.c822f571", { value: s.players[id]?.name ?? '' });
-      const cost = input.keep.reduce((a, id) => a + Math.round((input.offers?.[id]?.amount ?? dd.rows.find((r) => r.id === id)!.ask) * MANWON_PER_USD * 0.85), 0);
+      const cost = input.keep.reduce((a, id) => a + Math.round((input.offers?.[id]?.amount ?? dd.rows.find((r) => r.id === id)!.ask) * storagePerUsd() * 0.85), 0);
       if (cost > 0 && payrollWithout(s, u.teamId, next, dd.rows.map((r) => r.id)) + cost > u.payrollBudget) return __i18n_k("league.userclub.checkAnnual.84d90a10");
       return null;
     }
@@ -525,7 +548,7 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
     }
     case 'faCompensation': {
       const dd = d as Extract<Decision, { kind: 'faCompensation' }>;
-      if (input.player && !dd.list.includes(input.player)) return __i18n_k("league.userclub.checkAnnual.caf6e348");
+      if (input.player && (!dd.list.includes(input.player) || !canReceiveCompensation(s, s.user!.teamId, next))) return __i18n_k("league.userclub.checkAnnual.caf6e348");
       return null;
     }
     case 'camp': {
@@ -550,6 +573,10 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
   const next = nextSeason(s);
   const year = s.offseason?.year ?? s.year;
   switch (input.kind) {
+    case 'developmentRights':
+      if (d.kind !== 'developmentRights') throw new Error(developmentRightsText('unavailable'));
+      resolveDevelopmentRightsInput(s, d, input);
+      return null;
     case 'military': {
       // 2.0.33 (the user's request): the 상무 results pop up, passed and failed together.
       const passed: PlayerId[] = [];
@@ -606,21 +633,36 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           ? offer >= pick.ask
           : offer > 0 &&
             (() => {
-              const res = draftContracts.respond({ id: p.id, intent: p.amateur.intent ?? null }, offer / 100, pick.ask / 100, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
-              if (res.result === 'counter') counters.push({ ...pick, ask: Math.round(res.counter! * 100) });
+              const unit = contractPolicy()?.salary.rookieBonus.negotiation.responseUnit ?? 100;
+              const res = draftContracts.respond({ id: p.id, intent: p.amateur.intent ?? null }, offer / unit, pick.ask / unit, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
+              if (res.result === 'counter') counters.push({ ...pick, ask: Math.round(res.counter! * unit) });
               return res.result === 'signed';
             })();
         if (signs) {
           const amount = dd.final ? pick.ask : offer;
+          const right = s.profileDraftRights?.[p.id];
+          if (right?.state === 'held') {
+            right.agreedBonus = amount; delete right.refusedOn;
+            signDraftRight(s, right, profileCalendarDate(s));
+            continue;
+          }
           p.contract!.signingBonus = amount;
           u.fund -= amount;
           u.ledger.push({ year, label: __i18n_k("league.userclub.resolveAnnual.label.b640149f", { name: p.name }), amount: -amount });
         } else if (!counters.some((c) => c.id === p.id)) {
+          const right = s.profileDraftRights?.[p.id];
+          if (right?.state === 'held') { right.refusedOn = profileCalendarDate(s); continue; }
           const line = __i18n_k("league.userclub.resolveAnnual.709cbf07", { overallPick: p.origin.overallPick, name: p.name, value: p.amateur.intent === 'college' ? __i18n_k("league.userclub.resolveAnnual.2e03a59b") : p.amateur.intent === 'abroad' ? __i18n_k("league.userclub.resolveAnnual.c02cebf4") : __i18n_k("league.userclub.resolveAnnual.0d7dd114") });
           note(u, year, line);
           refused.push(line);
           // One who goes abroad may come back years later through the draft (returnees.ts); the others leave the game.
-          if (p.amateur.intent === 'abroad') goAbroad(s, p, year);
+          if (p.amateur.intent === 'abroad') {
+            if (contractPolicy()) {
+              noteMove(s, p, 'abroad', p.teamId, null);
+              removeFromRoster(s, p); p.teamId = null; p.contract = null; p.status = 'overseas';
+            }
+            else goAbroad(s, p, year);
+          }
           else {
             removeFromRoster(s, p);
             delete s.players[p.id];
@@ -695,7 +737,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           const m = club.staff![row.role]!;
           const years = termYears(row.role, input.terms?.[row.role], 2);
           m.until = year + years;
-          m.salary = Math.round((m.salary * 1.05) / 1000) * 1000;
+          m.salary = roundStaffPay(m.salary * 1.05);
           m.years = years;
           m.bonus = signingBonus(row.role, m.salary, years);
           m.since ??= year;
@@ -742,7 +784,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       resolveNational(s, d as Extract<Decision, { kind: 'national' }>, input.ids);
       // The step goes on: another event's squad, then the step's own decision.
       const o = s.offseason;
-      const step = o ? OFFSEASON_STEPS[o.step] : null;
+      const step = o ? offseasonSteps(s)[o.step] : null;
       if (o && step === 'international') return nextNationalDecision(s, novemberEvents(o.year)) ?? sponsorDecision(s, o.year) ?? devDecision(s);
       if (o && step === 'camp') return nextNationalDecision(s, marchEvents(o.year + 1)) ?? campDecision(s);
       return null;
@@ -799,6 +841,9 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       if (sd) sd.protected[u.teamId] = input.ids;
       return null;
     }
+    case 'secondSubmit':
+      submitSecondCandidates(s, s.offseason!.second!, u.teamId, input.ids);
+      return null;
     case 'secondPick': {
       const sd = s.offseason?.second;
       if (sd) makeSecondPick(s, sd, input.id);
@@ -838,6 +883,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       return null;
     }
     case 'faCompensation': {
+      if (input.player && !canReceiveCompensation(s, u.teamId, next)) throw new Error(__i18n_k("league.userclub.checkAnnual.caf6e348"));
       const item = s.offseason?.faQueue?.shift();
       if (!item) return null;
       const dd = d as Extract<Decision, { kind: 'faCompensation' }>;
@@ -847,7 +893,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
         const p = s.players[input.player]!;
         const was = p.teamId;
         movePlayer(s, p, u.teamId);
-        noteMove(s, p, 'compensation', was, u.teamId, __i18n_k("league.userclub.text.c238f04f", { name: fa }));
+        noteMove(s, p, 'compensation', was, u.teamId, __i18n_k("league.userclub.text.c238f04f", { name: fa }), calendarPolicy() ? profileCalendarDate(s) : undefined);
         note(u, year, __i18n_k("league.userclub.resolveAnnual.ce389c09", { fa: fa, name: p.name }));
       }
       u.fund += amount;
@@ -887,6 +933,8 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
   const u = s.user!;
   const next = nextSeason(s);
   switch (d.kind) {
+    case 'developmentRights':
+      return autoDevelopmentRightsInput(s, d);
     case 'military': {
       const orders: Record<PlayerId, MilitaryOrder> = {};
       for (const id of d.candidates) {
@@ -906,7 +954,7 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
       let left = u.fund;
       for (const pick of d.picks) {
         // The slot even with an empty fund (V0.16): a club short of money no longer loses its whole draft class.
-        const amount = left >= pick.ask ? pick.ask : pick.slot;
+        const amount = leagueProfile().draftPolicy ? left >= pick.ask ? pick.ask : left >= pick.slot ? pick.slot : 0 : left >= pick.ask ? pick.ask : pick.slot;
         offers[pick.id] = amount;
         left -= amount;
       }
@@ -998,9 +1046,11 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
         const id = d.candidates.find((x) => ageIn(s.players[x]!, next) >= 27) ?? null;
         return { kind: 'posting', id, persuade: d.candidates.filter((x) => x !== id) };
       }
+    case 'secondSubmit':
+      return { kind: 'secondSubmit', ids: recommendedSecondSubmission(s, s.offseason!.second!, u.teamId) };
     case 'secondPick': {
       const best = d.candidates[0];
-      return { kind: 'secondPick', id: best && keepValue(s.players[best]!, next) >= 50 && d.fee <= u.fund ? best : null };
+      return { kind: 'secondPick', id: best && (d.mustPick || keepValue(s.players[best]!, next) >= 50 && d.fee <= u.fund) ? best : null };
     }
     case 'foreignRenew': {
       const keep = d.rows
@@ -1029,7 +1079,7 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
 }
 
 export const isAnnual = (kind: Decision['kind']) =>
-  ['military', 'rookieBonus', 'development', 'camp', 'faRound', 'faOptions', 'faProtect', 'faCompensation', 'salaries', 'secondProtect', 'secondPick', 'foreignRenew', 'posting', 'returnee', 'sponsor', 'staff', 'retire', 'national', 'scandal', 'dispute', 'meddle', 'broker', 'postEntry', 'devFall', 'devAbl', 'wrapUp', 'relocate', 'merger'].includes(kind);
+  ['military', 'rookieBonus', 'development', 'developmentRights', 'camp', 'faRound', 'faOptions', 'faProtect', 'faCompensation', 'salaries', 'secondProtect', 'secondSubmit', 'secondPick', 'foreignRenew', 'posting', 'returnee', 'sponsor', 'staff', 'retire', 'national', 'scandal', 'dispute', 'meddle', 'broker', 'postEntry', 'devFall', 'devAbl', 'wrapUp', 'relocate', 'merger'].includes(kind);
 
 // ── Salary talks ─────────────────────────────────────────────────────────────────────────────────
 
@@ -1044,12 +1094,13 @@ export function salariesDecision(s: LeagueState): Decision | null {
   const T = TALKS;
   const rows: SalaryRow[] = [];
   for (const p of orgPlayers(s, u.teamId)) {
-    if (isForeign(p) || p.contract?.kind === 'development' || p.contract?.salaries.some((x) => x.season === next)) continue;
+    if (profileDomesticFaReserved(p) || isForeign(p) || p.contract?.kind === 'development' || p.contract?.salaries.some((x) => x.season === next)) continue;
     if (p.proSince >= next) continue; // rookies are on the minimum
     const prev = salaryIn(p, next - 1);
     const merit = renewSalary(p, next);
     const war = lastWarOf(p, next - 1);
-    const ask = Math.max(prev, Math.round((merit * (1 + Math.min(T.ask.max, T.ask.base + T.ask.perWar * Math.max(0, war)))) / 100) * 100);
+    const step = contractPolicy()?.salary.rounding.small ?? 100;
+    const ask = Math.max(prev, Math.round((merit * (1 + Math.min(T.ask.max, T.ask.base + T.ask.perWar * Math.max(0, war)))) / step) * step);
     // 1.7.0: the four-year deal of extensions.ts (any length can be offered from the player's screen).
     const four = extensionProblem(s, p.id) ? undefined : extensionOptions(s, p.id).find((x) => x.years === 4);
     rows.push({
@@ -1091,7 +1142,8 @@ function settleSalaries(s: LeagueState, d: Extract<Decision, { kind: 'salaries' 
       setSalary(p, next, row.merit);
       continue;
     }
-    const offer = salaryOffer(row, choice);
+    const quoted = salaryOffer(row, choice);
+    const offer = contractPolicy() ? Math.max(quoted, Math.ceil(renewalFloor(row.prev, next))) : quoted;
     if (offer >= row.ask) {
       setSalary(p, next, offer);
       continue;
@@ -1114,3 +1166,8 @@ function settleSalaries(s: LeagueState, d: Extract<Decision, { kind: 'salaries' 
   }
 }
 export { focusOptions, POSITION_ROLE };
+
+import { heldDraftRights, signDraftRight } from './profile-draft-rights';
+import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { profileDomesticFaReserved } from './profile-free-agency';
+import { draftMessage } from './profile-draft';

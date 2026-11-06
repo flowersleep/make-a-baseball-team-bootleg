@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Candidate homes for the expansion club. Population is the 2022-11 resident count (Korean Wikipedia
    city list), stadium seats are real (docs/RULES.md §10), and the cities are the ones actually
@@ -66,4 +67,5 @@ export const REAL_CLUB_CITIES: City[] = [
   { id: 'changwon', name: __i18n_k("club.cities.text.d517715a"), province: __i18n_k("club.cities.text.a1097f3c"), population: 1_010_000, stadium: { name: __i18n_k("club.cities.text.6900d532"), seats: 7_000, real: false }, market: 50, competition: __i18n_k("club.cities.text.c92f511a"), note: __i18n_k("club.cities.text.4b99a060") },
 ];
 
-export const cityById = (id: string) => CITIES.find((c) => c.id === id) ?? SCENARIO_CITIES.find((c) => c.id === id) ?? REAL_CLUB_CITIES.find((c) => c.id === id) ?? NORTH_CITIES.find((c) => c.id === id);
+export const candidateCities = () => leagueProfile().founding?.cities() ?? CITIES;
+export const cityById = (id: string) => leagueProfile().founding ? candidateCities().find((c) => c.id === id) : CITIES.find((c) => c.id === id) ?? SCENARIO_CITIES.find((c) => c.id === id) ?? REAL_CLUB_CITIES.find((c) => c.id === id) ?? NORTH_CITIES.find((c) => c.id === id);

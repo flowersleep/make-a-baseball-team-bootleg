@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
    watch each game and choose our starter and an all-out plan before it (manager.ts); playPostseason plays it all
    through, with the same results as before. */
 import type { PlayerId, TeamId } from '../model/types';
-import { playGame, currentStandings, record } from './season';
+import { playGame, currentStandings, record, beginProfileSeasonDay, finishProfileSeasonDay } from './season';
 import { firstTeamIds, type LeagueState, type SeriesResult } from './state';
 import { clubState, leaguePrice } from './fans';
 import { POSTSEASON_GATE } from './tuning';
@@ -26,6 +26,9 @@ import { rulesFor } from '../rules/history';
 import { boardValue } from './era';
 import { leagueProfile, scheduleShapes } from '../rules/profile';
 import { drawProfilePostseason, advanceProfilePostseason } from './profile-postseason';
+import type { SeriesRules } from '../rules/postseason';
+
+type SeriesCompletion = Pick<SeriesRules, 'atLimit' | 'decisiveAfter' | 'clinchWhenCannotPass' | 'homeTieClinches' | 'restAfterGames'>;
 
 export const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 
@@ -36,7 +39,7 @@ export interface LiveSeries {
   low: TeamId;
   need: number;
   /** Only profile brackets carry an explicit tie/extension policy. */
-  completion?: { atLimit: 'higherSeed' | 'extend'; decisiveAfter?: number };
+  completion?: SeriesCompletion;
   /** Whether the higher seed is at home, game by game. */
   homes: boolean[];
   /** The next game's date and number (0-based), and the wins so far. */
@@ -66,6 +69,8 @@ export interface Bracket {
       two 4ths). A two-league bracket with no style is the 1999–2000 rule it replaced, kept for a postseason under way. */
   style?: 'npb' | 'cross' | 'ladder' | 'halves' | 'mlb12';
   profileFormat?: true;
+  /** League IDs corresponding to the profile bracket's two contiguous seed groups. */
+  profileLeagueIds?: string[];
   /** 1.9.5 (a league that plays history): wins needed in each round, when they are not today's. */
   needs?: Partial<Record<SeriesResult['round'], number>>;
 }
@@ -77,12 +82,16 @@ const three = [true, true, false];
 const allHome = (n: number) => Array<boolean>(n).fill(true);
 
 export const live = (round: SeriesResult['round'], high: TeamId, low: TeamId, need: number, homes: boolean[], date: string, headStart = 0): LiveSeries => ({ round, high, low, need, homes, date, i: 0, hw: headStart, lw: 0, games: [] });
-export const seriesOver = (x: LiveSeries) => x.hw >= x.need || x.lw >= x.need || (x.completion ? x.completion.atLimit === 'higherSeed' && x.i >= x.homes.length : x.i >= x.homes.length + 3);
+const highCannotBePassed = (x: LiveSeries) => !!x.completion?.clinchWhenCannotPass && x.completion.atLimit === 'higherSeed' && x.hw >= x.lw + Math.max(0, x.homes.length - x.i);
+export const seriesOver = (x: LiveSeries) => x.hw >= x.need || x.lw >= x.need || highCannotBePassed(x) || (x.completion ? x.completion.atLimit === 'higherSeed' && x.i >= x.homes.length : x.i >= x.homes.length + 3);
+export const seriesHighHome = (x: LiveSeries, index = x.i) => x.homes[Math.min(index, x.homes.length - 1)]!;
+export const seriesHomeTieClinches = (x: LiveSeries) => !!x.completion?.homeTieClinches && seriesHighHome(x) && x.completion.atLimit === 'higherSeed' && x.hw >= x.lw + Math.max(0, x.homes.length - x.i - 1);
+export const nextSeriesDate = (x: LiveSeries) => addDays(x.date, x.completion?.restAfterGames ? (x.completion.restAfterGames.includes(x.i + 1) ? 2 : 1) : x.i === 1 || x.i === 4 ? 2 : 1);
 const over = seriesOver;
 export function result(x: LiveSeries): SeriesResult {
-  const winner = x.completion?.atLimit === 'higherSeed' && x.i >= x.homes.length ? (x.hw >= x.lw ? x.high : x.low) : x.hw >= x.need ? x.high : x.low;
+  const winner = x.completion?.atLimit === 'higherSeed' && (x.i >= x.homes.length || highCannotBePassed(x)) ? (x.hw >= x.lw ? x.high : x.low) : x.hw >= x.need ? x.high : x.low;
   const mvp = seriesMvp(x, winner);
-  return { round: x.round, high: x.high, low: x.low, highWins: x.hw, lowWins: x.lw, winner, games: x.games, ...(mvp ? { mvp } : {}) };
+  return { round: x.round, high: x.high, low: x.low, highWins: x.hw, lowWins: x.lw, winner, games: x.games, ...(x.completion ? { profileNeed: x.need } : {}), ...(mvp ? { mvp } : {}) };
 }
 
 /** 2.0.41 (the user's request: 한국시리즈 MVP, and the wild card's, the semi-playoff's and the playoff's): a player's
@@ -132,7 +141,7 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
   // 2.0.41 (the user's report: a first-place club opened the Korean Series with its 4th starter): a series starts its
   // clubs' rotations over from the top, the ace first if he is rested (starterFor takes the next rested one if not).
   if (i === 0) for (const t of [x.high, x.low]) s.rotation[t] = 0;
-  const highHome = x.homes[Math.min(i, x.homes.length - 1)]!;
+  const highHome = seriesHighHome(x);
   const [home, away] = highHome ? [x.high, x.low] : [x.low, x.high];
   // 1.7.0: with two leagues, two series of a round run side by side; the higher seed tells their games apart (both
   // were `${year}-po-1`…, so one series' box scores replaced the other's).
@@ -140,7 +149,8 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
   const date = x.date;
   const log: PlayEvent[] | undefined = isUserGame(s, home, away) ? [] : undefined;
   const decisive = x.completion?.decisiveAfter !== undefined && i >= x.completion.decisiveAfter;
-  const out = playGame(s, home, away, id, date, null, log, undefined, decisive);
+  const out = playGame(s, home, away, id, date, null, log, undefined, decisive, seriesHomeTieClinches(x));
+  if (!out && x.completion) throw new Error(`Profile postseason has no playable lineup: ${id}`);
   if (out) {
     // 1.4.0: the players' postseason lines (and the arms' use, as before).
     s.postLines ??= {};
@@ -167,7 +177,7 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
     else if (lowRuns > highRuns) x.lw++;
     else if (x.round === 'wildcard' && s.bracket?.mode !== 'two') x.hw = x.need; // a tie sends the 4th seed through
   }
-  x.date = addDays(date, i === 1 || i === 4 ? 2 : 1); // travel days after games 2 and 5
+  x.date = nextSeriesDate(x); // profile dates or the original travel days after games 2 and 5
   x.i++;
   // Our postseason plan was for that game.
   if (s.user?.postPlan && (home === s.user.teamId || away === s.user.teamId)) delete s.user.postPlan.starter;
@@ -262,7 +272,8 @@ function drawBracket(s: LeagueState) {
   const date = addDays(last, 3);
   const format = leagueProfile().postseason;
   if (format.style !== 'legacy') {
-    const shape = scheduleShapes().plan({ teamIds: firstTeamIds(s), year: s.year, seed: s.seed });
+    const teamIds = firstTeamIds(s), sides = sidesOf(s);
+    const shape = scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides: teamIds.map((id) => sides[id] === 'dream' ? 0 : 1) } : {}) });
     s.bracket = drawProfilePostseason(s.year, date, currentStandings(s), shape, format);
     return;
   }
@@ -313,9 +324,11 @@ export function postseasonDay(s: LeagueState, stops = false): boolean {
   const playing = b.live.filter((x) => !over(x));
   if (playing.length) {
     const date = playing.reduce((m, x) => (x.date < m ? x.date : m), playing[0]!.date);
+    if (!beginProfileSeasonDay(s, date)) return true;
     // 2.0.47: the day's returns (an injury healed, a stay in the futures over) before its games.
     postseasonUpkeep(s, date);
     for (const x of playing) if (x.date === date) playSeriesGame(s, x);
+    finishProfileSeasonDay(s, date);
   }
   if (b.live.every(over)) {
     s.postseason.push(...b.live.map(result));
@@ -343,7 +356,7 @@ export function ourNextGame(s: LeagueState): { round: LiveSeries['round']; game:
   const date = playing.reduce((m, x) => (x.date < m ? x.date : m), playing[0]!.date);
   const x = playing.find((y) => y.date === date && (y.high === u.teamId || y.low === u.teamId));
   if (!x) return null;
-  const highHome = x.homes[Math.min(x.i, x.homes.length - 1)]!;
+  const highHome = seriesHighHome(x);
   return { round: x.round, game: x.i + 1, opp: x.high === u.teamId ? x.low : x.high, home: highHome === (x.high === u.teamId) };
 }
 
@@ -448,7 +461,7 @@ export function postseasonView(s: LeagueState) {
   const ours = u ? live.find((x) => !x.over && (x.high === u.teamId || x.low === u.teamId)) : undefined;
   let next: { date: string; opponent: TeamId; home: boolean; game: number; wins: number; losses: number; arms: { id: string; name: string; rest: number; role: string }[] } | null = null;
   if (ours && u) {
-    const highHome = ours.homes[Math.min(ours.i, ours.homes.length - 1)]!;
+    const highHome = seriesHighHome(ours);
     const home = (ours.high === u.teamId) === highHome;
     const days = (id: string) => (s.arms[id] ? Math.round((Date.parse(ours.date) - Date.parse(s.arms[id]!.lastDate)) / 86400000) : 99);
     const arms = s.rosters[u.teamId]!.active
@@ -497,7 +510,7 @@ export interface BracketSeries {
   lw: number;
   need: number;
   /** Only profile brackets carry an explicit tie/extension policy. */
-  completion?: { atLimit: 'higherSeed' | 'extend'; decisiveAfter?: number };
+  completion?: SeriesCompletion;
   /** Each game from the higher seed's side: won, lost, tied, and the score that way round. */
   games: { id: string; date: string; mark: 'w' | 'l' | 't'; score: string }[];
   state: 'done' | 'live' | 'waiting';
@@ -545,7 +558,7 @@ export function bracketView(s: LeagueState): BracketView | null {
     low: seedLabel(x.low, ''),
     hw: x.highWins,
     lw: x.lowWins,
-    need: needOf(b, x.round),
+    need: x.profileNeed ?? needOf(b, x.round),
     games: marks(x.high, x.games),
     state: 'done',
     winner: x.winner,

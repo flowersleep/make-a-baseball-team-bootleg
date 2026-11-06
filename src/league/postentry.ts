@@ -16,12 +16,17 @@ import { rules } from '../rules/profile';
 import { chooseActive } from './manager';
 import { isForeign, isPitcher } from './players';
 import { registeredIds, type Decision, type LeagueState, type SeriesResult } from './state';
+import { filterProfileRoster, noteProfileDemotions, profileRegistration, profileRosterProblem, registrationDate, registrationProblemText } from './profile-registration';
 
 const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 import { stopsOf } from './stops';
 
 /** The postseason entry of the league in force (read when used: the league may change). */
-export const entryRules = () => rules().league.postseasonEntry;
+export const entryRules = (round?: SeriesResult['round']) => {
+  const rule = rules().league.postseasonEntry, policy = profileRegistration();
+  return policy ? { ...rule, registered: round === 'ks' ? policy.postseason.championshipRegistered : policy.postseason.leagueSeriesRegistered } : rule;
+};
+const roundOf = (s: LeagueState, teamId: TeamId, round?: SeriesResult['round']) => round ?? (s.pending?.kind === 'postEntry' && s.user?.teamId === teamId ? s.pending.round : undefined) ?? s.bracket?.live.find((x) => [x.high, x.low].includes(teamId))?.round ?? s.postEntry?.round?.[teamId];
 /** Pitchers in an entry the manager's way (KBO postseason entries carry 13–15). */
 const ENTRY_PITCHERS = 14;
 /** The fewest a user's entry may have, and the hitters and pitchers a game needs. */
@@ -68,7 +73,7 @@ export function backOn(s: LeagueState, id: PlayerId): string | null | typeof Inf
 /** Why a registered player cannot be in the club's entry, or null. A league without the lists (a save from before
     1.9.0, or a season that never reached the deadline) lets everyone in. 2.0.47: `by`, the series' first game — one
     back by then may be in it. */
-export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: string): 'late' | 'out' | null {
+export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: string, round?: SeriesResult['round']): 'late' | 'out' | null {
   const p = s.players[id]!;
   const e = s.postEntry?.year === s.year ? s.postEntry : undefined;
   const list = (isForeign(p) ? e?.foreign : e?.domestic)?.[teamId];
@@ -76,46 +81,59 @@ export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: 
   if (p.status !== 'active') return 'out';
   const back = backOn(s, id);
   if (back !== null && (!by || back > by)) return 'out';
+  const profile = profileRegistration();
+  if (profile && roundOf(s, teamId, round) !== 'ks' && s.demoted?.[id] && (by ?? registrationDate(s)) < addDays(s.demoted[id]!, profile.deregistrationDays)) return 'out';
   return null;
 }
 
 /** The players a club may put in its entry. */
-export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string) => registeredIds(s, teamId).filter((id) => !entryProblem(s, teamId, id, by));
+export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) => registeredIds(s, teamId).filter((id) => !entryProblem(s, teamId, id, by, round));
 
 /** The manager's entry: the first team's shape, thirty strong, from the eligible players. */
-export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string) =>
-  chooseActive(s, teamId, { size: entryRules().registered, pitchers: ENTRY_PITCHERS, from: entryCandidates(s, teamId, by), vetted: true });
+export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) =>
+  chooseActive(s, teamId, { size: entryRules(roundOf(s, teamId, round)).registered, pitchers: ENTRY_PITCHERS, from: entryCandidates(s, teamId, by, round), vetted: true,
+    ...(profileRegistration() ? { date: by, scope: roundOf(s, teamId, round) === 'ks' ? 'candidates' as const : 'registered' as const } : {}) });
 
 /** What the scouts suggest for the user's club: the general manager's first team as it stands (the eligible ones),
     filled up to thirty the manager's way. 2.0.47: one out now but back by the first game goes in when the manager
     would take him (off the first team while he was hurt or sent down), in place of the first team's least wanted. */
-export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string): PlayerId[] {
-  const ok = new Set(entryCandidates(s, teamId, by));
+export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']): PlayerId[] {
+  const resolvedRound = roundOf(s, teamId, round), size = entryRules(resolvedRound).registered;
+  const ok = new Set(entryCandidates(s, teamId, by, resolvedRound));
   const keep = (stateOf(s).before?.[teamId] ?? s.rosters[teamId]!.active).filter((id) => ok.has(id));
-  const pick = chooseEntry(s, teamId, by);
+  const pick = chooseEntry(s, teamId, by, resolvedRound);
   const want = new Set(pick);
   let out = [...new Set([...keep, ...pick.filter((id) => backOn(s, id) !== null)])];
-  while (out.length > entryRules().registered) {
+  while (out.length > size) {
     const drop = [...out].reverse().find((id) => !want.has(id)) ?? out.at(-1)!;
     out = out.filter((id) => id !== drop);
   }
-  for (const id of pick) if (out.length < entryRules().registered && !out.includes(id)) out.push(id);
-  return out;
+  for (const id of pick) if (out.length < size && !out.includes(id)) out.push(id);
+  return profileRegistration() ? filterProfileRoster(s, teamId, [...out, ...pick], resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size) : out;
 }
 
 /** Why an entry the user hands in does not stand, or null. */
-export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?: string): string | null {
-  const ok = new Set(entryCandidates(s, teamId, by));
+export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?: string, round?: SeriesResult['round']): string | null {
+  const resolvedRound = roundOf(s, teamId, round), size = entryRules(resolvedRound).registered;
+  const ok = new Set(entryCandidates(s, teamId, by, resolvedRound));
   if (new Set(ids).size !== ids.length || ids.some((id) => !ok.has(id))) return __i18n_k("league.postentry.text.6fa5ccf1");
-  if (ids.length > entryRules().registered) return __i18n_k("league.postentry.text.51d475e7", { max: entryRules().registered });
+  if (ids.length > size) return __i18n_k("league.postentry.text.51d475e7", { max: size });
   if (ids.length < ENTRY_MIN.players) return __i18n_k("league.postentry.text.1716fc61", { min: ENTRY_MIN.players });
   const pitchers = ids.filter((id) => isPitcher(s.players[id]!)).length;
   if (pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters) return __i18n_k("league.postentry.text.19606fb4", { pitchers: ENTRY_MIN.pitchers, hitters: ENTRY_MIN.hitters });
+  const profileProblem = profileRosterProblem(s, teamId, ids, resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size);
+  if (profileProblem) return registrationProblemText(profileProblem);
   return null;
 }
 
 /** Registers `ids` as the club's first team for the series (the regular-season one kept to give back). */
-export function applyEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], round: SeriesResult['round']) {
+export function applyEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], round: SeriesResult['round'], by?: string) {
+  if (profileRegistration()) {
+    const date = by ?? s.bracket?.live.find((x) => [x.high, x.low].includes(teamId))?.date ?? registrationDate(s);
+    const problem = checkEntry(s, teamId, ids, date, round);
+    if (problem) throw new Error(problem);
+    if (round !== 'ks') noteProfileDemotions(s, teamId, ids, date);
+  }
   const e = stateOf(s);
   const r = s.rosters[teamId]!;
   (e.before ??= {})[teamId] ??= [...r.active];
@@ -129,11 +147,11 @@ export function applyEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], roun
 /** The entry decision for the user's club before a series. */
 export function entryDecision(s: LeagueState, round: SeriesResult['round'], opp: TeamId, by?: string): Decision {
   const teamId = s.user!.teamId;
-  const candidates = entryCandidates(s, teamId, by);
-  const late = registeredIds(s, teamId).filter((id) => entryProblem(s, teamId, id, by) === 'late');
+  const candidates = entryCandidates(s, teamId, by, round);
+  const late = registeredIds(s, teamId).filter((id) => entryProblem(s, teamId, id, by, round) === 'late');
   // 2.0.47: those out now who are back by the first game, with the day.
   const back = Object.fromEntries(candidates.map((id) => [id, backOn(s, id)]).filter((x): x is [PlayerId, string] => typeof x[1] === 'string'));
-  return { kind: 'postEntry', round, opp, candidates, late, size: entryRules().registered, suggested: suggestedEntry(s, teamId, by), ...(by ? { from: by } : {}), ...(Object.keys(back).length ? { back } : {}) };
+  return { kind: 'postEntry', round, opp, candidates, late, size: entryRules(round).registered, suggested: suggestedEntry(s, teamId, by, round), ...(by ? { from: by } : {}), ...(Object.keys(back).length ? { back } : {}) };
 }
 
 /** A new round's series: every club in them hands in its entry (the user's club through a decision with `stops`). */
@@ -145,9 +163,9 @@ export function openEntries(s: LeagueState, series: { round: SeriesResult['round
       [x.low, x.high],
     ] as const) {
       if (!s.rosters[teamId] || stateOf(s).round?.[teamId] === x.round) continue;
-      if (teamId !== me) applyEntry(s, teamId, chooseEntry(s, teamId, x.date), x.round);
+      if (teamId !== me) applyEntry(s, teamId, chooseEntry(s, teamId, x.date, x.round), x.round, x.date);
       else if (stops && stopsOf(s).includes('postEntry') && !s.pending) s.pending = entryDecision(s, x.round, opp, x.date);
-      else applyEntry(s, teamId, suggestedEntry(s, teamId, x.date), x.round);
+      else applyEntry(s, teamId, suggestedEntry(s, teamId, x.date, x.round), x.round, x.date);
     }
 }
 
@@ -156,7 +174,7 @@ export function settleOurEntry(s: LeagueState) {
   const d = s.pending;
   if (d?.kind !== 'postEntry' || !s.user) return;
   s.pending = null;
-  applyEntry(s, s.user.teamId, d.suggested.filter((id) => !entryProblem(s, s.user!.teamId, id, d.from)), d.round);
+  applyEntry(s, s.user.teamId, d.suggested.filter((id) => !entryProblem(s, s.user!.teamId, id, d.from, d.round)), d.round, d.from);
 }
 
 /** The postseason is over: each club gets its regular-season first team back (those still with it). */

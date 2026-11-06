@@ -1,3 +1,4 @@
+import { profileGameContext } from './profile-founding';
 import { gameRules } from '../rules/game';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.30 (the user's request): 시범경기 — the spring games before opening day. Every first-team club plays ten games in
@@ -105,7 +106,7 @@ export function playExhibitionDay(s: LeagueState, record: (box: import('./engine
     const layout = host ? layoutOf(host) : undefined;
     // Our own spring games keep their play-by-play to watch (the log changes nothing in the game).
     const log: PlayEvent[] | undefined = isUserGame(s, g.home, g.away) ? [] : undefined;
-    const out = simulateGame({ gameId: g.id, home, away, maxInnings: 9, rules: gameRules({ year: s.year, homeId: g.home, awayId: g.away, phase: 'exhibition', legacyMaxInnings: 9 }), park: host?.stadium.park ?? parkFactor(g.home), balls: rng(`${s.seed}|balls|${g.id}`), ...(layout ? { layout } : {}) }, rng(`${s.seed}|game|${g.id}`), log);
+    const out = simulateGame({ gameId: g.id, home, away, maxInnings: 9, rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'exhibition', legacyMaxInnings: 9 })), park: host?.stadium.park ?? parkFactor(g.home), balls: rng(`${s.seed}|balls|${g.id}`), ...(layout ? { layout } : {}) }, rng(`${s.seed}|game|${g.id}`), log);
     record(out.home, date, ex.lines);
     record(out.away, date, ex.lines);
     ex.scores.push({ id: g.id, date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });

@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Facilities (V0.10): what the user's club can build besides more seats and new fences (ballpark.ts). Ballpark
    improvements bring money in (premium seats, a new scoreboard, food and shops) or keep players healthier (the
@@ -127,6 +128,17 @@ export const FACILITIES: Record<FacilityKind, FacilitySpec> = {
 
 export const FACILITY_KINDS = Object.keys(FACILITIES) as FacilityKind[];
 
+/** Same construction/effects, independent profile prices. A missing price is an error, never Korean money. */
+export function facilitySpec(kind: FacilityKind): FacilitySpec {
+  const original = FACILITIES[kind];
+  const policy = leagueProfile().economy;
+  if (!policy) return original;
+  const prices = policy.facilities[kind];
+  if (!prices || prices.length !== original.levels.length) throw new Error(`Missing facility prices: ${kind}`);
+  return { ...original, levels: original.levels.map((level, i) => ({ ...level, cost: prices[i]!.cost, upkeep: prices[i]!.upkeep })) };
+}
+
+
 /** The level the user's club has built (0 for none, and for every AI club). */
 export const facilityLevel = (s: LeagueState, kind: FacilityKind, teamId: TeamId | null | undefined = s.user?.teamId) =>
   teamId && teamId === s.user?.teamId ? (s.user.facilities?.[kind] ?? 0) : 0;
@@ -167,7 +179,7 @@ export function facilityUpkeep(s: LeagueState, teamId: TeamId): { ballpark: numb
   for (const kind of FACILITY_KINDS) {
     const level = facilityLevel(s, kind);
     if (!level) continue;
-    const spec = FACILITIES[kind];
+    const spec = facilitySpec(kind);
     // Each level adds its own upkeep.
     const upkeep = spec.levels.slice(0, level).reduce((a, l) => a + l.upkeep, 0);
     out[spec.group === 'ballpark' ? 'ballpark' : 'training'] += upkeep;
@@ -190,7 +202,7 @@ export function facilityOptions(s: LeagueState): FacilityOption[] {
   const next = s.phase === 'offseason' ? (s.offseason?.year ?? s.year) + 1 : s.year + 1;
   const busy = (u.facilityWorks ?? []).some((w) => w.opens >= next);
   return FACILITY_KINDS.flatMap((kind) => {
-    const spec = FACILITIES[kind];
+    const spec = facilitySpec(kind);
     const level = facilityLevel(s, kind) + 1;
     if (level > spec.levels.length) return [];
     const L = spec.levels[level - 1]!;
@@ -217,7 +229,7 @@ export function startFacility(s: LeagueState, kind: FacilityKind) {
   if (!o) throw new Error('더 지을 수 없는 시설입니다.');
   if (o.blocked) throw new Error(o.blocked);
   const year = s.offseason?.year ?? s.year;
-  const spec = FACILITIES[kind];
+  const spec = facilitySpec(kind);
   u.fund -= o.cost;
   u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -o.cost, capital: true });
   (u.facilityWorks ??= []).push({ kind, level: o.level, opens: o.opens, cost: o.cost });

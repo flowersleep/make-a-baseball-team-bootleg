@@ -1,3 +1,5 @@
+import { leagueProfile } from '../rules/profile';
+import { formatStored } from './contracts';
 import { k as __i18n_k } from '../i18n/index';
 /* The owner takes the surplus (1.8.2, from the 1.8 feedback: 모기업이 보유금을 가져가는 이벤트). A club that has
    added to its fund three seasons running and sits on a large fund may see the owner take part of it back in the
@@ -40,7 +42,7 @@ export function sweepProblem(s: LeagueState, year: number): string | null {
   // 2.0.42: an independent club has no owner to take it (spending.ts).
   if (u.independent) return 'independent';
   const type = u.settings.parentType;
-  if (u.fund < SWEEP.threshold[type]) return 'fund below the threshold';
+  if (u.fund < (leagueProfile().economy?.sweep.threshold[type] ?? SWEEP.threshold[type])) return 'fund below the threshold';
   const last = u.sweeps?.at(-1)?.year ?? -Infinity;
   for (let y = year - SWEEP.years + 1; y <= year; y++) {
     if (y < u.firstTeamYear || y <= last) return 'not enough seasons';
@@ -54,9 +56,11 @@ export function ownerSweep(s: LeagueState, year: number): number {
   const u = s.user;
   if (!u || sweepProblem(s, year)) return 0;
   const type = u.settings.parentType;
-  const over = (u.fund - SWEEP.threshold[type]) / 1_000_000;
+  const money = leagueProfile().economy?.sweep;
+  const over = (u.fund - (money?.threshold[type] ?? SWEEP.threshold[type])) / (money?.chanceUnit ?? 1_000_000);
   if (rng(`${s.seed}|sweep|${year}`)() >= Math.min(0.95, SWEEP.chance + over * SWEEP.perHundred)) return 0;
-  const amount = Math.round(((u.fund - SWEEP.keep[type]) * SWEEP.share[type]) / 10_000) * 10_000;
+  const step = money?.round ?? 10_000;
+  const amount = Math.round(((u.fund - (money?.keep[type] ?? SWEEP.keep[type])) * SWEEP.share[type]) / step) * step;
   if (amount <= 0) return 0;
   u.fund -= amount;
   const who = type === 'citizen' ? __i18n_k("league.sweep.text.a7762a23") : type === 'namingRights' ? __i18n_k("league.sweep.text.455b9ad1") : __i18n_k("league.sweep.text.cf76b767");
@@ -64,7 +68,7 @@ export function ownerSweep(s: LeagueState, year: number): number {
   u.ledger.push({ year, label, amount: -amount, sweep: true });
   (u.sweeps ??= []).push({ year, amount });
   u.trust = Math.min(100, (u.trust ?? PARENT.startTrust) + SWEEP.trust);
-  const eok = (n: number) => __i18n_k("league.sweep.text.db0fc332", { value: Math.round(n / 10_000) });
+  const eok = (n: number) => leagueProfile().economy ? formatStored(n) : __i18n_k("league.sweep.text.db0fc332", { value: Math.round(n / 10_000) });
   const parent = s.teams.find((t) => t.id === u.teamId)?.parent.name ?? who;
   const title = __i18n_k("league.sweep.text.186c8990", { who: parent, amount: eok(amount) });
   const lines = [

@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Staff (V0.6, RULES.md §13). Every club has eight department heads: the manager, hitting, pitching and
    fielding coaches, the futures (development) manager, the scouting director, the head trainer and the
@@ -55,12 +56,15 @@ export const MANAGER_STYLES: Record<ManagerStyle, { label: string; note: string 
   patient: { label: __i18n_k("league.staff.patient.label.8af3ec49"), note: __i18n_k("league.staff.patient.note.0d736305") },
 };
 
+const staffMoney = () => leagueProfile().economy?.staff;
+export const roundStaffPay = (value: number) => { const step = staffMoney()?.round ?? 1000; return Math.round(value / step) * step; };
+
 const round5 = (x: number) => Math.max(20, Math.min(80, Math.round(x / 5) * 5));
 
 /** Salary a staff member asks for (만 원 a year): rating and role. */
 export function staffSalary(role: StaffRole, rating: number): number {
-  const base = role === 'manager' ? STAFF.salary.manager : STAFF.salary.head;
-  return Math.round((base * (0.6 + ((rating - 20) / 60) * 1.4)) / 1000) * 1000;
+  const base = role === 'manager' ? (staffMoney()?.manager ?? STAFF.salary.manager) : (staffMoney()?.head ?? STAFF.salary.head);
+  return roundStaffPay(base * (0.6 + ((rating - 20) / 60) * 1.4));
 }
 
 /** A hire for `role`: since 1.4.0 often one of the league's retired players (alumni.ts), else a stranger. */
@@ -91,7 +95,7 @@ export function makeStaff(s: LeagueState, role: StaffRole, key: string, year: nu
       const nation = staffNation(f);
       m.name = foreignName(nation.pool, f);
       m.foreign = nation.nationality;
-      m.salary = Math.round((m.salary * (1 + ALUMNI.foreign.premium)) / 1000) * 1000;
+      m.salary = roundStaffPay(m.salary * (1 + ALUMNI.foreign.premium));
     }
   }
   // 1.8.0: the deal on paper (no further draws: the league's history is unchanged).
@@ -101,7 +105,7 @@ export function makeStaff(s: LeagueState, role: StaffRole, key: string, year: nu
 /** 1.8.0: his first season, the deal's length and a manager's signing bonus, from the season he starts. */
 export function withTerms(m: StaffMember, year: number): StaffMember {
   const years = Math.max(1, m.until - year);
-  return { ...m, since: m.since ?? year + 1, years, bonus: m.role === 'manager' ? Math.round((m.salary * 0.35 * years) / 1000) * 1000 : 0 };
+  return { ...m, since: m.since ?? year + 1, years, bonus: m.role === 'manager' ? roundStaffPay(m.salary * 0.35 * years) : 0 };
 }
 
 /** Everyone the club employs (created on first use for a club without staff). */
@@ -122,9 +126,10 @@ export const staffEdge = (rating: number) => (rating - 50) / 30;
 
 /** Heads' salaries plus each department's assistants. */
 export function staffCost(s: LeagueState, teamId: TeamId): number {
-  if (!s.clubs?.[teamId]) return STAFF.departments * STAFF_ROLES.length + STAFF.salary.manager + STAFF.salary.head * 7;
+  const money = staffMoney();
+  if (!s.clubs?.[teamId]) return money ? money.department * STAFF_ROLES.length + money.manager + money.head * 7 : STAFF.departments * STAFF_ROLES.length + STAFF.salary.manager + STAFF.salary.head * 7;
   const heads = Object.values(staffOf(s, teamId)).reduce((a, m) => a + m.salary, 0);
-  return heads + STAFF.departments * STAFF_ROLES.length;
+  return heads + (money?.department ?? STAFF.departments) * STAFF_ROLES.length;
 }
 
 /** Candidates for a role this winter (the same ones all winter). */

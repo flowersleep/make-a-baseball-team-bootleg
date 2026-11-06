@@ -11,7 +11,7 @@ import { k as __i18n_k } from '../i18n/index';
    anchored on recent deals: two-year deals for fringe players, four to six years for stars). */
 import { hashUnit, rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { MANWON_PER_USD } from './contracts';
+import { storedFromUsd, contractPolicy, overseasDestinationAllowed, overseasFaEligible } from './contracts';
 import { usd } from './foreign';
 import { eulreul, iga } from './josa';
 import { isFreeAgent, leaveLeague } from './offseason';
@@ -24,6 +24,8 @@ import { postingAlert } from './alerts';
 import { moveNews } from './movenews';
 import { joinMlb, joinNpb } from './mlb';
 import { staysHome } from './abroad';
+import { openProfilePosting, pendingProfilePosting, postingMarketPolicy, postingMarketText, profilePostingState, registerProfileInternational, settleProfilePostings } from './profile-posting';
+import { profileCalendarDate } from './profile-calendar';
 
 const P = () => requiredRule('posting');
 
@@ -32,6 +34,8 @@ export interface PostingResult {
   teamId: TeamId;
   /** Signed: guaranteed years and dollars, and the fee his club receives (dollars). */
   deal: { years: number; total: number; fee: number } | null;
+  pending?: { openedOn: string; deadline: string; scheduled?: boolean };
+  minorDeal?: { bonusUSD: number; feeUSD: number; clubId: string; signedOn: string };
 }
 
 /** Release fee for a guaranteed major league contract (US dollars). */
@@ -53,6 +57,8 @@ export function postingFee(total: number): number {
 /** Players who could be posted this winter and want to go: seven seasons, good enough, young enough. */
 export function postingCandidates(s: LeagueState, teamId: TeamId, next: number): Player[] {
   if (!leagueFeatures().overseasMoves || !rules().posting) return [];
+  const profileMarket = postingMarketPolicy();
+  if (profileMarket && profileCalendarDate(s) > `${next - 1}-${profileMarket.application.closing}`) return [];
   // 1.9.5: no posting before the 1998 Korea–US agreement in a league that plays history.
   if (!rulesFor(next - 1).posting) return [];
   return orgPlayers(s, teamId)
@@ -60,10 +66,11 @@ export function postingCandidates(s: LeagueState, teamId: TeamId, next: number):
       (p) =>
         !isForeign(p) &&
         p.status === 'active' &&
+        !pendingProfilePosting(s, p.id) &&
         p.contract?.kind !== 'development' &&
         p.service.creditedSeasons >= postingSeasons() &&
         p.service.lastFreeAgencyAt === undefined &&
-        p.service.postedIn === undefined &&
+        (p.service.postedIn === undefined || (contractPolicy()?.posting.retryNextWinter && p.service.postedIn < next - 1)) &&
         !(p.contract?.kind === 'freeAgent' || p.contract?.kind === 'multiYear') &&
         p.scouting.current >= POSTING.minGrade &&
         ageIn(p, next) <= POSTING.maxAge &&
@@ -72,14 +79,14 @@ export function postingCandidates(s: LeagueState, teamId: TeamId, next: number):
         !staysHome(s, p.id, next) &&
         // 2.0.67 (the user's request): a free agent this winter does not ask to be posted — he goes abroad as a free
         // agent if he wants to (fa.ts abroadDeal).
-        !isFreeAgent(p, next),
+        (!isFreeAgent(p, next) || (!!contractPolicy() && !overseasFaEligible(p))),
     )
     .sort((a, b) => b.scouting.current - a.scouting.current);
 }
 
 /** What the major leagues make of him: a guaranteed deal, or no taker. */
 export function mlbMarket(p: Player, next: number, r: () => number): { years: number; total: number } | null {
-  if (!leagueFeatures().overseasMoves) return null;
+  if (!leagueFeatures().overseasMoves || !overseasDestinationAllowed('mlb')) return null;
   const g = p.scouting.current;
   const age = ageIn(p, next);
   const chance = Math.max(0.05, Math.min(0.95, POSTING.baseChance + (g - POSTING.minGrade) * POSTING.chancePerGrade - Math.max(0, age - 28) * POSTING.agePenalty));
@@ -91,7 +98,7 @@ export function mlbMarket(p: Player, next: number, r: () => number): { years: nu
 
 /** 1.9.3: what NPB makes of him: a guaranteed deal (smaller and shorter than the majors'), or no taker. */
 export function npbMarket(p: Player, next: number, r: () => number, minGrade: number, chance: number): { years: number; total: number } | null {
-  if (!leagueFeatures().overseasMoves) return null;
+  if (!leagueFeatures().overseasMoves || !overseasDestinationAllowed('npb')) return null;
   const g = p.scouting.current;
   if (g < minGrade || r() > chance) return null;
   const age = ageIn(p, next);
@@ -103,6 +110,15 @@ export function npbMarket(p: Player, next: number, r: () => number, minGrade: nu
 /** Posts `id` for his club; he signs abroad or stays. The club receives the fee in 만 원. */
 export function post(s: LeagueState, id: PlayerId, next: number): PostingResult {
   if (!leagueFeatures().overseasMoves || !rules().posting) throw new Error('Overseas moves are disabled for this league');
+  if (postingMarketPolicy()) {
+    const window = openProfilePosting(s, id, next);
+    // The date's administrative tick may have happened before the user approved this request.
+    settleProfilePostings(s, profileCalendarDate(s), mlbMarket, postingFee);
+    const result = window.result;
+    return { id, teamId: window.teamId, deal: result?.kind === 'major' ? { years: result.years, total: result.total, fee: result.fee } : null,
+      ...(window.status === 'open' || window.status === 'scheduled' ? { pending: { openedOn: window.openedOn, deadline: window.deadline, ...(window.status === 'scheduled' ? { scheduled: true } : {}) } } : {}),
+      ...(result?.kind === 'minor' ? { minorDeal: { bonusUSD: result.receipt.bonusUSD, feeUSD: result.receipt.releaseFeeUSD, clubId: result.receipt.clubId, signedOn: result.receipt.signedOn } } : {}) };
+  }
   const p = s.players[id]!;
   const teamId = p.teamId!;
   const market = mlbMarket(p, next, rng(`${s.seed}|posting|${next}|${id}`));
@@ -119,7 +135,7 @@ export function post(s: LeagueState, id: PlayerId, next: number): PostingResult 
     const u = s.user;
     if (u && teamId === u.teamId) {
       milestone(s, next - 1, __i18n_k("league.posting.text.9160c125", { name: p.name, years: npb.years, usd: usd(npb.total) }));
-      const won = Math.round(fee * MANWON_PER_USD);
+      const won = storedFromUsd(fee);
       u.fund += won;
       u.ledger.push({ year: next - 1, label: __i18n_k("league.posting.post.label.250352bd", { name: p.name }), amount: won });
     }
@@ -141,7 +157,7 @@ export function post(s: LeagueState, id: PlayerId, next: number): PostingResult 
   if (u && teamId === u.teamId) {
     unlock(s, 'posting', next - 1, p.name);
     milestone(s, next - 1, __i18n_k("league.posting.post.24ee77da", { name: p.name, years: market.years, usd: usd(market.total) }));
-    const won = Math.round(fee * MANWON_PER_USD);
+    const won = storedFromUsd(fee);
     u.fund += won;
     u.ledger.push({ year: next - 1, label: __i18n_k("league.posting.post.label.250352bd", { name: p.name }), amount: won });
   }
@@ -166,7 +182,30 @@ export function runAiPosting(s: LeagueState, next: number) {
 
 /** A line for the user's log about how the posting went. */
 export function postingNote(s: LeagueState, res: PostingResult, name: string) {
+  if (res.pending) return postingMarketText(res.pending.scheduled ? 'scheduled' : 'opened', { name, opening: res.pending.openedOn, deadline: res.pending.deadline });
+  if (res.minorDeal) return postingMarketText('minor', { name, club: res.minorDeal.clubId, bonus: res.minorDeal.bonusUSD, fee: res.minorDeal.feeUSD });
   return res.deal
     ? __i18n_k("league.posting.postingNote.febb2441", { name: name, years: res.deal.years, usd: usd(res.deal.total), usd2: usd(res.deal.fee) })
     : __i18n_k("league.posting.postingNote.52f64213", { name: eulreul(name) });
+}
+
+/** Actual Nov 1 administration, including simulated history. No old year is backfilled. */
+export function registerProfilePostingCandidates(s: LeagueState, date: string): void {
+  const policy = postingMarketPolicy();
+  if (!policy || date.slice(5) !== policy.international.registrationDeadline) return;
+  const year = Number(date.slice(0, 4)), state = profilePostingState(s);
+  const ids = new Set(s.teams.flatMap((team) => postingCandidates(s, team.id, year + 1).map((p) => p.id)));
+  for (const window of state.windows) if (window.status === 'scheduled' || window.status === 'open') ids.add(window.playerId);
+  for (const id of ids) {
+    const p = s.players[id];
+    if (!p || p.status !== 'active' || !p.teamId) continue;
+    if (state.registrations.some((row) => row.playerId === p.id && row.period === year + 1)) continue;
+    registerProfileInternational(s, { playerId: p.id, period: year + 1, registeredOn: date, evidence: 'simulated-administration' });
+  }
+}
+/** Shared daily calendar hook; KBO has no policy and performs no work or random draws. */
+export function processProfilePostings(s: LeagueState, date: string): void {
+  if (!postingMarketPolicy()) return;
+  registerProfilePostingCandidates(s, date);
+  settleProfilePostings(s, date, mlbMarket, postingFee);
 }

@@ -75,7 +75,19 @@ export type PlayerStatus = 'amateur' | 'active' | 'military' | 'freeAgent' | 'ov
 export type MilitaryStatus = 'pending' | 'serving' | 'served' | 'exempt';
 export type ServiceRoute = 'sangmu' | 'army' | 'social';
 
+/** The declaration's eligibility/rights are fixed on that day, not recomputed from later service. */
+export interface ProfileFaDeclaration {
+  year: number;
+  declaredOn: string;
+  from: TeamId;
+  overseasEligible: boolean;
+  retainedBy: TeamId | null;
+}
+
 export interface Service {
+  profileFaDeclaration?: ProfileFaDeclaration;
+  /** Profile quota exemption begins in this season, after qualification was settled. */
+  foreignDomesticFrom?: number;
   /** Full seasons credited toward free agency (a season = rules.freeAgency.daysPerSeason first-team days). */
   creditedSeasons: number;
   /** First-team days not yet rolled into a credited season. */
@@ -147,6 +159,8 @@ export interface FaTerms {
 }
 
 export interface PlayerOrigin {
+  /** Source eligibility retained before a league localizes fictional amateur biography. */
+  draftTotalCategory?: 'farm-only-club' | 'domestic-independent' | 'foreign-professional';
   kind: 'draftClass' | 'foreign';
   /** Calendar year of the draft the player entered (a September draft of year Y fills the Y+1 roster). */
   draftYear?: number;
@@ -245,6 +259,8 @@ export interface PitTotals {
 }
 
 export interface SeasonRecord {
+  registeredDays?: number;
+  injuryCreditDays?: number;
   year: number;
   teamId: TeamId;
   /** Futures-league line (futures games are simulated from 2026); first team when absent. */
@@ -371,6 +387,8 @@ export interface Player {
 }
 
 export interface MlbCareer {
+  /** Actual initial US signing, separate from the original annual overseas summary model. */
+  entryContract?: OverseasEntryContract;
   /** The winter he was posted, his guaranteed deal (years, US dollars) and his club. */
   posted: number;
   years: number;
@@ -385,8 +403,20 @@ export interface MlbCareer {
   via?: 'fa';
 }
 
+export type OverseasEntryContract = {
+  approved: true;
+  signedOn: string;
+  clubId: string;
+  clubNames: { ko: string; en: string; ja: string };
+  /** Existing annual summaries do not contain daily registration, salary or service records. */
+  careerModel: 'original-annual-summary';
+} & ({ kind: 'major'; guaranteedYears: number; guaranteedUSD: number }
+  | { kind: 'minor'; bonusUSD: number; releaseFeeUSD: number; initialTermSeasons: number; salaryStatus: 'not-simulated'; serviceStatus: 'not-simulated' });
+
 /** One season abroad: top-league games (the rest of it in triple-A — or NPB's 2군 — when `aaa`). */
 export interface MlbSeason {
+  clubId?: string;
+  model?: 'annual-summary';
   year: number;
   club: string;
   aaa?: boolean;

@@ -1,3 +1,4 @@
+import type { LeagueSchedule } from '../schedule';
 /** Parent-affiliated farm clubs only. The 2026 official East/Central/West groups include
  * two farm-only clubs, excluded by the user's expansion policy. The remaining twelve
  * affiliates form 4/4/4 before expansion; the adopted expanded structure is 5/5/4.
@@ -56,4 +57,18 @@ export function npbFarmGroups(
   }) }));
   if (groups.some((group) => group.teamIds.length !== (teamIds.length === 12 ? 4 : NPB_FARM_EXPANDED_COUNTS[group.id]))) throw new Error('NPB expanded farm groups require East 5, Central 5 and West 4 clubs');
   return groups;
+}
+
+/** 140-game repeating farm template (game assumption): balanced all-opponent games, with the
+ * approved geographical groups retained for standings. The circulant extras are symmetric. */
+export function npbFarmSchedule(teamIds: string[], _year: number, _seed: string, assignments?: Readonly<Record<string, string>>): LeagueSchedule {
+  const groups = npbFarmGroups(teamIds, assignments);
+  const n = teamIds.length, base = Math.floor(140 / (n - 1)), extra = 140 - base * (n - 1);
+  const order = [...teamIds].sort();
+  const counts = teamIds.map((a) => teamIds.map((b) => {
+    if (a === b) return 0;
+    const distance = (order.indexOf(a) - order.indexOf(b) + n) % n;
+    return base + (distance <= extra / 2 || distance >= n - extra / 2 ? 1 : 0);
+  }));
+  return { games: 140, leagues: groups.map((group) => ({ id: group.id, divisions: [group.teamIds] })), opponents: { kind: 'matrix', counts, calendar: { opening: '03-20', offWeekdays: [1], breaks: [] } }, interleague: { kind: 'mixed' } };
 }

@@ -1,4 +1,9 @@
 import { farmLevel } from './farm';
+import { addCalendarDays, profileCalendarDate } from './profile-calendar';
+import { profileWaiverSigningProblem } from './profile-waivers';
+import { distributionPlaces, pendingRookiePayroll, profileSigningRoom, profilePayrollBudget, profilePlannedPayroll } from './profile-organization';
+import { profileDomesticFaReserved } from './profile-free-agency';
+import { registrationProblemText } from './profile-registration';
 import { rules, leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
 import { recordFaClass } from './faclass';
 import { k as __i18n_k } from '../i18n/index';
@@ -14,14 +19,14 @@ import { noteMove } from './moves';
    The market runs in rounds a few days apart; the user's club makes and changes its offers between rounds.
    Compensation follows each signing as before (market.ts). Money in 만 원. */
 import { hashUnit, rng } from '../draftroom';
-import type { FaPromise, FaSpot, FaTerms, IncentiveKind, Player, PlayerId, TeamId } from '../model/types';
+import type { FaPromise, FaSpot, FaTerms, IncentiveKind, Player, PlayerId, ProfileFaDeclaration, TeamId } from '../model/types';
 import { addAlert } from './alerts';
-import { bonusShare, renewSalary, salaryIn } from './contracts';
+import { budgetBonus, bonusShare, renewSalary, salaryIn, contractPolicy, formatStored, overseasFaEligible, overseasDestinationAllowed } from './contracts';
 import { capTotal } from './cap';
 import { salaryCapOn } from './features';
 import { eulreul, iga, ro, wagwa } from './josa';
 import { clubState } from './fans';
-import { aiCompensation, compensationCash, externalLimit, faGrades, moneyFor, parentGiftFor, projectedPayroll, protectedBy, type FaGrade, type FaQueueItem } from './market';
+import { aiCompensation, compensationCash, countsTowardExternalLimit, foundingCompensationExempt, externalLimit, faGrades, deadMoney, moneyFor, parentGiftFor, projectedPayroll, protectedBy, type FaGrade, type FaQueueItem } from './market';
 import { moveNews } from './movenews';
 import { freeAgentsFor, homeFreeAgent, lastKboClub, leaveLeague, removeFromRoster } from './offseason';
 import { joinMlb, joinNpb } from './mlb';
@@ -80,6 +85,8 @@ export type FaDemand =
 
 /** One free agent's winter. */
 export interface FaTalk {
+  /** The declaration's eligibility/rights remain fixed after this talk signs. */
+  profileDeclaration?: ProfileFaDeclaration;
   id: PlayerId;
   from: TeamId;
   grade: FaGrade;
@@ -116,6 +123,8 @@ export interface FaTalk {
 }
 
 export interface FaMarket {
+  /** Explicit profile calendar; absent for untouched legacy markets. */
+  openedOn?: string;
   /** The winter (the season just played). */
   year: number;
   /** The next round to play, an index into FA.rounds. */
@@ -156,8 +165,9 @@ export function offerValue(o: FaOffer) {
   return o.bonus * V.bonus + o.annual * o.years + o.options * V.options + extra;
 }
 
-const round1000 = (x: number) => Math.max(0, Math.round(x / 1000) * 1000);
-const round100 = (x: number) => Math.max(0, Math.round(x / 100) * 100);
+const round1000 = (x: number) => { const step = contractPolicy()?.salary.rounding.large ?? 1000; return Math.max(0, Math.round(x / step) * step); };
+const round100 = (x: number) => { const step = contractPolicy()?.salary.rounding.small ?? 100; return Math.max(0, Math.round(x / step) * step); };
+const largeMoneyThreshold = () => contractPolicy()?.salary.rounding.threshold ?? 10000;
 const lerp = ([a, b]: readonly [number, number], t: number) => a + (b - a) * t;
 
 /** Recent WAR, the last three first-team seasons weighted 1:2:3. */
@@ -170,15 +180,15 @@ function recentWar(p: Player) {
 
 /** Bonus share of the guaranteed money that is usual for a deal this size (0..1 picks within the range). */
 export function usualBonusShare(g: number, t = 0.5) {
-  return lerp(FA.bonus.find((b) => g >= b.from)!.share, t);
+  return lerp((contractPolicy()?.fa.bonus ?? FA.bonus).find((b) => g >= b.from)!.share, t);
 }
 
 /** Splits guaranteed money into bonus and salary over `years`. */
 export function splitOffer(g: number, years: number, share: number, options: number, next: number, extra?: FaOffer['extra']): FaOffer {
   const bonus = round1000(g * share);
-  const annual = Math.max(minimumSalaryFor(next), (g - bonus) / years >= 10000 ? round1000((g - bonus) / years) : round100((g - bonus) / years));
+  const annual = Math.max(minimumSalaryFor(next), (g - bonus) / years >= largeMoneyThreshold() ? round1000((g - bonus) / years) : round100((g - bonus) / years));
   // 2.0.2: a small deal's incentives to the million won (rounded to ten million they came to nothing).
-  return { years, bonus, annual, options: options >= 10000 ? round1000(options) : round100(options), ...(extra ? { extra } : {}) };
+  return { years, bonus, annual, options: options >= largeMoneyThreshold() ? round1000(options) : round100(options), ...(extra ? { extra } : {}) };
 }
 
 /** The same offer at a different guaranteed total (bonus, salary and incentives in proportion). */
@@ -194,7 +204,7 @@ export function scaleOffer(o: FaOffer, g: number, next: number): FaOffer {
  * his age, incentives of about a tenth on top, the usual bonus share for the size.
  */
 export function faPrice(p: Player, next: number): FaOffer {
-  const P = FA.price;
+  const P = contractPolicy()?.fa.price ?? FA.price;
   const war = recentWar(p);
   const age = ageIn(p, next);
   let season = P.base + P.perWar * Math.max(0, war);
@@ -492,7 +502,7 @@ function demandsFor(s: LeagueState, p: Player, price: FaOffer, next: number, r: 
   const out: FaDemand[] = [];
   const chance = (base: number, ...more: [boolean, number][]) => r() < base + more.reduce((a, [on, x]) => a + (on ? x : 0), 0);
   if (chance(0.25, [age >= 31, 0.35], [who === '꾸준함을 믿는 성실형', 0.2])) out.push({ kind: 'years', min: Math.min(6, price.years + (r() < 0.35 ? 1 : 0)) });
-  if (chance(0.3, [guaranteed(price) >= 150000, 0.15], [who === '분석을 즐기는 연구형', 0.25])) out.push({ kind: 'bonus', share: Math.round(usualBonusShare(guaranteed(price), 0.6 + r() * 0.4) * 20) / 20 });
+  if (chance(0.3, [guaranteed(price) >= (contractPolicy()?.fa.negotiationMoney.bonusDemandThreshold ?? 150000), 0.15], [who === '분석을 즐기는 연구형', 0.25])) out.push({ kind: 'bonus', share: Math.round(usualBonusShare(guaranteed(price), 0.6 + r() * 0.4) * 20) / 20 });
   if (chance(0.15, [p.scouting.current < 58, 0.2], [who === '말보다 행동하는 실천형', 0.3])) out.push({ kind: 'starter' });
   if (chance(0.12, [who === '책임감 강한 리더', 0.35], [age >= 32, 0.1])) {
     const spots: FaSpot[] = isPitcher(p) ? (p.role === 'SP' ? ['RP', 'C'] : ['SP', 'C']) : ['SP', 'RP'];
@@ -563,12 +573,13 @@ function appetite(s: LeagueState, teamId: TeamId, t: FaTalk, p: Player, next: nu
   const need = Math.max(0.8, Math.min(1.25, 0.9 + gain * 0.02)) * style.need * (1 + (boost - 1) / 3);
   // 1.9.2: the north's clubs too (unified.ts).
   const founding = (s.twelve?.teamId === teamId && s.twelve.firstTeam === next) || aiFoundingClubs(s).some((c) => c.teamId === teamId && c.firstTeam === next);
-  const comp = own || t.free || founding ? 1 : FA.ai.compensation[t.grade];
+  const comp = own || t.free || (founding && foundingCompensationExempt()) ? 1 : FA.ai.compensation[t.grade];
   return { chance, need: need * comp };
 }
 
 /** The deal Japan offers this free agent this winter, or null (his own draw, so asking twice gives the same answer). */
 export function japanDeal(s: LeagueState, p: Player, next: number) {
+  if (!overseasDestinationAllowed('npb') || !overseasFaEligible(p)) return null;
   if (!leagueFeatures().overseasMoves) return null;
   if (isForeign(p) || p.scouting.current < NPB_MOVE.faMinGrade || ageIn(p, next) > NPB_MOVE.faMaxAge) return null;
   const r = rng(`${s.seed}|fa-npb|${next - 1}|${p.id}`);
@@ -581,8 +592,8 @@ export function japanDeal(s: LeagueState, p: Player, next: number) {
     (his own draw). Otherwise Japan's offer, as before. Null: he stays on the KBO market. */
 export function abroadDeal(s: LeagueState, p: Player, next: number): { league: 'mlb' | 'npb'; years: number; total: number } | null {
   if (!leagueFeatures().overseasMoves) return null;
-  if (isForeign(p)) return null;
-  if (rulesFor(next - 1).posting && hashUnit(`${p.id}-mlb-dream`) < POSTING.wants && p.scouting.current >= POSTING.minGrade && ageIn(p, next) <= POSTING.maxAge) {
+  if (isForeign(p) || !overseasFaEligible(p)) return null;
+  if (overseasDestinationAllowed('mlb') && rulesFor(next - 1).posting && hashUnit(`${p.id}-mlb-dream`) < POSTING.wants && p.scouting.current >= POSTING.minGrade && ageIn(p, next) <= POSTING.maxAge) {
     const m = mlbMarket(p, next, rng(`${s.seed}|fa-mlb|${next - 1}|${p.id}`));
     if (m) return { league: 'mlb', ...m };
   }
@@ -622,7 +633,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
   const u = s.user;
   // 1.9.3: a few of the best leave for Japan before the market opens.
   toJapan(s, next);
-  const fas = freeAgentsFor(s, next);
+  const fas = freeAgentsFor(s, next).filter((p) => !profileWaiverSigningProblem(s, p.id, next, profileCalendarDate(s)));
   // 2.0.74: foreign players who declared (foreignfa.ts) take no part in the grades or the clubs' outside limit; 2.0.77:
   // nor those home from abroad.
   const home = fas.filter((p) => !isForeign(p) && !homeFreeAgent(p, next));
@@ -630,11 +641,12 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
   const entering = !!u && next === u.firstTeamYear;
   const limit = externalLimit(home.length);
   const m: FaMarket = {
+    ...(contractPolicy() && s.profileCalendar?.freeAgency ? { openedOn: s.profileCalendar.freeAgency.negotiationsOpenOn } : {}),
     year,
     round: 0,
     limit,
     userLimit: entering ? expansionTerms().freeAgentSigns : limit,
-    userFree: entering,
+    userFree: entering && foundingCompensationExempt(),
     ...(s.twelve && s.twelve.firstTeam === next && s.twelve.teamId !== u?.teamId ? { newClub: s.twelve.teamId } : {}),
     ...(aiFoundingClubs(s).some((c) => c.firstTeam === next) ? { northClubs: aiFoundingClubs(s).filter((c) => c.firstTeam === next).map((c) => c.teamId) } : {}),
     talks: {},
@@ -653,9 +665,22 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
     const foreign = isForeign(p);
     const back = homeFreeAgent(p, next);
     const free = p.service.optionFree === year || foreign || back;
+    const from = p.teamId ?? lastKboClub(s, p)!;
+    let declaration: ProfileFaDeclaration | undefined;
+    if (contractPolicy()) {
+      declaration = p.service.profileFaDeclaration ?? {
+        year, declaredOn: profileCalendarDate(s), from, overseasEligible: overseasFaEligible(p),
+        retainedBy: !back && p.service.optionFree !== year && !overseasFaEligible(p) ? from : null,
+      };
+      p.service.profileFaDeclaration = declaration;
+      if (!declaration.retainedBy) {
+        removeFromRoster(s, p); p.teamId = null; p.status = 'freeAgent';
+      }
+    }
     const t: FaTalk = {
+      ...(declaration ? { profileDeclaration: { ...declaration } } : {}),
       id: p.id,
-      from: p.teamId ?? lastKboClub(s, p)!,
+      from,
       grade: free ? 'C' : (grades[p.id] ?? 'C'),
       ...(free ? { free: true } : {}),
       ...(foreign ? { foreign: true as const } : {}),
@@ -714,13 +739,15 @@ function giftAlert(s: LeagueState, m: FaMarket, next: number) {
 // ── Dates and money words ────────────────────────────────────────────────────────────────────────
 
 /** The calendar date of a market day. */
-export function faDate(m: Pick<FaMarket, 'year'>, day: number) {
+export function faDate(m: Pick<FaMarket, 'year' | 'openedOn'>, day: number) {
+  if (m.openedOn) return addCalendarDays(m.openedOn, day);
   const d = new Date(Date.UTC(m.year, 10, 9 + day));
   return d.toISOString().slice(0, 10);
 }
 
 /** 만 원 as "12억" or "12억 5,000만" or "8,000만". */
 export function eok(n: number) {
+  if (contractPolicy()) return formatStored(n);
   const e = Math.floor(n / 10000),
     rest = Math.round(n % 10000);
   return e ? (rest ? __i18n_k("league.fa.eok.a1ab0842", { e: e, value: rest.toLocaleString('ko-KR') }) : __i18n_k("league.fa.eok.c50a1aa4", { e: e })) : __i18n_k("league.fa.eok.cd1481f0", { value: rest.toLocaleString('ko-KR') });
@@ -742,8 +769,49 @@ const isOpen = (t: FaTalk) => !t.signed && !t.gone;
     since they were drafted drops out, instead of blocking the next round. */
 export const openDrafts = <T>(m: FaMarket, drafts: Record<PlayerId, T>): Record<PlayerId, T> =>
   Object.fromEntries(Object.entries(drafts).filter(([id]) => !!m.talks[id] && isOpen(m.talks[id]!)));
-const outside = (m: FaMarket, t: FaTalk, teamId: TeamId) => teamId !== t.from && !t.foreign && !t.home;
+const outside = (m: FaMarket, t: FaTalk, teamId: TeamId) => teamId !== t.from && !t.foreign && !t.home && countsTowardExternalLimit(t.grade);
 const limitOf = (s: LeagueState, m: FaMarket, teamId: TeamId) => (teamId === s.user?.teamId ? m.userLimit : teamId === m.newClub || m.northClubs?.includes(teamId) ? expansionTerms().freeAgentSigns : m.limit);
+
+/** Maximum compensation cash is reserved until the former club selects its remedy. */
+function profileCompensationLiability(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, next: number): number {
+  if (teamId === t.from || t.free || !rules().freeAgency.compensation || (foundingCompensationExempt() && (teamId === m.newClub || m.northClubs?.includes(teamId) || (teamId === s.user?.teamId && m.userFree)))) return 0;
+  const p = s.players[t.id]!;
+  const multiplier = p.service.lastFreeAgencyAt === undefined ? 1 : contractPolicy()!.fa.repeatCompensationMultiplier;
+  return compensationCash(t.grade, salaryIn(p, next - 1), multiplier).cashOnly;
+}
+function profileClubOffers(m: FaMarket, teamId: TeamId): Record<PlayerId, FaOffer> {
+  return Object.fromEntries(m.order.filter((id) => isOpen(m.talks[id]!) && m.talks[id]!.offers[teamId]).map((id) => [id, m.talks[id]!.offers[teamId]!]));
+}
+/** Pure admission check, repeated before signing so a stale offer cannot overfill or overspend. */
+export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s)): string | null {
+  if (!contractPolicy()) return null;
+  const proposed = { ...offers, [t.id]: offer };
+  for (const id of Object.keys(proposed)) {
+    const problem = profileWaiverSigningProblem(s, id, next, date);
+    if (problem) return problem;
+  }
+  const owned = new Set(registeredIds(s, teamId));
+  const incoming = Object.keys(proposed).filter((id) => !owned.has(id)).length;
+  const user = s.user?.teamId === teamId;
+  const max = rulesFor(next).rosterLimit;
+  const room = user ? Math.max(0, max - owned.size - distributionPlaces(s, teamId, next - 1)) : profileSigningRoom(s, teamId, next - 1);
+  if (incoming > room || (!user && incoming > 0 && distributionPlaces(s, teamId, next - 1) > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
+  const heldOwn = user ? m.order.filter((id) => m.talks[id]!.from === teamId && isOpen(m.talks[id]!)) : [];
+  const excluded = [...new Set([...Object.keys(proposed), ...heldOwn])];
+  const base = profilePlannedPayroll(s, teamId, next, excluded)
+    + orgPlayers(s, teamId).filter((p) => !excluded.includes(p.id)).reduce((sum, p) => sum + budgetBonus(p, next), 0)
+    + (user ? deadMoney(s, next) : pendingRookiePayroll(s, teamId, next - 1));
+  const commitments = user ? openCommitments(s, m, proposed) : { budget: Object.values(proposed).reduce((sum, o) => sum + budgetUse(o), 0), fund: 0 };
+  const excess = base + commitments.budget - profilePayrollBudget(s, teamId);
+  if (excess > 0) return __i18n_k("league.fa.checkRound.c11b3b7a", { next, eok: eok(excess) });
+  if (user) {
+    const queued = (s.offseason?.faQueue ?? []).filter((item) => item.to === teamId).reduce((sum, item) => sum + compensationCash(item.grade, item.salary, item.cashMultiplier ?? 1).cashOnly, 0);
+    const compensation = Object.keys(proposed).reduce((sum, id) => sum + profileCompensationLiability(s, m, m.talks[id]!, teamId, next), 0);
+    const fund = commitments.fund + queued + compensation;
+    if (fund > s.user!.fund) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(fund), eok2: eok(Math.max(0, s.user!.fund)) });
+  }
+  return null;
+}
 
 /** Plays the next round: AI clubs bid, raise or pull out, then every player decides. Returns whether anything
     touched the user's club (an answer to its offer, one of its free agents signing, news it waits for). */
@@ -775,7 +843,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
       // AI clubs stay under the salary cap: no offer (or a raise) that would take them over with what they
       // have on the table, and an offer made before other signings used the room is pulled.
       const room = roomOf(c) - (tabled[c] ?? 0) + (bid ? capHit(bid) : 0);
-      if (full || (bid && capHit(bid) > room)) {
+      if (full || (bid && (capHit(bid) > room || !!profileFaSigningProblem(s, m, t, c, bid, next, profileClubOffers(m, c), faDate(m, day))))) {
         if (bid) tabled[c] = (tabled[c] ?? 0) - capHit(bid);
         delete t.offers[c];
         continue;
@@ -793,7 +861,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
           const k = it.open * (t.floor / Math.max(1, utility(s, t, c, o, next))) * 1.01;
           if (k < it.open) o = aiOffer(t, p, k, r, next);
         }
-        if (capHit(o) <= room) {
+        if (capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
           t.offers[c] = { ...o, day };
           tabled[c] = (tabled[c] ?? 0) + capHit(o);
         }
@@ -810,7 +878,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
             : 0;
       if (k) {
         const o = k <= it.most ? aiOffer(t, p, Math.min(k, it.most), r, next) : now < it.most ? aiOffer(t, p, it.most, r, next) : null;
-        if (o && capHit(o) <= room) {
+        if (o && capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
           tabled[c] = (tabled[c] ?? 0) - capHit(bid) + capHit(o);
           t.offers[c] = { ...o, day };
         }
@@ -831,7 +899,8 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
       const cannot = (c: TeamId) =>
         (outside(m, t, c) && (m.signedOut[c] ?? 0) >= limitOf(s, m, c)) ||
         (c !== me && capHit(t.offers[c]!) > capRoomFor(s, c, next, onMarket) + FA.ai.capSlack) ||
-        (!!t.foreign && c !== t.from && foreignRoomAt(s, c, next) <= 0);
+        (!!t.foreign && c !== t.from && foreignRoomAt(s, c, next) <= 0) ||
+        !!profileFaSigningProblem(s, m, t, c, t.offers[c]!, next, {}, faDate(m, day));
       while (best && cannot(best.teamId)) {
         delete t.offers[best.teamId];
         best = leader(s, t, next);
@@ -883,7 +952,7 @@ function raiseUserOffers(s: LeagueState, m: FaMarket, day: number, next: number)
     const need = (now * want) / Math.max(1, ours);
     const g = Math.min(need, most);
     const name = s.players[id]!.name;
-    if (g <= now + 500) {
+    if (g <= now + (contractPolicy()?.fa.negotiationMoney.minimumRaise ?? 500)) {
       if (t.said !== 'ceiling') {
         t.said = 'ceiling';
         t.notes.push({ day, text: __i18n_k("league.fa.raiseUserOffers.text.4f520c36", { name: name, eok: eok(mine.ceiling) }), tone: 'bad' });
@@ -964,9 +1033,12 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   const me = u?.teamId;
   const from = t.from;
   const date = faDate(m, day);
+  const problem = profileFaSigningProblem(s, m, t, teamId, o, next, {}, date);
+  if (problem) throw new Error(problem);
   const reinforce = t.demands.find((d) => d.kind === 'reinforce');
   // Compensation is on last season's salary, read before the new contract replaces it.
   const salary = salaryIn(p, next - 1);
+  const repeatCash = contractPolicy() && p.service.lastFreeAgencyAt !== undefined ? contractPolicy()!.fa.repeatCompensationMultiplier : 1;
   removeFromRoster(s, p);
   p.teamId = teamId;
   // (2.0.77: one home from abroad was a free agent outside any club.)
@@ -974,6 +1046,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   delete p.service.homeFree;
   s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
   p.contract = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined);
+  delete p.service.profileFaDeclaration;
   // 2.0.74: a foreign player's deal counts in dollars against the foreign salary cap too (foreignfa.ts).
   if (t.foreign) p.contract = asForeignDeal(p.contract!, o);
   p.service.lastFreeAgencyAt = p.service.creditedSeasons;
@@ -1022,12 +1095,12 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   if (from === me && teamId !== me) farewell(s, p, from, __i18n_k("league.fa.signTalk.1046ffcb", { short: short(s, teamId) }), date);
   if (teamId === from) return;
   // Compensation to the club he left (none after a declined option, none for the user's founding signings).
-  if (!rules().freeAgency.compensation || t.free || (teamId === me && m.userFree) || teamId === m.newClub || m.northClubs?.includes(teamId)) return;
+  if (!rules().freeAgency.compensation || t.free || (foundingCompensationExempt() && ((teamId === me && m.userFree) || teamId === m.newClub || m.northClubs?.includes(teamId)))) return;
   if (t.grade === 'C') {
     moneyFor(s, teamId, from, compensationCash('C', salary).cashOnly, __i18n_k("league.fa.signTalk.a1be4423", { name: p.name }), year);
     return;
   }
-  const item: FaQueueItem = { kind: 'protect', fa: p.id, grade: t.grade, from, to: teamId, salary };
+  const item: FaQueueItem = { kind: 'protect', fa: p.id, grade: t.grade, from, to: teamId, salary, ...(repeatCash !== 1 ? { cashMultiplier: repeatCash } : {}) };
   const o2 = s.offseason!;
   if (teamId === me) (o2.faQueue ??= []).push(item);
   else if (from === me) (o2.faQueue ??= []).push({ ...item, kind: 'compensation' });
@@ -1043,10 +1116,14 @@ function closeUnsigned(s: LeagueState, m: FaMarket, t: FaTalk, day: number, next
   const me = s.user?.teamId;
   if (t.from !== me && keepValue(p, next) >= 40 && !t.foreign) {
     const o = splitOffer((guaranteed(t.price) / t.price.years) * 0.7, 1, 0, 0, next);
-    signTalk(s, m, t, t.from, o, day, next);
-    return;
+    if (!profileFaSigningProblem(s, m, t, t.from, o, next, {}, faDate(m, day))) {
+      signTalk(s, m, t, t.from, o, day, next);
+      return;
+    }
   }
   t.gone = true;
+  // Failed negotiations do not extinguish domestic declaration reserve rights.
+  if (profileDomesticFaReserved(p)) { t.offers = {}; delete t.decideOn; return; }
   if (me && t.from === me) (s.user!.log ??= []).push({ year: m.year, text: __i18n_k("league.fa.closeUnsigned.text.0971c548", { name: p.name }) });
   m.news.push({ day, text: __i18n_k("league.fa.closeUnsigned.text.83bc90ee", { name: p.name }), ...(t.from === me ? { mine: true } : {}) });
   // 2.0.74: a foreign free agent nobody signed joins the market of KBO-experienced foreigners, or goes home.
@@ -1060,7 +1137,8 @@ function closeUnsigned(s: LeagueState, m: FaMarket, t: FaTalk, day: number, next
   p.contract = null;
   (p.life ??= {}).unsigned = m.year;
   // 2.0.27: he does not come cheaper for having been left out of the market.
-  p.life.unsignedAsk = Math.round(((guaranteed(t.price) / t.price.years) * 0.7) / 100) * 100;
+  const step = contractPolicy()?.salary.rounding.small ?? 100;
+  p.life.unsignedAsk = Math.round(((guaranteed(t.price) / t.price.years) * 0.7) / step) * step;
   if (!(s.pool ??= []).includes(p.id)) s.pool.push(p.id);
 }
 
@@ -1184,7 +1262,8 @@ export function maxGuaranteed(s: LeagueState, m: FaMarket, t: FaTalk, o: FaOffer
   let most = perYear > 0 ? budgetRoom / perYear : Infinity;
   if (o.prepaid && o.bonus > 0) most = Math.min(most, (u.fund - c.fund) / (o.bonus / g));
   const gift = m.gift?.id === t.id ? m.gift.total : 0;
-  return Math.max(0, Math.floor((gift + Math.max(0, most)) / 1000) * 1000);
+  const step = contractPolicy()?.fa.negotiationMoney.guaranteeStep ?? 1000;
+  return Math.max(0, Math.floor((gift + Math.max(0, most)) / step) * step);
 }
 
 /** Next season's payroll without the club's own free agents still on the market. */
@@ -1212,7 +1291,12 @@ export function checkRound(s: LeagueState, m: FaMarket, input: RoundInput, next:
   }
   const offers = offersAfter(s, m, input);
   const me = u.teamId;
-  const outsideOffers = Object.keys(offers).filter((id) => m.talks[id]!.from !== me && !m.talks[id]!.foreign && !m.talks[id]!.home).length;
+  const first = Object.keys(offers)[0];
+  if (first) {
+    const problem = profileFaSigningProblem(s, m, m.talks[first]!, me, offers[first]!, next, offers);
+    if (problem) return problem;
+  }
+  const outsideOffers = Object.keys(offers).filter((id) => outside(m, m.talks[id]!, me!)).length;
   const room = m.userLimit - (m.signedOut[me] ?? 0);
   if (outsideOffers > room) return __i18n_k("league.fa.checkRound.db8686c6", { userLimit: m.userLimit, value: Math.max(0, room) });
   // 2.0.74: foreign free agents of other clubs only into our open foreign places (foreignfa.ts).

@@ -1,0 +1,556 @@
+{
+  "clubs": [
+    {
+      "id": "us:bal",
+      "city": {
+        "ko": "볼티모어",
+        "en": "Baltimore",
+        "ja": "ボルチモア"
+      },
+      "poolClass": "B"
+    },
+    {
+      "id": "us:bos",
+      "city": {
+        "ko": "보스턴",
+        "en": "Boston",
+        "ja": "ボストン"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:5",
+      "defaults": {
+        "ko": "비컨 센티널스",
+        "en": "Beacon Sentinels",
+        "ja": "ビーコン・センチネルズ"
+      }
+    },
+    {
+      "id": "us:nya",
+      "city": {
+        "ko": "뉴욕",
+        "en": "New York",
+        "ja": "ニューヨーク"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:1",
+      "defaults": {
+        "ko": "메트로 코멧츠",
+        "en": "Metro Comets",
+        "ja": "メトロ・コメッツ"
+      }
+    },
+    {
+      "id": "us:tb",
+      "city": {
+        "ko": "탬파베이",
+        "en": "Tampa Bay",
+        "ja": "タンパベイ"
+      },
+      "poolClass": "A",
+      "legacyDisplayId": "overseas:mlb:9",
+      "defaults": {
+        "ko": "솔라 스팅어스",
+        "en": "Solar Stingers",
+        "ja": "ソーラー・スティンガーズ"
+      }
+    },
+    {
+      "id": "us:tor",
+      "city": {
+        "ko": "토론토",
+        "en": "Toronto",
+        "ja": "トロント"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:8",
+      "defaults": {
+        "ko": "메이플 노바스",
+        "en": "Maple Novas",
+        "ja": "メープル・ノヴァズ"
+      }
+    },
+    {
+      "id": "us:cha",
+      "city": {
+        "ko": "시카고",
+        "en": "Chicago",
+        "ja": "シカゴ"
+      },
+      "poolClass": "ordinary"
+    },
+    {
+      "id": "us:cle",
+      "city": {
+        "ko": "클리블랜드",
+        "en": "Cleveland",
+        "ja": "クリーブランド"
+      },
+      "poolClass": "B"
+    },
+    {
+      "id": "us:det",
+      "city": {
+        "ko": "디트로이트",
+        "en": "Detroit",
+        "ja": "デトロイト"
+      },
+      "poolClass": "A",
+      "legacyDisplayId": "overseas:mlb:17",
+      "defaults": {
+        "ko": "모터 리벳츠",
+        "en": "Motor Rivets",
+        "ja": "モーター・リベッツ"
+      }
+    },
+    {
+      "id": "us:kc",
+      "city": {
+        "ko": "캔자스시티",
+        "en": "Kansas City",
+        "ja": "カンザスシティ"
+      },
+      "poolClass": "B"
+    },
+    {
+      "id": "us:min",
+      "city": {
+        "ko": "미네소타",
+        "en": "Minnesota",
+        "ja": "ミネソタ"
+      },
+      "poolClass": "A",
+      "legacyDisplayId": "overseas:mlb:18",
+      "defaults": {
+        "ko": "노스 오로크스",
+        "en": "North Aurochs",
+        "ja": "ノース・オーロックス"
+      }
+    },
+    {
+      "id": "us:hou",
+      "city": {
+        "ko": "휴스턴",
+        "en": "Houston",
+        "ja": "ヒューストン"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:15",
+      "defaults": {
+        "ko": "오비트 크레인스",
+        "en": "Orbit Cranes",
+        "ja": "オービット・クレーンズ"
+      }
+    },
+    {
+      "id": "us:laa",
+      "city": {
+        "ko": "로스앤젤레스",
+        "en": "Los Angeles",
+        "ja": "ロサンゼルス"
+      },
+      "poolClass": "ordinary"
+    },
+    {
+      "id": "us:sac",
+      "city": {
+        "ko": "새크라멘토",
+        "en": "Sacramento",
+        "ja": "サクラメント"
+      },
+      "poolClass": "A"
+    },
+    {
+      "id": "us:sea",
+      "city": {
+        "ko": "시애틀",
+        "en": "Seattle",
+        "ja": "シアトル"
+      },
+      "poolClass": "A",
+      "legacyDisplayId": "overseas:mlb:4",
+      "defaults": {
+        "ko": "레인포트 세퀘이아스",
+        "en": "Rainport Sequoias",
+        "ja": "レインポート・セコイアズ"
+      }
+    },
+    {
+      "id": "us:tex",
+      "city": {
+        "ko": "텍사스",
+        "en": "Texas",
+        "ja": "テキサス"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:7",
+      "defaults": {
+        "ko": "프레리 메테오스",
+        "en": "Prairie Meteors",
+        "ja": "プレーリー・ミーティアズ"
+      }
+    },
+    {
+      "id": "us:atl",
+      "city": {
+        "ko": "애틀랜타",
+        "en": "Atlanta",
+        "ja": "アトランタ"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:16",
+      "defaults": {
+        "ko": "피치 템페스트스",
+        "en": "Peach Tempests",
+        "ja": "ピーチ・テンペスツ"
+      }
+    },
+    {
+      "id": "us:mia",
+      "city": {
+        "ko": "마이애미",
+        "en": "Miami",
+        "ja": "マイアミ"
+      },
+      "poolClass": "A"
+    },
+    {
+      "id": "us:nyn",
+      "city": {
+        "ko": "뉴욕",
+        "en": "New York",
+        "ja": "ニューヨーク"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:12",
+      "defaults": {
+        "ko": "허드슨 아틀라스",
+        "en": "Hudson Atlas",
+        "ja": "ハドソン・アトラス"
+      }
+    },
+    {
+      "id": "us:phi",
+      "city": {
+        "ko": "필라델피아",
+        "en": "Philadelphia",
+        "ja": "フィラデルフィア"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:13",
+      "defaults": {
+        "ko": "리버티 팔콘즈",
+        "en": "Liberty Falcons",
+        "ja": "リバティー・ファルコンズ"
+      }
+    },
+    {
+      "id": "us:was",
+      "city": {
+        "ko": "워싱턴",
+        "en": "Washington",
+        "ja": "ワシントン"
+      },
+      "poolClass": "ordinary"
+    },
+    {
+      "id": "us:chn",
+      "city": {
+        "ko": "시카고",
+        "en": "Chicago",
+        "ja": "シカゴ"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:6",
+      "defaults": {
+        "ko": "레이크 스위프트스",
+        "en": "Lake Swifts",
+        "ja": "レイク・スウィフツ"
+      }
+    },
+    {
+      "id": "us:cin",
+      "city": {
+        "ko": "신시내티",
+        "en": "Cincinnati",
+        "ja": "シンシナティ"
+      },
+      "poolClass": "A"
+    },
+    {
+      "id": "us:mil",
+      "city": {
+        "ko": "밀워키",
+        "en": "Milwaukee",
+        "ja": "ミルウォーキー"
+      },
+      "poolClass": "A",
+      "legacyDisplayId": "overseas:mlb:19",
+      "defaults": {
+        "ko": "브루크 글라이더스",
+        "en": "Brook Gliders",
+        "ja": "ブルック・グライダーズ"
+      }
+    },
+    {
+      "id": "us:pit",
+      "city": {
+        "ko": "피츠버그",
+        "en": "Pittsburgh",
+        "ja": "ピッツバーグ"
+      },
+      "poolClass": "B",
+      "legacyDisplayId": "overseas:mlb:10",
+      "defaults": {
+        "ko": "리버 포지스",
+        "en": "River Forges",
+        "ja": "リバー・フォージズ"
+      }
+    },
+    {
+      "id": "us:stl",
+      "city": {
+        "ko": "세인트루이스",
+        "en": "St. Louis",
+        "ja": "セントルイス"
+      },
+      "poolClass": "B",
+      "legacyDisplayId": "overseas:mlb:14",
+      "defaults": {
+        "ko": "게이트웨이 폴라리스",
+        "en": "Gateway Polaris",
+        "ja": "ゲートウェイ・ポラリス"
+      }
+    },
+    {
+      "id": "us:ari",
+      "city": {
+        "ko": "애리조나",
+        "en": "Arizona",
+        "ja": "アリゾナ"
+      },
+      "poolClass": "B",
+      "legacyDisplayId": "overseas:mlb:11",
+      "defaults": {
+        "ko": "데저트 크레스츠",
+        "en": "Desert Crests",
+        "ja": "デザート・クレスツ"
+      }
+    },
+    {
+      "id": "us:col",
+      "city": {
+        "ko": "콜로라도",
+        "en": "Colorado",
+        "ja": "コロラド"
+      },
+      "poolClass": "B"
+    },
+    {
+      "id": "us:lan",
+      "city": {
+        "ko": "로스앤젤레스",
+        "en": "Los Angeles",
+        "ja": "ロサンゼルス"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:0",
+      "defaults": {
+        "ko": "하버 오로라",
+        "en": "Harbor Auroras",
+        "ja": "ハーバー・オーロラズ"
+      }
+    },
+    {
+      "id": "us:sd",
+      "city": {
+        "ko": "샌디에이고",
+        "en": "San Diego",
+        "ja": "サンディエゴ"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:2",
+      "defaults": {
+        "ko": "코스트 콘도르스",
+        "en": "Coast Condors",
+        "ja": "コースト・コンドルズ"
+      }
+    },
+    {
+      "id": "us:sf",
+      "city": {
+        "ko": "샌프란시스코",
+        "en": "San Francisco",
+        "ja": "サンフランシスコ"
+      },
+      "poolClass": "ordinary",
+      "legacyDisplayId": "overseas:mlb:3",
+      "defaults": {
+        "ko": "베이 트리톤스",
+        "en": "Bay Tritons",
+        "ja": "ベイ・トリトンズ"
+      }
+    }
+  ],
+  "nicknames": [
+    [
+      "오로라",
+      "Auroras",
+      "オーロラズ"
+    ],
+    [
+      "코멧츠",
+      "Comets",
+      "コメッツ"
+    ],
+    [
+      "콘도르스",
+      "Condors",
+      "コンドルズ"
+    ],
+    [
+      "트리톤스",
+      "Tritons",
+      "トリトンズ"
+    ],
+    [
+      "세퀘이아스",
+      "Sequoias",
+      "セコイアズ"
+    ],
+    [
+      "센티널스",
+      "Sentinels",
+      "センチネルズ"
+    ],
+    [
+      "스위프트스",
+      "Swifts",
+      "スウィフツ"
+    ],
+    [
+      "메테오스",
+      "Meteors",
+      "ミーティアズ"
+    ],
+    [
+      "노바스",
+      "Novas",
+      "ノヴァズ"
+    ],
+    [
+      "스팅어스",
+      "Stingers",
+      "スティンガーズ"
+    ],
+    [
+      "포지스",
+      "Forges",
+      "フォージズ"
+    ],
+    [
+      "크레스츠",
+      "Crests",
+      "クレスツ"
+    ],
+    [
+      "아틀라스",
+      "Atlas",
+      "アトラス"
+    ],
+    [
+      "팔콘즈",
+      "Falcons",
+      "ファルコンズ"
+    ],
+    [
+      "폴라리스",
+      "Polaris",
+      "ポラリス"
+    ],
+    [
+      "크레인스",
+      "Cranes",
+      "クレーンズ"
+    ],
+    [
+      "템페스트스",
+      "Tempests",
+      "テンペスツ"
+    ],
+    [
+      "리벳츠",
+      "Rivets",
+      "リベッツ"
+    ],
+    [
+      "오로크스",
+      "Aurochs",
+      "オーロックス"
+    ],
+    [
+      "글라이더스",
+      "Gliders",
+      "グライダーズ"
+    ],
+    [
+      "오스프리스",
+      "Ospreys",
+      "オスプレイズ"
+    ],
+    [
+      "울브스",
+      "Wolves",
+      "ウルブズ"
+    ],
+    [
+      "라크스",
+      "Larks",
+      "ラークス"
+    ],
+    [
+      "폭시스",
+      "Foxes",
+      "フォクシズ"
+    ],
+    [
+      "오비츠",
+      "Orbits",
+      "オービッツ"
+    ],
+    [
+      "오크스",
+      "Oaks",
+      "オークス"
+    ],
+    [
+      "스파크스",
+      "Sparks",
+      "スパークス"
+    ],
+    [
+      "타이즈",
+      "Tides",
+      "タイズ"
+    ],
+    [
+      "파인스",
+      "Pines",
+      "パインズ"
+    ],
+    [
+      "서미츠",
+      "Summits",
+      "サミッツ"
+    ],
+    [
+      "보이저스",
+      "Voyagers",
+      "ボイジャーズ"
+    ],
+    [
+      "타이탄스",
+      "Titans",
+      "タイタンズ"
+    ]
+  ]
+}

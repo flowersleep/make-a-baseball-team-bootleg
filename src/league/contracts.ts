@@ -2,17 +2,43 @@
    and free-agent contracts priced from recent WAR. Amounts in 만 원. Calibrated to the 2026 salary
    facts in docs/CALIBRATION.md §2 (average of non-rookie domestic players about 1억 7,500만 원). */
 import type { Contract, Player, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/profile';
+import { minimumSalaryFor, leagueProfile } from '../rules/profile';
 import { ageIn } from './players';
 import { SALARY } from './tuning';
 
 /** Won per US dollar, in 만 원 (1 USD ≈ 1,400 KRW; game assumption). */
 export const MANWON_PER_USD = 0.14;
+/** The current profile is read at use time; these conversions do not change existing KBO rounding. */
+export const storagePerUsd = () => leagueProfile().currency.storagePerUSD;
+export const storedFromUsd = (dollars: number) => Math.round(dollars * storagePerUsd());
+export const usdFromStored = (amount: number) => amount / storagePerUsd();
+/** Stored amounts in their native profile currency; legacy callers keep their original text. */
+export const formatStored = (amount: number) => {
+  const currency = leagueProfile().currency;
+  return currency.format(amount, false, ({ KRW: 'krw', JPY: 'jpy', USD: 'usd' } as const)[currency.code]);
+};
+export const contractPolicy = () => leagueProfile().contracts;
+export function renewalFloor(previous: number, season: number): number {
+  const reduction = contractPolicy()?.salary.reduction;
+  return Math.max(minimumSalaryFor(season), reduction ? previous * (1 - (previous > reduction.threshold ? reduction.above : reduction.atOrBelow)) : 0);
+}
+export function overseasFaEligible(p: Player): boolean {
+  const policy = contractPolicy();
+  if (!policy) return true; // Original game did not distinguish domestic and overseas service.
+  const last = p.service.lastFreeAgencyAt;
+  return last === undefined ? p.service.creditedSeasons >= policy.fa.overseasYears : p.service.creditedSeasons - last >= leagueProfile().rules.freeAgency.seasonsToRequalify;
+}
+export function overseasDestinationAllowed(destination: 'mlb' | 'npb'): boolean {
+  const policy = contractPolicy();
+  return policy ? policy.posting.destinations.includes(destination) : true;
+}
 
 /** Signing bonus by overall pick (Draft Room's slot values: 1st pick 4.5억 down to 3,500만 in late rounds). */
 export function slotBonus(overall: number, clubs: number): number {
   const round = Math.ceil(overall / clubs),
     i = (overall - 1) % clubs;
+  const policy = contractPolicy()?.salary.rookieBonus;
+  if (policy) return round === 1 ? Math.max(policy.firstFloor, policy.first - policy.firstStep * i) : policy.laterRounds[Math.min(round - 2, policy.laterRounds.length - 1)]!;
   if (round === 1) return 450 * 100 - 25 * 100 * i;
   if (round === 2) return 15000 - 300 * i;
   if (round === 3) return 11000 - 200 * i;
@@ -21,7 +47,8 @@ export function slotBonus(overall: number, clubs: number): number {
 }
 
 export function rookieContract(teamId: TeamId, season: number, bonus: number, development = false): Contract {
-  return { teamId, kind: development ? 'development' : 'rookie', signedIn: season - 1, signingBonus: bonus, salaries: [{ season, amount: minimumSalaryFor(season) }] };
+  const amount = development && contractPolicy() ? contractPolicy()!.salary.developmentMinimum : minimumSalaryFor(season);
+  return { teamId, kind: development ? 'development' : 'rookie', signedIn: season - 1, signingBonus: bonus, salaries: [{ season, amount }] };
 }
 
 export const salaryIn = (p: Player, season: number) => p.contract?.salaries.find((x) => x.season === season)?.amount ?? 0;
@@ -52,7 +79,8 @@ const recentWar = (p: Player, n: number) => {
 export function renewSalary(p: Player, season: number): number {
   const prev = salaryIn(p, season - 1) || minimumSalaryFor(season);
   const war = recentWar(p, 2);
-  const target = minimumSalaryFor(season) + Math.max(0, war) ** 1.5 * SALARY.raisePerWar + Math.min(p.service.creditedSeasons, 8) * SALARY.perServiceYear;
+  const policy = contractPolicy()?.salary;
+  const target = minimumSalaryFor(season) + Math.max(0, war) ** 1.5 * (policy ? policy.model.raisePerWar : SALARY.raisePerWar) + Math.min(p.service.creditedSeasons, 8) * (policy ? policy.model.perServiceYear : SALARY.perServiceYear);
   // 2.0.37 (the user's request): a season below the bar — little first-team time, or a WAR under it — is cut
   // harder: the old salary weighs less, and the cut may go to 40% (60% for a season below replacement).
   const C = SALARY.cut;
@@ -63,6 +91,7 @@ export function renewSalary(p: Player, season: number): number {
   const keep = under ? (bad ? C.badKeep : C.keep) : 0.45;
   const next = prev * keep + target * (1 - keep);
   const capped = Math.max(prev * (under ? (bad ? C.badFloor : C.floor) : 0.7), Math.min(prev * 2.8, next));
+  if (policy) return Math.max(Math.ceil(renewalFloor(prev, season)), Math.round(capped / policy.rounding.small) * policy.rounding.small);
   return Math.max(minimumSalaryFor(season), Math.round(capped / 100) * 100);
 }
 
@@ -71,8 +100,10 @@ export function freeAgentContract(p: Player, teamId: TeamId, season: number): Co
   const war = Math.max(0, recentWar(p, 3));
   const age = ageIn(p, season);
   const years = age <= 31 ? 4 : age <= 33 ? 3 : age <= 35 ? 2 : 1;
-  const yearly = Math.min(SALARY.freeAgentMax, Math.max(minimumSalaryFor(season) * 2, 4000 + war ** 1.5 * SALARY.freeAgentPerWar));
-  const amount = Math.round(yearly / 1000) * 1000;
+  const policy = contractPolicy()?.salary;
+  const yearly = policy ? Math.min(policy.model.freeAgentMax, Math.max(minimumSalaryFor(season) * 2, policy.model.freeAgentBase + war ** 1.5 * policy.model.freeAgentPerWar)) : Math.min(SALARY.freeAgentMax, Math.max(minimumSalaryFor(season) * 2, 4000 + war ** 1.5 * SALARY.freeAgentPerWar));
+  const step = policy ? policy.rounding.large : 1000;
+  const amount = Math.round(yearly / step) * step;
   return { teamId, kind: 'freeAgent', signedIn: season - 1, signingBonus: 0, salaries: Array.from({ length: years }, (_, i) => ({ season: season + i, amount })) };
 }
 
@@ -83,11 +114,12 @@ export function freeAgentContract(p: Player, teamId: TeamId, season: number): Co
  */
 /** `cap`: the most this contract may total (US dollars); an Asia quota player's grows with his years at
     the club (foreigncap.ts asiaCapFor), a new one's is $200K. */
-export function foreignContract(teamId: TeamId, season: number, parts: { bonus: number; salary: number; options: number }, asia: boolean, cap = asia ? 200_000 : 1_800_000): Contract {
+export function foreignContract(teamId: TeamId, season: number, parts: { bonus: number; salary: number; options: number }, asia: boolean, cap?: number): Contract {
+  cap ??= contractPolicy() ? Infinity : asia ? 200_000 : 1_800_000;
   const total = parts.bonus + parts.salary + parts.options;
   const k = total > cap ? cap / total : 1;
   const usd = { bonus: Math.round(parts.bonus * k), salary: Math.round(parts.salary * k), options: Math.round(parts.options * k) };
-  const amount = Math.round((usd.bonus + usd.salary) * MANWON_PER_USD);
+  const amount = storedFromUsd(usd.bonus + usd.salary);
   return { teamId, kind: asia ? 'asiaQuota' : 'foreign', signedIn: season - 1, signingBonus: 0, salaries: [{ season, amount }], usd };
 }
 
@@ -98,6 +130,12 @@ export function estimatedSalary(p: Player, season: number): number {
   const cur = p.scouting.current,
     seasons = p.service.creditedSeasons;
   const min = minimumSalaryFor(season);
+  const policy = contractPolicy()?.salary;
+  if (policy) {
+    const amount = seasons >= 8 && cur >= 55 ? min + ((cur - 50) / 10) ** 2 * policy.model.veteranStar : min + Math.max(0, (cur - 44) / 10) ** 2 * policy.model.estimatedGrowth * Math.min(1, seasons / 5);
+    const step = seasons >= 8 && cur >= 55 ? policy.rounding.large : policy.rounding.small;
+    return Math.max(min, Math.round(amount / step) * step);
+  }
   if (seasons >= 8 && cur >= 55) return Math.round((min + ((cur - 50) / 10) ** 2 * SALARY.veteranStar) / 1000) * 1000;
   return Math.round((min + Math.max(0, (cur - 44) / 10) ** 2 * 7000 * Math.min(1, seasons / 5)) / 100) * 100;
 }

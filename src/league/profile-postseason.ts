@@ -7,7 +7,13 @@ type Format = Exclude<ProfilePostseason, { style: 'legacy' }>;
 
 function series(round: LiveSeries['round'], high: string, low: string, rules: SeriesRules, date: string): LiveSeries {
   if (!high || !low || high === low || rules.wins < 1 || !rules.homes.length || (rules.headStart ?? 0) >= rules.wins) throw new Error('Invalid profile postseason series');
-  return { ...live(round, high, low, rules.wins, [...rules.homes], date, rules.headStart), completion: { atLimit: rules.atLimit, ...(rules.decisiveAfter === undefined ? {} : { decisiveAfter: rules.decisiveAfter }) } };
+  return { ...live(round, high, low, rules.wins, [...rules.homes], date, rules.headStart), completion: {
+    atLimit: rules.atLimit,
+    ...(rules.decisiveAfter === undefined ? {} : { decisiveAfter: rules.decisiveAfter }),
+    ...(rules.clinchWhenCannotPass === undefined ? {} : { clinchWhenCannotPass: rules.clinchWhenCannotPass }),
+    ...(rules.homeTieClinches === undefined ? {} : { homeTieClinches: rules.homeTieClinches }),
+    ...(rules.restAfterGames === undefined ? {} : { restAfterGames: [...rules.restAfterGames] }),
+  } };
 }
 
 /** The standings resolver supplies an ordered table. This layer chooses qualifiers and preserves fixed brackets. */
@@ -28,7 +34,7 @@ export function drawProfilePostseason(year: number, date: string, table: Standin
   const opening = groups.flatMap((seeds) => format.style === 'climax'
     ? [series('semipo', seeds[1]!, seeds[2]!, format.first, date)]
     : [series('wildcard', seeds[2]!, seeds[5]!, format.wildcard, date), series('wildcard', seeds[3]!, seeds[4]!, format.wildcard, date)]);
-  return { year, mode: 'two', style: format.style === 'climax' ? 'npb' : 'mlb12', profileFormat: true, stage: 0, seeds: groups.flat(), live: opening, done: false };
+  return { year, mode: 'two', style: format.style === 'climax' ? 'npb' : 'mlb12', profileFormat: true, profileLeagueIds: schedule.leagues.map((league) => league.id), stage: 0, seeds: groups.flat(), live: opening, done: false };
 }
 
 export function advanceProfilePostseason(b: Bracket, ended: LiveSeries[], table: StandingRow[], format: Format): LiveSeries[] | null {
@@ -41,7 +47,15 @@ export function advanceProfilePostseason(b: Bracket, ended: LiveSeries[], table:
   };
   const size = format.style === 'climax' ? 3 : 6;
   const groups = [b.seeds.slice(0, size), b.seeds.slice(size, 2 * size)];
-  if (format.style === 'climax' && b.stage === 0) return groups.map((seeds) => series('po', seeds[0]!, winnerAgainst(seeds[1]!), format.leagueFinal, date));
+  if (format.style === 'climax' && b.stage === 0) return groups.map((seeds) => {
+    const champion = seeds[0]!, challenger = winnerAgainst(seeds[1]!);
+    const high = table.find((row) => row.teamId === champion), low = table.find((row) => row.teamId === challenger);
+    if (!high || !low) throw new Error('Missing league-final standings');
+    const extra = format.enhancedLeagueFinal;
+    const gap = (high.w - low.w + low.l - high.l) / 2;
+    const rules = extra && (gap >= extra.gamesBehindAtLeast || low.pct < extra.challengerPercentageBelow) ? extra.series : format.leagueFinal;
+    return series('po', champion, challenger, rules, date);
+  });
   if (format.style === 'mlb12') {
     if (b.stage === 0) return groups.flatMap((seeds) => [series('semipo', seeds[0]!, winnerAgainst(seeds[3]!), format.division, date), series('semipo', seeds[1]!, winnerAgainst(seeds[2]!), format.division, date)]);
     if (b.stage === 1) return groups.map((seeds) => {
@@ -51,6 +65,14 @@ export function advanceProfilePostseason(b: Bracket, ended: LiveSeries[], table:
   }
   if (b.stage === (format.style === 'climax' ? 1 : 2)) {
     const winners = ended.map((x) => result(x).winner).sort((a, z) => table.findIndex((r) => r.teamId === a) - table.findIndex((r) => r.teamId === z));
+    if (format.style === 'climax' && format.finalFirstHomeLeague) {
+      const league = format.finalFirstHomeLeague[b.year % 2 === 0 ? 'even' : 'odd'];
+      const index = b.profileLeagueIds?.indexOf(league) ?? -1;
+      if (index < 0) throw new Error('Final-series home league is missing from bracket');
+      const home = winners.find((id) => groups[index]?.includes(id));
+      if (!home) throw new Error('Final-series home league has no champion');
+      winners.sort((a, z) => Number(z === home) - Number(a === home));
+    }
     return [series('ks', winners[0]!, winners[1]!, format.final, addDays(end, format.finalRestDays))];
   }
   return null;

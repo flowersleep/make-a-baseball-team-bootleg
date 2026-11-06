@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
    elsewhere for another year; he stops when he comes home (returnees.ts) or ends his career abroad.
    The seasons are drawn from the player's id and the year alone, never the league's streams. */
 import { hashUnit, overall, rng } from '../draftroom';
-import type { MlbSeason, Player } from '../model/types';
+import type { MlbSeason, Player, OverseasEntryContract } from '../model/types';
 import { ageIn, isPitcher } from './players';
 import type { LeagueState } from './state';
 
@@ -50,6 +50,12 @@ const clubFor = (id: string, from: number) => MLB_CLUBS[Math.floor(hashUnit(`mlb
 /** He signs abroad (posting.ts): his deal and club. */
 export function joinMlb(p: Player, posted: number, deal: { years: number; total: number }) {
   p.mlb = { posted, years: deal.years, total: deal.total, club: clubFor(p.id, posted), seasons: [] };
+}
+
+/** Minor signing bonus is never represented as a guaranteed major-league salary. */
+export function joinProfileMlb(p: Player, posted: number, entryContract: OverseasEntryContract, club: string): void {
+  p.mlb = { posted, years: entryContract.kind === 'major' ? entryContract.guaranteedYears : 0,
+    total: entryContract.kind === 'major' ? entryContract.guaranteedUSD : 0, club, seasons: [], entryContract: structuredClone(entryContract) };
 }
 
 const normal = (r: () => number) => (r() + r() + r() - 1.5) / 1.5;
@@ -149,8 +155,20 @@ export function mlbWinter(s: LeagueState, year: number) {
       continue;
     }
     // Past his deal: a one-year deal, often somewhere else.
-    const club = year - m.posted > m.years && hashUnit(`mlb-move|${p.id}|${year}`) < 0.6 ? (npb ? npbClubFor(p.id, year) : clubFor(p.id, year)) : (m.seasons.at(-1)?.club ?? m.club);
-    m.seasons.push(mlbSeason(p, year, club, npb));
+    if (m.entryContract) {
+      // Original overseas summary movement curve; it is not the legal term of a minor UPC.
+      const ageAtEntry = ageIn(p, m.posted + 1), g = p.scouting.current;
+      const summaryHorizon = m.entryContract.kind === 'minor' ? Math.max(1, (g >= 68 ? 6 : g >= 63 ? 4 : 2) - (ageAtEntry >= 30 ? 1 : 0)) : m.years;
+      const clubs = s.profilePosting?.clubs;
+      const priorId = m.seasons.at(-1)?.clubId ?? m.entryContract.clubId;
+      const destination = year - m.posted > summaryHorizon && hashUnit(`mlb-move|${p.id}|${year}`) < 0.6 && clubs?.length
+        ? clubs[Math.floor(hashUnit(`mlb-club|${p.id}|${year}`) * clubs.length)] : clubs?.find((row) => row.id === priorId);
+      const club = destination?.names.ko ?? m.seasons.at(-1)?.club ?? m.club;
+      m.seasons.push({ ...mlbSeason(p, year, club), clubId: destination?.id ?? priorId, model: 'annual-summary' });
+    } else {
+      const club = year - m.posted > m.years && hashUnit(`mlb-move|${p.id}|${year}`) < 0.6 ? (npb ? npbClubFor(p.id, year) : clubFor(p.id, year)) : (m.seasons.at(-1)?.club ?? m.club);
+      m.seasons.push(mlbSeason(p, year, club, npb));
+    }
   }
 }
 
@@ -207,7 +225,7 @@ export function mlbView(s: LeagueState) {
       // 2.0.55 (the user's report): the club by the name it had when he left, not a new one founded in its place.
       const club = from ? (clubNameIn(s, from, last!.year)?.short ?? s.teams.find((t) => t.id === from)?.short ?? from) : '';
       const status = m.back !== undefined ? (p.teamId ? __i18n_k("league.mlb.text.b2a2812a", { club: s.teams.find((t) => t.id === p.teamId)?.short ?? '' }) : __i18n_k("league.mlb.text.27473dab")) : m.ended !== undefined || p.status === 'retired' ? __i18n_k("league.mlb.text.5b170d3c") : m.league === 'npb' ? __i18n_k("league.mlb.text.120ad45f", { club: m.seasons.at(-1)?.club ?? m.club }) : __i18n_k("league.mlb.text.61a94fdb", { club: m.seasons.at(-1)?.club ?? m.club });
-      return { id: p.id, name: p.name, pitcher: isPitcher(p), kboClub: club, kboTeamId: from ?? null, posted: m.posted, years: m.years, total: m.total, club: m.club, status, totals: mlbTotals(p), npb: m.league === 'npb' };
+      return { id: p.id, name: p.name, pitcher: isPitcher(p), kboClub: club, kboTeamId: from ?? null, posted: m.posted, years: m.years, total: m.total, club: m.club, status, totals: mlbTotals(p), npb: m.league === 'npb', ...(m.entryContract ? { entryContract: m.entryContract } : {}) };
     });
 }
 
@@ -234,5 +252,7 @@ export function backfillMlb(s: LeagueState, dealYears: (p: Player) => number) {
 
 /** 1.7.1: seasons written by 1.7.0 read again on the revised scale (it made a KBO star an MLB MVP every year). */
 export function rescoreMlb(s: LeagueState) {
-  for (const p of Object.values(s.players)) if (p.mlb) p.mlb.seasons = p.mlb.seasons.map((x) => mlbSeason(p, x.year, x.club, p.mlb!.league === 'npb'));
+  for (const p of Object.values(s.players)) if (p.mlb) p.mlb.seasons = p.mlb.seasons.map((x) => p.mlb!.entryContract
+    ? { ...mlbSeason(p, x.year, x.club, p.mlb!.league === 'npb'), clubId: x.clubId, model: 'annual-summary' }
+    : mlbSeason(p, x.year, x.club, p.mlb!.league === 'npb'));
 }

@@ -11,8 +11,8 @@ import { homeToMarket, restartFreeAgency } from './returnees';
 import { iga, ro } from './josa';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { foreignReplacements, minimumSalaryFor, rules } from '../rules/profile';
-import { foreignContract, renewSalary, salaryIn } from './contracts';
+import { foreignReplacements, minimumSalaryFor, rules, leagueProfile } from '../rules/profile';
+import { foreignContract, renewSalary, salaryIn, contractPolicy, formatStored } from './contracts';
 import { today } from './entry';
 import { splitContract } from './foreign';
 import { movePlayer } from './market';
@@ -34,13 +34,18 @@ import { rulesFor } from '../rules/history';
 import { allianceAgainst, tradeBarred } from './dynasty';
 import { abroadVetAsk } from './abroadvets';
 import { aiNotForSale } from './nfs';
+import { foreignOwnershipRoom, profileActivityBlocked, profileRegistration, profileRosterProblem, registrationProblemText } from './profile-registration';
+import { pendingProfileWaiver, postProfileWaiver, profileWaiverParticipation, profileWaiverProblem, profileWaiverSigningProblem, resolveProfileWaivers, waiverPolicy, waiverText } from './profile-waivers';
+import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { developmentContractText, noteProfileFreeContract, profileDevelopmentReentry, profileDevelopmentSigningProblem, signProfileDevelopment } from './profile-development';
+import { pendingProfilePosting } from './profile-posting';
 
 const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 const shortOf = (s: LeagueState, id: TeamId | null) => s.teams.find((t) => t.id === id)?.short ?? '-';
 
 /** 2.0.71: with the players it names, for their links on the screen. */
 export function logTransaction(s: LeagueState, text: string, ids: PlayerId[] = []) {
-  (s.transactions ??= []).push({ date: s.phase === 'regular' ? today(s) : `${s.year}-11-01`, text, ...(ids.length ? { ids } : {}) });
+  (s.transactions ??= []).push({ date: calendarPolicy() ? profileCalendarDate(s) : s.phase === 'regular' ? today(s) : `${s.year}-11-01`, text, ...(ids.length ? { ids } : {}) });
   if (s.transactions.length > TRADES.logSize) s.transactions.splice(0, s.transactions.length - TRADES.logSize);
 }
 
@@ -62,7 +67,7 @@ export function tradeValue(s: LeagueState, p: Player): number {
   const above = Math.max(0, keepValue(p, s.year) - T.replacement);
   const ctl = Math.min(1, T.controlBase + T.controlPerYear * control(s, p));
   const age = ageIn(p, s.year) >= T.oldFrom ? T.oldFactor : 1;
-  const pay = (salaryIn(p, s.year) || salaryIn(p, s.year + 1)) / 10000;
+  const pay = (salaryIn(p, s.year) || salaryIn(p, s.year + 1)) / (leagueProfile().economy?.trade.salaryValueUnit ?? 10000);
   return Math.round((above ** T.power * ctl * age - pay * T.perEok) * 10) / 10;
 }
 
@@ -122,10 +127,17 @@ export function pickValue(s: LeagueState, teamId: TeamId, round: number): number
 }
 
 /** 2.0.42: past 20억, each 억 counts half. */
-export const cashValue = (manwon: number) => ((Math.min(manwon, TRADES.cash.fullValue) + Math.max(0, manwon - TRADES.cash.fullValue) * TRADES.cash.beyond) / 10000) * TRADES.cash.perEok;
+export function tradeCashTerms() {
+  const policy = leagueProfile().economy?.trade.cash;
+  return policy ? { max: policy.maximum, userMax: policy.userMaximum, step: policy.step, fullValue: policy.fullValue } : TRADES.cash;
+}
+export const cashValue = (amount: number) => {
+  const cash = tradeCashTerms();
+  return ((Math.min(amount, cash.fullValue) + Math.max(0, amount - cash.fullValue) * TRADES.cash.beyond) / (leagueProfile().economy?.trade.cashValueUnit ?? 10000)) * TRADES.cash.perEok;
+};
 
 const pickText = (year: number, rounds: number[]) => rounds.map((r) => __i18n_k("league.trade.pickText.8744d1db", { value: year + 1, r: r })).join('·');
-const eok = (manwon: number) => __i18n_k("league.trade.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
+const eok = (manwon: number) => leagueProfile().economy ? formatStored(manwon) : __i18n_k("league.trade.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 
 export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}): TradeCheck {
   const u = s.user;
@@ -145,7 +157,8 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   if (!get.length && !cashIn && !picksIn.length) return no(__i18n_k("league.trade.checkTrade.2e1f2028"));
   if (cashOut && cashIn) return no(__i18n_k("league.trade.checkTrade.da9e360c"));
   // 2.0.42: we may give up to 100억; we receive up to 20억.
-  for (const [c, max] of [[cashOut, TRADES.cash.userMax], [cashIn, TRADES.cash.max]] as const) if (c < 0 || c > max || c % TRADES.cash.step) return no(__i18n_k("league.trade.checkTrade.4dd15c6d", { eok: eok(TRADES.cash.step), eok2: eok(max) }));
+  const cash = tradeCashTerms();
+  for (const [c, max] of [[cashOut, cash.userMax], [cashIn, cash.max]] as const) if (c < 0 || c > max || c % cash.step) return no(__i18n_k("league.trade.checkTrade.4dd15c6d", { eok: eok(cash.step), eok2: eok(max) }));
   if (cashOut > u.fund) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
   const ownPicks = tradablePicks(s, u.teamId),
     theirPicks = tradablePicks(s, teamId);
@@ -157,7 +170,10 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   const gets = get.map((id) => s.players[id]);
   if (gives.some((p) => !p || p.teamId !== u.teamId || p.status !== 'active')) return no(__i18n_k("league.trade.checkTrade.fc6590eb"));
   if (gets.some((p) => !p || p.teamId !== teamId || p.status !== 'active')) return no(__i18n_k("league.trade.checkTrade.0020a88c"));
-  if ([...gives, ...gets].some((p) => isForeign(p!))) return no(__i18n_k("league.trade.checkTrade.04e6af4f"));
+  if ([...give, ...get].some((id) => pendingProfileWaiver(s, id))) return no(waiverText('pending'));
+  if ([...give, ...get].some((id) => pendingProfilePosting(s, id))) return no(waiverText('posting'));
+  if ([...give, ...get].some((id) => profileActivityBlocked(s, id))) return no(registrationProblemText({ kind: 'unavailable' }));
+  if (!profileRegistration() && [...gives, ...gets].some((p) => isForeign(p!))) return no(__i18n_k("league.trade.checkTrade.04e6af4f"));
   // 2.0.46: a player the club keeps not for sale (nfs.ts) is not to be had at any price.
   const kept = aiNotForSale(s, teamId);
   const nfs = gets.filter((p) => kept.includes(p!.id));
@@ -247,7 +263,7 @@ export function applyPickTrades(s: LeagueState, year: number, slots: DraftSlot[]
 export const tradableOf = (s: LeagueState, teamId: TeamId) =>
   registeredIds(s, teamId)
     .map((id) => s.players[id]!)
-    .filter((p) => !isForeign(p) && p.proSince <= s.year && p.contract?.kind !== 'development' && !(p.origin.pickVia && p.proSince >= s.year));
+    .filter((p) => (profileRegistration() || !isForeign(p)) && p.proSince <= s.year && p.contract?.kind !== 'development' && !profileActivityBlocked(s, p.id) && !pendingProfilePosting(s, p.id) && !(p.origin.pickVia && p.proSince >= s.year));
 
 /**
  * Deadline deals (1.6.0): late in July a club going for the title buys a ready player at the spot it lacks most from
@@ -293,7 +309,7 @@ export function aiTrades(s: LeagueState, r: () => number) {
   const spots = (teamId: TeamId) => {
     const ps = registeredIds(s, teamId)
       .map((id) => s.players[id]!)
-      .filter((p) => !isForeign(p) && p.proSince <= s.year && p.contract?.kind !== 'development');
+      .filter((p) => (profileRegistration() || !isForeign(p)) && p.proSince <= s.year && p.contract?.kind !== 'development' && !profileActivityBlocked(s, p.id) && !pendingProfilePosting(s, p.id));
     return ps;
   };
   const groupOf = (p: Player) => (isPitcher(p) ? p.role : p.position ?? 'DH');
@@ -331,7 +347,10 @@ export function aiTrades(s: LeagueState, r: () => number) {
       const payer = gap > 0 ? a : b;
       const round = tradablePicks(s, payer).find((r) => pickValue(s, payer, r) <= Math.abs(gap) * 1.2);
       if (round && r() < 0.5) (payer === a ? picksA : picksB).push(round);
-      else cash = Math.sign(gap) * Math.min(TRADES.cash.max, Math.round((Math.abs(gap) / TRADES.cash.perEok) * 10000 / TRADES.cash.step) * TRADES.cash.step);
+      else {
+        const terms = tradeCashTerms();
+        cash = Math.sign(gap) * Math.min(terms.max, Math.round((Math.abs(gap) / TRADES.cash.perEok) * (leagueProfile().economy?.trade.cashValueUnit ?? 10000) / terms.step) * terms.step);
+      }
     }
     movePlayer(s, fromA, b);
     movePlayer(s, fromB.p, a);
@@ -360,6 +379,15 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active') return __i18n_k("league.trade.canRelease.60e00321");
+  if (pendingProfilePosting(s, id)) return waiverText('posting');
+  if (waiverPolicy()) {
+    if (pendingProfileWaiver(s, id)) return waiverText('pending');
+    if (profileActivityBlocked(s, id)) return registrationProblemText({ kind: 'unavailable' });
+    if (s.pending) return __i18n_k("league.trade.canRelease.d220cb44");
+    if (s.phase === 'regular' && s.rosters[u.teamId]!.active.includes(id) && s.rosters[u.teamId]!.active.length <= 26) return __i18n_k("league.trade.canRelease.ca05e46e");
+    const date = profileCalendarDate(s);
+    return p.contract?.kind !== 'development' && profileWaiverParticipation(date) && p.contract?.salaries.some((row) => row.season === Number(date.slice(0, 4))) ? profileWaiverProblem(s, id, date) : null;
+  }
   // 2.0.67 (the user's request): a development player (육성선수) may be let go in the winter too.
   if (s.pending || (s.phase === 'offseason' && p.contract?.kind !== 'development')) return __i18n_k("league.trade.canRelease.d220cb44");
   if (s.phase === 'regular' && s.rosters[u.teamId]!.active.includes(id) && s.rosters[u.teamId]!.active.length <= 26) return __i18n_k("league.trade.canRelease.ca05e46e");
@@ -373,7 +401,12 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
 export function canMakeDevelopment(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
+  if (profileDevelopmentReentry()) {
+    if (!u) return developmentContractText('unavailable');
+    return profileDevelopmentSigningProblem(s, id, u.teamId, s.phase === 'regular' ? s.year : s.year + 1, profileCalendarDate(s));
+  }
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active' || isForeign(p)) return __i18n_k("league.trade.text.31cfbc2d");
+  if (pendingProfileWaiver(s, id)) return waiverText('pending');
   if (s.phase !== 'offseason' || !s.offseason) return __i18n_k("league.trade.text.390d4207");
   if (p.contract?.kind === 'development') return __i18n_k("league.trade.text.11f90bd0");
   if (p.contract && p.contract.kind !== 'rookie' && p.contract.kind !== 'standard') return __i18n_k("league.trade.text.583d078b");
@@ -390,6 +423,10 @@ export function makeDevelopment(s: LeagueState, id: PlayerId) {
   const problem = canMakeDevelopment(s, id);
   if (problem) throw new Error(problem);
   const u = s.user!;
+  if (profileDevelopmentReentry()) {
+    signProfileDevelopment(s, id, u.teamId, s.phase === 'regular' ? s.year : s.year + 1, profileCalendarDate(s));
+    return;
+  }
   const p = s.players[id]!;
   const next = s.offseason!.year + 1;
   p.contract = developmentContract(u.teamId, next);
@@ -408,12 +445,18 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
   if (problem) throw new Error(problem);
   const u = s.user!;
   const p = s.players[id]!;
+  const waiverDate = waiverPolicy() ? profileCalendarDate(s) : undefined;
+  if (waiverDate && p.contract?.kind !== 'development' && profileWaiverParticipation(waiverDate) && p.contract?.salaries.some((row) => row.season === Number(waiverDate.slice(0, 4)))) {
+    postProfileWaiver(s, id, waiverDate);
+    return;
+  }
   const cost = releaseCost(s, p);
   const owed = [...(cost.now ? [{ season: s.year, amount: cost.now }] : []), ...cost.later];
   for (const x of owed) (u.deadMoney ??= []).push({ season: x.season, amount: x.amount, label: __i18n_k("league.trade.releasePlayer.label.9f76e5f8", { name: p.name }), id });
+  if (profileDevelopmentReentry()) noteProfileFreeContract(s, p, u.teamId, profileCalendarDate(s), 'release');
   removeFromRoster(s, p);
   p.teamId = null;
-  if (s.phase === 'regular') {
+  if (s.phase === 'regular' && !waiverPolicy()) {
     (s.waivers ??= []).push({ id, from: u.teamId, until: addDays(today(s), rules().waiver.days) });
     (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.releasePlayer.text.3ced2e91", { name: p.name, addDays: addDays(today(s), rules().waiver.days) }) });
     logTransaction(s, __i18n_k("league.trade.releasePlayer.aa556b10", { shortOf: shortOf(s, u.teamId), name: p.name }), [p.id]);
@@ -422,13 +465,14 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
     (s.pool ??= []).push(id);
     (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.releasePlayer.text.7fb23134", { name: p.name }) });
   }
-  moveNews(s, { type: 'release', teamId: u.teamId, id, waiver: s.phase === 'regular', owed: owed.reduce((a, x) => a + x.amount, 0) });
+  moveNews(s, { type: 'release', teamId: u.teamId, id, waiver: s.phase === 'regular' && !waiverPolicy(), owed: owed.reduce((a, x) => a + x.amount, 0) });
   farewell(s, p, u.teamId, __i18n_k("league.trade.releasePlayer.e16b5dd5"));
   if (isForeign(p)) leaveForeign(s, p, u.teamId);
 }
 
 /** A foreign player his club lets go: onto the market of KBO-experienced foreigners, or home. */
 export function leaveForeign(s: LeagueState, p: Player, from: TeamId | null = p.teamId) {
+  if (pendingProfileWaiver(s, p.id)) return;
   s.pool = (s.pool ?? []).filter((x) => x !== p.id);
   s.waivers = (s.waivers ?? []).filter((w) => w.id !== p.id);
   if (from) p.teamId = from;
@@ -437,6 +481,20 @@ export function leaveForeign(s: LeagueState, p: Player, from: TeamId | null = p.
 
 /** Waivers that run out today: the weakest club by record that wants him claims him (and his contract); else he is free. */
 export function processWaivers(s: LeagueState, date: string) {
+  if (waiverPolicy()) {
+    const events = resolveProfileWaivers(s, date, { unclaimed: (state, player, from, resolved) => {
+      noteProfileFreeContract(state, player, from, resolved, 'waiver');
+      if (state.user?.teamId === from) {
+        const cost = releaseCost(state, player);
+        for (const row of [...(cost.now ? [{ season: state.year, amount: cost.now }] : []), ...cost.later])
+          (state.user.deadMoney ??= []).push({ ...row, label: __i18n_k("league.trade.releasePlayer.label.9f76e5f8", { name: player.name }), id: player.id });
+      }
+      farewell(state, player, from, __i18n_k("league.trade.releasePlayer.e16b5dd5"));
+      moveNews(state, { type: 'release', teamId: from, id: player.id, waiver: false, owed: releaseCost(state, player).now }, resolved);
+    } });
+    for (const event of events) if (event.to) moveNews(s, { type: 'claim', teamId: event.to, from: event.from, id: event.id }, event.resolved);
+    return;
+  }
   const due = (s.waivers ?? []).filter((w) => w.until <= date);
   if (!due.length) return;
   s.waivers = (s.waivers ?? []).filter((w) => w.until > date);
@@ -476,13 +534,16 @@ export function poolAsk(s: LeagueState, p: Player) {
   // 2.0.67: and a free agent home from abroad, the winter he is back (returnees.ts).
   const vet = (p.origin.abroadVet && !p.career.some((c) => !c.level)) || (p.mlb?.via === 'fa' && p.mlb.back !== undefined && season <= p.mlb.back + 1) ? abroadVetAsk(p, season) : 0;
   const ask = Math.max(full, vet);
-  return s.phase === 'regular' ? Math.max(minimumSalaryFor(season), Math.round((ask * Math.max(0.3, seasonShareLeft(s))) / 100) * 100) : ask;
+  const step = contractPolicy()?.salary.rounding.small ?? 100;
+  return s.phase === 'regular' ? Math.max(minimumSalaryFor(season), Math.round((ask * Math.max(0.3, seasonShareLeft(s))) / step) * step) : ask;
 }
 
 export function canSignFromPool(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || !(s.pool ?? []).includes(id)) return __i18n_k("league.trade.canSignFromPool.f2ba97ec");
+  const signingProblem = profileWaiverSigningProblem(s, id, s.phase === 'regular' ? s.year : s.year + 1, waiverPolicy() ? profileCalendarDate(s) : today(s));
+  if (signingProblem) return signingProblem;
   // 1.6.0: the free agents nobody signed (FA 미아) can be signed in the winter too, once the market is over.
   const winter = s.phase === 'offseason';
   // 2.0.67: a free agent home from abroad (no club holds his rights) may be signed at once (returnees.ts).
@@ -506,6 +567,7 @@ export function signFromPool(s: LeagueState, id: PlayerId) {
   p.status = 'active';
   p.teamId = u.teamId;
   p.contract = { teamId: u.teamId, kind: 'standard', signedIn: s.year, signingBonus: 0, salaries: [{ season, amount: poolAsk(s, p) }] };
+  if (profileRegistration()) delete p.service.profileFaDeclaration;
   // 2.0.67: one home from abroad starts his free agency over (returnees.ts).
   restartFreeAgency(p);
   s.rosters[u.teamId]![farmLevel().rosterKey].push(id);
@@ -519,14 +581,16 @@ export function signFromPool(s: LeagueState, id: PlayerId) {
     from abroad last winter who was never on a market (a save from before 2.0.77 put him straight in the pool) is on
     this winter's. */
 export function clearPool(s: LeagueState) {
+  const kept: PlayerId[] = [];
   for (const id of s.pool ?? []) {
     const p = s.players[id];
     if (!p || p.teamId) continue;
+    if (waiverPolicy() && p.status === 'active' && s.profileWaiverHistory?.some((event) => event.id === id && event.outcome === 'unclaimed' && event.contractSeason === s.year)) { kept.push(id); continue; }
     if (p.mlb?.via === 'fa' && p.mlb.back === s.year - 1 && p.life?.unsigned !== s.year - 1 && p.status === 'freeAgent') homeToMarket(p, s.year);
     else leaveLeague(s, p, 'retired');
   }
-  s.pool = [];
-  s.waivers = [];
+  s.pool = kept;
+  if (!waiverPolicy()) s.waivers = [];
 }
 
 // ── Foreign players during the season ───────────────────────────────────────────────────────────
@@ -571,7 +635,7 @@ export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
     ['hitter', true, 1],
   ];
   let k = 0;
-  for (const [kind, asia, n] of specs)
+  for (const [kind, asia, n] of specs.filter(([, asia]) => !profileRegistration() || !asia || !!rulesFor(s.year).foreign.asia))
     for (let i = 0; i < n; i++) {
       const p = makeForeign(s.seed, `fm${s.year}-${teamId}-${used}-${k++}`, s.year, { kind, asiaQuota: asia });
       p.status = 'amateur';
@@ -584,7 +648,8 @@ export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
     p.status = 'amateur';
     out.unshift(p);
   }
-  return [...foreignPoolPlayers(s, teamId), ...out];
+  const candidates = [...foreignPoolPlayers(s, teamId), ...out];
+  return waiverPolicy() ? candidates.filter((p) => !profileWaiverSigningProblem(s, p.id, s.year, profileCalendarDate(s))) : candidates;
 }
 
 /** The prorated asking price now (US dollars): new signings are capped at the full-season cap times the share left. */
@@ -599,6 +664,8 @@ export const OPEN_SLOT = '';
 
 /** 1.7.0: the foreign places a club has left open this season (a player let go, retired or never signed). */
 export function openForeign(s: LeagueState, teamId: TeamId): { regular: number; asia: number } {
+  const ownershipRoom = foreignOwnershipRoom(s, teamId);
+  if (ownershipRoom !== undefined) return { regular: ownershipRoom, asia: 0 };
   const slots = foreignSlots(s, teamId, s.year);
   const have = slotForeigners(s, teamId, s.year);
   return {
@@ -620,9 +687,15 @@ export function canReplaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId,
   }
   const old = s.players[out];
   if (!old || old.teamId !== teamId || !isForeign(old)) return __i18n_k("league.trade.canReplaceForeign.e3af4ea8");
+  if (waiverPolicy()) {
+    const problem = profileWaiverProblem(s, out, profileCalendarDate(s));
+    if (problem) return problem;
+  }
   if (old.contract?.temp) return __i18n_k("league.trade.text.2a130e0c");
   const cand = foreignMarket(s, teamId).find((p) => p.id === inId);
   if (!cand) return __i18n_k("league.trade.canReplaceForeign.668bfef3");
+  const room = foreignOwnershipRoom(s, teamId, s.year, waiverPolicy() ? undefined : out);
+  if (room !== undefined && room <= 0) return __i18n_k("league.trade.canSignFromPool.c4dade95");
   if (!!cand.origin.asiaQuota !== !!old.origin.asiaQuota) return __i18n_k("league.trade.canReplaceForeign.4d3ebfe2");
   return foreignWindow(s, teamId, !!cand.origin.asiaQuota);
 }
@@ -633,21 +706,26 @@ export function replaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId, in
   if (problem) throw new Error(problem);
   const old = out === OPEN_SLOT ? null : s.players[out]!;
   const p = foreignMarket(s, teamId).find((x) => x.id === inId)!;
-  if (old && s.user?.teamId === teamId) {
+  if (old && s.user?.teamId === teamId && !waiverPolicy()) {
     const owed = Math.round(salaryIn(old, s.year) * seasonShareLeft(s));
     if (owed) (s.user.deadMoney ??= []).push({ season: s.year, amount: owed, label: __i18n_k("league.trade.replaceForeign.label.9f76e5f8", { name: old.name }), id: old.id });
   }
   // Into an open place: the first team when it has room.
   const wasActive = old ? s.rosters[teamId]!.active.includes(out) : s.rosters[teamId]!.active.length < firstTeamSize(s, teamId);
   const price = foreignPriceNow(s, p);
-  if (old) leaveForeign(s, old);
+  if (old) {
+    if (waiverPolicy()) postProfileWaiver(s, old.id, profileCalendarDate(s));
+    else leaveForeign(s, old);
+  }
   leavePool(s, p.id);
   p.status = 'active';
   p.teamId = teamId;
   p.contract = foreignContract(teamId, s.year, splitContract(price, r), !!p.origin.asiaQuota);
+  if (profileRegistration()) delete p.service.profileFaDeclaration;
   s.players[p.id] = p;
   chargeForeign(s, teamId, p);
-  s.rosters[teamId]![wasActive ? 'active' : farmLevel().rosterKey].push(p.id);
+  const active = wasActive && (!profileRegistration() || !profileRosterProblem(s, teamId, [...s.rosters[teamId]!.active, p.id], 'registered', today(s)));
+  s.rosters[teamId]![active ? 'active' : farmLevel().rosterKey].push(p.id);
   countReplacement(s, teamId, !!p.origin.asiaQuota);
   const text = old
     ? __i18n_k("league.trade.replaceForeign.text.979c0f32", { shortOf: shortOf(s, teamId), name: old.name, name2: p.name, text: p.origin.background!.text })
@@ -681,7 +759,7 @@ export function aiForeignChanges(s: LeagueState, date: string, r: () => number) 
       .filter((p) => !!p.origin.asiaQuota === !!bad.origin.asiaQuota && isPitcher(p) === isPitcher(bad))
       .sort((a, b) => b.scouting.current - a.scouting.current)[0];
     // A club stays under the foreign salary cap (V0.7.8): no replacement it cannot afford.
-    if (pick && (pick.origin.asiaQuota || foreignPriceNow(s, pick) <= capRoom(s, teamId))) replaceForeign(s, teamId, bad.id, pick.id, r);
+    if (pick && (!profileRegistration() || !canReplaceForeign(s, teamId, bad.id, pick.id)) && (pick.origin.asiaQuota || foreignPriceNow(s, pick) <= capRoom(s, teamId))) replaceForeign(s, teamId, bad.id, pick.id, r);
   }
 }
 

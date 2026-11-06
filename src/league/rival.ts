@@ -1,3 +1,5 @@
+import { leagueProfile } from '../rules/profile';
+import { nameDraftClass } from './names';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -12,7 +14,7 @@ import { ALLOCATION, legacyAllocations } from './legacy1982';
    compensation before its first first-team season, with one more foreign player and first-team spot for two
    seasons. This time the user's club is one of the clubs that protect and lose a player. */
 import { generateDraftPool, rng } from '../draftroom';
-import { CITIES, cityById } from '../club/cities';
+import { CITIES, candidateCities, cityById } from '../club/cities';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
@@ -48,7 +50,7 @@ const GM_KEYS: GmStyle[] = ['balanced', 'develop', 'winNow', 'moneyball'];
 const MANAGER_KEYS = Object.keys(MANAGER_STYLES) as ManagerStyle[];
 
 /** Cities the twelfth club can call home: the candidates (RULES.md §12) other than the user's. */
-export const rivalCities = (s: LeagueState) => CITIES.filter((c) => c.id !== s.user?.settings.cityId);
+export const rivalCities = (s: LeagueState) => candidateCities().filter((c) => c.id !== s.user?.settings.cityId);
 
 /** The scouts' suggestion: a city weighted by its market, a made-up name, owner and style. */
 export function suggestRival(s: LeagueState, year: number): RivalSettings {
@@ -61,12 +63,12 @@ export function suggestRival(s: LeagueState, year: number): RivalSettings {
   const pickOf = <T>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const mine = s.user ? s.teams.find((t) => t.id === s.user!.teamId)?.color : undefined;
   return {
-    name: `${city.name} ${pickOf(NICKNAMES)}`,
+    name: `${city.name} ${pickOf(leagueProfile().founding?.companionNames().nicknames ?? NICKNAMES)}`,
     short: city.name,
     color: pickOf(COLORS.filter((c) => c !== mine)),
     cityId: city.id,
     parentType,
-    parentName: parentType === 'citizen' ? __i18n_k("league.rival.suggestRival.parentName.7afbb51f", { name: city.name }) : pickOf(COMPANIES),
+    parentName: parentType === 'citizen' ? __i18n_k("league.rival.suggestRival.parentName.7afbb51f", { name: city.name }) : pickOf(leagueProfile().founding?.companionNames().companies ?? COMPANIES),
     gm: pickOf(GM_KEYS),
     manager: pickOf(MANAGER_KEYS),
     format: 'single',
@@ -125,9 +127,9 @@ export function resolveRival(s: LeagueState, d: Extract<Decision, { kind: 'rival
 }
 
 /** Founds the twelfth club in the winter of `year`: futures next season, the first team the one after. */
-export function foundRival(s: LeagueState, settings: RivalSettings, year: number) {
+export function foundRival(s: LeagueState, settings: RivalSettings, year: number, firstTeamOverride?: number) {
   const city = cityById(settings.cityId)!;
-  const firstTeam = year + 2;
+  const firstTeam = firstTeamOverride ?? year + 2;
   // The city fixes up its ballpark for the first team (game assumption, at least 12,000 seats).
   const seats = Math.max(city.stadium.seats, RIVAL.minSeats);
   const team: Team = {
@@ -141,17 +143,18 @@ export function foundRival(s: LeagueState, settings: RivalSettings, year: number
     firstTeamFrom: firstTeam,
     benefitsUntil: firstTeam + expansionTerms().benefitSeasons - 1,
     parent: { type: settings.parentType, name: settings.parentName.trim() },
-    stadium: { name: city.stadium.real ? city.stadium.name : __i18n_k("league.rival.stadium.name.fcdb7146", { name: city.name }), size: seats < 15_000 ? 'small' : 'medium', capacity: seats, ownership: 'municipalLease' },
+    stadium: { name: city.stadium.real || leagueProfile().founding ? city.stadium.name : __i18n_k("league.rival.stadium.name.fcdb7146", { name: city.name }), size: seats < 15_000 ? 'small' : 'medium', capacity: seats, ownership: 'municipalLease' },
   };
   s.teams.push(team);
   s.rosters[RIVAL_ID] = emptyRoster();
   // 2.0.43: in a unified league the two leagues of eight are the league's own (unified.ts), not the twelve clubs'.
   s.twelve = { teamId: RIVAL_ID, cityId: city.id, founded: year, firstTeam, format: s.unified ? 'single' : settings.format, gm: settings.gm, manager: settings.manager };
+  if (leagueProfile().founding && s.leagueSides) s.twelve.leagues = { ...s.leagueSides.sides };
   clubState(s, RIVAL_ID);
   const staff = staffOf(s, RIVAL_ID);
   staff.manager.style = settings.manager;
-  const signed = rivalTryout(s, year, RIVAL_ID, settings.gm);
-  const date = `${year}-12-10`;
+  const signed = leagueProfile().founding ? 0 : rivalTryout(s, year, RIVAL_ID, settings.gm);
+  const date = leagueProfile().founding ? `${year}-07-01` : `${year}-12-10`;
   const format = s.twelve.format === 'two' ? __i18n_k("league.rival.foundRival.format.6374c518") : __i18n_k("league.rival.foundRival.format.a14f2bc9");
   addNews(s, {
     date,
@@ -199,10 +202,13 @@ export function rivalTryout(s: LeagueState, year: number, teamId: TeamId, gm: Gm
     ),
     seed,
   );
+  if (leagueProfile().founding) pool.splice(0, pool.length, ...nameDraftClass(pool, seed));
   // Players let go this year: not for the north's clubs, founded while ours holds its own tryout.
   const released = !withReleased ? [] : Object.values(s.players).filter((p) => p.status === 'retired' && !rightsHeld(s, p.id) && p.career.length && (p.career.at(-1)?.year ?? 0) >= year - 1 && ageIn(p, next) <= 33);
   const chosen = [...released, ...pool].sort((a, b) => gmValue(b, next, gm) - gmValue(a, next, gm)).slice(0, north?.count ?? RIVAL.tryout);
+  let signed = 0;
   for (const p of chosen) {
+    if (leagueProfile().founding && (profileSigningRoom(s, teamId, year) < 1 || profilePlannedPayroll(s, teamId, next) + (p.career.length ? renewSalary(p, next) : minimumSalaryFor(next)) > profilePayrollBudget(s, teamId))) break;
     p.proSince = Math.max(p.proSince, next);
     sign(s, p, teamId, {
       teamId,
@@ -211,8 +217,9 @@ export function rivalTryout(s: LeagueState, year: number, teamId: TeamId, gm: Gm
       signingBonus: 0,
       salaries: [{ season: next, amount: p.career.length ? renewSalary(p, next) : minimumSalaryFor(next) }],
     });
+    signed++;
   }
-  return chosen.length;
+  return signed;
 }
 
 // ── The special draft ────────────────────────────────────────────────────────────────────────────
@@ -261,6 +268,7 @@ export const autoProtect = (s: LeagueState, d: Extract<Decision, { kind: 'rivalP
 /** The twelfth club takes one unprotected player from each first-team club and pays each club 10억. 1.9.2: any new
     club the AI runs (`club`; the news only for the twelfth club, the north's clubs have one story together). */
 export function rivalSpecialDraft(s: LeagueState, next: number, club?: FoundingClub) {
+  if (leagueProfile().founding) return;
   const tw = club ?? s.twelve;
   if (!tw || tw.firstTeam !== next || tw.picks) return;
   const P = expansionTerms().specialDraft;
@@ -352,6 +360,7 @@ export function rivalStep(s: LeagueState, step: OffseasonStep) {
   const o = s.offseason;
   if (!o) return;
   const next = o.year + 1;
+  if (leagueProfile().founding) return; // Native-profile founding and retention have their own legal sequence.
   // 1.9.2: the north's clubs (unified.ts), each in turn, after ours; 1.9.5 a legacy league's (legacy.ts).
   for (const c of aiFoundingClubs(s)) {
     if (step === 'special') rivalSpecialDraft(s, next, c);
@@ -387,3 +396,14 @@ export function rivalTrim(s: LeagueState, next: number, club?: FoundingClub) {
     } else leaveLeague(s, p, 'retired');
   }
 }
+
+import { profileSigningRoom, profilePlannedPayroll, profilePayrollBudget } from './profile-organization';
+
+export function finishProfileFoundingRoster(s: LeagueState, year: number): void {
+  const club = s.twelve;
+  if (!leagueProfile().founding || !club || club.founded !== year || !s.profileDistribution?.done) return;
+  const target = Math.min(RIVAL.tryout, rosterLimit(year + 1) - foreignSlots(s, club.teamId, year + 1).regular);
+  const count = Math.max(0, target - registeredIds(s, club.teamId).length);
+  if (count) rivalTryout(s, year, club.teamId, club.gm, true, { count, make: (p) => p });
+}
+import { foreignSlots } from './manager';

@@ -1,4 +1,4 @@
-import { leagueFeatures } from '../rules/profile';
+import { leagueProfile, leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 import { playsHistory, startYear } from './era';
 /* National-team events (V0.7, reworked in V0.12). The Asian Games and the Olympics decide military exemptions
@@ -170,7 +170,12 @@ function later(until: number): InternationalEvent[] {
 /** Every national-team event the game knows, in date order, far beyond any career. */
 export const INTERNATIONAL: InternationalEvent[] = [...REAL, ...later(2400)].sort((a, b) => a.dates.from.localeCompare(b.dates.from));
 
-export const eventById = (id: string) => INTERNATIONAL.find((e) => e.id === id);
+export const eventById = (id: string) => {
+  const event = INTERNATIONAL.find((e) => e.id === id);
+  return event && leagueProfile().national ? leagueProfile().national!.events(event) ?? undefined : event;
+};
+export const internationalOdds = (kind: EventKind) => (leagueProfile().national?.odds ?? ODDS)[kind];
+export const internationalCrowdEffect = (kind: EventKind) => (leagueProfile().national?.crowd ?? CROWD_EFFECT)[kind];
 
 /** 2.0.24 (the user's request): what a national team's finish does to the league's crowds for the year after it —
     a world title draws them in (the 2006 and 2009 WBCs, the 2008 Olympics), a first-round exit at the WBC sends
@@ -194,15 +199,20 @@ export function internationalCrowd(entries: { id: string; finish?: Finish }[], d
     if (!e || !x.finish) continue;
     const days = (now - Date.parse(e.dates.to)) / 86400000;
     if (days < 0 || days > 365) continue;
-    k *= 1 + (CROWD_EFFECT[e.kind][x.finish] ?? 0) * (1 - days / 365);
+    k *= 1 + (internationalCrowdEffect(e.kind)[x.finish] ?? 0) * (1 - days / 365);
   }
   return k;
 }
-export const eventsIn = (year: number) => leagueFeatures().nationalTeams ? INTERNATIONAL.filter((e) => e.year === year && (!e.legacyOnly || playsHistory())) : [];
+export const eventsIn = (year: number) => {
+  if (!leagueFeatures().nationalTeams) return [];
+  const events = INTERNATIONAL.filter((e) => e.year === year && (!e.legacyOnly || playsHistory()));
+  const policy = leagueProfile().national;
+  return policy ? events.map(policy.events).filter((e): e is InternationalEvent => e !== null) : events;
+};
 
 /** The result an event ends with when it is on record (an event before the game's start; 2.0.65: in the 1982 legacy
     start, every event through 2015), or null for the game to decide it. */
-export const realFinish = (e: InternationalEvent): Finish | null => (e.year < startYear() || (playsHistory() && e.year <= LEGACY_REAL_THROUGH) ? e.finish : null);
+export const realFinish = (e: InternationalEvent): Finish | null => leagueProfile().national ? null : (e.year < startYear() || (playsHistory() && e.year <= LEGACY_REAL_THROUGH) ? e.finish : null);
 
 /** When the event falls: before the season (March), in it (the squad leaves its clubs), or after it. */
 export const timing = (e: InternationalEvent): 'spring' | 'season' | 'winter' => (e.dates.from.slice(5) < '03-25' ? 'spring' : e.dates.from.slice(5) < '10-15' ? 'season' : 'winter');

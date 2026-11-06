@@ -15,6 +15,7 @@ export { KBO_FEATURE_FROM as FEATURE_FROM } from '../rules/profiles/kbo-features
 
 /** Whether `feature` is there in `year` (always, unless the league plays history). */
 export const featureAvailable = (feature: Feature) =>
+  leagueProfile().disabledFeatures?.includes(feature) ? false :
   feature === 'asiaSeries' ? leagueFeatures().asiaSeries :
   feature === 'faGrades' ? !!rules().freeAgency.grade :
   feature === 'foreignCap' || feature === 'tempForeign' ? !!rules().foreign : true;

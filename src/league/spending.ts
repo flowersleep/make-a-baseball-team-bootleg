@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.39 (the user's request: 구단 자금을 쓸 수 있는 소모처 증대): more to do with a large fund, each repeatable
    and each paid from the fund at once.
@@ -56,6 +57,12 @@ const today = (s: LeagueState) => s.schedule[s.next]?.date ?? `${s.year}-03-20`;
 export const spendSeason = (s: LeagueState) => (s.phase === 'offseason' ? s.year + 1 : s.year);
 
 export function costOf(kind: SpendKind, tier = 0, s?: LeagueState): number {
+  const policy = leagueProfile().economy?.spending;
+  if (policy) {
+    if (kind === 'city') return policy.cityTiers[tier] ?? Infinity;
+    if (kind === 'independence') return s?.user ? policy.independence[s.user.settings.parentType] : Infinity;
+    return kind === 'bonus' ? (policy.bonusTiers[tier] ?? Infinity) : kind === 'charter' ? policy.charter : kind === 'fanDay' ? policy.fanDay : policy.giftPerPoint;
+  }
   if (kind === 'city') return SPEND.city.tiers[tier]?.cost ?? Infinity;
   if (kind === 'independence') return s?.user ? SPEND.independence[s.user.settings.parentType] : Infinity;
   return kind === 'bonus' ? (SPEND.bonus.tiers[tier]?.cost ?? Infinity) : kind === 'charter' ? SPEND.charter.cost : kind === 'fanDay' ? SPEND.fanDay.cost : SPEND.gift.perPoint;
@@ -176,6 +183,7 @@ export const charterShare = (s: LeagueState, teamId: TeamId) => (s.user?.teamId 
 export function independentBudget(s: LeagueState, season: number) {
   const u = s.user;
   if (!u?.independent) return;
-  u.payrollBudget = Math.round((projectedPayroll(s, u.teamId, season) + Math.max(0, u.fund)) / 1000) * 1000;
+  const step = leagueProfile().economy?.budgetRound ?? 1000;
+  u.payrollBudget = Math.round((projectedPayroll(s, u.teamId, season) + Math.max(0, u.fund)) / step) * step;
   delete u.budgetWhy;
 }

@@ -1,3 +1,11 @@
+import { leagueProfile, rules } from '../rules/profile';
+import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { profileSigningRoom } from './profile-organization';
+import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calendar';
+import { profileActivityBlocked } from './profile-registration';
+import { profileGameContext } from './profile-founding';
+import { profileStandings } from './profile-standings';
+import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
 import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
@@ -63,7 +71,7 @@ import { carryOverInjuries, offRoster, rollInjuries } from './injuries';
 import { openForeignBooks } from './foreigncap';
 import { assignLeagues, sidesOf, twelveClubs, twelveGames } from './twelve';
 import { calledGameNote, callRuling, isResumed, postpone, rainDuring, suspend, typhoonDay, weatherFor } from './weather';
-import { finishTrips } from './training';
+import { finishTrips, syncProfileTrips } from './training';
 import { exhibitionDate, planExhibitions, playExhibitionDay } from './exhibition';
 import { addSituations } from './engine/situation';
 import { lifeDay } from './life';
@@ -109,7 +117,7 @@ export function startSeason(s: LeagueState) {
   s.rotation = {};
   s.away = {};
   s.demoted = {};
-  s.waivers = [];
+  if (!calendarPolicy()) s.waivers = [];
   s.foreignChanges = {};
   delete s.brawls;
   delete s.asiaChanges;
@@ -120,8 +128,9 @@ export function startSeason(s: LeagueState) {
   carryOverInjuries(s, s.schedule[0]?.date);
   // The March tournament is over before opening day; a few come back hurt (V0.12).
   for (const e of marchEvents(s.year)) finishEvent(s, e);
-  // Winter programmes abroad are over before camp (V0.10).
-  finishTrips(s, s.schedule[0]?.date ?? `${s.year}-03-01`);
+  // A dated profile programme can continue through spring games and opening day.
+  if (calendarPolicy()) syncProfileTrips(s, profileCalendarDate(s));
+  else finishTrips(s, s.schedule[0]?.date ?? `${s.year}-03-01`);
   for (const id of firstTeamIds(s)) setActive(s, id, chooseActive(s, id));
   // 2.0.39: the season's moods over money (a walk year, a big deal just signed, pay far over his play).
   seasonMoods(s);
@@ -146,6 +155,11 @@ export function startSeason(s: LeagueState) {
   openBooks(s);
   // 2.0.30: the spring games before opening day (exhibition.ts).
   planExhibitions(s);
+  if (calendarPolicy()) {
+    const old = s.profileCalendar;
+    if (!old) s.profileCalendar = { year: s.year, date: exhibitionDate(s) ?? s.schedule[0]?.date ?? `${s.year}-03-01`, completed: [] };
+    else if (old.year !== s.year) s.profileCalendar = { year: s.year, date: old.date, ...(old.closedThrough ? { closedThrough: old.closedThrough } : {}), completed: [] };
+  }
 }
 
 // ── Futures league ──────────────────────────────────────────────────────────────────────────────
@@ -165,7 +179,7 @@ function playFuturesDay(s: LeagueState, date: string) {
       { teamId: g.away, ids: futuresSquad(s, g.away), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
     );
     if (!home || !away) continue;
-    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, rules: gameRules({ year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings }) }, gameRng(s, g.id));
+    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings })) }, gameRng(s, g.id));
     f.scores.push({ id: g.id, date: g.date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     const r = rng(`${s.seed}|injury|${g.id}`);
     for (const box of [out.home, out.away]) {
@@ -175,6 +189,21 @@ function playFuturesDay(s: LeagueState, date: string) {
       rollInjuries(s, box, g.date, r, (id, teamId) => lineOf(s, id, teamId), level.careerLevel);
     }
   }
+}
+
+/** Rest dates still have farm games and registration credit before their waiver deadline closes. */
+export function beginProfileSeasonDay(s: LeagueState, date: string): boolean {
+  return beginProfileGameDay(s, date, (idleDate) => {
+    if (s.phase === 'regular' && s.schedule[0] && idleDate >= s.schedule[0].date) countDays(s, idleDate);
+    playFuturesDay(s, idleDate);
+  });
+}
+
+/** Also used after postseason games, so a later farm date never runs with an earlier roster. */
+export function finishProfileSeasonDay(s: LeagueState, date: string): void {
+  if (!calendarPolicy()) return;
+  playFuturesDay(s, date);
+  finishProfileGameDay(s, date);
 }
 
 /** Registers `active` as the first team; players who drop off go to the futures squad. */
@@ -213,7 +242,9 @@ export function keepPinnedUp(s: LeagueState) {
   if (pinnedIds(s).some((id) => ideal.includes(id) && !r.active.includes(id))) setActive(s, u.teamId, ideal);
 }
 
-function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[]) {
+function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[], date = registrationDate(s)) {
+  settleProfileRegistrationDays(s, date);
+  noteProfileDemotions(s, teamId, active, date);
   const r = s.rosters[teamId]!;
   const leaving = r.active.filter((id) => !active.includes(id));
   r[farmLevel().rosterKey] = [...r[farmLevel().rosterKey].filter((id) => !active.includes(id)), ...leaving];
@@ -226,8 +257,9 @@ function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[]) {
  * become as good as the weakest domestic first-team player, while there is room under the limit.
  */
 function convertDevelopment(s: LeagueState, teamId: TeamId, date: string) {
-  if (date < `${s.year}-05-01` || teamId === s.user?.teamId) return;
+  if (teamId === s.user?.teamId || (profileRegistration() ? profileDevelopmentProblem(s, teamId, date) !== null : date < `${s.year}-05-01`)) return;
   let room = rosterLimit(s.year) - registeredIds(s, teamId).length;
+  if (profileRegistration()) room = Math.min(room, profileSigningRoom(s, teamId, s.year - 1));
   if (room <= 0) return;
   const firstTeam = s.rosters[teamId]!.active.map((id) => s.players[id]!).filter((p) => !isForeign(p));
   if (!firstTeam.length) return;
@@ -238,10 +270,13 @@ function convertDevelopment(s: LeagueState, teamId: TeamId, date: string) {
     .sort((a, b) => currentValue(b) - currentValue(a));
   for (const p of dev) {
     if (room-- <= 0) break;
-    registerDevelopment(p);
+    if (profileRegistration()) {
+      if (profileDevelopmentProblem(s, teamId, date)) break;
+      promoteProfileDevelopment(s, p);
+    } else registerDevelopment(p);
   }
   // 2.0.37: a development foreign player takes a foreign slot, not a place under the limit (devforeign.ts).
-  devForeignSeason(s, teamId, bar);
+  devForeignSeason(s, teamId, bar, date);
 }
 
 /** 육성선수 → 소속선수: the same salary on a regular contract. */
@@ -259,19 +294,45 @@ function countDays(s: LeagueState, date: string) {
   const days = daysBetween(from, date);
   if (days <= 0) return;
   // 2.0.64 (gamelog.ts): the days go to his club's part too once he has played for two.
+  const counted = profileRegistration() ? new Set<PlayerId>() : undefined;
   const add = (id: PlayerId, teamId: TeamId) => {
+    if (profileActivityBlocked(s, id)) return;
+    if (counted?.has(id)) return;
+    counted?.add(id);
     const line = lineOf(s, id, teamId);
     // The earlier club's part is his line so far: begun before today's days are added.
     const part = partFor(line, teamId);
     line.days += days;
+    if (profileRegistration() && s.rosters[teamId]?.active.includes(id)) {
+      line.registeredDays = (line.registeredDays ?? 0) + days;
+      if (part) part.registeredDays = (part.registeredDays ?? 0) + days;
+    }
     if (part) part.days += days;
   };
   for (const teamId of firstTeamIds(s)) for (const id of s.rosters[teamId]!.active) add(id, teamId);
-  for (const [id, inj] of Object.entries(s.injuries)) if (inj.onList && s.players[id]?.teamId) add(id, s.players[id]!.teamId!);
+  for (const [id, inj] of Object.entries(s.injuries)) if (inj.onList && s.players[id]?.teamId && (!profileRegistration() || rules().injuredList?.countsAsRegistered)) add(id, s.players[id]!.teamId!);
   for (const id of Object.keys(s.away)) if (s.players[id]?.teamId) add(id, s.players[id]!.teamId!);
+  const credit = leagueProfile().contracts?.fa.injuryCredit;
+  if (credit) for (const [id, injury] of Object.entries(s.injuries)) {
+    const p = s.players[id];
+    if (!p?.teamId || s.rosters[p.teamId]?.active.includes(id) || !firstTeamIds(s).includes(p.teamId) || profileActivityBlocked(s, id)) continue;
+    const previous = p.career.filter((row) => row.year === s.year - 1 && !row.level).reduce((sum, row) => sum + (row.registeredDays ?? row.days), 0);
+    if (previous < credit.previousYearDays) continue;
+    const start = [addDays(from, 1), addDays(injury.until, -injury.days), `${s.year}-${credit.start}`].sort().at(-1)!;
+    const end = [date, addDays(injury.until, -1), `${s.year}-${credit.end}`].sort()[0]!;
+    if (end < start) continue;
+    const line = lineOf(s, id, p.teamId);
+    line.injuryCreditDays = Math.min(credit.maximumDays, (line.injuryCreditDays ?? 0) + daysBetween(start, end) + 1);
+  }
   const farm = s[farmLevel().seasonKey];
-  if (farm) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) farm.training[id] = (farm.training[id] ?? 0) + days;
+  if (farm) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) if (!profileActivityBlocked(s, id)) farm.training[id] = (farm.training[id] ?? 0) + days;
   s.countedThrough = date;
+}
+
+/** Settle the old roster through yesterday before a manual or automatic registration change. */
+export function settleProfileRegistrationDays(s: LeagueState, effectiveDate: string): void {
+  if (!profileRegistration() || s.phase !== 'regular' || !s.schedule.length || effectiveDate <= s.schedule[0]!.date) return;
+  countDays(s, addDays(effectiveDate, -1));
 }
 
 /** Adds a box score to season lines (`lines`; null records only pitcher rest) and updates rest days. */
@@ -348,7 +409,7 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
       continue;
     }
     if (reshuffle) convertDevelopment(s, teamId, date);
-    if (hurt || reshuffle) setActive(s, teamId, chooseActive(s, teamId));
+    if (hurt || reshuffle) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() ? { date } : undefined), date);
   }
   if (reshuffle) for (const t of s.teams) if (s.rosters[t.id] && t.id !== manual) assignSquads(s, t.id);
 }
@@ -357,7 +418,7 @@ function gameRng(s: LeagueState, id: string) {
   return rng(`${s.seed}|game|${id}`);
 }
 
-export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: string, date: string, maxInnings: number | null, log?: PlayEvent[], rain?: { inning: number; top: boolean } | null, decisive = false): GameOut | null {
+export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: string, date: string, maxInnings: number | null, log?: PlayEvent[], rain?: { inning: number; top: boolean } | null, decisive = false, homeTieClinches = false): GameOut | null {
   const { home: home0, away: away0 } = matchInputs(s, date, { teamId: homeId }, { teamId: awayId });
   if (!home0 || !away0) return null;
   // 2.0.22: a side that came from another city for this series plays its first game tired (travel.ts).
@@ -366,7 +427,7 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
     away = tired(away0, trip.away);
   const park = s.teams.find((t) => t.id === homeId)?.stadium.park ?? parkFactor(homeId);
   // 1.9.9: the board's game rules (board.ts), the 승부치기 in the regular season only.
-  const resolved = gameRules({ year: s.year, homeId, awayId, phase: s.phase === 'postseason' ? 'postseason' : 'regular', legacyMaxInnings: maxInnings, decisive });
+  const resolved = gameRules(profileGameContext(s, { year: s.year, homeId, awayId, phase: s.phase === 'postseason' ? 'postseason' : 'regular', legacyMaxInnings: maxInnings, decisive }));
   const three = boardValue('threeBatter', s.year) === 1;
   // 2.0.1: the batted-ball stream, apart from the game's so the plays stay as they were drawn.
   const balls = rng(`${s.seed}|balls|${id}`);
@@ -377,7 +438,7 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
   const framing = framingWeight(s.year);
   // 2.0.70: the official ball (ball.ts).
   const ball = ballShift(s, date);
-  const input: GameIn = { gameId: id, home, away, maxInnings, park, balls, rules: resolved, ...(layout ? { layout } : {}), ...(three ? { threeBatter: true } : {}), ...(framing ? { framing } : {}), ...(ball ? { ball } : {}) };
+  const input: GameIn = { gameId: id, home, away, maxInnings, park, balls, rules: resolved, ...(homeTieClinches ? { homeTieClinches: true } : {}), ...(layout ? { layout } : {}), ...(three ? { threeBatter: true } : {}), ...(framing ? { framing } : {}), ...(ball ? { ball } : {}) };
   if (!rain) return simulateGame(input, gameRng(s, id), log);
   // 2.0.59: rain during the game (weather.ts). The game is drawn whole, then what the rain makes of it; a game called
   // with its score standing is drawn again to that point (the same draws, so the same game up to there).
@@ -400,8 +461,15 @@ export function playDay(s: LeagueState): boolean {
   // 2.0.42: a tournament just over waits for the general manager's word on watching it (national.ts).
   if (takeNationalWatch(s)) return false;
   // 2.0.30: the spring games come first, a date at a time (exhibition.ts).
-  if (exhibitionDate(s)) return playExhibitionDay(s, (box, day, lines) => record(s, box, day, lines)) || s.next < s.schedule.length;
+  const springDate = exhibitionDate(s);
+  if (springDate) {
+    if (!beginProfileSeasonDay(s, springDate)) return false;
+    const played = playExhibitionDay(s, (box, day, lines) => record(s, box, day, lines));
+    finishProfileSeasonDay(s, springDate);
+    return played || s.next < s.schedule.length;
+  }
   const date = s.schedule[s.next]!.date;
+  if (!beginProfileSeasonDay(s, date)) return false;
   // A national team named today may need the user's word on his players first (V0.12): the day waits.
   if (nationalTeamCalls(s, date)) return false;
   countDays(s, date);
@@ -427,7 +495,7 @@ export function playDay(s: LeagueState): boolean {
   returnFromService(s, date);
   nationalTeamAway(s, date);
   nationalTeamBack(s, date);
-  processWaivers(s, date);
+  if (!calendarPolicy()) processWaivers(s, date);
   marketEvents(s, date);
   // 2.0.18: stand-ins for foreign players out six weeks or more (tempforeign.ts).
   tempForeignDay(s, date);
@@ -517,6 +585,7 @@ export function playDay(s: LeagueState): boolean {
   // 2.0.36: rival players (rivals.ts).
   rivalDay(s, date);
   playFuturesDay(s, date);
+  finishProfileGameDay(s, date);
   // Every ten game days the manager looks at the whole roster again; otherwise only injuries force moves.
   maintainRosters(s, date, day > 0 && Math.floor(s.next / (firstTeamIds(s).length / 2)) % 10 === 0);
   // 1.9.0: who may play in the postseason, once the registration deadlines have passed (postentry.ts).
@@ -564,5 +633,5 @@ export function playRegularSeason(s: LeagueState) {
   while (playDay(s));
 }
 
-export const currentStandings = (s: LeagueState) => standings(firstTeamIds(s), s.scores);
+export const currentStandings = (s: LeagueState) => profileStandings(s);
 

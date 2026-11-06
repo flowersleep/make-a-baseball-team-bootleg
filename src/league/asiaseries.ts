@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.42 (the user's request: 아시아 시리즈, 기본 설정 오프): after the Korean Series, before the winter's business, the
    champions of four leagues meet — the KBO's, NPB's, the CPBL's and the ABL's (the real Asia Series of 2005–2008,
@@ -58,6 +59,10 @@ export interface AsiaGame {
 
 export interface AsiaSeries {
   year: number;
+  /** Legacy slot keys stay stable; these fields identify the real leagues represented by a non-KBO profile. */
+  homeLeague?: string;
+  guestLeagues?: Partial<Record<Foreign, string>>;
+  guestLabels?: Partial<Record<Foreign, string>>;
   kbo: TeamId;
   clubs: Record<Foreign, string>;
   games: AsiaGame[];
@@ -111,7 +116,7 @@ function kboSide(s: LeagueState, teamId: TeamId, game: number, vs: 'L' | 'R'): T
   const sp = starters.length ? starters[game % starters.length]! : arms[0];
   if (!sp) return null;
   const pen = arms.filter((p) => p !== sp && !starters.includes(p));
-  return { teamId: 'KBO', lineup, starter: armIn(sp, ASIA.starterLimit), bullpen: pen.map((p, i) => ({ ...armIn(p, ASIA.relieverLimit), role: i === 0 ? 'CL' : 'MU' })) };
+  return { teamId: leagueProfile().national?.asia.homeLeague.toUpperCase() ?? 'KBO', lineup, starter: armIn(sp, ASIA.starterLimit), bullpen: pen.map((p, i) => ({ ...armIn(p, ASIA.relieverLimit), role: i === 0 ? 'CL' : 'MU' })) };
 }
 
 /** Plays the year's Asia Series (when the league plays it), with the KBO champion `kbo`. */
@@ -120,8 +125,11 @@ export function playAsiaSeries(s: LeagueState, year: number, kbo: TeamId | null)
   if (!s.asiaSeries || !featureOpen('asiaSeries', year) || !kbo || !s.rosters[kbo] || (s.asia ?? []).some((x) => x.year === year)) return null;
   const key = `${s.seed}|asia|${year}`;
   const clubs: Record<Foreign, string> = { npb: pickClub(NPB_CLUBS, `${key}|npb`), cpbl: pickClub(CPBL_CLUBS, `${key}|cpbl`), abl: pickClub(ABL_CLUBS, `${key}|abl`) };
-  const ex = exKboWith(s, clubs.npb);
-  const out: AsiaSeries = { year, kbo, clubs, games: [], winner: 'kbo', boxes: [], names: {}, ...(ex.length ? { exKbo: ex.map((p) => p.id) } : {}) };
+  const profile = leagueProfile().national?.asia;
+  if (profile) clubs[profile.replaceGuest] = pickClub(profile.guestClubs(), `${key}|${profile.guestLeague}`);
+  const strength = (slot: Foreign) => profile?.replaceGuest === slot ? profile.strength : ASIA.strength[slot];
+  const ex = profile ? [] : exKboWith(s, clubs.npb);
+  const out: AsiaSeries = { year, kbo, clubs, games: [], winner: 'kbo', boxes: [], names: {}, ...(profile ? { homeLeague: profile.homeLeague, guestLeagues: { [profile.replaceGuest]: profile.guestLeague }, guestLabels: { [profile.replaceGuest]: profile.guestLabel } } : {}), ...(ex.length ? { exKbo: ex.map((p) => p.id) } : {}) };
   const wins: Record<Foreign | 'kbo', number> = { kbo: 0, npb: 0, cpbl: 0, abl: 0 };
   const runs: Record<Foreign | 'kbo', number> = { kbo: 0, npb: 0, cpbl: 0, abl: 0 };
   const start = `${year}-${ASIA.from}`;
@@ -133,9 +141,12 @@ export function playAsiaSeries(s: LeagueState, year: number, kbo: TeamId | null)
     let hs: number, as: number;
     if (home === 'kbo' || away === 'kbo') {
       const them = home === 'kbo' ? away : home;
-      const opp = side(s, `${them.toUpperCase()}`, ASIA.strength[them as Foreign], r, them === 'npb' ? ex : []);
-      for (const b of opp.lineup) if (!s.players[b.id]) out.names![b.id] = foreignName(POOL[them as Foreign], r);
-      for (const p of [opp.starter, ...opp.bullpen]) if (!s.players[p.id]) out.names![p.id] = foreignName(POOL[them as Foreign], r);
+      const guest = profile?.replaceGuest === them ? profile : null;
+      const opp = side(s, (guest?.guestLeague ?? them).toUpperCase(), strength(them as Foreign), r, them === 'npb' ? ex : []);
+      const used = new Set<string>();
+      const name = () => guest ? guest.names.makeName(r, used).name : foreignName(POOL[them as Foreign], r);
+      for (const b of opp.lineup) if (!s.players[b.id]) out.names![b.id] = name();
+      for (const p of [opp.starter, ...opp.bullpen]) if (!s.players[p.id]) out.names![p.id] = name();
       const us = kboSide(s, kbo, kboGames++, opp.starter.throws);
       if (!us) return null;
       const g = simulateGame({ gameId: id, home: home === 'kbo' ? us : opp, away: home === 'kbo' ? opp : us, maxInnings: null, park: 1, ghostFrom: 10 }, rng(`${key}|sim|${out.games.length}`), []);
@@ -144,7 +155,7 @@ export function playAsiaSeries(s: LeagueState, year: number, kbo: TeamId | null)
       out.boxes!.push(compactBox(g, id, date));
     } else {
       // Two of the others: drawn by strength.
-      const edge = (ASIA.strength[home] - ASIA.strength[away]) * 0.025;
+      const edge = (strength(home) - strength(away)) * 0.025;
       const homeWins = r() < 0.5 + edge;
       const lose = Math.floor(r() * 5);
       [hs, as] = homeWins ? [lose + 1 + Math.floor(r() * 4), lose] : [lose, lose + 1 + Math.floor(r() * 4)];
@@ -176,6 +187,8 @@ export function playAsiaSeries(s: LeagueState, year: number, kbo: TeamId | null)
   return out;
 }
 
+export const asiaLeagueLabel = (x: AsiaSeries, slot: Foreign | 'kbo') => slot === 'kbo' ? x.homeLeague?.toUpperCase() ?? LEAGUE_LABEL.kbo : x.guestLabels?.[slot] ?? LEAGUE_LABEL[slot];
+
 const sideName = (s: LeagueState, x: AsiaSeries, k: Foreign | 'kbo') => (k === 'kbo' ? (s.teams.find((t) => t.id === x.kbo)?.name ?? 'KBO') : x.clubs[k]);
 
 function asiaNews(s: LeagueState, x: AsiaSeries) {
@@ -187,7 +200,7 @@ function asiaNews(s: LeagueState, x: AsiaSeries) {
     __i18n_k("league.asiaseries.text.172f1b6e", { home: sideName(s, x, final.home), hs: final.hs, as: final.as, away: sideName(s, x, final.away) }),
     ...x.games.filter((g) => g.stage === 'round' && (g.home === 'kbo' || g.away === 'kbo')).map((g) => __i18n_k("league.asiaseries.text.e4dfe604", { home: sideName(s, x, g.home), hs: g.hs, as: g.as, away: sideName(s, x, g.away) })),
   ];
-  const title = x.winner === 'kbo' ? __i18n_k("league.asiaseries.text.4042c19f", { club }) : __i18n_k("league.asiaseries.text.f474bab0", { year: x.year, champ, league: LEAGUE_LABEL[x.winner] });
+  const title = x.winner === 'kbo' ? __i18n_k("league.asiaseries.text.4042c19f", { club }) : __i18n_k("league.asiaseries.text.f474bab0", { year: x.year, champ, league: asiaLeagueLabel(x, x.winner) });
   addNews(s, { id: `asia-${x.year}`, date: final.date, kind: 'season', title, body: lines.join(' '), quotes: [], facts: {}, players: [], mine: x.kbo === me });
   if (x.kbo === me) {
     addAlert(s, { id: `asia-${x.year}`, date: final.date, kind: 'season', title, lines, tone: x.winner === 'kbo' ? 'good' : undefined });

@@ -1,0 +1,37 @@
+{
+  "invalidPick": {
+    "ko": "지명할 수 없는 선수입니다.",
+    "en": "This player is not eligible for this selection.",
+    "ja": "この選手は指名できません。"
+  },
+  "mustPick": {
+    "ko": "이번 순번에는 반드시 지명해야 합니다.",
+    "en": "A selection is required on this turn.",
+    "ja": "この順番では必ず指名してください。"
+  },
+  "invalidSubmission": {
+    "ko": "제출 명단의 자격·인원·중복을 확인해 주세요.",
+    "en": "Check the submitted list's eligibility, size and duplicates.",
+    "ja": "提出名簿の資格・人数・重複を確認してください。"
+  },
+  "alreadySubmitted": {
+    "ko": "이미 제출한 명단은 변경할 수 없습니다.",
+    "en": "An already submitted list cannot be changed.",
+    "ja": "提出済みの名簿は変更できません。"
+  },
+  "activeMove": {
+    "ko": "현역 드래프트: {team} → {target}, {name}",
+    "en": "Active draft: {team} → {target}, {name}",
+    "ja": "現役ドラフト：{team} → {target}、{name}"
+  },
+  "submitTitle": {
+    "ko": "현역 드래프트 제출 명단",
+    "en": "Active draft submission",
+    "ja": "現役ドラフト提出名簿"
+  },
+  "budget": {
+    "ko": "계약금을 지급할 자금이 부족합니다.",
+    "en": "There are insufficient funds for these signing bonuses.",
+    "ja": "契約金を支払う資金が不足しています。"
+  }
+}

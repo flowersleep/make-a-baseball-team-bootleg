@@ -8,9 +8,10 @@ import { k as __i18n_k } from '../i18n/index';
    reports are there to compare. Money in 만 원. */
 import { playsHistory, ruleYear } from './era';
 import type { Player, TeamId } from '../model/types';
-import { salaryIn } from './contracts';
+import { salaryIn, contractPolicy } from './contracts';
+import { firstTeamSupplement } from './payroll';
 import { isForeign } from './players';
-import { rules } from '../rules/profile';
+import { rules, leagueProfile } from '../rules/profile';
 import { boom, clubState, leaguePrice } from './fans';
 import { payroll } from './offseason';
 import { staffCost } from './staff';
@@ -22,6 +23,8 @@ import { favouritesMerch } from './life';
 
 /** The league's broadcast money for `year` (990억 for 2024–26; the next deal assumed 10% higher, then flat: V0.16). */
 export function broadcastPool(year: number): number {
+  // A profile with club-owned broadcast rights has no central pool to divide.
+  if (leagueProfile().economy) return 0;
   const B = rules().broadcast;
   // 1.9.6: a league that plays history reads its own calendar, the rights small before 2015 (HISTORIC_BROADCAST).
   if (playsHistory() && year < 2015) return Math.round(B.annual2024 * historicBroadcast(year));
@@ -42,7 +45,7 @@ function historicBroadcast(year: number): number {
     scale too, as its gates and rights already are — a third of today's in the 1980s, today's from 2015 (a game
     estimate). The clubs still lose money then, as the KBO's did; their parents cover it. */
 const HISTORIC_COSTS: [number, number][] = [[1982, 0.35], [1990, 0.45], [2000, 0.6], [2010, 0.8], [2015, 1]];
-export const historicCosts = (year: number) => (playsHistory() && year < 2015 ? between(HISTORIC_COSTS, year) : 1);
+export const historicCosts = (year: number) => (leagueProfile().economy ? 1 : playsHistory() && year < 2015 ? between(HISTORIC_COSTS, year) : 1);
 
 /** A value along steps `[year, value]`, straight between them. */
 function between(pts: [number, number][], year: number): number {
@@ -72,12 +75,18 @@ export function postseasonTakes(s: LeagueState): Record<TeamId, number> {
       add(g.away, gateOf(g) * share.away);
     });
   const ks = s.postseason.find((x) => x.round === 'ks');
-  if (ks && !twelveClubs(s)) add(ks.winner, s.postseason.flatMap((x) => x.games).reduce((a, g) => a + gateOf(g), 0) * POSTSEASON_GATE.champion);
+  if (ks && !leagueProfile().economy && !twelveClubs(s)) add(ks.winner, s.postseason.flatMap((x) => x.games).reduce((a, g) => a + gateOf(g), 0) * POSTSEASON_GATE.champion);
   return out;
 }
 
 /** The home club's and the visitors' shares of one postseason game's gate (game `i`, 0-based, of its series). */
 export function gameShares(s: LeagueState, round: SeriesResult['round'], i: number): { home: number; away: number } {
+  const policy = leagueProfile().economy?.postseason;
+  if (policy) {
+    if (round !== 'ks') return { home: policy.qualifierHome, away: 0 };
+    const share = i < policy.earlyGames ? policy.earlyClubShare : policy.lateClubShare;
+    return { home: share, away: share };
+  }
   const G = POSTSEASON_GATE;
   if (!twelveClubs(s)) return { home: G.home, away: G.away };
   if (round !== 'ks') return { home: G.npb.host, away: 0 };
@@ -95,7 +104,7 @@ export function postseasonGateOf(s: LeagueState, teamId: TeamId) {
 export function namingFee(s: LeagueState, teamId: TeamId): number {
   const c = clubState(s, teamId);
   if (c.sponsor) return c.sponsor.annual;
-  return F.naming.base;
+  return leagueProfile().economy?.namingBase ?? F.naming.base;
 }
 
 /** An AI club's player money beyond the salaries and bonuses (V0.8): incentives earned this season, less the
@@ -111,6 +120,7 @@ function faCash(s: LeagueState, teamId: TeamId, year: number) {
  * down. Domestic players only.
  */
 export function demotionCut(s: LeagueState, p: Player, year: number) {
+  if (contractPolicy()?.salary.demotionCut === null) return 0;
   const salary = salaryIn(p, year);
   if (salary < DEMOTION.from || isForeign(p) || p.status === 'military' || !s.schedule.length) return 0;
   const span = Math.round((Date.parse(s.schedule.at(-1)!.date) - Date.parse(s.schedule[0]!.date)) / 86400000) + 1;
@@ -135,6 +145,7 @@ export function applyDemotionCuts(s: LeagueState, year: number) {
 export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares: Record<TeamId, number>): ClubReport {
   const team = s.teams.find((t) => t.id === teamId)!;
   const c = clubState(s, teamId);
+  const E = leagueProfile().economy;
   const gate = s.gate?.[teamId];
   const fans = gate?.fans ?? 0;
   const inFirstTeam = firstTeamIds(s, year).includes(teamId);
@@ -144,27 +155,28 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
   const revenue = {
     gate: gate?.revenue ?? 0,
     // 1.9.2, 통일 리그: sixteen clubs sell more games, so the deal grows with them (each club's share as with eleven).
-    broadcast: inFirstTeam ? Math.round((broadcastPool(year) * (s.unified ? Math.max(1, clubs / 11) : 1)) / clubs) : 0,
-    sponsors: Math.round((F.sponsor.base + (c.popularity / 1000) * F.sponsor.perThousandFans) * heat * (inFirstTeam ? 1 : F.futuresYear)),
+    broadcast: inFirstTeam ? E ? Math.round(E.localBroadcast.base + (c.popularity / 1000) * E.localBroadcast.perThousandFans) : Math.round((broadcastPool(year) * (s.unified ? Math.max(1, clubs / 11) : 1)) / clubs) : 0,
+    sponsors: Math.round(((E?.sponsor.base ?? F.sponsor.base) + (c.popularity / 1000) * (E?.sponsor.perThousandFans ?? F.sponsor.perThousandFans)) * heat * (inFirstTeam ? 1 : (E?.preparationShare ?? F.futuresYear))),
     naming: team.parent.type === 'namingRights' ? namingFee(s, teamId) : 0,
     // The user's club (V0.10): its best-loved players sell shirts, and its shops sell more food.
-    merchandise: Math.round(fans * F.merchPerFan * heat * (1 + favouritesMerch(s, teamId))),
-    concessions: Math.round(fans * (longTerm ? F.concessions.operator : F.concessions.tenant) * (1 + concessionsShare(s, teamId))),
+    merchandise: Math.round(fans * (E?.merchPerFan ?? F.merchPerFan) * heat * (1 + favouritesMerch(s, teamId))),
+    concessions: Math.round(fans * (longTerm ? (E?.concessions.operator ?? F.concessions.operator) : (E?.concessions.tenant ?? F.concessions.tenant)) * (1 + concessionsShare(s, teamId))),
     postseason: shares[teamId] ?? 0,
   };
   const homeGames = gate?.games ?? 0;
   const dome = team.stadium.size === 'dome';
   const upkeep = facilityUpkeep(s, teamId);
   const era = historicCosts(year);
+  const supplement = E ? Object.values(s.players).reduce((sum, p) => sum + firstTeamSupplement(s, p, year, teamId), 0) : 0;
   const expenses = {
     players:
-      payroll(s, teamId, year) +
+      (E ? payroll(s, teamId, year) + supplement : payroll(s, teamId, year)) +
       (teamId === s.user?.teamId ? (s.user.deadMoney ?? []).filter((d) => d.season === year).reduce((a, d) => a + d.amount, 0) : faCash(s, teamId, year)),
     staff: staffCost(s, teamId),
-    frontOffice: Math.round((F.frontOffice.base + (c.popularity / 1000) * F.frontOffice.perThousandFans) * (inFirstTeam ? 1 : F.futuresYear) * era),
-    gameDays: Math.round(homeGames * F.perHomeGame * era),
-    ballpark: Math.round(((longTerm ? F.ballpark.operator : F.ballpark.tenant) + (dome ? F.ballpark.dome : 0) + team.stadium.capacity * F.ballpark.perSeat) * era) + upkeep.ballpark,
-    farm: Math.round(F.farm * era) + upkeep.training,
+    frontOffice: Math.round(((E?.frontOffice.base ?? F.frontOffice.base) + (c.popularity / 1000) * (E?.frontOffice.perThousandFans ?? F.frontOffice.perThousandFans)) * (inFirstTeam ? 1 : (E?.preparationShare ?? F.futuresYear)) * era),
+    gameDays: Math.round(homeGames * (E?.perHomeGame ?? F.perHomeGame) * era),
+    ballpark: Math.round(((longTerm ? (E?.ballpark.operator ?? F.ballpark.operator) : (E?.ballpark.tenant ?? F.ballpark.tenant)) + (dome ? (E?.ballpark.dome ?? F.ballpark.dome) : 0) + team.stadium.capacity * (E?.ballpark.perSeat ?? F.ballpark.perSeat)) * era) + upkeep.ballpark,
+    farm: Math.round((E?.farm ?? F.farm) * era) + upkeep.training,
     marketing: c.marketing,
   };
   const income = Object.values(revenue).reduce((a, b) => a + b, 0);
@@ -240,7 +252,7 @@ function emergencySupport(s: LeagueState, year: number): number {
   const amount = -u.fund;
   u.fund = 0;
   const E = F.emergency;
-  const drop = Math.min(E.most, E.base + Math.floor(amount / E.per));
+  const drop = Math.min(E.most, E.base + Math.floor(amount / (leagueProfile().economy?.emergencyPer ?? E.per)));
   u.trust = Math.max(0, (u.trust ?? 60) - drop);
   u.ledger.push({ year, label: __i18n_k("league.finance.emergencySupport.label.e60fe3f4", { drop: drop }), amount, settlement: true });
   return amount;
@@ -266,7 +278,7 @@ export function openBooks(s: LeagueState) {
     .reduce((a, l) => a + l.amount, 0);
   const need = Math.max(0, -operating - over - Math.min(0, cash));
   // 2.0.42: an independent club gets no support (spending.ts).
-  const amount = u.independent ? 0 : Math.min(u.support ?? need, Math.round(need / 1000) * 1000);
+  const amount = u.independent ? 0 : Math.min(u.support ?? need, Math.round(need / (leagueProfile().economy?.budgetRound ?? 1000)) * (leagueProfile().economy?.budgetRound ?? 1000));
   // 2.0.56: what came in advance in the winter is part of it — the rest now, or the unneeded part back. 2.0.57: back
   // only as far as the fund has it — what the winter spent of the advance (within the owner's limit) stays paid, so
   // the season opens with no less than nothing, as it did before the advance.
@@ -342,7 +354,7 @@ export function advanceSupport(s: LeagueState, year: number) {
   const next = year + 1;
   if (!u || u.independent || u.support == null || next < u.firstTeamYear || !firstTeamIds(s, next).includes(u.teamId)) return;
   if (u.supportAdvance?.season === next) return;
-  const amount = Math.round(u.support / 1000) * 1000;
+  const amount = Math.round(u.support / (leagueProfile().economy?.budgetRound ?? 1000)) * (leagueProfile().economy?.budgetRound ?? 1000);
   if (amount <= 0) return;
   u.supportAdvance = { season: next, amount };
   u.fund += amount;

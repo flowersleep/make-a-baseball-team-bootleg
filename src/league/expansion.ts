@@ -1,3 +1,8 @@
+import { foreignOwnershipRoom } from './profile-registration';
+import { profileDistributionDecision, submitProfileDistribution } from './profile-distribution';
+import { foundingAssignments, foundingSavedMessage } from './profile-founding';
+import { profileDraftSlots, draftMessage } from './profile-draft';
+import { nameDraftClass } from './names';
 import { asiaQuotaValue } from '../rules/access';
 import { farmLevel } from './farm';
 import { autoNaturalize, naturalizeDecision, resolveNaturalize } from './naturalize';
@@ -23,8 +28,8 @@ import { milestone, unlock } from './milestones';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { foreignNewCapUsd, minimumSalaryFor, expansionTerms, rules } from '../rules/profile';
-import { foreignContract, MANWON_PER_USD, renewSalary, salaryIn, usdTotal } from './contracts';
+import { foreignNewCapUsd, minimumSalaryFor, expansionTerms, leagueProfile, rules } from '../rules/profile';
+import { foreignContract, storedFromUsd, renewSalary, salaryIn, usdTotal } from './contracts';
 import { splitContract, usd } from './foreign';
 import { dealTotal, reply, signsElsewhere, suggestedOffer, termsFor, type ForeignOffer } from './foreigntalks';
 import { projectedPayroll as marketPayroll } from './market';
@@ -39,6 +44,7 @@ import {
   developmentContract,
   foreignOn,
   makePick,
+  submitDraftPick,
   removeFromRoster,
   foreignLeaves,
   foreignRenewalAsk,
@@ -61,7 +67,7 @@ import { mergerDecision } from './merger';
 import { homecomings } from './returnees';
 import { conditionUnified, foundNorthClubs, NORTH_AI_CLUBS } from './unified';
 import { moveBlocked, moveToClub } from './clubmove';
-import { autoProtect, checkRival, checkRivalProtect, resolveRival, resolveRivalProtect, rivalDecision, rivalProtectDecision, rivalStep } from './rival';
+import { foundRival, suggestRival, RIVAL_ID, autoProtect, checkRival, checkRivalProtect, resolveRival, resolveRivalProtect, rivalDecision, rivalProtectDecision, rivalStep } from './rival';
 import {
   autoAnnual,
   campDecision,
@@ -117,11 +123,12 @@ export const STADIUM_PLANS = {
 } as const;
 
 export function budgetFor(settings: ExpansionSettings) {
-  const m = PARENT_MONEY[settings.parentType];
+  const policy = leagueProfile().founding;
+  const m = policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
   const city = cityById(settings.cityId)!;
   const k = DIFFICULTY_MONEY[settings.difficulty];
-  const marketAdj = (city.market - 60) * 400; // ±0.4억 per market point
-  const stadiumAdj = settings.stadium === 'existing' ? 0 : 50_000;
+  const marketAdj = (city.market - 60) * (policy?.marketPayrollPerPoint ?? 400); // ±0.4억 per market point
+  const stadiumAdj = settings.stadium === 'existing' ? 0 : policy?.stadiumPayrollAdjustment ?? 50_000;
   // A scenario's owner may be richer or poorer than the usual (1.6.0).
   const sc = scenarioDef(settings.scenario)?.money;
   return {
@@ -137,7 +144,7 @@ export function budgetFor(settings: ExpansionSettings) {
 export function difficultyStars(settings: ExpansionSettings): number {
   const b = budgetFor(settings);
   const city = cityById(settings.cityId)!;
-  const money = 1 - Math.min(1, b.payrollBudget / 1_200_000);
+  const money = 1 - Math.min(1, b.payrollBudget / (leagueProfile().founding?.difficultyPayrollScale ?? 1_200_000));
   const market = 1 - city.market / 100;
   const seats = settings.stadium === 'existing' ? city.stadium.seats : STADIUM_PLANS[settings.stadium].seats!;
   const park = seats < 10_000 ? 1 : seats < 15_000 ? 0.5 : 0;
@@ -157,7 +164,7 @@ export function foundingRisks(settings: ExpansionSettings): string[] {
   const city = cityById(settings.cityId)!;
   const out: string[] = [];
   const eok = (n: number) => __i18n_k("league.expansion.foundingRisks.eok.db0fc332", { value: Math.round(n / 10000) });
-  const foreign = Math.round((OFFSEASON.foreign.newReserveUSD * 3 + asiaQuotaValue('asiaQuotaCapUSD')) * MANWON_PER_USD);
+  const foreign = storedFromUsd(OFFSEASON.foreign.newReserveUSD * (leagueProfile().registration?.foreign.cpuRecruitingTarget ?? 3) + asiaQuotaValue('asiaQuotaCapUSD'));
   out.push(__i18n_k("league.expansion.foundingRisks.fa4f3aab", { eok: eok(foreign), eok2: eok(b.payrollBudget), value: Math.round((foreign / b.payrollBudget) * 100) }));
   if (city.market < 50) out.push(__i18n_k("league.expansion.foundingRisks.b43324b9", { market: city.market }));
   else if (city.market >= 75) out.push(__i18n_k("league.expansion.foundingRisks.a334a86c", { market: city.market, competition: city.competition }));
@@ -189,6 +196,7 @@ const spend = (s: LeagueState, label: string, amount: number, capital = false) =
 
 export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (s.user) throw new Error('a club is already founded');
+  const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID);
   const city = cityById(settings.cityId);
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
   const y0 = startYear();
@@ -207,6 +215,10 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
     parent: { type: settings.parentType, name: settings.parentName.trim() },
     stadium: { name: city.stadium.name, size: city.stadium.seats < 10_000 ? 'small' : city.stadium.seats >= 20_000 ? 'large' : 'medium', capacity: city.stadium.seats, ownership: 'municipalLease' },
   };
+  if (assignments) {
+    s.profileAssignments = assignments;
+    s.leagueSides = { sides: Object.fromEntries(Object.entries(assignments.leagues).map(([id, league]) => [id, league === leagueProfile().founding!.leagues[0] ? 'dream' : 'magic'])), playoffs: 'npb' };
+  }
   s.teams.push(team);
   s.rosters[EXPANSION_ID] = emptyRoster();
   const b = budgetFor(settings);
@@ -236,7 +248,12 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (settings.parentType === 'citizen') s.user.mayor = electMayor(s, y0);
   spend(s, __i18n_k("league.expansion.foundClub.b77f9a73"), b.entryFee, true);
   spend(s, __i18n_k("league.expansion.foundClub.db42ddad"), b.developmentFund, true);
-  s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.6c985efe", { value: b.deposit / 10000 }), amount: 0 });
+  const founding = leagueProfile().founding;
+  if (founding) {
+    spend(s, foundingSavedMessage('deposit'), b.deposit, true);
+    s.user.foundingDeposit = { amount: b.deposit, paidIn: y0, returnIn: y0 + founding.depositReturnAfter };
+    if (founding.simultaneousCompanion) foundRival(s, { ...suggestRival(s, y0), format: 'two' }, y0, firstTeamYear);
+  } else s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.6c985efe", { value: b.deposit / 10000 }), amount: 0 });
   if (plan.opens) s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.4fa11646", { label: plan.label, opens: plan.opens }), amount: 0 });
   // 1.6.0, scenario 강철야구: the first squad is retired players and players nobody drafted, and a bigger tryout.
   s.pending = settings.scenario === 'steel' ? { kind: 'tryout', candidates: [...comebackPool(s), ...tryoutPool(s).filter((p) => p.status === 'amateur')].map((p) => p.id), max: STEEL.tryout } : { kind: 'tryout', candidates: tryoutPool(s).map((p) => p.id), max: 20 };
@@ -278,6 +295,7 @@ function tryoutPool(s: LeagueState): Player[] {
   )
     .sort((a, b) => keepValue(b, y0 + 1) - keepValue(a, y0 + 1))
     .slice(0, 25);
+  if (leagueProfile().founding) pool.splice(0, pool.length, ...nameDraftClass(pool, seed));
   for (const p of pool) s.players[p.id] = p;
   const released = Object.values(s.players)
     .filter((p) => p.status === 'retired' && !p.life?.careerOver && !rightsHeld(s, p.id) && p.career.length && (p.career.at(-1)?.year ?? 0) >= y0 - 1 && ageIn(p, y0 + 1) <= 33)
@@ -302,6 +320,10 @@ function draftSlots(s: LeagueState, draftYear: number, order: TeamId[]): DraftSl
   if (tw && tw.teamId !== u?.teamId && !order.includes(tw.teamId) && draftYear + 1 <= tw.firstTeam) founding.push({ teamId: tw.teamId, first: draftYear === tw.founded });
   // 1.9.2: the north's clubs, after ours.
   for (const c of aiFoundingClubs(s)) if (!order.includes(c.teamId) && draftYear + 1 <= c.firstTeam) founding.push({ teamId: c.teamId, first: draftYear === c.founded });
+  if (leagueProfile().draftPolicy) {
+    const clubs = [...founding.map((club) => club.teamId), ...order];
+    return profileDraftSlots(s, draftYear, clubs, founding.filter((club) => club.first).map((club) => club.teamId));
+  }
   if (!founding.length) return standardSlots(order, draftYear);
   const slots: DraftSlot[] = [];
   for (const f of founding) if (f.first) for (let i = 0; i < expansionTerms().rookiePriorityPicks; i++) slots.push({ teamId: f.teamId, label: __i18n_k("league.expansion.draftSlots.label.b31947fa") });
@@ -340,6 +362,7 @@ function foreignCandidates(s: LeagueState, next: number): Player[] {
   const r = rng(`${s.seed}|foreign-offer|${next}`);
   for (const [kind, asia, n] of specs)
     for (let i = 0; i < n; i++) {
+      if (leagueProfile().registration && asia && !asiaQuotaValue('asiaQuotaCapUSD')) continue;
       const p = makeForeign(s.seed, `fc${next}-${k++}`, next, { kind, asiaQuota: asia });
       p.status = 'amateur';
       // Asking price from the scout's grade and his background; new signings are capped at 100만 달러 (20만 for the Asia quota).
@@ -396,6 +419,12 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
       const back = homecomings(s, next);
       return back.length ? { kind: 'returnee', rows: back } : postingDecision(s, next);
     }
+    case 'retentionPlan': {
+      const candidates = retentionCandidates(s, u.teamId, o.year);
+      return candidates.length ? { kind: 'roster', candidates, release: recommendedRetentionCuts(s, u.teamId, o.year).length, limit: rosterLimit(next), retentionYear: o.year } : null;
+    }
+    case 'rookieContracts':
+      return o.draft ? rookieBonusDecision(s, o.draft) : null;
     case 'renew':
       return salariesDecision(s);
     case 'camp':
@@ -407,6 +436,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
       return abroadDecision(s, next) ?? faOptionsDecision(s, next);
     }
     case 'special':
+      if (leagueProfile().founding) return profileDistributionDecision(s, next);
       // None in the fantasy draft's winter (1.6.0): the clubs have just drafted the whole league; and 강철야구 builds
       // its first team without the other clubs' players.
       if (isFantasyWinter(s, o.year) || (entering && u.settings.scenario === 'steel')) return null;
@@ -488,7 +518,7 @@ export function foreignReserve(s: LeagueState, teamId: TeamId, next: number): nu
     ending.reduce((a, p) => a + foreignRenewalAsk(p, next), 0) +
     Math.max(0, slots.regular - count(false)) * OFFSEASON.foreign.newReserveUSD +
     Math.max(0, slots.asia - count(true)) * asiaQuotaValue('asiaQuotaCapUSD');
-  return Math.round(usd * MANWON_PER_USD);
+  return storedFromUsd(usd);
 }
 
 /** New foreign signings for the open slots, or null when every slot is filled. */
@@ -498,7 +528,7 @@ export function foreignSigningDecision(s: LeagueState, next: number): Decision |
   const u = user(s);
   const slots = foreignSlots(s, u.teamId, next);
   const have = slotForeigners(s, u.teamId, next);
-  const regular = Math.max(0, slots.regular - have.filter((p) => !p.origin.asiaQuota).length);
+  const regular = Math.min(foreignOwnershipRoom(s, u.teamId, next) ?? Infinity, Math.max(0, slots.regular - have.filter((p) => !p.origin.asiaQuota).length));
   const asia = Math.max(0, slots.asia - have.filter((p) => p.origin.asiaQuota).length);
   if (regular <= 0 && asia <= 0) return null;
   const candidates = foreignCandidates(s, next);
@@ -519,7 +549,7 @@ setOffseasonHooks({ begin: yearlyGrant, draftSlots, decide, rookies: rookieBonus
 
 export type DecisionInput =
   | { kind: 'tryout'; ids: PlayerId[] }
-  | { kind: 'draftPick'; id: PlayerId | null; prefer?: import('./offseason').DraftPrefer } // null: let the scouts pick (2.0.60: under the priority)
+  | { kind: 'draftPick'; id: PlayerId | null; pass?: boolean; prefer?: import('./offseason').DraftPrefer } // null: let the scouts pick (2.0.60: under the priority)
   /** 판타지 드래프트 (1.6.0): a player, or null for the scouts' pick; `autoUntil` hands our picks to the scouts through that round. */
   | { kind: 'fantasyPick'; id: PlayerId | null; autoUntil?: number }
   | { kind: 'specialDraft'; picks: Record<TeamId, PlayerId> }
@@ -583,8 +613,9 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
       return null;
     }
     case 'draftPick': {
-      const draft = s.offseason?.draft;
+      const draft = currentProfileDraft(s);
       if (!draft) return __i18n_k("league.expansion.checkDecision.0ed089e1");
+      if (input.pass && (!(d as Extract<Decision, { kind: 'draftPick' }>).canPass || input.id)) return draftMessage('invalidPick');
       if (input.id && !draft.pool.includes(input.id)) return __i18n_k("league.expansion.checkDecision.11dcd2b0");
       const eligible = (d as Extract<Decision, { kind: 'draftPick' }>).eligible;
       if (input.id && eligible && !eligible.includes(input.id)) return __i18n_k("league.expansion.text.ad8fb12b");
@@ -593,6 +624,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     }
     case 'specialDraft': {
       const dd = d as Extract<Decision, { kind: 'specialDraft' }>;
+      if (dd.distribution && Object.keys(input.picks).length !== 1) return draftMessage('mustPick');
       for (const [teamId, id] of Object.entries(input.picks)) if (!dd.lists[teamId]?.includes(id)) return __i18n_k("league.expansion.checkDecision.c53e54a2");
       const cost = Object.keys(input.picks).length * dd.fee;
       if (cost > u.fund) return __i18n_k("league.expansion.checkDecision.7fe7aebf", { value: cost / 10000 });
@@ -602,6 +634,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     case 'roster': {
       const dd = d as Extract<Decision, { kind: 'roster' }>;
       if (input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.expansion.checkDecision.cbbbf8df");
+      if (dd.retentionYear !== undefined) return new Set(input.ids).size !== input.ids.length || input.develop?.length ? draftMessage('invalidPick') : null;
       if (input.ids.length < dd.release) return __i18n_k("league.expansion.checkDecision.a1e081c4", { limit: dd.limit, release: dd.release });
       const develop = input.develop ?? [];
       if (develop.some((id) => !input.ids.includes(id))) return __i18n_k("league.expansion.checkDecision.22686096");
@@ -622,6 +655,8 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     case 'rivalProtect':
       return checkRivalProtect(d as Extract<Decision, { kind: 'rivalProtect' }>, input.ids);
     case 'foreign': {
+      const room = foreignOwnershipRoom(s, u.teamId, next);
+      if (room !== undefined && input.ids.length > room) return draftMessage('invalidPick');
       const dd = d as Extract<Decision, { kind: 'foreign' }>;
       if (input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.expansion.checkDecision.98ce3a2b");
       const picked = input.ids.map((id) => s.players[id]!);
@@ -638,8 +673,8 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
         const o = input.offers?.[p.id] ?? suggestedOffer(t, newSigningCap(p));
         if (!(o.guaranteed > 0) || !(o.options >= 0)) return __i18n_k("league.expansion.checkDecision.4291e95d", { name: p.name });
         if (dealTotal(t, o) > newSigningCap(p)) return __i18n_k("league.expansion.checkDecision.b75d2c42", { name: p.name, usd: usd(newSigningCap(p)) });
-        payroll += Math.round(o.guaranteed * MANWON_PER_USD);
-        fees += Math.round(t.fee * MANWON_PER_USD);
+        payroll += storedFromUsd(o.guaranteed);
+        fees += storedFromUsd(t.fee);
       }
       if (input.ids.length && payroll > u.payrollBudget) return __i18n_k("league.expansion.checkDecision.84d90a10");
       if (fees > 0 && fees > u.fund) return __i18n_k("league.expansion.checkDecision.3db45ed5");
@@ -673,7 +708,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
       break;
     }
     case 'draftPick': {
-      const draft = s.offseason!.draft!;
+      const draft = currentProfileDraft(s)!;
       // 2.0.60: the priority stays for the draft's later picks.
       if (input.prefer) {
         const pr = { ...(input.prefer.role ? { role: input.prefer.role } : {}), ...(input.prefer.path ? { path: input.prefer.path } : {}) };
@@ -681,8 +716,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
         else delete draft.prefer;
       }
       // No one picked: the scouts' choice (for a territorial pick, the region's best), under the priority.
-      const p = input.id ? s.players[input.id]! : preferredDraftChoice(s, draft, u.teamId, draft.next + 1)!;
-      makePick(s, draft, p);
+      submitDraftPick(s, draft, input.id ? s.players[input.id]! : null, input.pass ?? false);
       break;
     }
     case 'fantasyPick': {
@@ -693,6 +727,11 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
       break;
     }
     case 'specialDraft': {
+      if ((d as Extract<Decision, { kind: 'specialDraft' }>).distribution) {
+        const then = submitProfileDistribution(s, input.picks, next);
+        if (then) { s.pending = then; return; }
+        break;
+      }
       const fee = (d as Extract<Decision, { kind: 'specialDraft' }>).fee;
       for (const [teamId, id] of Object.entries(input.picks)) {
         const p = s.players[id]!;
@@ -724,6 +763,11 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
       resolveRivalProtect(s, d as Extract<Decision, { kind: 'rivalProtect' }>, input.ids);
       break;
     case 'roster':
+      if ((d as Extract<Decision, { kind: 'roster' }>).retentionYear !== undefined) {
+        const year = (d as Extract<Decision, { kind: 'roster' }>).retentionYear!;
+        (s.profileRetentionPlans ??= {})[`${year}:${u.teamId}`] = { year, teamId: u.teamId, submittedOn: profileCalendarDate(s), release: [...input.ids] };
+        break;
+      }
       // Released players join the pool other clubs look at; the rest retire. Some stay as development players.
       for (const id of input.ids) {
         const p = s.players[id]!;
@@ -781,6 +825,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   }
   s.pending = null;
   if (s.offseason) advanceOffseason(s);
+  else if (['draftPick', 'developmentRights'].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */
@@ -831,7 +876,7 @@ function resolveForeign(s: LeagueState, dd: Extract<Decision, { kind: 'foreign' 
       const c = foreignContract(u.teamId, next, { bonus, salary: offer.guaranteed - bonus, options: offer.options }, !!p.origin.asiaQuota, newSigningCap(p));
       if (t.fee) {
         c.usd!.fee = t.fee;
-        const won = Math.round(t.fee * MANWON_PER_USD);
+        const won = storedFromUsd(t.fee);
         u.fund -= won;
         u.ledger.push({ year: next - 1, label: __i18n_k("league.expansion.resolveForeign.label.7bfb281d", { name: p.name }), amount: -won });
       }
@@ -902,6 +947,7 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
         .map(([teamId, ids]) => [teamId, best(ids, 1)[0]] as const)
         .filter((x): x is readonly [TeamId, PlayerId] => !!x[1])
         .sort((a, b) => keepValue(s.players[b[1]]!, next) - keepValue(s.players[a[1]]!, next));
+      if (d.distribution) return { kind: 'specialDraft', picks: options[0] ? { [options[0][0]]: options[0][1] } : {} };
       const picks: Record<TeamId, PlayerId> = {};
       for (const [teamId, id] of options) if (checkDecision(s, { kind: 'specialDraft', picks: { ...picks, [teamId]: id } }) === null) picks[teamId] = id;
       return { kind: 'specialDraft', picks };
@@ -943,3 +989,8 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
       return null;
   }
 }
+
+import { currentProfileDraft, profileCalendarDate } from './profile-calendar';
+import { retentionCandidates, recommendedRetentionCuts } from './profile-organization';
+
+import { runProfileCalendarEvents } from './profile-calendar-events';

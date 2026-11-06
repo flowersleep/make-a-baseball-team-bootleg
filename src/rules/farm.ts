@@ -13,6 +13,8 @@ export interface FarmLevel {
   gamePrefix: string;
   rotationSuffix: string;
   gamesForYear: (year: number) => number;
+  schedule?: (teamIds: string[], year: number, seed: string, assignments?: Readonly<Record<string, string>>) => import('./schedule').LeagueSchedule;
+  includeEstablished?: boolean;
   /** Optional farm divisions, independent from major league assignments. */
   groups?: (teamIds: readonly string[], assignments?: Readonly<Record<string, string>>) => { id: string; teamIds: string[] }[];
 }

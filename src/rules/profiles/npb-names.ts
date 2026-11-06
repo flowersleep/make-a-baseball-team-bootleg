@@ -3,7 +3,7 @@ import nameWeights from './npb-name-weights.json';
 import labels from '../../i18n/names/foreign-name-labels.json';
 import { rng } from '../../draftroom';
 import type { LeagueNames } from '../names';
-import type { Locale } from '../../i18n';
+import { getLocale, type Locale } from '../../i18n';
 import type { Player } from '../../model/types';
 import { NPB_CLUBS } from './npb-clubs';
 
@@ -55,6 +55,11 @@ function domesticBiography(p: Player, city: string): Player {
 }
 export const NPB_NAMES: LeagueNames = {
   pool: 'ja', makeName: npbName,
+  careerStage: (entry) => {
+    if (!entry.institutionId.startsWith('npb-fictional-')) return undefined;
+    const kind = entry.kind === 'college' ? 'college' : entry.kind === 'corporate' ? 'corporate' : 'highSchool';
+    return { kind, label: NPB_BIO_LABELS.pathway[kind === 'highSchool' ? 'high' : kind][getLocale()] };
+  },
   eraName: (_name, birthYear, key, used) => npbName(rng(`${key}|ja|${birthYear}`), used).name,
   draftClass: (players, key) => {
     const random = rng(`${key}|npb-names`), used = new Set(players.filter((p) => p.origin.kind === 'foreign').map((p) => p.name));

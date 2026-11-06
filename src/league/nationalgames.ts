@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.11 (the user's request): the national team's games, so every player called up has his own line for the event.
    The result of an event is still drawn as before (national.ts); its games are then played with the game engine to
@@ -54,6 +55,8 @@ export interface NationalGame {
 }
 
 export interface NationalWatch {
+  /** Present only for a profile with an explicit national identity. */
+  country?: { id: string; name: string };
   games: NationalGame[];
   boxes?: StoredBox[];
   logs?: Record<string, PlayEvent[]>;
@@ -150,7 +153,7 @@ function korea(s: LeagueState, squad: Player[], game: number, vs: 'L' | 'R'): Te
   if (!sp) return null;
   const pen = arms.filter((p) => p !== sp && !starters.includes(p));
   const bullpen: RelieverIn[] = (pen.length ? pen : arms.filter((p) => p !== sp)).map((p, i) => ({ ...armIn(p, NATIONAL_GAMES.relieverLimit), role: i === 0 ? 'CL' : 'MU' }));
-  return { teamId: KOREA, lineup, starter: armIn(sp, NATIONAL_GAMES.starterLimit), bullpen };
+  return { teamId: leagueProfile().national?.countryId ?? KOREA, lineup, starter: armIn(sp, NATIONAL_GAMES.starterLimit), bullpen };
 }
 
 function add(lines: Record<PlayerId, NationalLine>, box: TeamBox) {
@@ -211,7 +214,8 @@ export function playNationalGames(s: LeagueState, e: InternationalEvent, entry: 
   const stages = stagesFor(n, entry.finish);
   const span = Math.max(0, Math.round((Date.parse(e.dates.to) - Date.parse(e.dates.from)) / 86400000));
   const lines: Record<PlayerId, NationalLine> = {};
-  const watch: NationalWatch = { games: [], boxes: [], logs: {}, names: {} };
+  const policy = leagueProfile().national;
+  const watch: NationalWatch = { games: [], boxes: [], logs: {}, names: {}, ...(policy ? { country: { id: policy.countryId, name: policy.countryName } } : {}) };
   let last = -1;
   for (let g = 0; g < n; g++) {
     const id = `${e.id}-g${g}`;
@@ -223,10 +227,14 @@ export function playNationalGames(s: LeagueState, e: InternationalEvent, entry: 
     at = Math.max(0, Math.min(field.length - 1, at));
     if (at === last && stages[g] !== 'final') at = at > 0 ? at - 1 : Math.min(field.length - 1, at + 1);
     last = at;
-    const [country, pool] = field[at]!;
+    const [originalCountry, pool] = field[at]!;
+    const replacement = policy && originalCountry === policy.opponent.replaceCountry ? policy.opponent : null;
+    const country = replacement?.countryName ?? originalCountry;
+    const usedNames = new Set<string>();
+    const name = () => replacement ? replacement.names.makeName(r, usedNames).name : foreignName(pool, r);
     const them = opponent(id, strength, r);
-    for (const b of them.lineup) watch.names![b.id] = foreignName(pool, r);
-    for (const p of [them.starter, ...them.bullpen]) watch.names![p.id] = foreignName(pool, r);
+    for (const b of them.lineup) watch.names![b.id] = name();
+    for (const p of [them.starter, ...them.bullpen]) watch.names![p.id] = name();
     const us = korea(s, squad, g, them.starter.throws);
     if (!us) break;
     const home = g % 2 === 0;
@@ -277,6 +285,9 @@ export function nationalName(s: LeagueState, id: string): string | undefined {
 }
 /** 'KOR' and an opponent (its id is the game's). */
 export function nationalTeamName(s: LeagueState, teamId: string): string | undefined {
+  const saved = s.international.find((event) => event.watch?.country?.id === teamId)?.watch?.country;
+  if (saved) return saved.name;
+  if (teamId === leagueProfile().national?.countryId) return leagueProfile().national!.countryName;
   if (teamId === KOREA) return __i18n_k("league.nationalgames.text.4f12e899");
   return watchOf(s, teamId)?.watch?.games.find((g) => g.id === teamId)?.opp;
 }

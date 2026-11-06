@@ -7,6 +7,7 @@ import { sixManAllowed } from './manager';
 import { setFavorite } from './favorites';
 import type { StaffRole } from './state';
 import { k as __i18n_k } from '../i18n/index';
+import { calendarPolicy } from './profile-calendar';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -31,7 +32,7 @@ import { gmDiscipline } from './discipline';
 import { switchPlayer } from './twoway';
 import { setBoardOn, setRule, type BoardItem } from './board';
 import { openProjects, startProject, type ProjectKind } from './ballpark';
-import { clubState } from './fans';
+import { clubState, marketingMaximum, marketingStep } from './fans';
 import { FANS } from './tuning';
 import { gameRecap, interviewNews, type NewsItem } from './news';
 import { renameStadium } from './userclub';
@@ -276,6 +277,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       if (s.phase === 'postseason') {
         // A postseason still being played goes to its end first (1.3.0).
         if (s.bracket && !s.bracket.done) playPostseason(s);
+        if (calendarPolicy() && (s.pending || (s.bracket && !s.bracket.done))) break;
         if (s.user) delete s.user.postPlan;
         // Programmes abroad still running end with the season (V0.10).
         finishTrips(s, `${s.year}-12-31`);
@@ -337,7 +339,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       if (!s.user) break;
       const c = clubState(s, s.user.teamId);
       if (action.kind === 'ticketPrice') c.price = Math.round(Math.max(FANS.priceMin, Math.min(FANS.priceMax, action.level)) * 100) / 100;
-      else c.marketing = Math.round(Math.max(FANS.marketing.min, Math.min(FANS.marketing.max, action.amount)) / 10_000) * 10_000;
+      else c.marketing = Math.round(Math.max(FANS.marketing.min, Math.min(marketingMaximum(), action.amount)) / marketingStep()) * marketingStep();
       break;
     }
     case 'stadiumProject':

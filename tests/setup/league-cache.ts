@@ -5,8 +5,9 @@
    src/ makes new keys, so a stale league is never read (2.0.30: but the screens' code in src/ui, which no league is
    built from). Off by default (and on CI), where every league is built. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { vi } from 'vitest';
 
 const ROOT = join(__dirname, '..', '..');
@@ -32,22 +33,53 @@ function hashSources(): string {
 }
 
 // doMock (not hoisted), so the switch decides; the test files import after this runs.
-if (process.env.LEAGUE_CACHE === '1') {
+{
   vi.doMock('../../src/league/history', async (importOriginal) => {
     const real = await importOriginal<typeof import('../../src/league/history')>();
     const { setEra } = await import('../../src/league/era');
+    const awaitProfile = await import('../../src/rules/profile');
     const createLeague: typeof real.createLeague = (seed, onYear, shift, historical, observe, options) => {
       // A progress callback wants the seasons as they are played: build it.
-      if (onYear || observe || (options?.league && options.league !== 'kbo')) return real.createLeague(seed, onYear, shift, historical, observe, options);
-      const key = createHash('sha1').update(JSON.stringify([hashSources(), seed, shift ?? 0, !!historical])).digest('hex');
-      const file = join(DIR, `${key}.json`);
+      const profile = options?.league && options.league !== 'kbo' ? awaitProfile.profileOf(options.league) : undefined;
+      if (onYear || observe || (!profile && process.env.LEAGUE_CACHE !== '1')) return real.createLeague(seed, onYear, shift, historical, observe, options);
+      const args = [hashSources(), seed, shift ?? 0, !!historical];
+      if (options?.league && options.league !== 'kbo') {
+        const { profileOf } = awaitProfile;
+        args.push(options.league, profileOf(options.league).version);
+      }
+      const key = createHash('sha1').update(JSON.stringify(args)).digest('hex');
+      const dir = profile ? join(ROOT, 'node_modules', '.cache', 'profile-leagues') : DIR;
+      const file = join(dir, `${key}.json${profile ? '.gz' : ''}`);
+      const load = () => { const s = JSON.parse(profile ? gunzipSync(readFileSync(file)).toString('utf8') : readFileSync(file, 'utf8')); setEra(s); return s; };
+      if (profile) {
+        mkdirSync(dir, { recursive: true });
+        const lock = `${file}.lock`, started = Date.now();
+        while (!existsSync(file)) {
+          try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); }
+          catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+            if (Date.now() - started > 300_000) throw new Error(`Profile cache lock timed out: ${lock}`);
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+            continue;
+          }
+          try {
+            if (!existsSync(file)) {
+              const s = real.createLeague(seed, onYear, shift, historical, observe, options);
+              const tmp = `${file}.${process.pid}.tmp`;
+              writeFileSync(tmp, gzipSync(JSON.stringify(s)));
+              renameSync(tmp, file);
+            }
+          } finally { unlinkSync(lock); }
+        }
+        return load();
+      }
       if (existsSync(file)) {
         const s = JSON.parse(readFileSync(file, 'utf8'));
         // The calendar createLeague leaves behind, as the game sets it for a loaded league.
         setEra(s);
         return s;
       }
-      const s = real.createLeague(seed, onYear, shift, historical);
+      const s = real.createLeague(seed, onYear, shift, historical, observe, options);
       mkdirSync(DIR, { recursive: true });
       const tmp = `${file}.${process.pid}.tmp`;
       writeFileSync(tmp, JSON.stringify(s));

@@ -1,0 +1,8 @@
+{
+  "title": { "ko": "육성 선수 연간 계약 제안", "en": "Annual development-player offers", "ja": "育成選手の年度契約提案" },
+  "reviewAll": { "ko": "모든 대상 선수에게 계약 제안 또는 제안하지 않음을 명시해 주세요.", "en": "Review every listed player with an explicit offer or no offer.", "ja": "対象選手全員について、契約提案または提案なしを明示してください。" },
+  "unavailable": { "ko": "현재 검토할 수 없는 육성 계약 선택권입니다.", "en": "This development-contract right is not open for review.", "ja": "この育成契約の選択権は現在確認できません。" },
+  "terms": { "ko": "계약 종류·보수·제안 날짜를 확인해 주세요.", "en": "Check the contract type, pay and offer date.", "ja": "契約区分・報酬・提案日を確認してください。" },
+  "roster": { "ko": "제안한 지배하 계약을 모두 체결할 명단 공간이 부족합니다.", "en": "There is not enough roster space for all proposed registered contracts.", "ja": "提案した支配下契約をすべて締結するための枠が不足しています。" },
+  "budget": { "ko": "제안한 계약을 모두 체결할 연봉 예산이 부족합니다.", "en": "The payroll budget cannot cover all proposed contracts.", "ja": "提案した契約をすべて締結するための年俸予算が不足しています。" }
+}

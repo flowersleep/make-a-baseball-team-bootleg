@@ -1,3 +1,5 @@
+import { leagueProfile } from '../rules/profile';
+import type { TravelCoordinates } from '../rules/travel';
 /* 2.0.22 (the user's request): the road. A club that comes to a new city for a series plays its first game there
    tired by the trip: its hitters lose a little at the plate and its pitchers a little less, by the distance from the
    city of its last game (straight-line kilometres between the clubs' homes; an island adds its crossing: 울릉's
@@ -78,11 +80,32 @@ export function kmBetween(a: string, b: string): number {
   const p = PLACES[a],
     q = PLACES[b];
   if (!p || !q) return 0;
+  return greatCircleKm(p, q) + (TRAVEL.island[a] ?? 0) + (TRAVEL.island[b] ?? 0);
+}
+
+/** Same original sphere model; profile coordinates do not invent crossing fees. */
+function greatCircleKm(p: TravelCoordinates, q: TravelCoordinates): number {
   const rad = Math.PI / 180;
   const dLat = (q[0] - p[0]) * rad,
     dLon = (q[1] - p[1]) * rad;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(p[0] * rad) * Math.cos(q[0] * rad) * Math.sin(dLon / 2) ** 2;
-  return Math.round(6371 * 2 * Math.asin(Math.sqrt(h))) + (TRAVEL.island[a] ?? 0) + (TRAVEL.island[b] ?? 0);
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(h)));
+}
+
+/** Strict profile lookup: an unknown ID must not silently become a zero-distance trip. */
+export function profileTravelLocation(s: LeagueState, teamId: TeamId): TravelCoordinates | undefined {
+  const policy = leagueProfile().travel;
+  if (!policy) return undefined;
+  const cityId = teamId === s.user?.teamId ? s.user.settings.cityId : teamId === s.twelve?.teamId ? s.twelve.cityId : undefined;
+  const location = cityId === undefined ? policy.clubLocations[teamId] : policy.cityLocations[cityId];
+  if (!location || !location.every(Number.isFinite)) throw new Error(`Missing profile travel location: ${cityId ?? teamId}`);
+  return location;
+}
+
+/** Stable profile geography, or the untouched historical Korean-city lookup. */
+export function travelDistance(s: LeagueState, from: TeamId, to: TeamId): number {
+  const p = profileTravelLocation(s, from);
+  return p ? greatCircleKm(p, profileTravelLocation(s, to)!) : kmBetween(homeCity(s, from, s.year), homeCity(s, to, s.year));
 }
 
 /** For each game of the schedule: where each club played its game before (the host's id), once per schedule. */
@@ -106,10 +129,9 @@ export function travelCost(s: LeagueState, gameId: string, homeId: TeamId, awayI
   if (s.travelFatigue === false) return { home: 0, away: 0 };
   const before = previousHosts(s.schedule).get(gameId);
   if (!before) return { home: 0, away: 0 };
-  const here = homeCity(s, homeId, s.year);
   const cost = (prevHost: TeamId | undefined) => {
     if (!prevHost || prevHost === homeId) return 0;
-    const km = kmBetween(homeCity(s, prevHost, s.year), here);
+    const km = travelDistance(s, prevHost, homeId);
     return Math.min(TRAVEL.max, Math.round((km / TRAVEL.kmPerPoint) * 10) / 10);
   };
   // 2.0.39: a club on charters feels half of it (spending.ts).

@@ -1,3 +1,15 @@
+import { NPB_POSTING_MARKET } from './npb-posting-market';
+import { NPB_TRAVEL } from './npb-travel';
+import { NPB_CALENDAR } from './npb-calendar';
+import { NPB_WAIVERS } from './npb-waivers';
+import { NPB_NATIONAL } from './npb-national';
+import { NPB_FOUNDING } from './npb-founding';
+import { NPB_ECONOMY } from './npb-economy';
+import { NPB_CONTRACTS } from './npb-contracts';
+import { NPB_REGISTRATION } from './npb-registration';
+import { NPB_DRAFT } from './npb-draft';
+import { NPB_POSTSEASON } from './npb-postseason';
+import { NPB_STANDINGS } from './npb-standings';
 import type { LeagueProfile } from '../profile';
 import type { GameRuleContext, LeagueGameRules } from '../game';
 import { FUTURES, INJURY } from '../../league/tuning';
@@ -5,7 +17,7 @@ import { npbClubs } from './npb-clubs';
 import { NPB_CLUB_DATA } from './npb-club-data';
 import { NPB_CURRENCY } from './npb-currency';
 import { NPB_NAMES } from './npb-names';
-import { npbFarmGroups } from './npb-farm';
+import { npbFarmGroups, npbFarmSchedule } from './npb-farm';
 import { NPB_FEATURES, NPB_FEATURE_FROM, NPB_UNAVAILABLE_FEATURES } from './npb-features';
 import { NPB_RULES, NPB_EXPANSION, NPB_POLICY, npbRulesOfYear } from './npb-rules';
 import { NPB_BASE_SIDES, npbSchedulePlan } from './npb-schedule';
@@ -47,27 +59,30 @@ export const NPB_PROFILE: LeagueProfile = {
   names: NPB_NAMES,
   farm: {
     levels: [{ id: 'npb-farm', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',
-      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups }],
+      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true }],
     reserveKey: 'third',
     militaryTeam: null,
     militaryLabel: () => '',
     injuryScale: () => INJURY.futures,
     settings: () => FUTURES,
   },
+  national: NPB_NATIONAL,
   features: NPB_FEATURES,
   featureYears: NPB_FEATURE_FROM,
   disabledFeatures: NPB_UNAVAILABLE_FEATURES,
   engine: { bb: 1, hbp: 1, k: 1, hr: 1, babip: 1 },
   expansion: NPB_EXPANSION,
-  postseason: {
-    style: 'climax',
-    first: { wins: 2, homes: [true, true, true], atLimit: 'higherSeed' },
-    leagueFinal: { wins: 4, homes: [true, true, true, true, true, true], headStart: 1, atLimit: 'higherSeed' },
-    final: { wins: 4, homes: [true, true, false, false, false, true, true], atLimit: 'extend', decisiveAfter: 7 },
-    // Repeating game-calendar assumptions; official seasonal dates are not replayed.
-    roundRestDays: 1,
-    finalRestDays: 2,
-  },
+  founding: NPB_FOUNDING,
+  postingMarket: NPB_POSTING_MARKET,
+  calendar: NPB_CALENDAR,
+  waivers: NPB_WAIVERS,
+  contracts: NPB_CONTRACTS,
+  economy: NPB_ECONOMY,
+  travel: NPB_TRAVEL,
+  registration: NPB_REGISTRATION,
+  draftPolicy: NPB_DRAFT,
+  postseason: NPB_POSTSEASON,
+  standings: NPB_STANDINGS,
   game: npbGameRules,
   schedules: { plan: npbSchedulePlan },
 };

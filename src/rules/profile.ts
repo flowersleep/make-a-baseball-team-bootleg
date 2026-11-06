@@ -1,3 +1,14 @@
+import type { LeaguePostingMarketPolicy } from './posting-market';
+import type { LeagueTravelPolicy } from './travel';
+import type { LeagueCalendarPolicy } from './calendar';
+import type { LeagueWaiverPolicy } from './waivers';
+import type { LeagueNationalPolicy } from './national';
+import type { LeagueStandingsPolicy } from './standings';
+import type { LeagueEconomyPolicy } from './economy';
+import type { LeagueFoundingPolicy } from './founding';
+import type { LeagueContractPolicy } from './contracts';
+import type { LeagueRegistrationPolicy } from './registration';
+import type { LeagueDraftPolicy } from './draft';
 import type { LeagueFarm } from './farm';
 import type { LeagueTerms } from './terms';
 import type { SchedulePlan } from './schedule';
@@ -61,12 +72,23 @@ export interface LeagueProfile {
   clubData: LeagueClubData;
   names: LeagueNames;
   farm: LeagueFarm;
+  national?: LeagueNationalPolicy;
   features: LeagueFeatures;
   featureYears: Readonly<Record<Feature, number>>;
   /** Features absent from this league, independently of the historical calendar. */
   disabledFeatures?: readonly Feature[];
   engine: EngineCalibration;
   expansion: ExpansionTerms;
+  founding?: LeagueFoundingPolicy;
+  postingMarket?: LeaguePostingMarketPolicy;
+  calendar?: LeagueCalendarPolicy;
+  waivers?: LeagueWaiverPolicy;
+  economy?: LeagueEconomyPolicy;
+  travel?: LeagueTravelPolicy;
+  contracts?: LeagueContractPolicy;
+  registration?: LeagueRegistrationPolicy;
+  draftPolicy?: LeagueDraftPolicy;
+  standings?: LeagueStandingsPolicy;
   postseason: ProfilePostseason;
   game: (context: GameRuleContext) => LeagueGameRules;
   schedules: {

@@ -1,0 +1,19 @@
+{
+  "unavailable": { "ko": "현재 웨이버 절차를 진행할 수 없습니다.", "en": "Waiver processing is not available now.", "ja": "現在ウェイバー手続きを行えません。" },
+  "posting": { "ko": "포스팅 교섭 중에는 트레이드·방출·새 웨이버 공시를 할 수 없습니다.", "en": "A player in posting negotiations cannot be traded, released or placed on waivers.", "ja": "ポスティング交渉中はトレード・契約解除・新たなウェイバー公示ができません。" },
+  "pending": { "ko": "웨이버 공시 중에는 경기·훈련·명단 변경을 할 수 없습니다.", "en": "A player on waivers cannot play, train or change squads.", "ja": "ウェイバー公示中は試合・練習・所属枠の変更ができません。" },
+  "repeat": { "ko": "이 선수는 {date}부터 다시 웨이버를 신청할 수 있습니다.", "en": "This player can be placed on waivers again from {date}.", "ja": "この選手の再ウェイバー申請は{date}から可能です。" },
+  "claimClosed": { "ko": "웨이버 청구 기간이 아닙니다.", "en": "The waiver claim window is closed.", "ja": "ウェイバーの獲得申請期間外です。" },
+  "withdrawClosed": { "ko": "웨이버 철회 기간이 지났습니다.", "en": "The waiver withdrawal window has closed.", "ja": "ウェイバーの撤回期限を過ぎています。" },
+  "own": { "ko": "원소속 구단은 자체 웨이버 선수를 청구할 수 없습니다.", "en": "The releasing club cannot claim its own waived player.", "ja": "申請元球団は自球団の選手を獲得申請できません。" },
+  "full": { "ko": "지배하 명단에 빈자리가 없습니다.", "en": "There is no space on the registered roster.", "ja": "支配下選手枠に空きがありません。" },
+  "cash": { "ko": "웨이버 양도금과 세금을 지불할 현금이 부족합니다.", "en": "There is not enough cash for the waiver fee and tax.", "ja": "ウェイバー譲渡金と税金を支払う資金が不足しています。" },
+  "seasonBan": { "ko": "웨이버 무청구로 자유계약이 된 선수는 {season}시즌 계약을 체결할 수 없습니다.", "en": "This unclaimed waiver player cannot sign a contract for the {season} season.", "ja": "ウェイバー不請求の自由契約選手は{season}年度の選手契約を締結できません。" },
+  "contractClosed": { "ko": "신규 지배하 계약 기간이 종료되었습니다.", "en": "The new registered-player contract window has closed.", "ja": "新規支配下選手契約の受付期間は終了しています。" },
+  "posted": { "ko": "{name}: 웨이버 공시 ({date}까지)", "en": "{name}: placed on waivers (through {date})", "ja": "{name}：ウェイバー公示（{date}まで）" },
+  "withdrawn": { "ko": "{name}: 웨이버 철회", "en": "{name}: waivers withdrawn", "ja": "{name}：ウェイバー撤回" },
+  "claimed": { "ko": "{name}: 웨이버 양도와 선수 승낙 기록", "en": "{name}: waiver assignment and player acceptance recorded", "ja": "{name}：ウェイバー譲渡と選手の承諾を記録" },
+  "unclaimed": { "ko": "{name}: 웨이버 무청구 자유계약", "en": "{name}: unclaimed and released", "ja": "{name}：ウェイバー不請求による自由契約" },
+  "fee": { "ko": "{name}: 웨이버 양도금·세금", "en": "{name}: waiver fee and tax", "ja": "{name}：ウェイバー譲渡金・税金" },
+  "tax": { "ko": "{name}: 웨이버 양도금 세금 납부", "en": "{name}: waiver transfer tax remittance", "ja": "{name}：ウェイバー譲渡金の税納付" }
+}

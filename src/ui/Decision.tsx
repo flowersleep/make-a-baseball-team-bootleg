@@ -1,3 +1,5 @@
+import { draftMessage } from '../league/profile-draft';
+import { developmentRightsText } from '../league/profile-development-decision';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
 import { INTENSITIES, intensityLabel, intensityOf, programLabel, type Intensity } from '../league/drills';
 import { CAMP_GROUPS, campGroupLabel, suggestCampGroups, type CampGroup } from '../league/development';
@@ -70,12 +72,14 @@ const TITLES: Record<DecisionT['kind'], string> = {
   military: __i18n_k("ui.decision.tITLES.military.82af035c"),
   rookieBonus: __i18n_k("ui.decision.tITLES.rookieBonus.cb4f65a6"),
   development: __i18n_k("ui.decision.tITLES.development.e8d66117"),
+  developmentRights: developmentRightsText('title'),
   camp: __i18n_k("ui.decision.tITLES.camp.cdea7675"),
   faRound: __i18n_k("ui.decision.tITLES.faRound.eefed8f1"),
   faOptions: __i18n_k("ui.decision.tITLES.faOptions.1eacf031"),
   faProtect: __i18n_k("ui.decision.tITLES.faProtect.a614eb1d"),
   faCompensation: __i18n_k("ui.decision.tITLES.faCompensation.f44acc34"),
   salaries: __i18n_k("ui.decision.tITLES.salaries.d8bea6b5"),
+  secondSubmit: draftMessage('submitTitle'),
   secondProtect: __i18n_k("ui.decision.tITLES.secondProtect.66fc3475"),
   secondPick: __i18n_k("ui.decision.tITLES.secondPick.7021a262"),
   foreignRenew: __i18n_k("ui.decision.tITLES.foreignRenew.bcddbf3b"),
@@ -1932,7 +1936,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
   return (
     <section class={newUi ? 'decision next-decision' : 'decision'} aria-labelledby="decision-title">
       <div class={newUi ? 'decision-head' : undefined}>
-        <h2 id="decision-title">{__i18n_display(TITLES[d.kind])}</h2>
+        <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : __i18n_display(TITLES[d.kind])}</h2>
         {__i18n_display(decisionTip(d.kind) && (
           <Help title={__i18n_t("ui.decision.decision.dcde1318")}>
             {__i18n_display(decisionTip(d.kind)!.body.map((line) => (

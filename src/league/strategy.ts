@@ -1,3 +1,4 @@
+import { profileStandings, profileClubTable } from './profile-standings';
 import { k as __i18n_k } from '../i18n/index';
 /* Each AI club's plan (1.6.0, from the 1.4 review): on top of the common trade value (trade.ts), a club weighs a
    player by what it is trying to do. A club near the top goes for now (contend), one at the bottom with an old
@@ -9,7 +10,7 @@ import { k as __i18n_k } from '../i18n/index';
    as they were (roster limits, the trade window); the plan adds two of its own: a club keeps its last catchers
    and enough starting pitchers, and does not take on pay that would put it over the salary cap. */
 import type { Player, TeamId } from '../model/types';
-import { salaryCapFor } from '../rules/profile';
+import { leagueProfile, salaryCapFor } from '../rules/profile';
 import { capTotal } from './cap';
 import { salaryIn } from './contracts';
 import { ageIn, currentValue, futureValue, isForeign, isPitcher } from './players';
@@ -55,12 +56,14 @@ const domestic = (s: LeagueState, teamId: TeamId) => orgPlayers(s, teamId).filte
 function standing(s: LeagueState, teamId: TeamId): { rank: number; clubs: number; behind: number; share: number } {
   const ids = firstTeamIds(s, s.year);
   const playing = s.phase === 'regular' && s.scores.length > 0;
-  const rows = playing ? standings(ids, s.scores) : (s.history.at(-1)?.table ?? []);
+  const base = playing ? profileStandings(s) : (s.history.at(-1)?.table ?? []);
+  const own = profileClubTable(s, teamId, base);
+  const rows = own ?? base;
   const row = rows.find((r) => r.teamId === teamId);
   if (!row) return { rank: Math.ceil(ids.length / 2), clubs: ids.length, behind: 0, share: 0 };
-  const line = rows[Math.min(rows.length - 1, S.spots - 1)]!;
+  const line = rows[Math.min(rows.length - 1, (own ? leagueProfile().rules.league.postseasonClubs / 2 : S.spots) - 1)]!;
   const behind = (line.w - line.l - (row.w - row.l)) / 2;
-  const share = playing ? (row.w + row.l + row.t) / 144 : 1;
+  const share = playing ? (row.w + row.l + row.t) / (own ? leagueProfile().rules.league.gamesPerClub : 144) : 1;
   return { rank: row.rank, clubs: rows.length, behind, share };
 }
 

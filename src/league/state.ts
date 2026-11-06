@@ -39,6 +39,8 @@ export interface Injury {
 }
 
 export interface SeasonLine {
+  registeredDays?: number;
+  injuryCreditDays?: number;
   teamId: TeamId;
   days: number;
   /** Days lost to injury. */
@@ -175,6 +177,7 @@ export interface StadiumProject {
 }
 
 export interface SeriesResult {
+  profileNeed?: number;
   round: 'wildcard' | 'semipo' | 'po' | 'ks';
   high: TeamId;
   low: TeamId;
@@ -211,8 +214,8 @@ export interface SeasonSummary {
 export type Decision =
   | { kind: 'tryout'; candidates: PlayerId[]; max: number }
   /** 1.9.8: `eligible` — a territorial (1차) pick: only these (the region's high-school players) may be taken. */
-  | { kind: 'draftPick'; overall: number; label: string; eligible?: PlayerId[] }
-  | { kind: 'specialDraft'; lists: Record<TeamId, PlayerId[]>; protectedCount: number; fee: number }
+  | { kind: 'draftPick'; overall: number; label: string; eligible?: PlayerId[]; nomination?: { attempt: number }; development?: boolean; canPass?: boolean }
+  | { kind: 'specialDraft'; lists: Record<TeamId, PlayerId[]>; protectedCount: number; fee: number; distribution?: { round: number; turn: number } }
   | { kind: 'released'; candidates: PlayerId[]; max: number }
   | {
       kind: 'foreign';
@@ -226,12 +229,13 @@ export type Decision =
       /** 1.9.6 (tryout.ts): a turn in the foreign players' tryout draft (one pick, the pay fixed). */
       tryout?: boolean;
     }
-  | { kind: 'roster'; candidates: PlayerId[]; release: number; limit: number }
+  | { kind: 'roster'; candidates: PlayerId[]; release: number; limit: number; retentionYear?: number }
   // Every year (V0.4)
   /** `social`: graded 4급 after an operation (V0.7.7), who can only serve as social service agents. */
   | { kind: 'military'; candidates: PlayerId[]; forced: PlayerId[]; social?: PlayerId[] }
   | { kind: 'rookieBonus'; picks: { id: PlayerId; slot: number; ask: number }[]; final: boolean }
   | { kind: 'development'; candidates: PlayerId[]; max: number }
+  | { kind: 'developmentRights'; year: number; ids: PlayerId[] }
   /** 2.0.37: our development foreign prospects for the winter (devforeign.ts). */
   | { kind: 'devForeign'; candidates: PlayerId[]; max: number }
   /** 2.0.42 (national.ts): the national team's tournament is over — watch its deciding game, or go on. */
@@ -254,8 +258,9 @@ export type Decision =
   | { kind: 'faProtect'; fa: PlayerId; grade: 'A' | 'B'; from: TeamId; protect: number; candidates: PlayerId[] }
   | { kind: 'faCompensation'; fa: PlayerId; grade: 'A' | 'B'; to: TeamId; list: PlayerId[]; withPlayer: number; cashOnly: number }
   | { kind: 'salaries'; rows: SalaryRow[] }
+  | { kind: 'secondSubmit'; candidates: PlayerId[]; minimum: number; maximum: number }
   | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number }
-  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[] }
+  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean }
   | { kind: 'foreignRenew'; rows: { id: PlayerId; ask: number; war: number; leaving: boolean }[] }
   | { kind: 'posting'; candidates: PlayerId[]; max: number }
   // Coming home (V0.7.3): posted players back from the majors, whose rights the club holds
@@ -363,6 +368,9 @@ export interface ForeignPoolEntry {
 }
 
 export interface DraftSlot {
+  round?: number;
+  priority?: boolean;
+  development?: boolean;
   teamId: TeamId;
   label: string;
   /** The club whose pick this was, when it came in a trade (V0.7.8). */
@@ -389,6 +397,7 @@ export interface PickTrade {
 }
 
 export interface DraftState {
+  profile?: import('./profile-draft').ProfileDraftState;
   year: number;
   slots: DraftSlot[];
   next: number;
@@ -478,6 +487,7 @@ export interface LineupCard {
 
 /** The club the user runs (V0.3: an expansion club). Money in 만 원. */
 export interface UserClub {
+  foundingDeposit?: { amount: number; paidIn: number; returnIn: number; returnedIn?: number };
   teamId: TeamId;
   /** An investor's claim on the club (V0.12, naming-rights clubs): when it came, settled or the verdict's winter. */
   dispute?: { year: number; investor: string; firm: string; settled?: number; verdictIn?: number; decided?: number };
@@ -630,6 +640,7 @@ export type Promotion = 'afterFutures' | 'immediate';
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
 export interface ExpansionSettings {
+  profileAssignment?: { league: string; farmGroup: string; division?: string };
   name: string;
   short: string;
   color: string;
@@ -661,6 +672,7 @@ export interface ExpansionSettings {
 
 /** The season's futures league (from 2026): every club's futures squad plus 상무. */
 export interface FuturesSeason {
+  groups?: { id: string; teamIds: TeamId[] }[];
   teams: TeamId[];
   schedule: import('./schedule').ScheduledGame[];
   next: number;
@@ -671,6 +683,17 @@ export interface FuturesSeason {
 }
 
 export interface LeagueState {
+  profilePosting?: import('./profile-posting').ProfilePostingState;
+  profileCalendar?: import('./profile-calendar').ProfileCalendarState;
+  profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
+  profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;
+  profileDevelopmentRights?: import('./profile-development-rights').ProfileDevelopmentRight[];
+  profileFreeContracts?: import('./profile-development').ProfileFreeContractNotice[];
+  profileDevelopmentContracts?: import('./profile-development').ProfileDevelopmentContractRecord[];
+  profileRetentionPlans?: Record<string, { year: number; teamId: TeamId; submittedOn: string; release: PlayerId[] }>;
+  profileRetentions?: import('./profile-organization').ProfileRetention[];
+  profileDistribution?: import('./profile-distribution').ProfileDistributionState;
+  profileAssignments?: { leagues: Record<TeamId, string>; farms: Record<TeamId, string>; divisions?: Record<TeamId, string> };
   sim: string;
   seed: string;
   /** 1.6.0 (era.ts): years before the usual 2026 start (−10: 「백 투 더 패스트」, from 2016); missing for 0. */
@@ -706,7 +729,8 @@ export interface LeagueState {
   /** When the user's players were last sent down from the first team (ten days before re-registering). */
   demoted?: Record<PlayerId, string>;
   /** Players on waivers (seven days) and unattached players any club may sign (V0.5). */
-  waivers?: { id: PlayerId; from: TeamId; until: string }[];
+  waivers?: { id: PlayerId; from: TeamId; until: string; profile?: import('./profile-waivers').ProfileWaiverMetadata }[];
+  profileWaiverHistory?: import('./profile-waivers').ProfileWaiverEvent[];
   pool?: PlayerId[];
   /** Foreign players with KBO experience whose clubs let them go (V0.7.3, foreignpool.ts). */
   foreignPool?: ForeignPoolEntry[];

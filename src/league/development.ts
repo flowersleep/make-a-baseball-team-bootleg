@@ -1,4 +1,6 @@
+import { leagueProfile } from '../rules/profile';
 import { farmLevel, squadKeys } from './farm';
+import { profileActivityBlocked } from './profile-registration';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.28 (the user's request): the autumn and winter for the prospects, as KBO clubs run them.
 
@@ -49,6 +51,21 @@ export const CAMP_SITES: Record<CampSite, { name: () => string; cost: number; pi
 };
 export const CAMP_IDS = Object.keys(CAMP_SITES) as CampSite[];
 
+export function developmentCost(kind: 'fall' | 'abl'): number {
+  const policy = leagueProfile().economy;
+  if (!policy) return DEV[kind].cost;
+  const cost = policy.training.development[kind];
+  if (!Number.isFinite(cost)) throw new Error(`Missing development price: ${kind}`);
+  return cost;
+}
+export function campSite(id: CampSite): typeof CAMP_SITES[CampSite] {
+  const original = CAMP_SITES[id], policy = leagueProfile().economy;
+  if (!policy || !original) return original;
+  const cost = policy.training.camps[id];
+  if (!Number.isFinite(cost)) throw new Error(`Missing camp price: ${id}`);
+  return { ...original, cost };
+}
+
 /** ABL clubs a prospect is loaned to. */
 const ABL_CLUBS = () => [__i18n_k("league.development.text.233d5ec0"), __i18n_k("league.development.text.a1f2248b"), __i18n_k("league.development.text.ec82d49e"), __i18n_k("league.development.text.b9e98834"), __i18n_k("league.development.text.24268cd4"), __i18n_k("league.development.text.3d1614e2")];
 
@@ -75,7 +92,7 @@ export function devCandidates(s: LeagueState, kind: 'fall' | 'abl'): Player[] {
   const max = kind === 'fall' ? DEV.fall.maxAge : DEV.abl.maxAge;
   return [...(r?.[farmLevel().rosterKey] ?? []), ...(r?.third ?? [])]
     .map((id) => s.players[id]!)
-    .filter((p) => p && p.status === 'active' && !isForeign(p) && !s.injuries[p.id] && !s.away?.[p.id] && ageIn(p, year + 1) <= max);
+    .filter((p) => p && p.status === 'active' && !isForeign(p) && !s.injuries[p.id] && !s.away?.[p.id] && !profileActivityBlocked(s, p.id) && ageIn(p, year + 1) <= max);
 }
 
 export function checkDev(s: LeagueState, kind: 'fall' | 'abl', ids: PlayerId[]): string | null {
@@ -93,7 +110,7 @@ export function checkDev(s: LeagueState, kind: 'fall' | 'abl', ids: PlayerId[]):
   if (ids.length > max) return __i18n_k("league.development.text.2fbd84ef", { max });
   const ok = new Set(devCandidates(s, kind).map((p) => p.id));
   if (ids.some((id) => !ok.has(id))) return __i18n_k("league.development.text.caafd3f8");
-  const cost = ids.length * (kind === 'fall' ? DEV.fall.cost : DEV.abl.cost);
+  const cost = ids.length * developmentCost(kind);
   if (u.fund < cost) return __i18n_k("league.development.text.428500a2");
   return null;
 }
@@ -149,7 +166,7 @@ export function sendDev(s: LeagueState, kind: 'fall' | 'abl', ids: PlayerId[]) {
   const u = s.user!;
   const year = devYear(s);
   const D = kind === 'fall' ? DEV.fall : DEV.abl;
-  const cost = ids.length * D.cost;
+  const cost = ids.length * developmentCost(kind);
   u.fund -= cost;
   u.ledger.push({ year, label: kind === 'fall' ? __i18n_k("league.development.text.50b31bae") : __i18n_k("league.development.text.1f84460a"), amount: -cost });
   (u.dev ??= {})[kind] = year;
@@ -190,7 +207,7 @@ export function checkCamp(s: LeagueState, site: CampSite): string | null {
   if (u.dev?.camp?.year === devYear(s)) return __i18n_k("league.development.text.6738bf92");
   const closed = campClosed(site, devYear(s));
   if (closed) return closed;
-  if (u.fund < CAMP_SITES[site].cost) return __i18n_k("league.development.text.428500a2");
+  if (u.fund < campSite(site).cost) return __i18n_k("league.development.text.428500a2");
   return null;
 }
 
@@ -210,7 +227,7 @@ export function holdCamp(s: LeagueState, site: CampSite) {
   if (problem) throw new Error(problem);
   const u = s.user!;
   const year = devYear(s);
-  const C = CAMP_SITES[site];
+  const C = campSite(site);
   u.fund -= C.cost;
   if (C.cost) u.ledger.push({ year, label: __i18n_k("league.development.text.752375ba", { place: C.name() }), amount: -C.cost });
   const base = DEV.camp.gain * (site === 'home' ? 0.5 : 1);
@@ -220,7 +237,7 @@ export function holdCamp(s: LeagueState, site: CampSite) {
   const best: [string, number][] = [];
   for (const id of ids) {
     const p = s.players[id];
-    if (!p || isForeign(p) || p.status !== 'active') continue;
+    if (!p || isForeign(p) || p.status !== 'active' || profileActivityBlocked(s, id)) continue;
     if (campRegular(p, year)) {
       (p.life ??= {}).conditioned = year + 1;
       rested++;
@@ -264,7 +281,7 @@ export function devDecision(s: LeagueState, after?: DevStage): Decision | null {
     const kind = stage === 'devFall' ? 'fall' : 'abl';
     if ((kind === 'fall' ? u.dev?.fall : u.dev?.abl) === year || featureClosed(kind === 'fall' ? 'fallLeague' : 'abl', year)) continue;
     const candidates = devCandidates(s, kind);
-    if (candidates.length && u.fund >= DEV[kind].cost) return { kind: stage as 'devFall' | 'devAbl', candidates: candidates.map((p) => p.id), max: DEV[kind].max, cost: DEV[kind].cost };
+    if (candidates.length && u.fund >= developmentCost(kind)) return { kind: stage as 'devFall' | 'devAbl', candidates: candidates.map((p) => p.id), max: DEV[kind].max, cost: developmentCost(kind) };
   }
   return null;
 }
@@ -276,7 +293,7 @@ export function devSuggestion(s: LeagueState, kind: 'fall' | 'abl'): PlayerId[] 
   if (!u) return [];
   const year = devYear(s);
   const D = DEV[kind];
-  const n = Math.min(D.max, Math.floor(Math.max(0, u.fund) / D.cost));
+  const n = Math.min(D.max, Math.floor(Math.max(0, u.fund) / developmentCost(kind)));
   return devCandidates(s, kind)
     .sort((a, b) => b.scouting.futureValue - a.scouting.futureValue || ageIn(a, year) - ageIn(b, year))
     .slice(0, n)
@@ -287,7 +304,7 @@ export function devSuggestion(s: LeagueState, kind: 'fall' | 'abl'): PlayerId[] 
     fund at most), at home otherwise. */
 export function campSuggestion(s: LeagueState): CampSite {
   const fund = s.user?.fund ?? 0;
-  return [...CAMP_IDS].filter((id) => !checkCamp(s, id) && CAMP_SITES[id].cost <= fund / 4).sort((a, b) => CAMP_SITES[b].cost - CAMP_SITES[a].cost)[0] ?? 'home';
+  return [...CAMP_IDS].filter((id) => !checkCamp(s, id) && campSite(id).cost <= fund / 4).sort((a, b) => campSite(b).cost - campSite(a).cost)[0] ?? 'home';
 }
 
 /* 2.0.66 (the user's request): the spring camp in three groups, as KBO clubs hold it.
@@ -310,7 +327,7 @@ export function suggestCampGroups(s: LeagueState, ids: PlayerId[], season: numbe
   const healthy: Player[] = [];
   for (const id of ids) {
     const p = s.players[id];
-    if (!p) continue;
+    if (!p || profileActivityBlocked(s, id)) continue;
     const hurt = s.injuries[id];
     if (hurt && hurt.until > `${season}-03-01`) out[id] = 'rest';
     else healthy.push(p);
@@ -334,7 +351,7 @@ export function springCamp(s: LeagueState, groups: Record<PlayerId, CampGroup>, 
   let fresh = 0;
   for (const [id, g] of Object.entries(groups)) {
     const p = s.players[id];
-    if (!p || p.status !== 'active') continue;
+    if (!p || p.status !== 'active' || profileActivityBlocked(s, id)) continue;
     if (g === 'second' && !isForeign(p) && ageIn(p, season) <= DEV.spring.maxAge && !s.injuries[id]) {
       const tools = programTools(programOf(p));
       const gains = grow(p, tools.length ? tools.slice(0, 2) : focusOf(p), DEV.spring.gain, year, rng(`spring|${season}|${id}`));

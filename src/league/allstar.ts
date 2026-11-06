@@ -548,6 +548,8 @@ export function allStarView(s: LeagueState) {
 
 // ── Our voting drive ─────────────────────────────────────────────────────────────────────────────
 
+export const campaignCost = () => leagueProfile().economy?.allStarCampaign ?? A.campaign.cost;
+
 /** Why our club cannot run a voting drive now, or null. */
 export function checkCampaign(s: LeagueState): string | null {
   const u = s.user;
@@ -556,7 +558,7 @@ export function checkCampaign(s: LeagueState): string | null {
   if (!a || a.elected) return __i18n_k("league.allstar.checkCampaign.0f1d621d");
   if (a.campaign) return __i18n_k("league.allstar.checkCampaign.d0875f36");
   if (!a.candidates.some((c) => c.teamId === u.teamId)) return __i18n_k("league.allstar.checkCampaign.c66e1ae2");
-  if (u.fund < A.campaign.cost) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
+  if (u.fund < campaignCost()) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
   return null;
 }
 
@@ -568,7 +570,7 @@ export function runCampaign(s: LeagueState, date: string) {
   // The ballots so far were cast without it.
   count(s, a, date);
   a.campaign = true;
-  u.fund -= A.campaign.cost;
-  u.ledger.push({ year: s.year, label: __i18n_k("league.allstar.runCampaign.label.f8654907"), amount: -A.campaign.cost });
+  u.fund -= campaignCost();
+  u.ledger.push({ year: s.year, label: __i18n_k("league.allstar.runCampaign.label.f8654907"), amount: -campaignCost() });
   (u.log ??= []).push({ year: s.year, text: __i18n_k("league.allstar.runCampaign.text.f8654907") });
 }

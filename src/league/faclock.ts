@@ -6,6 +6,7 @@ import { k as __i18n_k } from '../i18n/index';
    season of a contract he has signed. Every club's players are public, so the outlook is shown for anyone. */
 import type { Player } from '../model/types';
 import { rules } from '../rules/profile';
+import { contractPolicy } from './contracts';
 import { isForeign } from './players';
 import { faSeasonsFor, faSeasonsNeeded } from './offseason';
 import type { LeagueState } from './state';
@@ -31,6 +32,7 @@ const seasonNow = (s: LeagueState) => (s.offseason ? s.offseason.year : s.year);
 /** 2.0.67 (the user's report): the seasons the free agency of the coming winter asks, as offseason.ts counts them —
     the board's rule when it changed it (1.9.9), and the year's rule in a league that plays history. */
 const neededSeasons = (p: Player, now: number) => {
+  if (isForeign(p) && contractPolicy()?.fa.foreignEligibility) return F().seasonsHighSchool;
   const n = faSeasonsNeeded(p, now + 1);
   return Number.isFinite(n) ? n : faSeasonsFor(p, now);
 };
@@ -40,7 +42,7 @@ export function faOutlook(s: LeagueState, p: Player): FaOutlook {
   const until = Math.max(0, ...(p.contract?.salaries ?? []).map((x) => x.season));
   const longer = until > now ? until : null;
   const none = (text: string, short = '-'): FaOutlook => ({ year: null, left: null, again: false, until: longer, text, short });
-  if (isForeign(p)) return none(longer ? __i18n_k("league.faclock.text.72556efc", { until: longer }) : __i18n_k("league.faclock.text.5537cf5c"));
+  if (isForeign(p) && !contractPolicy()?.fa.foreignEligibility) return none(longer ? __i18n_k("league.faclock.text.72556efc", { until: longer }) : __i18n_k("league.faclock.text.5537cf5c"));
   if (p.contract?.kind === 'development') return none(__i18n_k("league.faclock.text.d33b3ebb"));
   if (p.status !== 'active' && p.status !== 'military') return none(__i18n_k("league.faclock.text.d72e5822"));
   const sv = p.service;

@@ -95,6 +95,8 @@ export interface PitchingUsage {
 }
 
 export interface GameIn {
+  /** Profile postseason only: a tie in the final permitted inning clinches for the home team. */
+  homeTieClinches?: boolean;
   gameId: string;
   home: TeamIn;
   away: TeamIn;

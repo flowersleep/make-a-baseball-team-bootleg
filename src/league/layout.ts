@@ -137,7 +137,7 @@ export function layoutOf(team: Pick<Team, 'id' | 'stadium'>): ParkLayout {
 
 /** What a change from one layout to another costs (만 원): a base for the works, then by the metre of fence moved and
     of wall changed, every 5° counted as a fifth of a 22.5° zone or so (the same works however finely it is drawn). */
-export function layoutCost(from: ParkLayout, to: ParkLayout): number {
+export function layoutCost(from: ParkLayout, to: ParkLayout, price?: { base: number; metre: number; wall: number }): number {
   let metres = 0,
     wall = 0;
   for (const a of FINE) {
@@ -151,7 +151,7 @@ export function layoutCost(from: ParkLayout, to: ParkLayout): number {
   metres = Math.round(metres * span * 10) / 10;
   wall = Math.round(wall * span * 10) / 10;
   if (metres + wall === 0) return 0;
-  return Math.round(50_000 + metres * 12_000 + wall * 15_000);
+  return price ? Math.round(price.base + metres * price.metre + wall * price.wall) : Math.round(50_000 + metres * 12_000 + wall * 15_000);
 }
 
 /** Whether a layout stays within what the editor allows (null) or why not. */

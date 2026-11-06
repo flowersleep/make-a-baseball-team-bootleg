@@ -21,6 +21,9 @@ import { developmentContract, leaveLeague, rescout, sign } from './offseason';
 import { eulreul, iga } from './josa';
 import { currentValue, isForeign, makeForeign } from './players';
 import { isDevelopment, orgPlayers, type Decision, type LeagueState } from './state';
+import { foreignOwnershipRoom, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
+import { developmentRenewalPolicy, noteProfileDevelopmentStart, pendingProfileDevelopmentRight } from './profile-development-rights';
+import { profileCalendarDate } from './profile-calendar';
 
 export const DEV_FOREIGN = {
   /** Ages when signed, the seasons in development, the prospects our club is shown, an AI club's chance to fill an
@@ -117,6 +120,7 @@ export function resolveDevForeign(s: LeagueState, d: Extract<Decision, { kind: '
     if (!p) continue;
     if (ids.includes(id)) {
       sign(s, p, u.teamId, developmentContract(u.teamId, next));
+      if (developmentRenewalPolicy()) noteProfileDevelopmentStart(s, p, profileCalendarDate(s), next);
       noteMove(s, p, 'foreignSign', null, u.teamId, __i18n_k("league.devforeign.text.618bfd0a"), `${next - 1}-12-10`);
     } else delete s.players[id];
   }
@@ -127,12 +131,15 @@ export const autoDevForeign = (s: LeagueState, d: Extract<Decision, { kind: 'dev
   [...d.candidates].sort((a, b) => s.players[b]!.scouting.futureValue - s.players[a]!.scouting.futureValue).slice(0, d.max);
 
 /** A slot is open for him at the club this season. */
-export const slotOpen = (s: LeagueState, teamId: TeamId, season: number) =>
-  slotForeigners(s, teamId, season).filter((p) => !p.origin.asiaQuota).length < foreignSlots(s, teamId, season).regular;
+export const slotOpen = (s: LeagueState, teamId: TeamId, season: number) => {
+  const room = foreignOwnershipRoom(s, teamId, season);
+  return room === undefined ? slotForeigners(s, teamId, season).filter((p) => !p.origin.asiaQuota).length < foreignSlots(s, teamId, season).regular : room > 0;
+};
 
 /** Registered: he takes a foreign slot (his contract a foreign one; the salary stays until the winter). */
-export function promote(p: Player) {
-  if (p.contract) p.contract.kind = 'foreign';
+export function promote(p: Player, s?: LeagueState, year?: number) {
+  if (s && profileRegistration()) promoteProfileDevelopment(s, p, year);
+  else if (p.contract) p.contract.kind = 'foreign';
 }
 
 /** The winter's foreign step, before the clubs' own foreign moves: those three seasons in go, the others' contracts
@@ -141,7 +148,8 @@ export function devForeignBefore(s: LeagueState, next: number) {
   for (const t of s.teams) {
     if (!s.rosters[t.id]) continue;
     for (const p of devForeignersOf(s, t.id)) {
-      if (seasonsIn(p, next) >= DEV_FOREIGN.seasons) {
+      if (pendingProfileDevelopmentRight(s, p.id, next - 1)) continue;
+      if (!developmentRenewalPolicy() && seasonsIn(p, next) >= DEV_FOREIGN.seasons) {
         if (t.id === s.user?.teamId) {
           const title = __i18n_k("league.devforeign.text.74594b70", { name: p.name });
           addAlert(s, { id: `dev-foreign-out-${next}-${p.id}`, date: `${next - 1}-12-01`, kind: 'move', title, lines: [__i18n_k("league.devforeign.text.1a7082f8", { n: DEV_FOREIGN.seasons })], tone: 'bad', players: [p.id] });
@@ -150,8 +158,9 @@ export function devForeignBefore(s: LeagueState, next: number) {
         leaveLeague(s, p, 'overseas');
         continue;
       }
-      if (!p.contract!.salaries.some((x) => x.season === next)) p.contract!.salaries.push({ season: next, amount: minimumSalaryFor(next) });
-      if (t.id !== s.user?.teamId && t.firstTeamFrom !== null && t.firstTeamFrom <= next && currentValue(p) >= DEV_FOREIGN.promoteAt && slotOpen(s, t.id, next)) {
+      if (!p.contract!.salaries.some((x) => x.season === next)) p.contract!.salaries.push({ season: next, amount: profileRegistration()?.development.minimumSalary ?? minimumSalaryFor(next) });
+      // Strict profiles wait for their dated registration window; the winter step is in December.
+      if (!profileRegistration() && t.id !== s.user?.teamId && t.firstTeamFrom !== null && t.firstTeamFrom <= next && currentValue(p) >= DEV_FOREIGN.promoteAt && slotOpen(s, t.id, next)) {
         promote(p);
         noteMove(s, p, 'foreign', t.id, t.id, __i18n_k("league.devforeign.text.602df5ac"), `${next - 1}-12-01`);
         addNews(s, { id: `dev-foreign-up-${next}-${p.id}`, date: `${next - 1}-12-01`, kind: 'move', title: __i18n_k("league.devforeign.text.8de7f625", { club: t.short, name: p.name }), body: __i18n_k("league.devforeign.text.7cd75e8b", { club: iga(t.short), name: eulreul(p.name) }), quotes: [], facts: { club: t.short, player: p.name }, players: [p.id] });
@@ -172,16 +181,18 @@ export function devForeignAfter(s: LeagueState, next: number) {
       if (r() >= DEV_FOREIGN.aiFill) continue;
       const p = makeDevForeign(s.seed, `df${next}-${t.id}-${i}`, next);
       sign(s, p, t.id, developmentContract(t.id, next));
+      if (developmentRenewalPolicy()) noteProfileDevelopmentStart(s, p, profileCalendarDate(s), next);
       noteMove(s, p, 'foreignSign', null, t.id, __i18n_k("league.devforeign.text.618bfd0a"), `${next - 1}-12-10`);
     }
   }
 }
 
 /** In the season, from May 1: an AI club registers a prospect who has caught up, when a slot is open. */
-export function devForeignSeason(s: LeagueState, teamId: TeamId, bar: number) {
+export function devForeignSeason(s: LeagueState, teamId: TeamId, bar: number, date = registrationDate(s)) {
   for (const p of devForeignersOf(s, teamId)) {
     if (currentValue(p) < bar || s.injuries[p.id] || !slotOpen(s, teamId, s.year)) continue;
-    promote(p);
+    if (profileDevelopmentProblem(s, teamId, date)) continue;
+    promote(p, s, Number(date.slice(0, 4)));
     noteMove(s, p, 'foreign', teamId, teamId, __i18n_k("league.devforeign.text.602df5ac"));
   }
 }

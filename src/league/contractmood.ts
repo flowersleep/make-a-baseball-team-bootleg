@@ -9,9 +9,9 @@ import { k as __i18n_k } from '../i18n/index';
    development. Each player has his own random stream, so nothing else moves with it. */
 import { rng } from '../draftroom';
 import type { Player } from '../model/types';
-import { rules } from '../rules/profile';
+import { rules, leagueProfile } from '../rules/profile';
 import { addAlert } from './alerts';
-import { salaryIn } from './contracts';
+import { salaryIn, contractPolicy } from './contracts';
 import { iga } from './josa';
 import { note } from './life';
 import { faSeasonsNeeded } from './offseason';
@@ -42,7 +42,10 @@ function recentWar(p: Player) {
 }
 
 /** What his play is worth a season (만 원), as a free agent's deal is valued. */
-export const playWorth = (p: Player) => 4000 + Math.max(0, recentWar(p)) ** 1.5 * SALARY.freeAgentPerWar;
+export const playWorth = (p: Player) => {
+  const policy = contractPolicy()?.salary.model;
+  return policy ? policy.freeAgentBase + Math.max(0, recentWar(p)) ** 1.5 * policy.freeAgentPerWar : 4000 + Math.max(0, recentWar(p)) ** 1.5 * SALARY.freeAgentPerWar;
+};
 
 /** Free agency after this season: no deal beyond it and the seasons in (counting this one). */
 export function walkYear(p: Player, year: number): boolean {
@@ -67,7 +70,7 @@ export function seasonMoods(s: LeagueState) {
     if (freshDeal(p, year)) {
       const S = MOOD.settled;
       const yearly = salaryIn(p, year);
-      const chance = S.base + S.work * (1 - t.work / 100) + (yearly >= S.bigYearly ? S.big : 0);
+      const chance = S.base + S.work * (1 - t.work / 100) + (yearly >= (leagueProfile().economy?.contractMood.largeAnnual ?? S.bigYearly) ? S.big : 0);
       if (r() < chance) of[p.id] = { kind: 'settled', edge: -between(r, S.edge) };
       continue;
     }
@@ -77,7 +80,7 @@ export function seasonMoods(s: LeagueState) {
     }
     const P = MOOD.pressure;
     const pay = salaryIn(p, year);
-    if (pay >= P.floor && pay >= P.ratio * playWorth(p) && r() < P.base + P.mental * (1 - t.mental / 100)) of[p.id] = { kind: 'pressure', edge: -between(r, P.edge) };
+    if (pay >= (leagueProfile().economy?.contractMood.pressureFloor ?? P.floor) && pay >= P.ratio * playWorth(p) && r() < P.base + P.mental * (1 - t.mental / 100)) of[p.id] = { kind: 'pressure', edge: -between(r, P.edge) };
   }
   s.moods = { year, of };
   const u = s.user;

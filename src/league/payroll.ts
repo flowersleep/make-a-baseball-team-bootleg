@@ -7,7 +7,7 @@ import { k as __i18n_k } from '../i18n/index';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { salaryCapFor, rules } from '../rules/profile';
 import { capFloorFor, capTotal } from './cap';
-import { capPay } from './contracts';
+import { capPay, contractPolicy, salaryIn } from './contracts';
 import { faOutlook, type FaOutlook } from './faclock';
 import { ageIn, isForeign } from './players';
 import { orgIds, type LeagueState } from './state';
@@ -99,4 +99,31 @@ export function payrollOf(s: LeagueState, teamId: TeamId): Payroll {
   const totals = seasons.map((_, i) => rows.reduce((a, x) => a + x.pay[i]!, 0));
   const cap = first >= (rules().salaryCap?.from ?? Infinity) ? { total: capTotal(s, teamId, first), cap: salaryCapFor(first), floor: capFloorFor(first) } : null;
   return { seasons, rows, totals, cap };
+}
+
+/** Actual registration, kept apart from injury/service credits. Old fixtures without the new
+ * field use their recorded days; freshly simulated profiles record registeredDays explicitly. */
+type PayRegistration = { teamId: TeamId; days: number; registeredDays?: number; parts?: { teamId: TeamId; days: number; registeredDays?: number }[] };
+
+/** Earned first-team minimum supplement, in profile storage units. Pure calculation: the annual
+ * club report includes it once in player expenses, without also debiting a second cash ledger. */
+export function firstTeamSupplement(s: LeagueState, p: Player, year: number, teamId?: TeamId): number {
+  const policy = contractPolicy()?.salary.firstTeamSupplement;
+  if (!policy) return 0;
+  const salary = salaryIn(p, year);
+  if (salary <= 0 || salary >= policy.annualMinimum) return 0;
+  const records: PayRegistration[] = p.career.filter((row) => row.year === year && !row.level);
+  if (!records.length && year === s.year && s.lines[p.id]) records.push(s.lines[p.id]!);
+  const days = records.reduce((sum, row) => sum + (row.registeredDays ?? row.days), 0);
+  const total = Math.round((policy.annualMinimum - salary) * Math.min(policy.divisor, days) / policy.divisor);
+  if (!teamId || total === 0) return total;
+  const weights = new Map<TeamId, number>();
+  for (const row of records) for (const part of row.parts ?? [row]) weights.set(part.teamId, (weights.get(part.teamId) ?? 0) + (part.registeredDays ?? part.days));
+  const sum = [...weights.values()].reduce((a, b) => a + b, 0);
+  if (!sum) return 0;
+  const shares = [...weights].map(([id, count]) => ({ id, raw: total * count / sum, paid: Math.floor(total * count / sum) }));
+  shares.sort((a, b) => (b.raw - b.paid) - (a.raw - a.paid) || a.id.localeCompare(b.id));
+  let remainder = total - shares.reduce((a, row) => a + row.paid, 0);
+  for (const share of shares) if (remainder > 0) { share.paid++; remainder--; }
+  return shares.find((share) => share.id === teamId)?.paid ?? 0;
 }

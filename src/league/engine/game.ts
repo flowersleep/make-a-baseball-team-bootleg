@@ -342,7 +342,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
       const pitching = current();
       pitching.minLead = Math.min(pitching.minLead, -after);
       if (before <= 0 && after > 0) state.goAhead = { winnerApp: bat.apps.length - 1, loserApp: runner.resp };
-      if (isHome && inning >= regulation && after > 0) over = true; // walk-off
+      if (isHome && inning >= regulation && (after > 0 || (game.homeTieClinches && maxInnings !== null && inning >= maxInnings && after === 0))) over = true; // walk-off
     };
 
     const pitchChange = () => {
@@ -824,7 +824,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     away.box.lineScore.push(halfInning(away, home, false));
     // 2.0.59: rain calls it after the top half.
     if (game.stopAfter?.top && inning >= game.stopAfter.inning) break;
-    if (inning >= regulation && home.box.runs > away.box.runs) {
+    if (inning >= regulation && (home.box.runs > away.box.runs || (game.homeTieClinches && maxInnings !== null && inning >= maxInnings && home.box.runs === away.box.runs))) {
       break; // home team does not bat in the bottom half
     }
     home.box.lineScore.push(halfInning(home, away, true));

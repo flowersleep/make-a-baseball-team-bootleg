@@ -48,6 +48,7 @@ function parseEok(text: string): number | null {
 }
 
 export const KBO_CURRENCY: LeagueCurrency = {
+  storagePerUSD: 0.14,
   code: 'KRW',
   storageUnit: 10_000,
   format,

@@ -3,6 +3,8 @@ export interface LeagueCurrency {
   code: 'KRW' | 'JPY' | 'USD';
   /** Base currency units per saved unit: 10,000 KRW in every existing KBO save. */
   storageUnit: number;
+  /** Fixed game exchange rate, in saved units per US dollar; not a live market quote. */
+  storagePerUSD: number;
   format: (amount: number, short: boolean, display: 'krw' | 'usd' | 'jpy') => string;
   offerInput: {
     toInput: (amount: number) => number;

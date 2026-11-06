@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 /* League-side player helpers: ages, the values clubs judge players by (public scouting only), yearly
@@ -77,10 +78,15 @@ export const poolSeed = (seed: string, draftYear: number) => (draftYear === DRAF
 export function draftClass(seed: string, draftYear: number, north?: { since: number } | null): Player[] {
   const ps = poolSeed(seed, draftYear);
   const pool = generateDraftPool(ps);
-  const south = nameDraftClass(placeClass(
+  const placed = placeClass(
     pool.players.map((p) => fromDraftProspect(shiftProspect(p, draftYear - DRAFT_ROOM_YEAR), draftYear, ps)),
     ps,
-  ), ps);
+  );
+  if (leagueProfile().draftPolicy) for (const p of placed) {
+    const category = p.origin.pathway === '독립구단' ? 'domestic-independent' : ['해외독립 복귀', '마이너 복귀'].includes(p.origin.pathway) ? 'foreign-professional' : undefined;
+    if (category) p.origin.draftTotalCategory = category;
+  }
+  const south = nameDraftClass(placed, ps);
   if (!militaryServiceOn()) for (const p of south) p.service.military = 'exempt';
   return withEra(north && draftYear >= north.since ? withNorth(seed, draftYear, north.since, south) : south, ps);
 }

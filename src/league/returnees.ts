@@ -1,4 +1,7 @@
 import { leagueFeatures } from '../rules/profile';
+import { contractPolicy } from './contracts';
+import { profileCalendarDate } from './profile-calendar';
+import returneeMessages from '../i18n/profiles/npb-returnees.json';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* Players coming home from abroad (V0.7.3, RULES.md §6).
@@ -102,7 +105,7 @@ function offerFor(p: Player, next: number, before: number): { years: number; ann
 export function signReturnee(s: LeagueState, p: Player, teamId: TeamId, o: ReturnOffer, next: number) {
   sign(s, p, teamId, { teamId, kind: 'freeAgent', signedIn: next - 1, signingBonus: 0, salaries: Array.from({ length: o.years }, (_, i) => ({ season: next + i, amount: o.annual })) });
   restartFreeAgency(p);
-  moveNews(s, { type: 'returnee', teamId, id: p.id, years: o.years, annual: o.annual, abroad: o.abroad, own: teamId === postingClub(p) }, `${next - 1}-11-05`);
+  moveNews(s, { type: 'returnee', teamId, id: p.id, years: o.years, annual: o.annual, abroad: o.abroad, own: teamId === postingClub(p) }, contractPolicy() ? profileCalendarDate(s) : `${next - 1}-11-05`);
 }
 
 /** 2.0.78 (the user's request: 연봉 상한에 막혀 보류권이 풀리는 것): his posting club keeps his rights another year
@@ -148,6 +151,14 @@ export function homecomings(s: LeagueState, next: number): ReturnOffer[] {
     // (2.0.78: a player whose rights were kept a winter has aged through that one already.)
     ageAbroad(s, p, Math.max(p.service.postedIn!, p.service.agedAbroad ?? 0) + 1, year);
     p.service.agedAbroad = year;
+    // A posting transfer that relinquished domestic rights cannot restore an exclusive former-club contract.
+    // Reuse the ordinary free-agent market, including its budget, reservation and 70-player admission checks.
+    if (contractPolicy()?.posting.returnRights === 'none') {
+      homeToMarket(p, year);
+      noteMove(s, p, 'returnee', null, null, returneeMessages.marketEntry.ko, profileCalendarDate(s));
+      if (!lastKboClub(s, p) && !(s.pool ??= []).includes(p.id)) s.pool.push(p.id);
+      continue;
+    }
     const o = { id: p.id, ...offerFor(p, next, before), abroad: year - p.service.postedIn! };
     const club = postingClub(p);
     p.status = 'freeAgent';
@@ -208,7 +219,7 @@ export function freeAgentHomecomings(s: LeagueState, next: number): Player[] {
   if (s.user && free.length)
     addAlert(s, {
       id: `fa-home-${next}`,
-      date: `${year}-11-05`,
+      date: contractPolicy() ? profileCalendarDate(s) : `${year}-11-05`,
       kind: 'move',
       title: __i18n_k("league.returnees.text.bf09ce39", { n: free.length }),
       lines: [...free.map((p) => `${p.name} · ${p.mlb!.club} · ${__i18n_k("league.returnees.text.2f1177fc", { n: year - p.mlb!.posted })}`), __i18n_k("league.returnees.text.4a1476ce")],

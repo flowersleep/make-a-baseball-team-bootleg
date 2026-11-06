@@ -1,4 +1,4 @@
-import { leagueFeatures } from '../rules/profile';
+import { leagueProfile, leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* A prospect's road to the draft, stage by stage (2.0.27, the user's request: his high school, college, independent
    or foreign-league years and what he did there, easy to see).
@@ -26,7 +26,7 @@ interface Institution {
 }
 const BY_ID = (Catalog as unknown as { byId: Record<string, Institution> }).byId;
 
-export type StageKind = 'highSchool' | 'college' | 'juniorCollege' | 'independent' | 'overseasAmateur' | 'overseasIndependent' | 'mlb' | 'minors' | 'overseasLeague';
+export type StageKind = 'highSchool' | 'corporate' | 'college' | 'juniorCollege' | 'independent' | 'overseasAmateur' | 'overseasIndependent' | 'mlb' | 'minors' | 'overseasLeague';
 
 export interface Stage {
   kind: StageKind;
@@ -57,6 +57,8 @@ const LEVEL_LABEL: Record<string, () => string> = {
 };
 
 function stageOf(e: HistoryEntry, pathway = ''): { kind: StageKind; label: string } {
+  const custom = leagueProfile().names.careerStage?.(e, pathway);
+  if (custom) return custom;
   const inst = BY_ID[e.institutionId];
   const kind = inst?.kind ?? e.kind;
   if (kind === 'overseas-pro') {

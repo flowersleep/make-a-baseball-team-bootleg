@@ -1,0 +1,9 @@
+{
+  "unavailable": { "ko": "현재 육성 계약을 체결할 수 없는 선수입니다.", "en": "This player is not available for a development contract.", "ja": "現在、この選手とは育成契約を結べません。" },
+  "freeContractFirst": { "ko": "기존 계약을 육성 계약으로 바로 바꿀 수 없습니다. 먼저 자유계약 공시를 마쳐야 합니다.", "en": "An existing contract cannot be converted directly. The player must first be publicly released.", "ja": "既存契約を直接育成契約へ変更できません。先に自由契約の公示が必要です。" },
+  "wait": { "ko": "자유계약 공시 후 {until}부터 새 계약을 체결할 수 있습니다.", "en": "A new contract is allowed from {until}, after the free-contract announcement.", "ja": "自由契約の公示後、{until}から新たな契約を結べます。" },
+  "sameSeason": { "ko": "참가기 중 지배하 계약을 해지한 원구단은 {season}시즌 육성 계약을 체결할 수 없습니다.", "en": "The releasing club cannot sign this player to a development contract for the {season} season after an in-season registered-contract release.", "ja": "参稼期間中に支配下契約を解除した元球団は、{season}年度の育成契約を結べません。" },
+  "minimum": { "ko": "육성 계약 보수는 최소 {amount}만 엔입니다.", "en": "Development pay must be at least {amount} units of 10,000 yen.", "ja": "育成契約の報酬は最低{amount}万円です。" },
+  "budget": { "ko": "선수의 요구 보수를 지급할 연봉 예산이 부족합니다.", "en": "The payroll budget cannot cover the player's asking pay.", "ja": "選手の希望報酬を賄う年俸予算が不足しています。" },
+  "signed": { "ko": "{name}, 자유계약 공시 후 요구 보수로 {season}시즌 육성 계약 체결", "en": "{name} signed a {season} development contract at the asking pay after the free-contract announcement", "ja": "{name}、自由契約公示後に希望報酬で{season}年度の育成契約を締結" }
+}

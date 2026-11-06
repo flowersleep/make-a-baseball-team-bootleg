@@ -9,7 +9,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { rng } from '../draftroom';
 import type { Player, PlayerId } from '../model/types';
 import { rules } from '../rules/profile';
-import { renewSalary, salaryIn } from './contracts';
+import { renewSalary, salaryIn, contractPolicy } from './contracts';
 import { today } from './entry';
 import { eok, marketValue } from './fa';
 import { iga, wagwa } from './josa';
@@ -93,7 +93,8 @@ export function extensionOptions(s: LeagueState, id: PlayerId): ExtensionOption[
         const fade = Math.max(0.5, 1 - Math.max(0, age - 31) * E.agingPerYear);
         sum += i < toFa ? Math.max(merit, market * E.controlShare) : market * E.freeShare * fade;
       }
-      const annual = Math.max(merit, Math.round(sum / years / 1000) * 1000);
+      const step = contractPolicy()?.salary.rounding.large ?? 1000;
+      const annual = Math.max(merit, Math.round(sum / years / step) * step);
       return { years, annual, total: annual * years };
     });
 }

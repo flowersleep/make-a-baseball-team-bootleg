@@ -1,3 +1,5 @@
+import { profileSchedule } from './profile-schedule';
+import { profileActivityBlocked } from './profile-registration';
 /* The futures league (퓨처스리그) and the split of each club below the first team.
 
    From 2026 every club's futures squad plays, and so does 상무, fielded by the players serving there.
@@ -22,6 +24,11 @@ export function makeFuturesLeague(s: LeagueState): FuturesSeason | null {
   const level = farmLevel();
   const military = militaryFarmTeam();
   const teams = [...s.teams.map((t) => t.id).filter((id) => s.rosters[id]), ...(military ? [military] : [])];
+  if (level.schedule) {
+    const shape = level.schedule(teams, s.year, s.seed, s.profileAssignments?.farms);
+    const schedule = profileSchedule(teams, s.year, `${s.seed}|${level.scheduleSeed}`, shape).map((game) => ({ ...game, id: game.id.replace('-', `-${level.gamePrefix}`) }));
+    return { teams, schedule, next: 0, scores: [], lines: {}, training: {}, groups: level.groups?.(teams, s.profileAssignments?.farms) };
+  }
   const r = rng(`${s.seed}|${level.scheduleSeed}|${s.year}`);
   for (let i = teams.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
@@ -52,7 +59,7 @@ export function makeFuturesLeague(s: LeagueState): FuturesSeason | null {
 
 /** Who can play a futures game today for `teamId`. */
 export function futuresSquad(s: LeagueState, teamId: TeamId): PlayerId[] {
-  const healthy = (id: PlayerId) => s.players[id]?.status === 'active' && !s.injuries[id] && !s.away[id] && !s.abroad?.[id] && !s.suspended?.[id];
+  const healthy = (id: PlayerId) => s.players[id]?.status === 'active' && !s.injuries[id] && !s.away[id] && !s.abroad?.[id] && !s.suspended?.[id] && !profileActivityBlocked(s, id);
   if (teamId === militaryFarmTeam())
     return Object.values(s.players)
       .filter((p) => p.status === 'military' && p.service.route === 'sangmu' && !s.injuries[p.id])
@@ -62,7 +69,7 @@ export function futuresSquad(s: LeagueState, teamId: TeamId): PlayerId[] {
   if (!firstTeamIds(s).includes(teamId)) return [...r.active, ...r[farmLevel().rosterKey]].filter(healthy);
   // Established first-team players and foreign players sent down work out with the squad but do not
   // take futures at-bats and innings from the prospects.
-  return r[farmLevel().rosterKey].filter((id) => healthy(id) && !established(s, s.players[id]!));
+  return r[farmLevel().rosterKey].filter((id) => healthy(id) && (farmLevel().includeEstablished || !established(s, s.players[id]!)));
 }
 
 /** A first-team regular: foreign, or a full season's work last year or half of one already this year. */
@@ -94,8 +101,8 @@ export function assignSquads(s: LeagueState, teamId: TeamId) {
   const r = s.rosters[teamId]!;
   const rest = [...r[farmLevel().rosterKey], ...r.third].map((id) => s.players[id]!);
   // Injured players rehab in the third squad, and players training abroad (V0.10) count among them.
-  const hurt = rest.filter((p) => s.injuries[p.id] || s.abroad?.[p.id] || s.suspended?.[p.id]);
-  const healthy = rest.filter((p) => !s.injuries[p.id] && !s.abroad?.[p.id] && !s.suspended?.[p.id]).sort((a, b) => priority(s, b) - priority(s, a) || a.id.localeCompare(b.id));
+  const hurt = rest.filter((p) => s.injuries[p.id] || s.abroad?.[p.id] || s.suspended?.[p.id] || profileActivityBlocked(s, p.id));
+  const healthy = rest.filter((p) => !s.injuries[p.id] && !s.abroad?.[p.id] && !s.suspended?.[p.id] && !profileActivityBlocked(s, p.id)).sort((a, b) => priority(s, b) - priority(s, a) || a.id.localeCompare(b.id));
   const pitchers = healthy.filter(isPitcher).slice(0, farmSettings().squad.pitchers);
   const catchers = healthy.filter((p) => p.position === 'C').slice(0, farmSettings().squad.catchers);
   const hitters = healthy.filter((p) => !isPitcher(p) && !catchers.includes(p)).slice(0, farmSettings().squad.hitters - catchers.length);

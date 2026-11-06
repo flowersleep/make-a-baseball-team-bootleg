@@ -64,6 +64,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 진행 상태: 5단계는 완료되지 않았다. 웨이버 선수 응답과 CPU 계약 우선순위를 CONTINUE 2장5번에 따라 질문했고, 정원 초과 완주 실패 및 미커밋 진행 소스를 보존했다. 문서 체크포인트와 재개 순서는 [LEAGUE-PROFILE-STEP5.md](LEAGUE-PROFILE-STEP5.md) 참조. 답변 후 5단계를 마치고 6~11단계 연속 진행을 재개한다.
 
+2026-11-07 추가: 5단계 NPB 연간 달력·교섭권/계약·웨이버·육성/포스팅·분배/보상·경제 연결을 완료했다. 타입·단위 검사 및 전체1728통과/기존실패2/건너뜀2, KBO해시/SIM_VERSION/보호271파일 유지와 NPB첫golden을 확인했다. [LEAGUE-PROFILE-STEP5.md](LEAGUE-PROFILE-STEP5.md) 이후6단계 화면 연결을 계속한다.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`

@@ -18,6 +18,9 @@ import { isDevelopment, moveTo, registeredIds, squadOf, type LeagueState, type L
 import { isKyopo, kyopoLimit } from './kyopo';
 import { exhibitionDate } from './exhibition';
 import { isDevForeign, slotOpen } from './devforeign';
+import { noteProfileDemotions, profileActivityBlocked, profileDevelopmentProblem, profileRegistration, profileRosterProblem, promoteProfileDevelopment, registrationAvailable, registrationDate, registrationProblemText } from './profile-registration';
+import { settleProfileRegistrationDays } from './season';
+import { pendingProfileWaiver, waiverText } from './profile-waivers';
 
 export const REREGISTER_DAYS = 10;
 /** The fewest players the general manager may leave on the first team (game assumption). */
@@ -27,13 +30,17 @@ const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 864
 
 /** Today in the league calendar: the next game day during the season. */
 /** The game's date: 2.0.30, a spring game's while they are on (exhibition.ts). */
-export const today = (s: LeagueState) => exhibitionDate(s) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
+export const today = (s: LeagueState) => exhibitionDate(s) ?? (profileRegistration() && s.phase === 'postseason' ? registrationDate(s) : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
 
 export function canMove(s: LeagueState, id: PlayerId, to: Squad): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active') return __i18n_k("league.entry.canMove.60e00321");
-  if (s.phase !== 'regular') return __i18n_k("league.entry.canMove.095a6eb2");
+  if (pendingProfileWaiver(s, id)) return waiverText('pending');
+  if (profileActivityBlocked(s, id)) return registrationProblemText({ kind: 'unavailable' });
+  const profile = profileRegistration();
+  const climax = profile && s.phase === 'postseason' && s.bracket?.live.some((series) => series.round !== 'ks' && [series.high, series.low].includes(u.teamId));
+  if (s.phase !== 'regular' && !climax) return __i18n_k("league.entry.canMove.095a6eb2");
   if ((u.entry ?? 'auto') !== 'manual') return __i18n_k("league.entry.canMove.9a853d04");
   if (s.abroad?.[id]) return __i18n_k("league.entry.canMove.3f64d426", { value: s.abroad[id] });
   const from = squadOf(s, id);
@@ -47,6 +54,14 @@ export function canMove(s: LeagueState, id: PlayerId, to: Squad): string | null 
     if (s.discipline?.[id]) return __i18n_k("league.entry.text.984bda2b", { until: s.discipline[id]!.until });
     if (offRoster(s, id)) return s.suspended?.[id] ? __i18n_k("league.entry.canMove.c30a1a7f") : s.away[id] ? __i18n_k("league.entry.canMove.603e30f7") : __i18n_k("league.entry.canMove.fc099ae5");
     if (r.active.length >= firstTeamSize(s, u.teamId)) return __i18n_k("league.entry.canMove.80107525", { firstTeamSize: firstTeamSize(s, u.teamId) });
+    if (profile) {
+      const problem = profileRosterProblem(s, u.teamId, [...r.active, id], 'registered', date);
+      if (problem) return registrationProblemText(problem);
+      if (climax) {
+        const list = (isForeign(p) ? s.postEntry?.foreign : s.postEntry?.domestic)?.[u.teamId];
+        if (list && !list.includes(id)) return registrationProblemText({ kind: 'unavailable' });
+      }
+    }
     // 1.9.6: overseas Korean players on the first team (kyopo.ts).
     const limit = kyopoLimit(s.year);
     if (limit !== null && isKyopo(p) && r.active.filter((x) => isKyopo(s.players[x]!)).length >= limit) return __i18n_k("league.entry.text.bf471176", { limit });
@@ -60,6 +75,7 @@ export function canMove(s: LeagueState, id: PlayerId, to: Squad): string | null 
 export function movePlayer(s: LeagueState, id: PlayerId, to: Squad) {
   const problem = canMove(s, id, to);
   if (problem) throw new Error(problem);
+  settleProfileRegistrationDays(s, today(s));
   if (squadOf(s, id) === 'active' && to !== 'active') (s.demoted ??= {})[id] = today(s);
   moveTo(s, id, to);
 }
@@ -70,6 +86,11 @@ export function canRegister(s: LeagueState, id: PlayerId): string | null {
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId) return __i18n_k("league.entry.canRegister.60e00321");
   if (!isDevelopment(p)) return __i18n_k("league.entry.canRegister.27805a63");
+  if (profileRegistration()) {
+    if (s.phase !== 'regular') return registrationProblemText({ kind: 'unavailable' });
+    const problem = profileDevelopmentProblem(s, u.teamId, today(s));
+    return problem ? registrationProblemText(problem) : null;
+  }
   if (s.phase !== 'regular' || today(s) < `${s.year}-${requiredRule('development').registerFrom}`) return __i18n_k("league.entry.canRegister.b12e8868");
   // 2.0.37: a development foreign player takes a foreign slot instead of a place under the limit (devforeign.ts).
   if (isDevForeign(p)) return slotOpen(s, u.teamId, s.year) ? null : __i18n_k("league.entry.text.5810114f");
@@ -81,7 +102,8 @@ export function registerPlayer(s: LeagueState, id: PlayerId) {
   const problem = canRegister(s, id);
   if (problem) throw new Error(problem);
   const p = s.players[id]!;
-  p.contract!.kind = isForeign(p) ? 'foreign' : 'standard';
+  if (profileRegistration()) promoteProfileDevelopment(s, p);
+  else p.contract!.kind = isForeign(p) ? 'foreign' : 'standard';
   (s.user!.log ??= []).push({ year: s.year, text: __i18n_k("league.entry.registerPlayer.text.a3840eb9", { name: p.name, today: today(s) }) });
 }
 
@@ -90,9 +112,13 @@ export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]
   const u = s.user!;
   const r = s.rosters[u.teamId]!;
   const size = firstTeamSize(s, u.teamId);
-  for (const id of r.active.filter((x) => offRoster(s, x))) moveTo(s, id, farmLevel().rosterKey);
+  const removed = r.active.filter((x) => offRoster(s, x));
+  settleProfileRegistrationDays(s, today(s));
+  noteProfileDemotions(s, u.teamId, r.active.filter((id) => !removed.includes(id)), today(s));
+  for (const id of removed) moveTo(s, id, farmLevel().rosterKey);
   while (r.active.length < Math.min(size, MIN_FIRST_TEAM)) {
-    const candidates = [...r[farmLevel().rosterKey], ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!));
+    const candidates = [...r[farmLevel().rosterKey], ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!))
+      .filter((id) => !profileRegistration() || (registrationAvailable(s, id, today(s)) && !profileRosterProblem(s, u.teamId, [...r.active, id], 'registered', today(s))));
     const next = pick(candidates);
     if (!next) break;
     moveTo(s, next, 'active');

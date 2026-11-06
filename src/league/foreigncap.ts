@@ -21,6 +21,7 @@ import { foreignSlots } from './manager';
 import { isForeign, isPitcher } from './players';
 import { firstTeamIds, orgPlayers, type DraftSlot, type LeagueState } from './state';
 import { OFFSEASON } from './tuning';
+import { countsAsRegistrationForeign, profileRegistration } from './profile-registration';
 
 const F = () => requiredRule('foreign');
 
@@ -37,6 +38,7 @@ export const kboSeasons = (p: Pick<Player, 'career'>, season: number) => new Set
     to be counted as one of its own — no foreign slot, outside the foreign salary cap. */
 export const slotExempt = (s: LeagueState, p: Player, season: number) =>
   !rules().foreign ||
+  (!!profileRegistration() && !countsAsRegistrationForeign(s, p, season)) ||
   (!!s.foreignVeteran && isForeign(p) && kboSeasons(p, season) >= s.foreignVeteran) ||
   // 2.0.37: a development foreign player still in development (devforeign.ts).
   (isForeign(p) && !!p.origin.devForeign && p.contract?.kind === 'development');

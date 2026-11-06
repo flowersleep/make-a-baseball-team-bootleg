@@ -1,3 +1,8 @@
+import { leagueProfile } from '../rules/profile';
+import { formatStored } from './contracts';
+import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { noteProfileDemotions, profileActivityBlocked, registrationProblemText } from './profile-registration';
+import { settleProfileRegistrationDays } from './season';
 import { k as __i18n_k } from '../i18n/index';
 /* Short programmes at private training centres abroad (V0.10). The user's club sends a player in the winter (a
    programme before spring camp) or during the season (he leaves the roster for the programme, as KIA sent four
@@ -87,6 +92,14 @@ export const SITES: Record<SiteId, Site> = {
 };
 
 export const SITE_IDS = Object.keys(SITES) as SiteId[];
+/** Common effects and duration, with a complete native-currency price table. */
+export function trainingSite(id: SiteId): Site {
+  const original = SITES[id], policy = leagueProfile().economy;
+  if (!policy || !original) return original;
+  const cost = policy.training.trips[id];
+  if (!Number.isFinite(cost)) throw new Error(`Missing training price: ${id}`);
+  return { ...original, cost };
+}
 
 /** The last day a programme can start in the season, as "8월 15일". */
 export const lastStartText = T.lastStart
@@ -96,7 +109,7 @@ export const lastStartText = T.lastStart
 
 const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 const nextDay = (s: LeagueState) => s.schedule[s.next]?.date ?? null;
-const eok = (manwon: number) => __i18n_k("league.training.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
+const eok = (manwon: number) => leagueProfile().economy ? formatStored(manwon) : __i18n_k("league.training.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 
 /** The season a programme booked now counts for, and whether it runs during the season. */
 export function tripSeason(s: LeagueState): { season: number; inSeason: boolean } | null {
@@ -112,7 +125,8 @@ export const onTrip = (s: LeagueState, id: PlayerId) => !!s.abroad?.[id];
 export function tripDates(s: LeagueState, site: SiteId): { from: string; until: string } | null {
   const when = tripSeason(s);
   if (!when) return null;
-  const from = when.inSeason ? nextDay(s)! : `${when.season - 1}-${T.winterStart}`;
+  const planned = when.inSeason ? nextDay(s)! : `${when.season - 1}-${T.winterStart}`;
+  const from = !when.inSeason && calendarPolicy() ? [planned, profileCalendarDate(s)].sort().at(-1)! : planned;
   return { from, until: addDays(from, SITES[site].weeks * 7) };
 }
 
@@ -120,8 +134,9 @@ export function tripDates(s: LeagueState, site: SiteId): { from: string; until: 
 export function checkTrip(s: LeagueState, id: PlayerId, site: SiteId): string | null {
   const u = s.user;
   const p = s.players[id];
-  const S = SITES[site];
+  const S = trainingSite(site);
   if (!u || !p || p.teamId !== u.teamId) return __i18n_k("league.training.checkTrip.60e00321");
+  if (profileActivityBlocked(s, id)) return registrationProblemText({ kind: 'activity' });
   if (!S) return __i18n_k("league.training.checkTrip.33324eb5");
   const when = tripSeason(s);
   // 1.9.7: a history game sends players abroad only from 2014 (features.ts).
@@ -149,9 +164,13 @@ export function sendTrip(s: LeagueState, id: PlayerId, site: SiteId) {
   if (problem) throw new Error(problem);
   const u = s.user!;
   const p = s.players[id]!;
-  const S = SITES[site];
+  const S = trainingSite(site);
   const when = tripSeason(s)!;
   const dates = tripDates(s, site)!;
+  if (when.inSeason) {
+    settleProfileRegistrationDays(s, dates.from);
+    noteProfileDemotions(s, u.teamId, s.rosters[u.teamId]!.active.filter((pid) => pid !== id), dates.from);
+  }
   const trip: TrainingTrip = { id, site, season: when.season, from: dates.from, until: dates.until, cost: S.cost, inSeason: when.inSeason };
   (u.trips ??= []).push(trip);
   u.fund -= S.cost;
@@ -159,7 +178,7 @@ export function sendTrip(s: LeagueState, id: PlayerId, site: SiteId) {
   if (when.inSeason) {
     (s.abroad ??= {})[id] = dates.until;
     moveTo(s, id, 'third');
-  }
+  } else if (calendarPolicy()) syncProfileTrips(s, profileCalendarDate(s));
   (u.log ??= []).push({ year: when.inSeason ? s.year : when.season - 1, text: __i18n_k("league.training.sendTrip.text.f539a91b", { name: p.name, place: S.place, name2: S.name, weeks: S.weeks, from: dates.from, until: dates.until }) });
 }
 
@@ -204,6 +223,26 @@ export function tripGains(s: LeagueState, p: Player, site: SiteId, season: numbe
   return gains;
 }
 
+/** Keep dated winter programmes in step with the actual profile calendar. A future booking does not
+ * remove its player; an ongoing programme survives the change to exhibition/regular play. Winter roster
+ * plans remain untouched until that transition, and a return never registers the player automatically. */
+export function syncProfileTrips(s: LeagueState, date: string): void {
+  if (!calendarPolicy()) return;
+  finishTrips(s, date);
+  for (const trip of s.user?.trips ?? []) {
+    if (trip.inSeason || trip.result || trip.from > date || trip.until <= date) continue;
+    const p = s.players[trip.id];
+    if (!p || p.teamId !== s.user!.teamId || p.status !== 'active') continue;
+    (s.abroad ??= {})[trip.id] = trip.until;
+    const roster = s.rosters[p.teamId!];
+    if (s.phase === 'regular' && roster && !roster.third.includes(trip.id)) {
+      settleProfileRegistrationDays(s, date);
+      noteProfileDemotions(s, p.teamId!, roster.active.filter((id) => id !== trip.id), date);
+      moveTo(s, trip.id, 'third');
+    }
+  }
+}
+
 /** Programmes over by `date`: he comes back with what he gained (or a sore arm), and the club hears about it. */
 export function finishTrips(s: LeagueState, date: string) {
   const u = s.user;
@@ -214,6 +253,10 @@ export function finishTrips(s: LeagueState, date: string) {
     delete s.abroad?.[trip.id];
     if (!p || p.teamId !== u.teamId) {
       trip.result = { gains: {}, text: __i18n_k("league.training.finishTrips.text.0b0d714a") };
+      continue;
+    }
+    if (profileActivityBlocked(s, trip.id)) {
+      trip.result = { gains: {}, text: registrationProblemText({ kind: 'activity' }, true) };
       continue;
     }
     const S = SITES[trip.site];

@@ -1,6 +1,6 @@
 import { militaryServiceOn } from '../rules/access';
 import { farmLevel } from './farm';
-import { leagueFeatures } from '../rules/profile';
+import { leagueProfile, leagueFeatures } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The national team (V0.7, reworked in V0.12; events in international.ts). A squad is named for every event: the
    best players by grade within the event's limits, at most three from one club for the Asian Games. An in-season
@@ -22,7 +22,7 @@ import { rng } from '../draftroom';
 import type { Player, PlayerId } from '../model/types';
 import { addAlert } from './alerts';
 import { clubState } from './fans';
-import { CROWD_EFFECT, announceDate, eventById, eventsIn, exempts, finishText, ODDS, realFinish, timing, type EventKind, type Finish, type InternationalEvent } from './international';
+import { internationalOdds, internationalCrowdEffect, announceDate, eventById, eventsIn, exempts, finishText, realFinish, timing, type EventKind, type Finish, type InternationalEvent } from './international';
 import { iga } from './josa';
 import { playNationalGames } from './nationalgames';
 import { fullTimeManager } from './board';
@@ -47,7 +47,7 @@ const ABROAD_EVENTS: readonly EventKind[] = ['olympics', 'wbc'];
 function eligible(s: LeagueState, e: InternationalEvent, young: boolean): Player[] {
   const L = e.limit;
   return Object.values(s.players).filter((p) => {
-    if (isForeign(p)) return false;
+    if (isForeign(p) || leagueProfile().national && p.origin.nationality !== leagueProfile().national!.nationality) return false;
     const home = (p.status === 'active' || p.status === 'military') && !!p.teamId;
     // 2.0.55 (the user's report: players long retired in the lineups of the games watched): a player abroad keeps that
     // status after his career there ends (mlb.ts), so only one still playing — not retired abroad, not past the age
@@ -125,7 +125,11 @@ export function finishEvent(s: LeagueState, e: InternationalEvent) {
   if (entry.finish) return entry;
   // 2.0.65 (the user's request): the amateurs' event — only its result, and what it did to the crowds.
   if (e.amateur) {
-    entry.finish = realFinish(e) ?? e.finish ?? 'fourth';
+    if (leagueProfile().national) {
+      let draw = rng(`${s.seed}|international|${e.id}`)();
+      const odds = internationalOdds(e.kind);
+      entry.finish = odds.find(([, weight]) => (draw -= weight) < 0)?.[0] ?? odds.at(-1)![0];
+    } else entry.finish = realFinish(e) ?? e.finish ?? 'fourth';
     crowdNews(s, e, entry.finish);
     resultAlert(s, e, entry, []);
     return entry;
@@ -142,7 +146,8 @@ export function finishEvent(s: LeagueState, e: InternationalEvent) {
   } else entry.coach = { teamId: null };
   // The real result only for events before the game starts (1.6.0: a game from 2016 plays the 2017 WBC itself).
   // 2.0.65: the 1982 legacy start keeps the real results through 2015 as well (international.ts realFinish).
-  const finish: Finish = realFinish(e) ?? ODDS[e.kind].find(([, w]) => (x -= w) < 0)?.[0] ?? ODDS[e.kind].at(-1)![0];
+  const odds = internationalOdds(e.kind);
+  const finish: Finish = realFinish(e) ?? odds.find(([, w]) => (x -= w) < 0)?.[0] ?? odds.at(-1)![0];
   entry.finish = finish;
   entry.medal = exempts(e, finish);
   // 2.0.11: the event's games, for each player's line (their own random stream).
@@ -184,7 +189,7 @@ export function finishEvent(s: LeagueState, e: InternationalEvent) {
 
 /** 2.0.24: the country's mood after it — the league's crowds for the year to come (international.ts). */
 function crowdNews(s: LeagueState, e: InternationalEvent, finish: Finish) {
-  const crowd = CROWD_EFFECT[e.kind][finish] ?? 0;
+  const crowd = internationalCrowdEffect(e.kind)[finish] ?? 0;
   if (Math.abs(crowd) < 0.03) return;
   const pct = Math.round(Math.abs(crowd) * 100);
   const title = crowd > 0 ? __i18n_k("league.national.text.f142bc40", { name: e.name }) : __i18n_k("league.national.text.058c04f2", { name: e.name });
@@ -280,7 +285,7 @@ export function nationalDecision(s: LeagueState, e: InternationalEvent): Decisio
   return {
     kind: 'national',
     event: e.id,
-    rows: ours.map((p) => ({ id: p.id, injured: !!s.injuries[p.id] && !s.injuries[p.id]!.dtd, exemption: pending(p) && (e.kind === 'asianGames' || e.kind === 'olympics' || !!e.exempt) })),
+    rows: ours.map((p) => ({ id: p.id, injured: !!s.injuries[p.id] && !s.injuries[p.id]!.dtd, exemption: militaryServiceOn() && pending(p) && (e.kind === 'asianGames' || e.kind === 'olympics' || !!e.exempt) })),
   };
 }
 
@@ -342,7 +347,7 @@ function pickAlert(s: LeagueState, e: InternationalEvent, entry: NationalEntry, 
   if (!u) return;
   const ours = entry.squad.map((id) => s.players[id]).filter((p): p is Player => !!p && p.teamId === u.teamId);
   if (!ours.length) return;
-  const exempt = e.kind === 'asianGames' || e.kind === 'olympics' ? ours.filter(pending) : [];
+  const exempt = militaryServiceOn() && (e.kind === 'asianGames' || e.kind === 'olympics') ? ours.filter(pending) : [];
   addAlert(s, {
     id: `intl-pick-${e.id}`,
     date,
@@ -350,7 +355,7 @@ function pickAlert(s: LeagueState, e: InternationalEvent, entry: NationalEntry, 
     title: __i18n_k("league.national.pickAlert.title.4bb7c369", { year: e.year, name: e.name }),
     lines: [
       __i18n_k("league.national.pickAlert.lines.ab84a82e", { length: entry.squad.length, length2: ours.length }),
-      ...ours.map((p) => __i18n_k("league.national.pickAlert.lines.8df31f5a", { name: p.name, posOf: posOf(p), value: pending(p) ? __i18n_k("league.national.pickAlert.lines.22e04b25") : '' })),
+      ...ours.map((p) => __i18n_k("league.national.pickAlert.lines.8df31f5a", { name: p.name, posOf: posOf(p), value: militaryServiceOn() && pending(p) ? __i18n_k("league.national.pickAlert.lines.22e04b25") : '' })),
       ...(exempt.length ? [__i18n_k("league.national.pickAlert.lines.9753ff03", { value: e.kind === 'asianGames' ? '금메달' : __i18n_k("league.national.pickAlert.lines.9705e8f9"), length: exempt.length })] : []),
       timing(e) === 'season' ? __i18n_k("league.national.pickAlert.lines.73e23b67", { value: e.dates.from.slice(5), value2: e.dates.to.slice(5) }) : timing(e) === 'spring' ? __i18n_k("league.national.pickAlert.lines.d9d36dda") : __i18n_k("league.national.pickAlert.lines.29a7c705"),
     ],
@@ -363,7 +368,7 @@ function resultAlert(s: LeagueState, e: InternationalEvent, entry: NationalEntry
   const u = s.user;
   if (!u) return;
   const ours = entry.squad.map((id) => s.players[id]).filter((p): p is Player => !!p && p.teamId === u.teamId);
-  const exempt = entry.medal ? ours.filter((p) => p.service.military === 'exempt' && (e.kind === 'asianGames' || e.kind === 'olympics' || !!e.exempt)) : [];
+  const exempt = militaryServiceOn() && entry.medal ? ours.filter((p) => p.service.military === 'exempt' && (e.kind === 'asianGames' || e.kind === 'olympics' || !!e.exempt)) : [];
   const text = finishText(e, entry.finish!);
   const ourHurt = hurt.filter((p) => p.teamId === u.teamId);
   addAlert(s, {

@@ -1,3 +1,4 @@
+import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The owner's side (V0.6, RULES.md §13, ROADMAP 난이도 설계). Each type of owner behaves differently:
 
@@ -19,7 +20,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { startYear } from './era';
 import { rng } from '../draftroom';
 import type { ParentCompanyType } from '../club/types';
-import { clubState } from './fans';
+import { namingBase, clubState } from './fans';
 import { addAlert } from './alerts';
 import { eunneun, ro, wagwa } from './josa';
 import { firstTeamIds, type Evaluation, type LeagueState, type Mayor, type SeasonGoals, type SponsorGoal, type SponsorOffer } from './state';
@@ -29,7 +30,7 @@ import { scenarioOf } from './scenarios';
 const money = (n: number) => __i18n_k("league.parent.money.db0fc332", { value: Math.round(n / 10000) });
 
 /** Support the owner approves in its first year (만 원), before difficulty. */
-export const baseSupport = (type: ParentCompanyType) => PARENT.support[type];
+export const baseSupport = (type: ParentCompanyType) => leagueProfile().founding?.budgets[type].support ?? PARENT.support[type];
 
 /** Goals for the coming season. A new club gets two lenient seasons. */
 export function setGoals(s: LeagueState, year: number): SeasonGoals | null {
@@ -226,7 +227,8 @@ function mayorAlert(s: LeagueState, year: number, now: Mayor, before: Mayor) {
 
 /** Next year's support and payroll budget from the base, difficulty, the owner's scale and this winter's events. */
 export function nextBudget(base: { support: number; payroll: number }, scale: number, event: number) {
-  return { support: Math.round((base.support * scale * event) / 1000) * 1000, payroll: Math.round((base.payroll * scale) / 1000) * 1000 };
+  const step = leagueProfile().economy?.budgetRound ?? 1000;
+  return { support: Math.round((base.support * scale * event) / step) * step, payroll: Math.round((base.payroll * scale) / step) * step };
 }
 
 /** A naming club's sponsor deal ends this winter. */
@@ -248,7 +250,7 @@ export function sponsorOffers(s: LeagueState, year: number): SponsorOffer[] {
   const r = rng(`${s.seed}|sponsor|${year}`);
   const table = s.history.find((h) => h.year === year)?.table ?? [];
   const rank = table.find((x) => x.teamId === u.teamId)?.rank ?? 6;
-  const worth = PARENT.naming.base * (0.7 + (c.popularity / 20_000) * 0.4 + c.interest * 0.4 + (6 - rank) * 0.02);
+  const worth = namingBase() * (0.7 + (c.popularity / 20_000) * 0.4 + c.interest * 0.4 + (6 - rank) * 0.02);
   const current = c.sponsor?.name ?? u.settings.parentName;
   const last = c.reports.find((x) => x.year === year);
   const avg = last?.homeGames ? last.fans / last.homeGames : s.teams.find((t) => t.id === u.teamId)!.stadium.capacity * 0.6;
@@ -260,7 +262,8 @@ export function sponsorOffers(s: LeagueState, year: number): SponsorOffer[] {
         : profile.goal === 'fans'
           ? { kind: 'fans', fans: Math.round((avg * (1 + profile.stretch)) / 100) * 100 }
           : { kind: 'rank', rank: profile.goal === 'postseason' ? 5 : Math.min(clubs - 1, Math.max(5, rank - 1)) };
-    const annual = Math.round((worth * (profile.pay[0] + (profile.pay[1] - profile.pay[0]) * k)) / 1000) * 1000;
+    const step = leagueProfile().economy?.budgetRound ?? 1000;
+    const annual = Math.round((worth * (profile.pay[0] + (profile.pay[1] - profile.pay[0]) * k)) / step) * step;
     return { name, annual, years, goal, risk: profile.risk };
   };
   const P = PARENT.naming.profiles;

@@ -49,6 +49,7 @@ export const playoffsOf = (s: LeagueState) => s.twelve?.playoffs ?? s.leagueSide
  * the 드림리그 together; the other ten split by last season's table so both leagues get strong and weak clubs.
  */
 export function assignLeagues(s: LeagueState): Record<TeamId, LeagueSide> {
+  if (leagueProfile().founding && s.leagueSides) return { ...s.leagueSides.sides };
   const tw = s.twelve!;
   const me = s.user?.teamId;
   const table = s.history.at(-1)?.table ?? [];

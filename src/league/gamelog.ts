@@ -23,6 +23,7 @@ export interface GameRow {
 
 /** A club's share of a season split between clubs. */
 export interface SeasonPart {
+  registeredDays?: number;
   teamId: TeamId;
   days: number;
   bat: BatTotals | null;
@@ -41,7 +42,7 @@ export function partFor(line: SeasonLine, teamId: TeamId): SeasonPart | null {
   const last = line.parts?.at(-1);
   if (last?.teamId === teamId) return last;
   if (!line.parts && line.teamId === teamId) return null;
-  if (!line.parts) line.parts = [{ teamId: line.teamId, days: line.days, bat: line.bat ? batCounts(line.bat) : null, pit: line.pit ? pitCounts(line.pit) : null }];
+  if (!line.parts) line.parts = [{ teamId: line.teamId, days: line.days, ...(line.registeredDays === undefined ? {} : { registeredDays: line.registeredDays }), bat: line.bat ? batCounts(line.bat) : null, pit: line.pit ? pitCounts(line.pit) : null }];
   const part: SeasonPart = { teamId, days: 0, bat: null, pit: null };
   line.parts.push(part);
   return part;
