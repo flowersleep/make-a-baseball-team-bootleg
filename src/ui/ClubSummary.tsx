@@ -1,3 +1,4 @@
+import { getLocale } from '../i18n';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The club at a glance (V0.7.7), always in the sidebar: standing, the next game, money and who is out. */
 import { projectedPayroll } from '../league/expansion';
@@ -20,7 +21,7 @@ export function ClubSummary({ league, onTab }: { league: LeagueState; onTab: (ta
   const knocks = Object.entries(league.injuries).filter(([id, i]) => league.players[id]?.teamId === me && i.dtd);
   const soldiers = Object.values(league.players).filter((p) => p.teamId === me && p.status === 'military').length;
   // 1.4.0: our postseason in a phrase while it is on and after it.
-  const post = league.phase === 'postseason' ? bracketView(league)?.ours : null;
+  const post = league.phase === 'postseason' ? bracketView(league, getLocale())?.ours : null;
   return (
     <section class="club-summary" aria-label={__i18n_t("ui.clubSummary.clubSummary.b2be4c3a")}>
       <dl>

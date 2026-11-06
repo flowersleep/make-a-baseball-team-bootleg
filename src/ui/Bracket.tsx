@@ -2,20 +2,27 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
 /* The postseason bracket (1.4.0, from the 1.3 feedback): where the postseason is at a glance — the rounds in order
    with the one being played marked, every series with its seeds, wins and each game (a chip per game, coloured by
    the winner, opening the box score), the rounds to come with who waits there, and the champion. */
-import { bracketView, type BracketSeries, type BracketSide } from '../league/postseason';
+import { bracketView, type BracketSeries, type BracketSide, type BracketView } from '../league/postseason';
 import type { LeagueState } from '../league/state';
 import { shortName } from '../league/views';
+import { getLocale } from '../i18n';
+import { competitionText } from '../league/profile-competition-view';
 
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 const STATE: Record<'done' | 'live' | 'waiting', string> = { done: __i18n_k("ui.bracket.sTATE.done.bfa7e0f7"), live: __i18n_k("ui.bracket.sTATE.live.7890cafc"), waiting: __i18n_k("ui.bracket.sTATE.waiting.df72a875") };
 
 export function PostseasonBracket({ league, onBox, onTeam }: { league: LeagueState; onBox?: (id: string) => void; onTeam?: (id: string) => void }) {
-  const v = bracketView(league);
+  const v = bracketView(league, getLocale());
   if (!v) return null;
+  return <BracketDiagram league={league} view={v} onBox={onBox} onTeam={onTeam} />;
+}
+
+/** Presentation boundary also used for fixture-driven 32-club layout checks. */
+export function BracketDiagram({ league, view: v, onBox, onTeam }: { league: LeagueState; view: BracketView; onBox?: (id: string) => void; onTeam?: (id: string) => void }) {
   const me = league.user?.teamId ?? null;
   const color = (id: string | null) => (id ? (league.teams.find((t) => t.id === id)?.color ?? 'var(--ink-2)') : 'transparent');
   return (
-    <section class="bracket" aria-labelledby="bracket-title">
+    <section class={`bracket${league.bracket?.profileFormat ? ' profile-bracket' : ''}`} aria-labelledby="bracket-title">
       <h3 id="bracket-title">{__i18n_t("ui.bracket.postseasonBracket.627e461f", { year: v.year })}</h3>
       {__i18n_display(v.ours && (
         <p class="bracket-ours">{__i18n_rich("ui.bracket.postseasonBracket.28d4d2e0", { value: <strong>{__i18n_display(v.ours)}</strong> })}</p>
@@ -105,6 +112,9 @@ function SeriesCard({
     <div class={`bracket-card ${x.state}${mine ? ' mine' : ''}`}>
       {__i18n_display(line(x.high, x.hw))}
       {__i18n_display(line(x.low, x.lw))}
+      {!!x.headStart && <p class="muted small">{competitionText(x.headStartPending ? 'headStartPending' : 'headStart', { wins: x.headStart }, getLocale())}</p>}
+      {x.completion?.atLimit === 'higherSeed' && <p class="muted small">{competitionText('tieAdvance', {}, getLocale())}</p>}
+      {x.completion?.decisiveAfter !== undefined && <p class="muted small">{competitionText('extend', {}, getLocale())}</p>}
       <div class="bracket-games">
         {__i18n_display(x.games.map((g, i) => {
           const winner = g.mark === 'w' ? x.high.teamId : g.mark === 'l' ? x.low.teamId : null;
@@ -121,7 +131,7 @@ function SeriesCard({
         }))}
         <span class="muted small">
           {__i18n_display(x.state === 'live' && x.next ? __i18n_k("ui.bracket.seriesCard.e3c12d3f", { md: md(x.next.date), game: x.next.game, need: x.need }) : x.state === 'waiting' ? __i18n_k("ui.bracket.seriesCard.44db72a9", { need: x.need }) : '')}
-          {__i18n_display(x.round === 'wildcard' && x.state !== 'done' ? __i18n_k("ui.bracket.seriesCard.4eb4dd77") : '')}
+          {__i18n_display(!league.bracket?.profileFormat && x.round === 'wildcard' && x.state !== 'done' ? __i18n_k("ui.bracket.seriesCard.4eb4dd77") : '')}
         </span>
       </div>
     </div>

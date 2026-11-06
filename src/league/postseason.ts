@@ -27,6 +27,8 @@ import { boardValue } from './era';
 import { leagueProfile, scheduleShapes } from '../rules/profile';
 import { drawProfilePostseason, advanceProfilePostseason } from './profile-postseason';
 import type { SeriesRules } from '../rules/postseason';
+import type { Locale } from '../i18n';
+import { profileBracketView } from './profile-bracket-view';
 
 type SeriesCompletion = Pick<SeriesRules, 'atLimit' | 'decisiveAfter' | 'clinchWhenCannotPass' | 'homeTieClinches' | 'restAfterGames'>;
 
@@ -503,6 +505,9 @@ export interface BracketSide {
 }
 
 export interface BracketSeries {
+  /** Display-only awarded wins, derived from recorded wins minus played wins. */
+  headStart?: number;
+  headStartPending?: boolean;
   round: SeriesResult['round'];
   high: BracketSide;
   low: BracketSide;
@@ -535,9 +540,10 @@ export interface BracketView {
 }
 
 /** The whole postseason as a bracket: rounds played, the one being played, and the ones to come with who waits there. */
-export function bracketView(s: LeagueState): BracketView | null {
+export function bracketView(s: LeagueState, locale: Locale = 'ko'): BracketView | null {
   const b = s.bracket?.year === s.year ? s.bracket : null;
   if (!b && !s.postseason.length) return null;
+  if (b?.profileFormat) return profileBracketView(s, b, locale);
   const done = s.postseason;
   const liveNow = b && !b.done ? b.live : [];
   const seedLabel = (id: TeamId | undefined, fallback: string): BracketSide => {
@@ -648,8 +654,8 @@ function oursIn(s: LeagueState, rounds: BracketRound[], me: TeamId, b: Bracket |
 }
 
 /** The status bar's line while the postseason is on: the round, how far along, and our club. */
-export function postseasonStatus(s: LeagueState): string | null {
-  const v = bracketView(s);
+export function postseasonStatus(s: LeagueState, locale: Locale = 'ko'): string | null {
+  const v = bracketView(s, locale);
   const b = s.bracket;
   if (!v || !b || b.done) return null;
   const i = v.rounds.findIndex((r) => r.state === 'live');

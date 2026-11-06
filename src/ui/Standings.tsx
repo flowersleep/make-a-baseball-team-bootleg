@@ -13,6 +13,10 @@ import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Help } from './Help';
 import { useUi } from './useDisplay';
+import { getLocale } from '../i18n';
+import { leagueProfile } from '../rules/profile';
+import { competitionTables, competitionText, profileCompetitionSchedule } from '../league/profile-competition-view';
+import { profileRoundLabel } from '../league/profile-bracket-view';
 
 /** 2.0.62 (새 UI): a note on how the table is kept, behind an ⓘ; the legacy page keeps it in a line under it. */
 function Note({ children, cls = 'muted small' }: { children: ComponentChildren; cls?: string }) {
@@ -27,7 +31,10 @@ export function Standings({ league, onTeam, onBox, onAct }: { league: LeagueStat
   // Two leagues (V0.9): a table for each, ranks and games behind inside the league.
   const sides = sidesOf(league);
   const two = sides ? leagueTables(rows, sides) : null;
-  const groups: { title: string | null; rows: Row[]; cut: number }[] = two
+  const profileSchedule = profileCompetitionSchedule(league);
+  const profileFormat = leagueProfile().postseason;
+  const profileNote = profileSchedule ? competitionText(profileFormat.style === 'mlb12' ? 'mlbNote' : 'climaxNote', {}, getLocale()) : null;
+  const groups: { title: string | null; rows: Row[]; cut: number }[] = profileSchedule ? competitionTables(rows, profileSchedule, profileFormat, getLocale()) : two
     ? [
         { title: LEAGUE_NAMES.dream, rows: two.dream, cut: 3 },
         { title: LEAGUE_NAMES.magic, rows: two.magic, cut: 3 },
@@ -51,11 +58,11 @@ export function Standings({ league, onTeam, onBox, onAct }: { league: LeagueStat
         <h2 id="standings-title">{__i18n_t("ui.standings.standings.89ee1808", { year: league.year })}</h2>
         {next && (
           <Help>
-            {two
+            {profileNote ?? (two
               ? playoffsOf(league) === 'npb'
                 ? __i18n_t("ui.standings.text.1c606c76")
                 : __i18n_t("ui.standings.text.940e69f5")
-              : __i18n_display(note ?? __i18n_k("ui.standings.standings.83a72e8d"))}
+              : __i18n_display(note ?? __i18n_k("ui.standings.standings.83a72e8d")))}
           </Help>
         )}
       </div>
@@ -68,11 +75,11 @@ export function Standings({ league, onTeam, onBox, onAct }: { league: LeagueStat
           )))}
           {!next && (
             <p class="muted">
-              {__i18n_display(two
+              {__i18n_display(profileNote ?? (two
                 ? playoffsOf(league) === 'npb'
                   ? __i18n_t("ui.standings.text.1c606c76")
                   : __i18n_t("ui.standings.text.940e69f5")
-                : (note ?? __i18n_k("ui.standings.standings.83a72e8d")))}
+                : (note ?? __i18n_k("ui.standings.standings.83a72e8d"))))}
             </p>
           )}
           <HeadToHead league={league} order={rows.map((r) => r.teamId)} />
@@ -161,11 +168,13 @@ const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8)
 function PostPlan({ league, onAct }: { league: LeagueState; onAct?: (a: Action) => void }) {
   const v = postseasonView(league);
   const n = v.next;
+  const nextRound = v.live.find((x) => !x.over && (x.high === league.user?.teamId || x.low === league.user?.teamId))?.round ?? 'po';
+  const roundLabel = league.bracket?.profileFormat ? profileRoundLabel(nextRound, getLocale()) : roundName(league, nextRound);
   if (v.done || !n || !onAct) return null;
   return (
     <section class="live-postseason post-plan" aria-label={__i18n_t("ui.standings.postPlan.c18189ff")}>
       <h3>{__i18n_t("ui.standings.postPlan.7bb8b998", { md: md(n.date), game: n.game, value: n.home ? __i18n_k("ui.standings.postPlan.13a46f96") : __i18n_k("ui.standings.postPlan.ef6b033f"), shortName: shortName(league, n.opponent) })}</h3>
-      <p>{__i18n_rich("ui.standings.postPlan.483a64ec", { value: roundName(league, v.live.find((x) => !x.over && (x.high === league.user?.teamId || x.low === league.user?.teamId))?.round ?? 'po'), value2: ' ', value3: <strong>{__i18n_t("ui.standings.postPlan.a32bb25b", { wins: n.wins, losses: n.losses })}</strong> })}</p>
+      <p>{__i18n_rich("ui.standings.postPlan.483a64ec", { value: roundLabel, value2: ' ', value3: <strong>{__i18n_t("ui.standings.postPlan.a32bb25b", { wins: n.wins, losses: n.losses })}</strong> })}</p>
       <label>
         선발{__i18n_display(' ')}
         <select value={v.plan.starter ?? ''} onChange={(e) => onAct({ kind: 'postPlan', starter: (e.currentTarget as HTMLSelectElement).value || null })}>
@@ -185,7 +194,7 @@ function PostPlan({ league, onAct }: { league: LeagueState; onAct?: (a: Action) 
   );
 }
 
-function StandingsTable({ title, rows, cut, onTeam }: { title: string | null; rows: Row[]; cut: number; onTeam: (id: string) => void }) {
+export function StandingsTable({ title, rows, cut, onTeam }: { title: string | null; rows: Row[]; cut: number; onTeam: (id: string) => void }) {
   return (
     <>
       {__i18n_display(title && <h3>{__i18n_display(title)}</h3>)}

@@ -52,7 +52,7 @@ function Hud({ league, onClub }: { league: LeagueState; onClub: () => void }) {
   const hurt = Object.entries(league.injuries).filter(([id, i]) => league.players[id]?.teamId === me && !i.dtd).length;
   const knocks = Object.entries(league.injuries).filter(([id, i]) => league.players[id]?.teamId === me && i.dtd).length;
   const soldiers = Object.values(league.players).filter((p) => p.teamId === me && p.status === 'military').length;
-  const post = league.phase === 'postseason' ? bracketView(league)?.ours : null;
+  const post = league.phase === 'postseason' ? bracketView(league, getLocale())?.ours : null;
   return (
     <section class="hud-card" aria-label={__i18n_t("ui.next.shell.text.ce112162")}>
       <dl>

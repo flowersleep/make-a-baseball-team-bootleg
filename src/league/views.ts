@@ -1,5 +1,7 @@
 import { farmLevel, isMilitaryFarmTeam, militaryFarmTeam, militaryFarmLabel } from './farm';
-import { k as __i18n_k } from '../i18n/index';
+import { getLocale, k as __i18n_k } from '../i18n/index';
+import { leagueProfile } from '../rules/profile';
+import { competitionLeagueLabel, competitionTables, profileCompetitionSchedule } from './profile-competition-view';
 import { LEAGUE_NAMES, leagueTables, sidesOf } from './twelve';
 /* Read-only views of the league for the screens. Everything here is public: scouting grades, results
    and contracts, never hidden ability. */
@@ -68,6 +70,16 @@ export function standingsView(s: LeagueState) {
     table. */
 export function clubStanding(s: LeagueState, teamId: TeamId) {
   const rows = standingsView(s);
+  const shape = profileCompetitionSchedule(s);
+  if (shape) {
+    const group = shape.leagues.findIndex((league) => league.divisions.flat().includes(teamId));
+    if (group < 0) return { row: null, league: null as string | null, table: rows };
+    const format = leagueProfile().postseason;
+    const groups = competitionTables(rows, shape, format, getLocale());
+    const own = groups.find((table) => !table.id.endsWith('-wildcard') && table.rows.some((row) => row.teamId === teamId))!;
+    return { row: own.rows.find((row) => row.teamId === teamId) ?? null,
+      league: format.style === 'mlb12' ? own.title : competitionLeagueLabel(shape.leagues[group]!.id, group, getLocale()), table: own.rows };
+  }
   const sides = sidesOf(s);
   if (!sides) return { row: rows.find((r) => r.teamId === teamId) ?? null, league: null as string | null, table: rows };
   const side = sides[teamId] ?? 'magic';

@@ -3872,3 +3872,9 @@ button.danger {
   min-width: 8rem;
   max-width: 16rem;
 }
+
+/* Profile paths carry league, division and seed labels; legacy bracket layout is preserved. */
+.profile-bracket .bracket-team { flex-wrap: wrap; min-width: 0; }
+.profile-bracket .bracket-team .seed { white-space: normal; overflow-wrap: anywhere; flex-basis: 100%; }
+.profile-bracket .bracket-team > .link { min-width: 0; overflow-wrap: anywhere; }
+.profile-bracket .bracket-card { min-width: 0; overflow-wrap: anywhere; }

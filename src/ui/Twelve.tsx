@@ -1,3 +1,6 @@
+import { getLocale } from '../i18n';
+import { leagueProfile } from '../rules/profile';
+import { competitionLeagueLabel, competitionText } from '../league/profile-competition-view';
 import { display as __i18n_display, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
 /* The twelfth club in the screens (V0.9): the setting (new game and the front office), the founding form, and
    the rivalry at a glance. */
@@ -154,6 +157,9 @@ export function RivalryBox({ league, onAct }: { league: LeagueState; onAct?: (a:
   const total = allTime(league);
   const played = league.phase !== 'offseason' && now.w + now.l + now.t > 0;
   const side = tw.leagues && league.user ? tw.leagues[league.user.teamId] : undefined;
+  const profile = leagueProfile(), founding = profile.founding;
+  const assignment = league.profileAssignments?.leagues[team.id] ?? founding?.baseLeagues[team.id];
+  const profileLeague = founding && assignment ? competitionLeagueLabel(assignment, founding.leagues.indexOf(assignment), getLocale()) : null;
   return (
     <div class="rivalry-box">
       {moved ? (
@@ -163,14 +169,14 @@ export function RivalryBox({ league, onAct }: { league: LeagueState; onAct?: (a:
       ) : (
       <p>{__i18n_rich("ui.twelve.rivalryBox.8f237969", { value: <span class="swatch" style={{ background: team.color }} aria-hidden="true" />, value2: <strong>{__i18n_display(team.name)}</strong>, region: team.region, name: team.parent.name, label: GM_STYLES[tw.gm].label, value3: ' ', label2: MANAGER_STYLES[tw.manager].label })}</p>
       )}
-      <p class="muted">{__i18n_t("ui.twelve.rivalryBox.dff71c74", { founded: tw.founded, firstTeam: tw.firstTeam, value: tw.format === 'two' ? __i18n_k("ui.twelve.rivalryBox.8e1ac6e9", { value: side ? __i18n_k("ui.twelve.rivalryBox.5aac59f8", { value: LEAGUE_NAMES[side] }) : '' }) : __i18n_k("ui.twelve.rivalryBox.94667733") })}</p>
+      <p class="muted">{profileLeague ? competitionText('founding', { founded: tw.founded, firstTeam: tw.firstTeam, league: profileLeague }, getLocale()) : __i18n_t("ui.twelve.rivalryBox.dff71c74", { founded: tw.founded, firstTeam: tw.firstTeam, value: tw.format === 'two' ? __i18n_k("ui.twelve.rivalryBox.8e1ac6e9", { value: side ? __i18n_k("ui.twelve.rivalryBox.5aac59f8", { value: LEAGUE_NAMES[side] }) : '' }) : __i18n_k("ui.twelve.rivalryBox.94667733") })}</p>
       {__i18n_display(played && (
         <p>{__i18n_rich("ui.twelve.rivalryBox.b9749b8e", { value: ' ', value2: <strong>{__i18n_t("ui.twelve.rivalryBox.eae1f95b", { w: now.w, l: now.l, value: now.t ? __i18n_k("ui.twelve.rivalryBox.136ac74d", { value: now.t }) : '' })}</strong> })}</p>
       ))}
       {__i18n_display(total.seasons > 0 && (
         <p>{__i18n_t("ui.twelve.rivalryBox.3094639b", { seasons: total.seasons, w: total.w, l: total.l, value: total.t ? __i18n_k("ui.twelve.rivalryBox.136ac74d", { value: total.t }) : '' })}</p>
       ))}
-      {tw.format === 'two' && (
+      {profile.postseason.style === 'legacy' && tw.format === 'two' && (
         <div class="two-playoffs">
           <div class="segmented" role="group" aria-label={__i18n_t("ui.twelve.text.2dcaef5e")}>
             <button type="button" aria-pressed={(tw.playoffs ?? 'kbo') === 'kbo'} disabled={!onAct} onClick={() => onAct?.({ kind: 'twoLeaguePlayoffs', style: 'kbo' })}>

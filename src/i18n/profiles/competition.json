@@ -1,0 +1,152 @@
+{
+  "league": {
+    "ko": "리그 {number}",
+    "en": "League {number}",
+    "ja": "リーグ{number}"
+  },
+  "central": {
+    "ko": "센트럴 리그",
+    "en": "Central League",
+    "ja": "セントラル・リーグ"
+  },
+  "pacific": {
+    "ko": "퍼시픽 리그",
+    "en": "Pacific League",
+    "ja": "パシフィック・リーグ"
+  },
+  "division": {
+    "ko": "{league} · {number}지구",
+    "en": "{league} · Division {number}",
+    "ja": "{league}・第{number}地区"
+  },
+  "wildcardTable": {
+    "ko": "{league} · 와일드카드",
+    "en": "{league} · Wild card",
+    "ja": "{league}・ワイルドカード"
+  },
+  "seed": {
+    "ko": "{league} {number}번 시드",
+    "en": "{league} seed {number}",
+    "ja": "{league}・第{number}シード"
+  },
+  "divisionWinner": {
+    "ko": "{number}지구 우승",
+    "en": "Division {number} winner",
+    "ja": "第{number}地区優勝"
+  },
+  "wildcardQualifier": {
+    "ko": "와일드카드 진출",
+    "en": "Wild-card qualifier",
+    "ja": "ワイルドカード進出"
+  },
+  "bye": {
+    "ko": "1라운드 면제",
+    "en": "First-round bye",
+    "ja": "1回戦免除"
+  },
+  "wildcard": {
+    "ko": "와일드카드 시리즈",
+    "en": "Wild Card Series",
+    "ja": "ワイルドカードシリーズ"
+  },
+  "divisionSeries": {
+    "ko": "디비전 시리즈",
+    "en": "Division Series",
+    "ja": "ディビジョンシリーズ"
+  },
+  "leagueFinal": {
+    "ko": "리그 챔피언십 시리즈",
+    "en": "League Championship Series",
+    "ja": "リーグ優勝決定シリーズ"
+  },
+  "firstStage": {
+    "ko": "퍼스트 스테이지",
+    "en": "First Stage",
+    "ja": "ファーストステージ"
+  },
+  "finalStage": {
+    "ko": "파이널 스테이지",
+    "en": "Final Stage",
+    "ja": "ファイナルステージ"
+  },
+  "winnerPath": {
+    "ko": "{league} {round} {number} 승자",
+    "en": "{league} {round} {number} winner",
+    "ja": "{league}・{round}{number}勝者"
+  },
+  "leagueChampion": {
+    "ko": "{league} 우승팀",
+    "en": "{league} champion",
+    "ja": "{league}優勝チーム"
+  },
+  "mlbNote": {
+    "ko": "리그별 지구 우승팀과 와일드카드를 합쳐 6팀이 진출합니다. 지구 우승 상위 2팀은 1라운드를 면제받습니다. 와일드카드 순위에서는 지구 우승팀을 제외합니다.",
+    "en": "Six teams per league qualify: division winners and wild cards. The top two division winners receive first-round byes. Wild-card standings exclude division winners.",
+    "ja": "各リーグの地区優勝チームとワイルドカードを合わせて6チームが進出します。地区優勝の上位2チームは1回戦免除です。ワイルドカード順位から地区優勝チームを除きます。"
+  },
+  "climaxNote": {
+    "ko": "각 리그 상위 3팀이 진출합니다. 2·3위가 퍼스트 스테이지를 치르고, 승자는 리그 1위와 파이널 스테이지에서 만납니다. 두 리그 승자가 최종 시리즈에 진출합니다.",
+    "en": "The top three teams in each league qualify. Second and third place meet in the First Stage; its winner faces the league leader in the Final Stage. The two league winners advance to the final series.",
+    "ja": "各リーグ上位3チームが進出します。2位と3位がファーストステージを戦い、勝者はリーグ1位とファイナルステージで対戦します。両リーグの勝者が最終シリーズに進出します。"
+  },
+  "headStart": {
+    "ko": "상위 시드에 {wins}승 어드밴티지 포함",
+    "en": "Includes a {wins}-win head start for the higher seed",
+    "ja": "上位シードの{wins}勝アドバンテージを含む"
+  },
+  "headStartPending": {
+    "ko": "상위 시드 {wins}승 어드밴티지. 추가 우대는 상대 확정 후 적용",
+    "en": "Higher seed starts with {wins} win(s). Any additional advantage is determined when the opponent is known",
+    "ja": "上位シードに{wins}勝のアドバンテージ。追加優遇は対戦相手確定後に決定"
+  },
+  "tieAdvance": {
+    "ko": "규정 경기 종료 시 승수가 같으면 상위 시드 진출",
+    "en": "If wins are tied at the scheduled limit, the higher seed advances",
+    "ja": "規定試合終了時に勝数が同じ場合は上位シードが進出"
+  },
+  "extend": {
+    "ko": "무승부로 승자가 정해지지 않으면 추가 경기 진행",
+    "en": "Additional games are played if ties leave the series undecided",
+    "ja": "引き分けにより勝者が決まらない場合は追加試合を実施"
+  },
+  "missed": {
+    "ko": "포스트시즌 진출 실패",
+    "en": "Did not qualify for the postseason",
+    "ja": "ポストシーズン進出ならず"
+  },
+  "waiting": {
+    "ko": "{round} 대기",
+    "en": "Waiting for {round}",
+    "ja": "{round}待機中"
+  },
+  "eliminated": {
+    "ko": "{round} 탈락",
+    "en": "Eliminated in {round}",
+    "ja": "{round}敗退"
+  },
+  "runnerUp": {
+    "ko": "준우승",
+    "en": "Runner-up",
+    "ja": "準優勝"
+  },
+  "champion": {
+    "ko": "우승",
+    "en": "Champion",
+    "ja": "優勝"
+  },
+  "live": {
+    "ko": "{round} {wins}승 {losses}패 · {game}차전",
+    "en": "{round}: {wins} wins, {losses} losses · Game {game}",
+    "ja": "{round}・{wins}勝{losses}敗・第{game}戦"
+  },
+  "qualified": {
+    "ko": "포스트시즌 진출",
+    "en": "Qualified for the postseason",
+    "ja": "ポストシーズン進出"
+  },
+  "founding": {
+    "ko": "{founded}년 창단 · {firstTeam}년 1군 참가 · {league}",
+    "en": "Founded in {founded} · Major-league entry in {firstTeam} · {league}",
+    "ja": "{founded}年創設・{firstTeam}年一軍参入・{league}"
+  }
+}
