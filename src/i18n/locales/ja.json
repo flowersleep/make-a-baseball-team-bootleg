@@ -11121,5 +11121,9 @@
   "port.profile.unitManwon": "万ウォン",
   "port.profile.unexpectedVersion": "セーブデータのリーグ識別子とルールバージョンが一致しません。",
   "port.profile.saveUnavailable": "このバージョンでは {league} リーグのセーブを開けません。対応するバージョンで開いてください。",
-  "port.profile.saveVersion": "{league} の保存済みルール（{version}）と現在のルール（{current}）が異なります。互換性のあるバージョンで開いてください。"
+  "port.profile.saveVersion": "{league} の保存済みルール（{version}）と現在のルール（{current}）が異なります。互換性のあるバージョンで開いてください。",
+  "port.profile.npbLeague": "日本型リーグ",
+  "port.profile.npbFarm": "ファームリーグ",
+  "port.profile.npbFinal": "日本チャンピオンシップ",
+  "port.profile.unitManyen": "万円"
 }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { NPB_EXPANSION, NPB_POLICY, NPB_RULES, npbRulesOfYear } from '../src/rules/profiles/npb-rules';
 import { NPB_FEATURE_FROM, NPB_FEATURES, NPB_UNAVAILABLE_FEATURES } from '../src/rules/profiles/npb-features';
+import { NPB_PROFILE, npbGameRules } from '../src/rules/profiles/npb';
 
-describe('NPB rule data, before runtime profile registration', () => {
+describe('NPB rule data', () => {
   it('separates unlimited foreign ownership, bounded recruiting, registration and the game bench', () => {
     const f = NPB_POLICY.foreign;
     expect(f.ownershipLimit).toBeNull();
@@ -51,8 +52,10 @@ describe('NPB rule data, before runtime profile registration', () => {
     expect(NPB_POLICY.draft.extraPicksIfOtherClubsPass).toBe(true);
     expect(NPB_POLICY.draft.totalCountedPicks).toBe(120);
     expect(NPB_POLICY.freeAgency.announcedReform.implementationDetailsVerified).toBe(false);
-    expect(NPB_POLICY.freeAgency.adoptionStatus).toBe('pending-user-reform-scope');
-    expect(NPB_POLICY.farm.adoptionStatus).toBe('pending-user-farm-only-clubs');
+    expect(NPB_POLICY.freeAgency.adoptionStatus).toBe('user-approved-2026-compensation-freeze');
+    expect(NPB_POLICY.farm.adoptionStatus).toBe('user-approved-affiliates-only');
+    expect(NPB_POLICY.farm.game.expandedDistrictSizes).toEqual([5, 5, 4]);
+    expect(NPB_POLICY.farm.game.farmOnlyClubs).toBe(false);
     expect(NPB_POLICY.activeDraft.latestCandidateExemptionsVerified).toBe(false);
   });
 
@@ -69,5 +72,22 @@ describe('NPB rule data, before runtime profile registration', () => {
     expect(NPB_RULES.salaryCap).toBeUndefined();
     expect(NPB_FEATURES.overseasKoreans).toBe(false);
     for (const feature of NPB_UNAVAILABLE_FEATURES) expect(NPB_FEATURE_FROM[feature]).toBe(Infinity);
+  });
+
+  it('assembles explicit NPB data and follows the actual home league and DH adoption year', () => {
+    expect(NPB_PROFILE.rules).toBe(NPB_RULES);
+    expect(NPB_PROFILE.expansion).toBe(NPB_EXPANSION);
+    expect(NPB_PROFILE.version).toBe('npb-2026-v1');
+    expect(NPB_PROFILE.currency.code).toBe('JPY');
+    expect(NPB_PROFILE.farm.militaryTeam).toBeNull();
+    const game = { year: 2026, homeId: 'npb-c01', awayId: 'npb-p01', phase: 'regular' as const };
+    expect(npbGameRules(game)).toEqual({ maxInnings: 12, ties: true, designatedHitter: false });
+    expect(npbGameRules({ ...game, homeId: 'npb-p01', awayId: 'npb-c01' }).designatedHitter).toBe(true);
+    expect(npbGameRules({ ...game, year: 2027 }).designatedHitter).toBe(true);
+    expect(npbGameRules({ ...game, phase: 'postseason' }).designatedHitter).toBe(false);
+    expect(npbGameRules({ ...game, homeId: 'new-user', homeLeague: 'central' }).designatedHitter).toBe(false);
+    expect(npbGameRules({ ...game, homeId: 'new-user', homeLeague: 'pacific' }).designatedHitter).toBe(true);
+    expect(() => npbGameRules({ ...game, homeId: 'new-user' })).toThrow(/explicit league/);
+    expect(() => npbGameRules({ ...game, homeLeague: 'pacific' })).toThrow(/conflicts/);
   });
 });

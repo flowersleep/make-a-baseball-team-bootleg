@@ -60,7 +60,7 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-06 추가: 새 ROADMAP 3단계를 완료했습니다. 타입 검사·빠른 확인 54개·전체 검사(1528 통과, 기존 실패 2, 건너뜀 2), KBO golden·SIM_VERSION 보존을 확인했습니다. 자세한 경계와 다음 4단계는 [LEAGUE-PROFILE-STEP3.md](LEAGUE-PROFILE-STEP3.md)를 참조하세요.
 
-2026-11-06 진행 상태: CONTINUE에 따라 4단계 NPB 자료·일정을 구현하고 타입 검사·빠른 49개·번역 검사를 통과했습니다. FA 개정·팜 범위 결정 대기로 아직 4단계 완료 전입니다. [LEAGUE-PROFILE-STEP4.md](LEAGUE-PROFILE-STEP4.md)를 확인하세요.
+2026-11-06 추가: 4단계 NPB 자료·프로필 등록·저장 픽스처를 완료했습니다. FA 2026 고정·산하14팀5/5/4 사용자 결정을 반영했고, 타입 검사·빠른59개·전체1552통과/기존실패2/건너뜀2·번역critical0/major0·KBO 해시 보존을 확인했습니다. [LEAGUE-PROFILE-STEP4.md](LEAGUE-PROFILE-STEP4.md) 이후 5단계 진행 연결을 이어갑니다.
 
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`

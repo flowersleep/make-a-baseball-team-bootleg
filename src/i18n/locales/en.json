@@ -11121,5 +11121,9 @@
   "port.profile.unitManwon": "10,000 KRW",
   "port.profile.unexpectedVersion": "The save's league identifier and rule version are inconsistent.",
   "port.profile.saveUnavailable": "This build cannot open saves for league {league}. Open the save with a build that supports this league.",
-  "port.profile.saveVersion": "The saved {league} rules ({version}) differ from this build ({current}). Open the save with a compatible version."
+  "port.profile.saveVersion": "The saved {league} rules ({version}) differ from this build ({current}). Open the save with a compatible version.",
+  "port.profile.npbLeague": "Japanese-style league",
+  "port.profile.npbFarm": "Farm league",
+  "port.profile.npbFinal": "Japan Championship",
+  "port.profile.unitManyen": "10,000 JPY"
 }

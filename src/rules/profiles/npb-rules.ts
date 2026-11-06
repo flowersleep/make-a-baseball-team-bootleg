@@ -24,8 +24,8 @@ export const NPB_RULES: LeagueRules = {
     seasonsOverseas: 9,
     seasonsToRequalify: 4,
     daysPerSeason: 145,
-    // Pre-reform reference table, NOT an adopted game policy while the user decision is pending.
-    // Do not expose this data as playable NPB until its reform policy is explicitly selected.
+    // User-approved game policy: freeze the original 2026 A/B human/cash compensation system.
+    // The October 2026 reform remains research metadata; it does not alter this game's calendar.
     compensation: {
       A: { protected: 28, withPlayer: 0.5, cashOnly: 0.8 },
       B: { protected: 28, withPlayer: 0.4, cashOnly: 0.6 },
@@ -114,7 +114,7 @@ export const NPB_POLICY = {
     reductionMayExceedWithConsent: true,
   },
   freeAgency: {
-    adoptionStatus: 'pending-user-reform-scope' as const,
+    adoptionStatus: 'user-approved-2026-compensation-freeze' as const,
     salaryRankBasis: 'previous-season-domestic-club-salary' as const,
     rankTieBreaks: ['fewer-registration-days', 'younger'] as const,
     collegeSevenYearsFromEntryYear: 2007,
@@ -170,7 +170,13 @@ export const NPB_POLICY = {
   expansion: { depositReturnAfterSeasons: 10, existingClubs: 12, rounds: 2, picksPerNewClub: 12, userFirst: true, salaryUnchanged: true },
   posting: { clubConsentRequired: true, feeCurrency: 'USD' as const, minorContractBonusRate: 0.25 },
   waiver: { withdrawalDays: 3, sameLeagueFirst: true, claimOrder: 'reverse-win-percentage' as const, transferFeeBeforeTax: 390, cannotSignSameYearIfUnclaimed: true, repeatWaiverAfterDays: 60 },
-  farm: { adoptionStatus: 'pending-user-farm-only-clubs' as const, official2026: { leagues: 1, districts: 3, clubs: 14 }, commonGamesTemplate: 140, commonGamesAreAssumption: true },
+  farm: {
+    adoptionStatus: 'user-approved-affiliates-only' as const,
+    official2026: { leagues: 1, districts: 3, clubs: 14 },
+    game: { farmOnlyClubs: false, expandedAffiliates: 14, expandedDistrictSizes: [5, 5, 4] as const },
+    commonGamesTemplate: 140,
+    commonGamesAreAssumption: true,
+  },
 } as const;
 
 /** Modern NPB rules repeated into generated history; this does not claim to reconstruct historic NPB.

@@ -13,6 +13,8 @@ export interface FarmLevel {
   gamePrefix: string;
   rotationSuffix: string;
   gamesForYear: (year: number) => number;
+  /** Optional farm divisions, independent from major league assignments. */
+  groups?: (teamIds: readonly string[], assignments?: Readonly<Record<string, string>>) => { id: string; teamIds: string[] }[];
 }
 export interface LeagueFarm {
   levels: readonly FarmLevel[];

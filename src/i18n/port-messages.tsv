@@ -637,3 +637,7 @@ profile.unitManwon	만 원	10,000 KRW	万ウォン
 profile.unexpectedVersion	리그 식별자와 규정 버전이 일치하지 않는 저장입니다.	The save's league identifier and rule version are inconsistent.	セーブデータのリーグ識別子とルールバージョンが一致しません。
 profile.saveUnavailable	이 버전에서는 {league} 리그 저장을 열 수 없습니다. 해당 리그를 지원하는 버전으로 열어 주세요.	This build cannot open saves for league {league}. Open the save with a build that supports this league.	このバージョンでは {league} リーグのセーブを開けません。対応するバージョンで開いてください。
 profile.saveVersion	{league} 리그의 저장 규정 버전({version})이 현재 버전({current})과 다릅니다. 호환 버전으로 열어 주세요.	The saved {league} rules ({version}) differ from this build ({current}). Open the save with a compatible version.	{league} の保存済みルール（{version}）と現在のルール（{current}）が異なります。互換性のあるバージョンで開いてください。
+profile.npbLeague	일본형 리그	Japanese-style league	日本型リーグ
+profile.npbFarm	팜 리그	Farm league	ファームリーグ
+profile.npbFinal	일본 챔피언십	Japan Championship	日本チャンピオンシップ
+profile.unitManyen	만 엔	10,000 JPY	万円

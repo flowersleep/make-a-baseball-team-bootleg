@@ -11122,5 +11122,9 @@ export const koSource = {
   "port.profile.unitManwon": "만 원",
   "port.profile.unexpectedVersion": "리그 식별자와 규정 버전이 일치하지 않는 저장입니다.",
   "port.profile.saveUnavailable": "이 버전에서는 {league} 리그 저장을 열 수 없습니다. 해당 리그를 지원하는 버전으로 열어 주세요.",
-  "port.profile.saveVersion": "{league} 리그의 저장 규정 버전({version})이 현재 버전({current})과 다릅니다. 호환 버전으로 열어 주세요."
+  "port.profile.saveVersion": "{league} 리그의 저장 규정 버전({version})이 현재 버전({current})과 다릅니다. 호환 버전으로 열어 주세요.",
+  "port.profile.npbLeague": "일본형 리그",
+  "port.profile.npbFarm": "팜 리그",
+  "port.profile.npbFinal": "일본 챔피언십",
+  "port.profile.unitManyen": "만 엔"
 } as const;

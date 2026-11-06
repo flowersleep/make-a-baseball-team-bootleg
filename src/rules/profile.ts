@@ -10,7 +10,7 @@ import type { LeagueClubData, LeagueClubs } from './clubs';
 import type { LeagueNames } from './names';
 /* League profiles (the league-profile plan, steps 1-2). One game, several leagues: the founding, the seasons, the
    winters and the screens are the same; a profile carries what differs — the rules' numbers, the expansion
-   terms, the schedule shapes. The KBO is the only profile so far (profiles/kbo.ts); NPB and MLB come next.
+   terms, the schedule shapes. KBO is enabled by default; unfinished profiles are available only through a build flag.
 
    Which profile is in force is part of the league's context, set with its calendar (era.ts `setEra`, from the
    league's `league` field; the KBO when missing, so every existing save and the golden file stay as they are).
@@ -23,6 +23,7 @@ import type { ELEVEN_CLUB_SCHEDULE, TWELVE_CLUB_SCHEDULE } from './kbo2026';
 import type { LeagueRules, ExpansionTerms } from './types';
 export type { LeagueRules, ExpansionTerms } from './types';
 import { KBO_PROFILE } from './profiles/kbo';
+import { NPB_PROFILE } from './profiles/npb';
 
 export type LeagueId = 'kbo' | 'npb' | 'mlb';
 export const LEAGUE_IDS: readonly LeagueId[] = ['kbo', 'npb', 'mlb'];
@@ -62,6 +63,8 @@ export interface LeagueProfile {
   farm: LeagueFarm;
   features: LeagueFeatures;
   featureYears: Readonly<Record<Feature, number>>;
+  /** Features absent from this league, independently of the historical calendar. */
+  disabledFeatures?: readonly Feature[];
   engine: EngineCalibration;
   expansion: ExpansionTerms;
   postseason: ProfilePostseason;
@@ -74,6 +77,14 @@ export interface LeagueProfile {
 }
 
 const PROFILES: Partial<Record<LeagueId, LeagueProfile>> = { kbo: KBO_PROFILE };
+const DEVELOPMENT_PROFILES: Partial<Record<LeagueId, LeagueProfile>> = { npb: NPB_PROFILE };
+
+/** Build-time opt-in while a profile is being integrated. Saves cannot enable a profile. */
+function builtProfile(id: LeagueId): LeagueProfile | undefined {
+  if (PROFILES[id]) return PROFILES[id];
+  const enabled = String(import.meta.env.VITE_LEAGUES ?? '').split(',').map((value) => value.trim());
+  return enabled.includes(id) ? DEVELOPMENT_PROFILES[id] : undefined;
+}
 
 /** Scoped fixtures only: production builds cannot register runtime rule code from a save or a UI. */
 export function registerProfileForTest(profile: LeagueProfile): () => void {
@@ -90,11 +101,11 @@ export function registerProfileForTest(profile: LeagueProfile): () => void {
 
 export const isLeagueId = (x: unknown): x is LeagueId => typeof x === 'string' && (LEAGUE_IDS as readonly string[]).includes(x);
 /** Leagues this build can play. */
-export const availableLeagues = (): LeagueId[] => LEAGUE_IDS.filter((id) => PROFILES[id]);
+export const availableLeagues = (): LeagueId[] => LEAGUE_IDS.filter((id) => builtProfile(id));
 
 /** A league's profile; a league this build cannot play is an error, never a silent fallback to the KBO. */
 export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
-  const p = PROFILES[id];
+  const p = builtProfile(id);
   if (!p) throw new Error(`League profile not available: ${id}`);
   return p;
 }

@@ -4,6 +4,8 @@ export interface GameRuleContext {
   year: number;
   homeId: string;
   awayId: string;
+  /** Actual schedule league ID, required for an expansion club with a home-league DH rule. */
+  homeLeague?: string;
   phase: 'regular' | 'postseason' | 'farm' | 'exhibition';
   /** The original calendar supplies this override for KBO historical/board rules and tiebreakers. */
   legacyMaxInnings?: number | null;
