@@ -1,0 +1,19 @@
+{
+ "title":{"ko":"리그·대회·구단 표시 명칭","en":"League, competition and club display names","ja":"リーグ・大会・球団の表示名称"},
+ "hint":{"ko":"리그·국제대회·구단의 이름을 원하는 이름으로 바꿀 수 있습니다. 경기 기록과 진행 상황은 유지됩니다.","en":"Customize league, international competition and club names. Game records and progress stay unchanged.","ja":"リーグ・国際大会・球団の名前を変更できます。試合記録と進行状況は変わりません。"},
+ "saved":{"ko":"표시 명칭을 저장했습니다. 새 게임과 기존 저장에 함께 적용됩니다.","en":"Display names saved. They apply to new games and existing saves.","ja":"表示名称を保存しました。新しいゲームと既存のセーブに適用されます。"},
+ "reset":{"ko":"기본 명칭을 선택했습니다. 저장하면 적용됩니다.","en":"Default names selected. Save to apply them.","ja":"初期名称を選択しました。保存すると適用されます。"},
+ "save":{"ko":"표시 명칭 저장","en":"Save display names","ja":"表示名称を保存"},
+ "defaults":{"ko":"기본 명칭 선택","en":"Use default names","ja":"初期名称を選択"},
+ "league":{"ko":"리그","en":"Leagues","ja":"リーグ"},
+ "tournament":{"ko":"국제대회","en":"International competitions","ja":"国際大会"},
+ "domestic":{"ko":"국내 구단","en":"Korean clubs","ja":"韓国の球団"},
+ "mlb":{"ko":"북미 구단","en":"North American clubs","ja":"北米の球団"},
+ "npb":{"ko":"일본 구단","en":"Japanese clubs","ja":"日本の球団"},
+ "cpbl":{"ko":"대만 구단","en":"Taiwanese clubs","ja":"台湾の球団"},
+ "abl":{"ko":"호주 구단","en":"Australian clubs","ja":"オーストラリアの球団"},
+ "name":{"ko":"구단명","en":"Club name","ja":"球団名"},
+ "short":{"ko":"약칭","en":"Short name","ja":"略称"},
+ "company":{"ko":"모기업","en":"Owner","ja":"親会社"},
+ "stadium":{"ko":"구장","en":"Ballpark","ja":"球場"}
+}

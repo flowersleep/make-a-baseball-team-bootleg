@@ -1,4 +1,5 @@
 import { profileRosterUi, profileFarmLabel, profileRosterText } from './profile-roster-ui';
+import { profileClubMilestones } from './profile-club-milestones';
 import { leagueProfile } from '../rules/profile';
 import { IconText } from '../presentation/IconText';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
@@ -35,7 +36,8 @@ import { Contracts } from './Contracts';
 import { Favorites } from './Favorites';
 import { favoritesView } from '../league/favorites';
 import type { NewsItem } from '../league/news';
-import { briefing, type BriefGo } from '../league/briefing';
+import { type BriefGo } from '../league/briefing';
+import { profileBriefing } from './profile-briefing';
 import { Briefing } from './Briefing';
 import { Gauges } from './next/Gauges';
 
@@ -238,7 +240,7 @@ function Overview({ league, onPlayer }: { league: LeagueState; onPlayer: (id: st
   const payroll = projectedPayroll(league, me, payYear);
   const share = Math.min(1, payroll / Math.max(1, u.payrollBudget));
   const upcoming = league.phase === 'regular' ? league.schedule.slice(league.next).filter((g) => g.home === me || g.away === me).slice(0, 6) : [];
-  const steps = [
+  const steps = profileClubMilestones(league) ?? [
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.bc754946") },
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.f4703124") },
     ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: (profileRosterUi() ? profileFarmLabel() : __i18n_k("ui.myClub.steps.label.51439b09")) }] : []),
@@ -404,7 +406,7 @@ function stampOf(id: string): string {
 
 /** The briefing as tickets: what was seen, and the buttons that act on it (what each costs beside it). */
 function NextBriefing({ league, onGo }: { league: LeagueState; onGo: (g: BriefGo) => void }) {
-  const items = briefing(league);
+  const items = profileBriefing(league);
   return (
     <section class="brief-section" aria-labelledby="briefing-title">
       <div class="sec-head">
@@ -456,7 +458,7 @@ function NextOverview({ league, onPlayer }: { league: LeagueState; onPlayer: (id
   const wins = last.filter((g) => result(g).res === 'W').length,
     losses = last.filter((g) => result(g).res === 'L').length;
   const upcoming = league.phase === 'regular' ? league.schedule.slice(league.next).filter((g) => g.home === me || g.away === me).slice(0, 4) : [];
-  const steps = [
+  const steps = profileClubMilestones(league) ?? [
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.bc754946") },
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.f4703124") },
     ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: (profileRosterUi() ? profileFarmLabel() : __i18n_k("ui.myClub.steps.label.51439b09")) }] : []),

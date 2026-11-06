@@ -38,8 +38,12 @@ export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot:
   (s.profileDraftRights ??= {})[p.id] = right;
 }
 
+/** Both automatic and manually retried rookie contracts start at the same reserve-publication event. */
+export const draftRightContractOpensOn = (right: Pick<ProfileDraftRight, 'draftYear'>) => profileYearDates(right.draftYear).reservePublishedOn;
+
 export function draftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string): string | null {
   if (right.state !== 'held' || date < right.selectedOn || date > right.expiresOn) return 'rights';
+  if (date < draftRightContractOpensOn(right)) return 'notOpen';
   const p = s.players[right.id];
   if (!p || p.teamId || p.contract || right.agreedBonus === undefined || right.refusedOn) return 'agreement';
   if (right.kind === 'registered' && profileSigningRoom(s, right.teamId, right.draftYear, true) < 1) return 'roster';
@@ -78,7 +82,7 @@ import { noteProfileDevelopmentStart } from './profile-development-rights';
 /** Retry agreed but unregistered contracts while their rights are valid; one pass over saved rights per date. */
 export function processAgreedDraftRights(s: LeagueState, date: string): void {
   if (!leagueProfile().calendar || !leagueProfile().draftPolicy) return;
-  const ready = Object.values(s.profileDraftRights ?? {}).filter((right) => right.state === 'held' && right.agreedBonus !== undefined && !right.refusedOn && date >= profileYearDates(right.draftYear).reservePublishedOn && date <= right.expiresOn)
+  const ready = Object.values(s.profileDraftRights ?? {}).filter((right) => right.state === 'held' && right.agreedBonus !== undefined && !right.refusedOn && date >= draftRightContractOpensOn(right) && date <= right.expiresOn)
     .sort((a, b) => a.draftYear - b.draftYear || a.teamId.localeCompare(b.teamId) || a.overall - b.overall || a.id.localeCompare(b.id));
   for (const right of ready) signDraftRight(s, right, date);
 }

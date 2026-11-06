@@ -10,6 +10,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 
+// The shared entry point can exercise the profile shell with the same public UI operations.
+if (process.env.BROWSER_LEAGUE === 'npb') {
+  await import('./npb-smoke.mjs');
+  process.exit(0);
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const url = pathToFileURL(join(root, 'dist', 'index.html')).href;
 const shots = join(root, 'tests', 'browser', 'screenshots');

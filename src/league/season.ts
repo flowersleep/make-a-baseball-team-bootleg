@@ -23,6 +23,7 @@ import { captainDay } from './captains';
 import { adaptDay } from './adapt';
 import { freakDay } from './freak';
 import { simulateGame } from './engine/game';
+import { profileFraming } from './profile-umpiring';
 import { emptySplit, type GameIn, type GameOut, type PlayEvent, type Splits, type TeamBox } from './engine/types';
 import { compactBox, isUserGame, keepBox } from './boxscore';
 import { gameMoments, milestone } from './milestones';
@@ -164,22 +165,29 @@ export function startSeason(s: LeagueState) {
 
 // ── Futures league ──────────────────────────────────────────────────────────────────────────────
 
-function playFuturesDay(s: LeagueState, date: string) {
+export function playFuturesDay(s: LeagueState, date: string) {
   const level = farmLevel();
   const f = s[farmLevel().seasonKey];
   if (!f) return;
   const prefer = futuresPreference(s);
   while (f.next < f.schedule.length && f.schedule[f.next]!.date <= date) {
     const g = f.schedule[f.next]!;
-    f.next++;
+    // Explicit profile games commit their input cursor only after both clubs are playable.
+    // matchInputs advances rotation cursors, so validate against a private rotation map.
+    const draft = level.emergencyRegisteredPitcher ? { ...s, rotation: { ...s.rotation } } : s;
+    if (!level.emergencyRegisteredPitcher) f.next++;
     const { home, away } = matchInputs(
-      s,
+      draft,
       g.date,
-      { teamId: g.home, ids: futuresSquad(s, g.home), rotationKey: `${g.home}:${level.rotationSuffix}`, prefer },
-      { teamId: g.away, ids: futuresSquad(s, g.away), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
+      { teamId: g.home, ids: futuresSquad(s, g.home, g.date), rotationKey: `${g.home}:${level.rotationSuffix}`, prefer },
+      { teamId: g.away, ids: futuresSquad(s, g.away, g.date), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
     );
-    if (!home || !away) continue;
-    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings })) }, gameRng(s, g.id));
+    if (!home || !away) {
+      if (level.emergencyRegisteredPitcher) throw new Error(`Farm game ${g.id} on ${g.date} has no legal lineup for ${!home ? g.home : g.away}`);
+      continue;
+    }
+    if (level.emergencyRegisteredPitcher) { s.rotation = draft.rotation; f.next++; }
+    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, ...profileFraming(s.year), rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings })) }, gameRng(s, g.id));
     f.scores.push({ id: g.id, date: g.date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     const r = rng(`${s.seed}|injury|${g.id}`);
     for (const box of [out.home, out.away]) {

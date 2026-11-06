@@ -1,4 +1,5 @@
 import { leagueSaveProblem } from './profile';
+import { migrateLeagueSnapshot, type ProfileMigrationInfo } from './profile-migrate';
 import { k as __i18n_k } from '../i18n/index';
 /* Save files. Like Draft Room, a save stores the seed and the user's decisions ("inputs") and the rest
    is recomputed. Unlike Draft Room, a league run for decades would take too long to replay from the
@@ -36,6 +37,9 @@ export interface SaveFile {
   inputs: InputEntry[];
   /** Set when the save came from an older simulation version and its snapshot was carried forward. */
   migratedFrom?: string;
+  /** A profile-only update leaves the common simulation version and completed history unchanged. */
+  /** Ephemeral result of this read, omitted when serializing so it cannot overwrite a raw migration backup later. */
+  migratedProfileFrom?: ProfileMigrationInfo;
   /** Optional UI label, committed atomically with the saved league. Does not affect simulation. */
   slotMeta?: { name: string };
 }
@@ -94,7 +98,16 @@ export function parseSaveValue(raw:unknown):SaveFile {
   if (typeof s.seed !== 'string' || !s.seed || !inputsOk || !snapshotOk || typeof s.savedAt !== 'string')
     throw new SaveError('damaged', __i18n_k("save.format.parseSave.9d8aef42"));
   const profileProblem = leagueSaveProblem(s.snapshot?.state);
-  if (profileProblem) throw new SaveError(profileProblem.problem, profileProblem.message);
+  if (profileProblem) {
+    // Only snapshots without queued old-version inputs can be carried forward safely.
+    const migrated = profileProblem.problem === 'leagueVersion' && !migrate && !s.inputs!.length
+      ? migrateLeagueSnapshot(s.snapshot?.state) : null;
+    if (!migrated) throw new SaveError(profileProblem.problem, profileProblem.message);
+    const problem = stateProblem(migrated.state);
+    if (problem) throw new SaveError('damaged', __i18n_k('save.format.parseSave.7796c03c', { problem }));
+    repairState(migrated.state);
+    return { ...(s as SaveFile), snapshot: { ...s.snapshot!, state: migrated.state }, migratedProfileFrom: migrated.info };
+  }
   if (migrate) {
     const from = String(s.sim);
     const state = (s.snapshot as Snapshot).state as { teams?: unknown; rosters?: unknown } | undefined;
@@ -113,7 +126,12 @@ export function parseSaveValue(raw:unknown):SaveFile {
   if (s.snapshot?.state) repairState(s.snapshot.state);
   const problem = s.snapshot ? stateProblem(s.snapshot.state) : null;
   if (problem) throw new SaveError('damaged', __i18n_k("save.format.parseSave.7796c03c", { problem: problem }));
+  if (s.migratedProfileFrom) { const { migratedProfileFrom: _readNotice, ...current } = s; return current as SaveFile; }
   return s as SaveFile;
 }
 
-export const serializeSave = (save: SaveFile): string => JSON.stringify(save);
+export const serializeSave = (save: SaveFile): string => {
+  if (!save.migratedProfileFrom) return JSON.stringify(save);
+  const { migratedProfileFrom: _readNotice, ...persisted } = save;
+  return JSON.stringify(persisted);
+};

@@ -1,4 +1,9 @@
-import { draftMessage } from '../league/profile-draft';
+import { draftMessage, draftPolicy } from '../league/profile-draft';
+import { currentProfileDraft, profileYearDates } from '../league/profile-calendar';
+import { profileSigningRoom } from '../league/profile-organization';
+import { pendingProfileDevelopmentRights } from '../league/profile-development-rights';
+import { currency } from '../rules/profile';
+import { developmentReviewInput, developmentReviewChoices, profileAdminText as adminText } from './profile-admin';
 import { developmentRightsText } from '../league/profile-development-decision';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
 import { INTENSITIES, intensityLabel, intensityOf, programLabel, type Intensity } from '../league/drills';
@@ -12,7 +17,7 @@ import type { Action } from '../league/actions';
 import { Help } from './Help';
 import { decisionTip } from './tutorial';
 import { draftContracts, TOOL_LABELS, type Difficulty, type Role } from '../draftroom';
-import { salaryIn, usdTotal } from '../league/contracts';
+import { salaryIn, usdTotal, contractPolicy } from '../league/contracts';
 import { usd } from '../league/foreign';
 import { dealTotal } from '../league/foreigntalks';
 import { ForeignOffers, offerOf, offersFor, RenewOffers, renewOffersFor } from './ForeignTalks';
@@ -161,7 +166,7 @@ export function omission(d: DecisionT, input: DecisionInput): string | null {
     case 'rookieBonus': {
       if (d.kind !== 'rookieBonus') return null;
       const none = d.picks.filter((pk) => !input.offers[pk.id]).length;
-      return none > 0 ? __i18n_t("ui.decision.text.709ec7d2", { n: none }) : null;
+      return none > 0 ? draftPolicy() ? adminText('rookieOmission', { n: none }) : __i18n_t("ui.decision.text.709ec7d2", { n: none }) : null;
     }
     default:
       return null;
@@ -371,7 +376,7 @@ function DraftPriority({ prefer, setPrefer }: { prefer: DraftPrefer; setPrefer: 
 }
 
 function DraftTable({ league, onPlayer, onPick, only, prefer }: { league: LeagueState; onPlayer: (id: PlayerId) => void; onPick: (id: PlayerId) => void; only?: PlayerId[]; prefer?: DraftPrefer }) {
-  const draft = league.offseason!.draft!;
+  const draft = currentProfileDraft(league)!;
   // 1.9.8: a territorial pick shows only the region's high-school players. 2.0.60: and only those the priority asks for.
   const pool = useMemo(
     () =>
@@ -478,12 +483,14 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
   // 1.5.0: why the scouts recommend it, shown once the recommendation is filled in.
   const [advice, setAdvice] = useState<Advice | null>(null);
   // 2.0.60: the draft's priority for the scouts, kept for its later picks.
-  const [draftPrefer, setDraftPrefer] = useState<DraftPrefer>(() => league.offseason?.draft?.prefer ?? {});
+  const [draftPrefer, setDraftPrefer] = useState<DraftPrefer>(() => currentProfileDraft(league)?.prefer ?? {});
   // Consecutive decisions of one kind (draft picks, compensation per free agent) start from a clean slate.
   const stage =
     d.kind === 'draftPick' || d.kind === 'fantasyPick'
-      ? String(d.overall)
-      : d.kind === 'rookieBonus'
+      ? `${d.overall}${d.kind === 'draftPick' && d.nomination ? `-${d.nomination.attempt}` : ''}`
+      : d.kind === 'developmentRights'
+        ? `${d.year}-${d.ids.join(',')}`
+        : d.kind === 'rookieBonus'
         ? String(d.final)
         : d.kind === 'faProtect' || d.kind === 'faCompensation'
           ? d.fa
@@ -541,6 +548,10 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
         return { kind: 'specialDraft', picks: special };
       case 'military':
         return { kind: 'military', orders: Object.fromEntries(Object.entries(choices).filter(([, v]) => v === 'sangmu' || v === 'army' || v === 'social')) as Record<PlayerId, MilitaryOrder> };
+      case 'developmentRights':
+        return developmentReviewInput(d, choices);
+      case 'secondSubmit':
+        return { kind: 'secondSubmit', ids: [...selected] };
       case 'rookieBonus':
         return { kind: 'rookieBonus', offers: Object.fromEntries(d.picks.map((pk) => [pk.id, bonusOffer(pk.id, pk)])) };
       case 'camp':
@@ -619,6 +630,9 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
     if (!a) return;
     setAdvice(adviceFor(league));
     switch (a.kind) {
+      case 'developmentRights':
+        setChoices(developmentReviewChoices(a));
+        break;
       case 'specialDraft':
         setSpecial(a.picks);
         break;
@@ -719,11 +733,13 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       );
       break;
     case 'draftPick': {
-      const draft = league.offseason!.draft!;
-      const mine = Object.values(league.players).filter((p) => p.teamId === u.teamId && p.origin.draftYear === draft.year && (p.origin.overallPick || p.origin.territorial));
+      const draft = currentProfileDraft(league)!;
+      const mine = Object.values(league.players).filter((p) => (p.teamId === u.teamId || league.profileDraftRights?.[p.id]?.teamId === u.teamId) && p.origin.draftYear === draft.year && (p.origin.overallPick || p.origin.territorial));
       body = (
         <>
           <p>{__i18n_rich("ui.decision.decision.0a4eef4a", { value: draft.year + 1, label: d.label, overall: d.overall, length: draft.pool.length, length2: mine.length, value2: ' ', value3: <span class="muted">{__i18n_display(mine.map((p) => p.name).join(', ') || __i18n_k("ui.decision.decision.d58fa73a"))}</span> })}</p>
+          {d.nomination && <p class="notice">{adminText('nomination', { attempt: d.nomination.attempt + 1 })}</p>}
+          {d.development && <p class="notice">{adminText('developmentDraft')}</p>}
           {d.eligible ? <p class="notice">{__i18n_t("ui.decision.text.262e41d5", { n: d.eligible.length })}</p> : !newUi && <p class="muted">{__i18n_t("ui.decision.decision.bd4cd855")}</p>}
           <DraftPriority prefer={draftPrefer} setPrefer={setDraftPrefer} />
           {!newUi && <p class="muted small">
@@ -852,20 +868,66 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       );
       break;
     }
+    case 'developmentRights': {
+      const rows = pendingProfileDevelopmentRights(league, d.year);
+      const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
+      body = (
+        <>
+          <p>{adminText('developmentIntro', { year: d.year + 1, date: rows[0]?.automaticOn ?? '' })}</p>
+          <p class="muted">{adminText('rosterRoom', { n: profileSigningRoom(league, u.teamId, d.year, true) })}</p>
+          {budgetLine}
+          <BulkBar options={[["none", adminText('noOffer')]]} onApply={() => setChoices(Object.fromEntries(d.ids.map((id) => [id, 'none'])))} />
+          <PlayerTable league={league} players={d.ids.map((id) => league.players[id]!)} onPlayer={onPlayer}
+            extra={{ title: adminText('ask'), value: (p) => money(byId[p.id]?.ask ?? 0), sort: (p) => byId[p.id]?.ask ?? 0 }}
+            control={(p) => {
+              const right = byId[p.id]!;
+              const kind = choices[p.id] ?? '';
+              return <span class="row-actions">
+                <span class="muted small">{adminText(right.reason === 'three-seasons' ? 'threeSeasons' : right.reason === 'annual' ? 'annual' : 'formerRegistered')}</span>
+                <select value={kind} aria-label={adminText('offerFor', { name: p.name })} onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setChoices((previous) => ({ ...previous, [p.id]: value, [`annual:${p.id}`]: previous[`annual:${p.id}`] ?? String(currency().offerInput.toInput(right.ask)) }));
+                }}>
+                  <option value="">{adminText('review')}</option>
+                  <option value="none">{adminText('noOffer')}</option>
+                  <option value="development">{adminText('development')}</option>
+                  <option value="registered">{adminText('registered')}</option>
+                </select>
+                {(kind === 'development' || kind === 'registered') && <label>
+                  {adminText('annualInput')}
+                  <input type="text" inputMode="decimal" value={choices[`annual:${p.id}`] ?? ''} aria-label={adminText('payFor', { name: p.name })} onInput={(e) => choose(`annual:${p.id}`, e.currentTarget.value)} />
+                </label>}
+              </span>;
+            }} />
+        </>
+      );
+      break;
+    }
+    case 'secondSubmit': {
+      const threshold = draftPolicy()!.active.regularSalaryMaximum;
+      const high = [...selected].some((id) => salaryIn(league.players[id]!, next) >= threshold);
+      body = <>
+        <p>{adminText('submission', { min: d.minimum + Number(high), max: d.maximum, n: selected.size })}</p>
+        <p class="muted">{adminText('submissionSalary', { salary: money(threshold) })}</p>
+        <PlayerTable league={league} players={byValue(d.candidates)} selected={selected} toggle={toggle} max={d.maximum} onPlayer={onPlayer}
+          extra={{ title: __i18n_k("ui.decision.decision.title.cbf383ec"), value: (p) => money(salaryIn(p, next)), sort: (p) => salaryIn(p, next) }} />
+      </>;
+      break;
+    }
     case 'roster':
       body = (
         <>
-          <p>{__i18n_t("ui.decision.decision.3a851d9b", { limit: d.limit, release: d.release, size: selected.size })}</p>
+          <p>{d.retentionYear !== undefined ? adminText('retention', { date: profileYearDates(d.retentionYear).reservePublishedOn, recommended: d.release, n: selected.size, limit: d.limit }) : __i18n_t("ui.decision.decision.3a851d9b", { limit: d.limit, release: d.release, size: selected.size })}</p>
           <PlayerTable
             league={league}
             players={d.candidates.map((id) => league.players[id]!).sort((a, b) => keepValue(a, next) - keepValue(b, next))}
             selected={selected}
             toggle={toggle}
             onPlayer={onPlayer}
-            max={d.release}
+            max={d.retentionYear !== undefined ? undefined : d.release}
             extra={{ title: __i18n_k("ui.decision.decision.title.cbf383ec"), value: (p) => money(salaryIn(p, next)), sort: (p) => salaryIn(p, next) }}
           />
-          {__i18n_display(selected.size > 0 && developmentOpen(next) && (
+          {__i18n_display(d.retentionYear === undefined && selected.size > 0 && developmentOpen(next) && (
             <fieldset class="develop-picks">
               <legend>{__i18n_t("ui.decision.decision.e8a27ced")}</legend>
               {__i18n_display([...selected].map((id) => (
@@ -946,7 +1008,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       body = (
         <>
           <p>
-            {__i18n_display(d.final
+            {draftPolicy() ? adminText('rookieBonus') : __i18n_display(d.final
               ? __i18n_k("ui.decision.decision.58630b41")
               : __i18n_k("ui.decision.decision.7495be17"))}
           </p>
@@ -963,7 +1025,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
             control={(p) => {
               const pk = byId[p.id]!;
               const c = choices[p.id] ?? 'ask';
-              const chance = d.final ? null : draftContracts.publicChance({ intent: p.amateur.intent ?? null }, bonusOffer(p.id, pk) / 100, pk.ask / 100, u.settings.difficulty as Difficulty);
+              const chance = d.final ? null : draftContracts.publicChance({ intent: p.amateur.intent ?? null }, bonusOffer(p.id, pk) / (contractPolicy()?.salary.rookieBonus.negotiation.responseUnit ?? 100), pk.ask / (contractPolicy()?.salary.rookieBonus.negotiation.responseUnit ?? 100), u.settings.difficulty as Difficulty);
               return (
                 <span class="row-actions">
                   <select value={c} onChange={(e) => choose(p.id, (e.currentTarget as HTMLSelectElement).value)} aria-label={__i18n_displayText(__i18n_k("ui.decision.decision.40907b5d", { name: p.name }))}>
@@ -1155,6 +1217,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       body = (
         <>
           <p>{__i18n_t("ui.decision.decision.568ff06e", { round: d.round, money: money(d.fee) })}</p>
+          {d.mustPick && <p class="notice">{adminText('mandatoryPick')}</p>}
           <PlayerTable
             league={league}
             players={d.candidates.map((id) => league.players[id]!)}
@@ -1905,10 +1968,13 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
         </span>
       )}
       {__i18n_display(d.kind === 'draftPick' ? (
+        <>
+        {d.canPass && <button type="button" onClick={() => onSubmit({ kind: 'draftPick', id: null, pass: true, prefer: draftPrefer })}>{adminText('passDraft')}</button>}
         <button type="button" onClick={() => onSubmit({ kind: 'draftPick', id: null, prefer: draftPrefer })}>
           {__i18n_t("ui.decision.decision.ef320e15")}
           {draftPrefer.role || draftPrefer.path ? ` (${preferText(draftPrefer)})` : ''}
         </button>
+        </>
       ) : d.kind === 'fantasyPick' ? (
         <>
           <button type="button" onClick={() => onSubmit({ kind: 'fantasyPick', id: null })}>{__i18n_t("ui.decision.decision.34a2fe1f")}</button>
@@ -1919,7 +1985,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
         </>
       ) : d.kind === 'secondPick' ? (
         <>
-          <button type="button" onClick={() => onSubmit({ kind: 'secondPick', id: null })}>{__i18n_t("ui.decision.decision.2f99d7ad")}</button>
+          {!d.mustPick && <button type="button" onClick={() => onSubmit({ kind: 'secondPick', id: null })}>{__i18n_t("ui.decision.decision.2f99d7ad")}</button>}
           <button type="button" onClick={() => onSubmit(autoDecision(league) as DecisionInput)}>{__i18n_t("ui.decision.decision.ef320e15")}</button>
         </>
       ) : (
@@ -1936,7 +2002,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
   return (
     <section class={newUi ? 'decision next-decision' : 'decision'} aria-labelledby="decision-title">
       <div class={newUi ? 'decision-head' : undefined}>
-        <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : __i18n_display(TITLES[d.kind])}</h2>
+        <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : d.kind === 'secondSubmit' ? draftMessage('submitTitle') : d.kind === 'secondPick' && draftPolicy() ? adminText('activeDraft') : __i18n_display(TITLES[d.kind])}</h2>
         {__i18n_display(decisionTip(d.kind) && (
           <Help title={__i18n_t("ui.decision.decision.dcde1318")}>
             {__i18n_display(decisionTip(d.kind)!.body.map((line) => (

@@ -1,0 +1,322 @@
+{
+  "personalTraining": {
+    "ko": "개인 훈련",
+    "en": "Individual training",
+    "ja": "個別トレーニング"
+  },
+  "personalTrainingHelp": {
+    "ko": "시즌 중에는 최대 {seasonMax}명, 겨울에는 최대 {winterMax}명을 보낼 수 있습니다. 겨울 시작일은 12월 1일 또는 신청일 중 늦은 날입니다. 실제 훈련 기간에는 경기에 출전하지 않으며, 종료일에 결과가 적용됩니다. 복귀 후 명단은 직접 조정합니다.",
+    "en": "Send up to {seasonMax} players during the season and {winterMax} in winter. Winter training starts on December 1 or the booking date, whichever is later. Players miss games while training; results apply on the end date. Adjust their roster assignments after they return.",
+    "ja": "シーズン中は最大{seasonMax}人、冬季は最大{winterMax}人を派遣できます。冬季は12月1日と申込日の遅い方に開始します。実際の訓練期間中は試合に出場せず、終了日に成果が反映されます。復帰後の登録は手動で調整してください。"
+  },
+  "bookedTraining": {
+    "ko": "예약·진행 중: {players}",
+    "en": "Booked or in progress: {players}",
+    "ja": "予約・実施中：{players}"
+  },
+  "ticketBase": {
+    "ko": "기준 입장료 {price}. 아래 비율로 평균 입장료를 조정합니다.",
+    "en": "Base ticket price: {price}. Adjust the average price with the percentages below.",
+    "ja": "基準入場料：{price}。下の比率で平均入場料を調整します。"
+  },
+  "ticketOption": {
+    "ko": "{percent}% · {price}",
+    "en": "{percent}% · {price}",
+    "ja": "{percent}% · {price}"
+  },
+  "postseasonTickets": {
+    "ko": "리그 예선 시리즈 {first}, 리그 최종 시리즈 {second}, {finalName} {final}.",
+    "en": "League first stage: {first}; league final stage: {second}; {finalName}: {final}.",
+    "ja": "リーグ第1ステージ：{first}、最終ステージ：{second}、{finalName}：{final}。"
+  },
+  "postseasonShares": {
+    "ko": "리그 시리즈는 홈 구단이 입장 수입의 {home}%를 받습니다. 최종 우승 시리즈는 첫 {earlyGames}경기까지 양 구단이 각각 {early}%씩, 이후에는 각각 {late}%씩 받습니다. 게임의 재정 모형입니다.",
+    "en": "The home club receives {home}% of league-stage ticket revenue. In the championship series, each club receives {early}% for the first {earlyGames} games and {late}% thereafter. These are the game’s financial model.",
+    "ja": "リーグ内のシリーズは入場収入の{home}%を主催球団が受け取ります。最終優勝シリーズは最初の{earlyGames}試合で両球団が各{early}%、以降は各{late}%を受け取ります。ゲームの財政モデルです。"
+  },
+  "minorEntry": {
+    "ko": "마이너 계약 · {club} · 계약금 {bonus} · 최초 계약기간 {term}시즌",
+    "en": "Minor contract · {club} · signing bonus {bonus} · initial term {term} seasons",
+    "ja": "マイナー契約・{club}・契約金{bonus}・初回契約期間{term}シーズン"
+  },
+  "majorEntry": {
+    "ko": "메이저 계약 · {club} · {years}년 보장 {total}",
+    "en": "Major contract · {club} · {years} years, {total} guaranteed",
+    "ja": "メジャー契約・{club}・{years}年、保証総額{total}"
+  },
+  "minorEntryDetail": {
+    "ko": "{date} 체결. 원소속 구단 양도금 {fee}. 해외 성적은 연간 요약 모형이며 실제 해외 급여·등록일·서비스타임은 계산하지 않습니다.",
+    "en": "Signed {date}. Release fee to the former club: {fee}. Overseas statistics use annual summaries; actual overseas salary, registration days and service time are not simulated.",
+    "ja": "{date}締結。元球団への譲渡金：{fee}。海外成績は年次要約モデルで、実際の海外給与・登録日数・サービスタイムは計算しません。"
+  },
+  "overseasSummary": {
+    "ko": "해외 경력은 원작 연간 요약 모형입니다. 메이저 보장 계약과 국제계약 풀을 사용하는 마이너 계약을 구분해 표시합니다. 마이너 최초 계약기간은 메이저 보장기간이 아닙니다.",
+    "en": "Overseas careers use the original annual-summary model. Major guaranteed contracts and minor contracts funded from international bonus pools are shown separately. A minor contract’s initial term is not a major-league guarantee.",
+    "ja": "海外経歴は原作の年次要約モデルです。メジャー保証契約と国際契約プールを使うマイナー契約を区別して表示します。マイナーの初回契約期間はメジャーの保証期間ではありません。"
+  },
+  "nationalSummary": {
+    "ko": "{country} 대표팀 · {events}개 대회 · 우승 {wins}회 · 입상 {podiums}회",
+    "en": "{country} national team · {events} tournaments · {wins} titles · {podiums} podiums",
+    "ja": "{country}代表・{events}大会・優勝{wins}回・入賞{podiums}回"
+  },
+  "farmSeason": {
+    "ko": "{year}년 {farm}",
+    "en": "{year} {farm}",
+    "ja": "{year}年 {farm}"
+  },
+  "rookieAwardModel": {
+    "ko": "현재 게임의 신인상은 원작 공통 계산을 유지합니다. 외국인을 제외하고, 프로 입단 후 5시즌 이내이며 이전 통산 60타석 미만·30이닝 미만인 선수를 대상으로 WAR를 평가합니다. 실제 일본 리그의 자격·기자 투표를 재현한 결과는 아닙니다.",
+    "en": "The game retains the original shared Rookie of the Year model: non-foreign players in their first five professional seasons, with fewer than 60 prior plate appearances and 30 prior innings, are evaluated by WAR. This does not reproduce Japanese league eligibility or media voting.",
+    "ja": "新人賞は原作共通の計算を維持しています。外国人を除き、プロ入りから5シーズン以内、過去通算60打席未満かつ30投球回未満の選手をWARで評価します。日本リーグの実際の資格・記者投票を再現したものではありません。"
+  },
+  "manualIntro": {
+    "ko": "일본형 가상 리그의 신생 구단을 운영합니다. 2026 기준 규정, 승인된 확장 특례, 원작 공통 경기·성장 모형을 사용합니다.",
+    "en": "Manage an expansion club in a fictional Japanese-format league, using the 2026 rule basis, approved expansion provisions and original shared match/development models.",
+    "ja": "日本型の架空リーグで新設球団を運営します。2026年基準の規定、承認済み拡張特例、原作共通の試合・成長モデルを使用します。"
+  },
+  "manualModel": {
+    "ko": "현재 게임의 정책을 설명합니다. 반복 달력·재정·평가의 게임용 가정은 실제 구단 운영과 구분합니다.",
+    "en": "This describes current game policies. Repeating calendars, finances and valuation include game assumptions distinct from real club operations.",
+    "ja": "現在のゲーム方針を説明します。反復日程・財政・評価のゲーム上の仮定は実際の球団運営と区別します。"
+  },
+  "rosterTitle": {
+    "ko": "등록과 출전 명단",
+    "en": "Registration and match roster",
+    "ja": "登録と試合出場枠"
+  },
+  "rosterBody": {
+    "ko": "지배하 {owned}명, 1군 등록 {registered}명, 경기 명단 {active}명. 말소 후 {wait}일 동안 재등록할 수 없습니다. 육성 선수는 별도이며 지배하 전환 후 1군에 등록합니다.",
+    "en": "Registered contracts: {owned}; first-team registration: {registered}; match roster: {active}. Deregistered players wait {wait} days. Development players are separate and need conversion before first-team registration.",
+    "ja": "支配下{owned}人、出場選手登録{registered}人、試合枠{active}人。抹消後{wait}日間は再登録できません。育成選手は別枠で、支配下移行後に1軍登録します。"
+  },
+  "salaryTitle": {
+    "ko": "연봉과 최저 보수",
+    "en": "Salary and minimum pay",
+    "ja": "年俸と最低報酬"
+  },
+  "salaryBody": {
+    "ko": "최저 연봉은 지배하 {regular}, 육성 {development}. 1군 최저 {firstTeam}과의 차액은 실제 등록일수/{divisor}로 지급합니다. 부상 FA 가산일은 제외합니다. 감액 한도는 연봉 {threshold} 이하 {low}%, 초과 {high}%입니다.",
+    "en": "Minimum pay: registered {regular}, development {development}. The difference to the first-team minimum {firstTeam} is paid for actual registration days/{divisor}, excluding injury FA credits. Reduction limits: {low}% at or below {threshold}, {high}% above.",
+    "ja": "最低年俸は支配下{regular}、育成{development}。1軍最低{firstTeam}との差額を実登録日数/{divisor}で補填し、故障者FA加算日は除きます。減額制限は{threshold}以下{low}%、超過{high}%です。"
+  },
+  "faTitle": {
+    "ko": "FA 자격과 선언",
+    "en": "FA eligibility and declaration",
+    "ja": "FA資格と宣言"
+  },
+  "faBody": {
+    "ko": "등록 {days}일이 1년입니다. 국내 FA 기본 {high}년, {entry}년 이후 대학·사회인 입단 {college}년, 해외 FA {overseas}년, 재취득 {repeat}년. 선언 후에도 새 계약·등록 전까지 원구단 보류 정원에 남습니다.",
+    "en": "{days} registered days count as a year. Domestic FA: {high} years, or {college} for college/corporate entrants from {entry}; overseas: {overseas}; requalification: {repeat}. Declared players remain in the former club’s reserved count until a new contract and registration.",
+    "ja": "登録{days}日で1年。国内FAは原則{high}年、{entry}年以降の大学・社会人入団は{college}年、海外{overseas}年、再取得{repeat}年。宣言後も新契約・登録までは元球団の保留枠に残ります。"
+  },
+  "compensationTitle": {
+    "ko": "FA 등급과 보상",
+    "en": "FA grade and compensation",
+    "ja": "FAランクと補償"
+  },
+  "compensationBody": {
+    "ko": "전년도 구단 내 국내 선수 연봉 1~{aRank}위는 A, {aNext}~{bRank}위는 B. 보호 {protected}명. A는 선수+{aPlayer}% 또는 현금 {aCash}%, B는 선수+{bPlayer}% 또는 현금 {bCash}%. 재취득 보상액은 {repeat}%입니다. 승인한 2026 구 규칙을 고정합니다.",
+    "en": "Previous-season domestic salary rank within the club: 1–{aRank} is A; {aNext}–{bRank} is B. Protect {protected}. A: player plus {aPlayer}% or {aCash}% cash; B: player plus {bPlayer}% or {bCash}% cash. Repeat qualifiers use {repeat}% of the amount. The approved pre-reform 2026 rules stay fixed.",
+    "ja": "前年の球団内国内選手年俸1～{aRank}位はA、{aNext}～{bRank}位はB。保護{protected}人。Aは選手＋{aPlayer}%または金銭{aCash}%、Bは選手＋{bPlayer}%または金銭{bCash}%。再取得の金額は{repeat}%。承認済み2026年旧規則を固定します。"
+  },
+  "foreignTitle": {
+    "ko": "외국인 등록",
+    "en": "Foreign-player registration",
+    "ja": "外国人登録"
+  },
+  "foreignBody": {
+    "ko": "별도 보유 상한은 없지만 지배하 한도를 지킵니다. 등록 {registered}명·경기 {bench}명, 투수·야수 각각 등록 {registeredRole}명·경기 {benchRole}명까지입니다. 신생팀은 {seasons}시즌 등록 {expansion}명, 경기 {bench}명입니다.",
+    "en": "No separate ownership cap, but the registered-contract limit applies. Foreign limits: registration {registered}, match {bench}; pitchers/hitters each registration {registeredRole}, match {benchRole}. Expansion clubs: registration {expansion} for {seasons} seasons, match limit {bench}.",
+    "ja": "独立した保有上限はありませんが支配下枠は守ります。登録{registered}人・試合{bench}人、投手・野手は各登録{registeredRole}人・試合{benchRole}人まで。新設球団は{seasons}シーズン登録{expansion}人、試合{bench}人です。"
+  },
+  "draftTitle": {
+    "ko": "신인 지명과 교섭권",
+    "en": "Rookie draft and negotiation rights",
+    "ja": "新人指名と交渉権"
+  },
+  "draftBody": {
+    "ko": "1라운드는 동시 지명·중복 추첨, 이후는 성적 역순·정순 교대입니다. 지명은 계약이 아닙니다. 지배하·육성 교섭권과 마감일을 구분하며 선수 수락·정원·예산을 체결 시 확인합니다.",
+    "en": "Round one uses simultaneous nominations and repeat lotteries; later rounds alternate reverse and forward standings order. Picks are not contracts. Registered/development rights and deadlines are separate; player acceptance, capacity and budget are checked at signing.",
+    "ja": "1巡目は同時指名・重複抽選、以降は成績逆順・順方向を交互に使います。指名は契約ではありません。支配下・育成交渉権と期限を区別し、締結時に選手の承諾・枠・予算を確認します。"
+  },
+  "expansionTitle": {
+    "ko": "신생팀 확장 특례",
+    "en": "Expansion provisions",
+    "ja": "新設球団の拡張特例"
+  },
+  "expansionBody": {
+    "ko": "기존 12구단이 각 {protected}명을 보호한 뒤 신생팀마다 12명을 분배받으며 연봉은 유지합니다. 승인된 입회금 {entryFee}, 예치금 {deposit}, 육성기금 {developmentFund}을 적용하고 예치금은 10시즌 후 반환합니다.",
+    "en": "The original 12 clubs protect {protected} players each; each expansion club receives 12, retaining salaries. Approved founding costs are entry fee {entryFee}, deposit {deposit}, and development contribution {developmentFund}. The deposit returns after 10 seasons.",
+    "ja": "既存12球団が各{protected}人を保護し、両新設球団が各12人を分配で獲得します。年俸は維持します。入会金{entryFee}、預託金{deposit}、育成基金{developmentFund}を適用し、預託金は10シーズン後に返還します。"
+  },
+  "retentionTitle": {
+    "ko": "보류명단과 신인 자리",
+    "en": "Reserve list and rookie places",
+    "ja": "保留名簿と新人の枠"
+  },
+  "retentionBody": {
+    "ko": "보장계약과 필수 분배 자리를 유지합니다. 사용자는 신인 계약 자리를 직접 확보합니다. CPU는 보유 신인 교섭권의 정원·최저급여를 예약하고 분배 완료 후 남은 정원·예산으로 외부 FA와 협상합니다.",
+    "en": "Preserve guaranteed contracts and mandatory allocation places. You make room for rookies yourself. CPU clubs reserve places and minimum pay for held rookie rights, then negotiate with external FAs after allocation using the remaining capacity and budget.",
+    "ja": "保証契約と必須分配枠を維持します。ユーザーは新人契約の枠を自分で確保します。CPUは保有新人交渉権の枠・最低年俸を予約し、分配完了後に残りの枠・予算で外部FAと交渉します。"
+  },
+  "activeDraftTitle": {
+    "ko": "현역 드래프트",
+    "en": "Active-player draft",
+    "ja": "現役ドラフト"
+  },
+  "activeDraftBody": {
+    "ko": "적격 후보 최소 2명. 기본 연봉은 {base} 미만, 예외 1명은 {exception} 미만이며 예외 사용 시 기본 후보 2명이 별도로 필요합니다. 첫 순환은 획득·유출을 함께 정산하며 두 번째는 선택 참가입니다. 계약·연봉을 인계하고 교환료는 없습니다.",
+    "en": "Submit at least two eligible candidates with salaries below {base}. One exception below {exception} requires two additional standard candidates. The first cycle settles arrivals and departures together; the second is optional. Contracts and pay transfer with no exchange fee.",
+    "ja": "適格候補は最低2人、基本年俸は{base}未満です。例外1人は{exception}未満で、例外使用時は通常候補2人が別途必要です。第1巡は獲得・移籍を一括処理、第2巡は任意です。契約・年俸を引き継ぎ、交換料はありません。"
+  },
+  "developmentTitle": {
+    "ko": "육성과 자유계약",
+    "en": "Development and free-contract status",
+    "ja": "育成と自由契約"
+  },
+  "developmentBody": {
+    "ko": "육성 선수는 지배하 정원과 별도이며 {from}~{through}에 전환할 수 있습니다. 육성 3시즌 등 자유계약 사유는 11월 30일 처리합니다. 별도 계약은 선수의 실제 응답·정원·예산을 확인하며 전원 자동 승낙하지 않습니다.",
+    "en": "Development players are separate and may convert from {from} to {through}. Free-contract conditions, including three development seasons, are handled November 30. Separate offers require actual player choice, capacity and budget; acceptance is not automatic.",
+    "ja": "育成は支配下枠と別で、{from}～{through}に移行できます。育成3シーズンなどの自由契約事由は11月30日に処理します。別契約は選手の実際の回答・枠・予算を確認し、全員自動承諾ではありません。"
+  },
+  "postingTitle": {
+    "ko": "해외 포스팅",
+    "en": "Overseas posting",
+    "ja": "海外ポスティング"
+  },
+  "postingBody": {
+    "ko": "구단 승인 후 {open}~{close}에 신청하며 {days}일간 협상합니다. 25세·해외 프로 6시즌 또는 기존 미국 계약 증빙으로 예외를 판정합니다. 나이·경력이 미달한 선수는 국제계약 풀의 마이너 경로로 진행하며, 경력이 미상이면 체결을 보류합니다. 사전 등록·서명 가능일을 확인하고 해외 경력은 연간 요약으로 계산합니다.",
+    "en": "With club approval, apply {open}–{close} for a {days}-day window. The exemption uses age 25 plus six foreign professional seasons, or evidence of a prior US contract. Players below the age/service requirements use the international-pool minor pathway; unknown service blocks signing. Registration and signing dates are checked; overseas careers use annual summaries.",
+    "ja": "球団承認後{open}～{close}に申請し、{days}日間交渉します。25歳・海外プロ6シーズン、または以前の米国契約証拠で例外を判定します。年齢・経歴が不足する選手は国際プールのマイナー経路へ進み、経歴不明は締結を保留します。事前登録・署名可能日を確認し、海外経歴は年次要約で計算します。"
+  },
+  "seasonTitle": {
+    "ko": "정규시즌과 우승 결정",
+    "en": "Season and championship",
+    "ja": "シーズンと優勝決定"
+  },
+  "seasonBody": {
+    "ko": "양대 리그에서 구단당 {games}경기를 치릅니다. 확장 후에도 같은 경기 수의 균형 일정입니다. 각 리그 상위 3팀 진출, 상위 시드·2026 추가 이점을 적용합니다. 교류전 DH는 홈 리그 기준이며 중앙 리그는 2027년부터 사용합니다.",
+    "en": "Each club plays {games} games in two leagues, retaining that total in the balanced expansion schedule. Three clubs per league advance with higher-seed and 2026 enhanced advantages. Interleague DH follows the home league; the Central League adopts it in 2027.",
+    "ja": "2リーグで各球団{games}試合。拡張後も同数の均衡日程です。各上位3球団が進出し、上位シード・2026追加優遇を適用します。交流戦DHは主催側基準で、中央リーグは2027年から採用します。"
+  },
+  "calendarTitle": {
+    "ko": "겨울의 실제 날짜",
+    "en": "Actual offseason dates",
+    "ja": "オフシーズンの実日付"
+  },
+  "calendarBody": {
+    "ko": "신인 지명과 FA 선언·교섭을 달력 순서대로 처리합니다. 11/30 보류 제출·육성 자유계약, 12/2 보류 공시, 12/9 현역 드래프트를 구분합니다. 훈련·포스팅도 예정일과 실제 처리일을 별도로 기록합니다.",
+    "en": "Drafting and FA declaration/negotiation follow the calendar. Distinguish November 30 reserve submission/development free contracts, December 2 publication and December 9 active draft. Training/posting scheduled and actual dates are recorded separately.",
+    "ja": "指名とFA宣言・交渉を日付順に処理します。11/30保留提出・育成自由契約、12/2公示、12/9現役ドラフトを区別します。訓練・ポスティングも予定日と実処理日を別記録します。"
+  },
+  "financeTitle": {
+    "ko": "구단 재정과 표시 단위",
+    "en": "Finances and currency",
+    "ja": "財政と通貨表示"
+  },
+  "financeBody": {
+    "ko": "급여·시설·훈련·지출은 엔화입니다. 1달러=150엔은 실시간 시세가 아닌 게임용 고정 환산입니다. 수입·지원·운영비는 승인된 게임 재정 모형이며 실행 전 화면에서 비용을 확인합니다.",
+    "en": "Pay, facilities, training and spending use yen. USD 1 = JPY 150 is a fixed game rate, not a live quote. Income, support and expenses use the approved financial model; review costs before committing.",
+    "ja": "給与・施設・訓練・支出は円です。1米ドル＝150円は実勢相場でなくゲーム用固定換算です。収入・支援・経費は承認済み財政モデルで、実行前に費用を確認します。"
+  },
+  "nationalTitle": {
+    "ko": "대표팀과 국제대회",
+    "en": "National team and events",
+    "ja": "代表と国際大会"
+  },
+  "nationalBody": {
+    "ko": "일본 대표팀의 가상 대회를 진행합니다. 한국형 병역 특례는 없고 아시아 종합대회는 아마추어 경로입니다. 실제 결과 대신 승인된 가상 모형을 사용하며 대회명은 설정에서 편집할 수 있습니다.",
+    "en": "Japan plays fictional events without Korean military exemptions; the Asian multi-sport event uses the amateur pathway. Results use the approved fictional model, not actual outcomes. Event names can be edited in settings.",
+    "ja": "日本代表の架空大会です。韓国型の兵役特例はなく、アジア総合大会はアマチュア経路です。実結果でなく承認済み架空モデルを使い、大会名は設定で編集できます。"
+  },
+  "waiverTitle": {
+    "ko": "웨이버와 새 계약",
+    "en": "Waivers and new contracts",
+    "ja": "ウェーバーと新契約"
+  },
+  "waiverBody": {
+    "ko": "처리 중에는 원구단의 지배하 자리가 즉시 비워지지 않습니다. 청구 팀은 정원·급여·이적료를 충족해야 합니다. 무청구 선수는 해당 계약 시즌에 새 계약할 수 없습니다. 승인된 선수 동의 모형을 사용합니다.",
+    "en": "A pending waiver does not immediately free the original club’s place. Claimants need capacity, payroll and transfer funds. Unclaimed players cannot sign for the affected contract season. The approved player-consent model applies.",
+    "ja": "処理中は元球団の支配下枠が即座に空くわけではありません。請求球団は枠・給与・移籍費用を満たす必要があります。未請求選手は対象契約シーズンに新契約できません。承認済み同意モデルを使います。"
+  },
+  "controlsTitle": {
+    "ko": "결정과 화면 사용",
+    "en": "Decisions and screens",
+    "ja": "意思決定と画面操作"
+  },
+  "controlsBody": {
+    "ko": "해야 할 일에서 결정을 확인하고 선수 이름을 눌러 능력·계약·경력을 살펴보세요. 명단·라인업·훈련·운영의 변경 내용을 확인한 뒤 진행합니다. 자동 진행도 사용자 결정이 필요하면 멈춥니다.",
+    "en": "Review Tasks and select player names for skills, contracts and history. Review roster, lineup, training and office changes before advancing. Automatic progress stops for your decisions.",
+    "ja": "「やること」と選手名から能力・契約・経歴を確認してください。登録・打順・訓練・運営の変更を確認して進めます。自動進行もユーザー判断で停止します。"
+  },
+  "preparationTitle": {
+    "ko": "팜 준비와 1군 참가",
+    "en": "Farm preparation and first-team entry",
+    "ja": "ファーム準備と1軍参加"
+  },
+  "preparationBody": {
+    "ko": "창단 때 즉시 참가와 팜 준비 기간을 선택합니다. 창단해부터 신인 지명·연말 계약을 진행하고 1군 참가 전에는 팜 경기·훈련으로 준비합니다. 준비 중에도 계약·정원·자금 제한을 지킵니다.",
+    "en": "Choose immediate entry or farm preparation at founding. Picks and offseason contracts begin in the founding year; prepare through farm games and training before first-team entry. Contract, capacity and cash limits still apply.",
+    "ja": "創設時に即参加かファーム準備を選びます。創設年から指名・年末契約を行い、1軍参加前はファーム試合・訓練で準備します。準備中も契約・枠・資金制約を守ります。"
+  },
+  "awardTitle": {
+    "ko": "게임의 시상 기준",
+    "en": "Game award criteria",
+    "ja": "ゲームの表彰基準"
+  },
+  "trainingModel": {
+    "ko": "개인 훈련은 실제 시작·종료일을 따릅니다. 구단 캠프와 잔류군 성장은 원작 공통 계산이며 개별 훈련일과 완전히 분리된 모형은 아닙니다.",
+    "en": "Individual training follows actual dates. Club camp and reserve growth retain the original shared calculation, not a fully separate day-by-day model.",
+    "ja": "個別訓練は実日付に従います。球団キャンプ・残留組成長は原作共通計算で、個々の訓練日と完全に分離したモデルではありません。"
+  },
+  "trainingProgramTitle": {
+    "ko": "훈련 프로그램",
+    "en": "Training programmes",
+    "ja": "トレーニング計画"
+  },
+  "trainingProgramBody": {
+    "ko": "프로그램별 대상 조건과 표시 비용을 확인하세요. 참가자와 캠프·훈련 계획을 선택하며, 성장과 부상은 원작 공통 모형으로 계산합니다.",
+    "en": "Review each programme’s eligibility and displayed cost. Select participants, camps and training plans; growth and injuries use the original shared model.",
+    "ja": "各計画の対象条件と表示費用を確認してください。参加者・キャンプ・訓練計画を選び、成長と負傷は原作共通モデルで計算します。"
+  },
+  "postRosterTitle": {
+    "ko": "포스트시즌 명단",
+    "en": "Postseason roster",
+    "ja": "ポストシーズンの名簿"
+  },
+  "postRosterBody": {
+    "ko": "리그 시리즈 등록은 {league}명, 최종 우승 시리즈 후보명단은 {final}명이며 경기 명단은 {active}명입니다. 명단 제출 화면의 등록기한·부상·외국인 조건을 확인하세요.",
+    "en": "League-stage registration allows {league}; the championship eligibility roster allows {final}, with {active} for a game. Check registration deadlines, injuries and foreign-player conditions on the submission screen.",
+    "ja": "リーグシリーズの登録は{league}人、最終優勝シリーズの資格名簿は{final}人、試合枠は{active}人です。提出画面で登録期限・負傷・外国人条件を確認してください。"
+  },
+  "disclaimer": {
+    "ko": "일본형 가상 프로야구 리그의 신생 구단 운영 시뮬레이션입니다. 선수·학교·기록·사건은 게임 속 가상 설정이며, 일부 규정과 운영 수치는 게임용 모형을 사용합니다.",
+    "en": "A simulation of managing an expansion club in a fictional Japanese-format professional baseball league. Players, schools, records and events are fictional; some rules and operating figures use game models.",
+    "ja": "日本型の架空プロ野球リーグで新設球団を運営するシミュレーションです。選手・学校・記録・出来事は架空の設定で、一部の規定や運営数値にはゲーム用モデルを使用します。"
+  },
+  "umpiringTitle": {
+    "ko": "투구 판정과 프레이밍",
+    "en": "Pitch calls and framing",
+    "ja": "投球判定とフレーミング"
+  },
+  "umpiringBody": {
+    "ko": "일본형은 2026년 기준 인간 심판 판정을 사용합니다. 포수 프레이밍은 원작 인간 심판 모형의 계수 {framing}로 반영합니다. 이 계수는 게임 모형이며 실제 일본 리그 효과의 측정값이 아닙니다. 미래 ABS 도입을 자동 적용하거나 실제 챌린지 장면을 생성하지 않습니다.",
+    "en": "The Japanese format uses human pitch calls on its 2026 rule basis. Catcher framing uses the original human-umpire model with weight {framing}. This is a game model, not a measured Japanese-league effect. Future ABS changes are not activated automatically, and challenge plays are not generated.",
+    "ja": "日本型は2026年基準の人間の球審による投球判定を使用します。捕手のフレーミングは原作の球審モデルの係数{framing}で反映します。これはゲームモデルで、日本のリーグで測定した効果ではありません。将来のABS導入を自動適用したり、チャレンジの場面を生成したりはしません。"
+  },
+  "framingNote": {
+    "ko": "인간 심판 판정에 원작 프레이밍 모형 반영",
+    "en": "Original framing model affects human pitch calls",
+    "ja": "人間の球審の判定に原作のフレーミングモデルを反映"
+  },
+  "transactionTrade": {
+    "ko": "트레이드: {left} ↔ {right}{deadline}",
+    "en": "Trade: {left} ↔ {right}{deadline}",
+    "ja": "トレード：{left} ↔ {right}{deadline}"
+  },
+  "transactionDeadline": {
+    "ko": " (마감 직전)",
+    "en": " (at the deadline)",
+    "ja": "（期限直前）"
+  }
+}

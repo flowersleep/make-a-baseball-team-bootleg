@@ -9,7 +9,7 @@ import type { Action } from '../league/actions';
 import { projectOptions, type ProjectKind } from '../league/ballpark';
 import { capFloorFor, capTotal } from '../league/cap';
 import { projectedPayroll, STADIUM_PLANS } from '../league/expansion';
-import { boom, leaguePrice } from '../league/fans';
+import { boom, leaguePrice, marketingBase } from '../league/fans';
 import { projectedReport, supportLabel } from '../league/finance';
 import { twelveClubs } from '../league/twelve';
 import { MANAGER_STYLES, STAFF_EFFECTS, STAFF_LABELS, STAFF_ROLES } from '../league/staff';
@@ -22,8 +22,10 @@ import { salaryCapOn } from '../league/features';
 import { usd } from '../league/foreign';
 import { FANS, POSTSEASON_GATE } from '../league/tuning';
 import { checkStadiumName, STADIUM_NAME_MAX } from '../league/userclub';
-import { salaryCapFor } from '../rules/profile';
-import { money } from './format';
+import { leagueProfile, salaryCapFor } from '../rules/profile';
+import { money, moneyShort } from './format';
+import { marketingChoices, nativeTicketPrice, npbText, npbUi } from './profile-copy';
+import { leagueTerms } from '../rules/terms';
 import { eulreul } from '../league/josa';
 import { Help } from './Help';
 import { BudgetAsk } from './BudgetAsk';
@@ -50,7 +52,7 @@ const SECTIONS: [Section, string][] = [
 ];
 
 /** 억 with one decimal ("101.9억"), for reports. */
-const eok = (n: number) => (n ? __i18n_k("ui.office.eok.db0fc332", { value: (Math.round(n / 1000) / 10).toLocaleString('ko-KR') }) : '-');
+const eok = (n: number) => npbUi() ? moneyShort(n) : (n ? __i18n_k("ui.office.eok.db0fc332", { value: (Math.round(n / 1000) / 10).toLocaleString('ko-KR') }) : '-');
 const signed = (n: number) => (n < 0 ? `−${eok(-n)}` : n > 0 ? `+${eok(n)}` : '0');
 const people = (n: number) => __i18n_k("ui.office.people.d8e22743", { value: Math.round(n).toLocaleString('ko-KR') });
 
@@ -476,24 +478,24 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
             )))}
           </ol>
           <h3>{__i18n_t("ui.office.office.59af3a03")}</h3>
-          <p class="muted">{__i18n_t("ui.office.office.1310da3f", { value: priceWon(1).toLocaleString('ko-KR') })}</p>
+          <p class="muted">{npbUi() ? npbText('ticketBase', { price: nativeTicketPrice(leaguePrice(league.year)) }) : __i18n_t("ui.office.office.1310da3f", { value: priceWon(1).toLocaleString('ko-KR') })}</p>
           <label class="inline-form">
             객단가
             <select value={club.price.toFixed(2)} onChange={(e) => act({ kind: 'ticketPrice', level: Number((e.currentTarget as HTMLSelectElement).value) })} aria-label={__i18n_t("ui.office.office.59af3a03")}>
               {__i18n_display(Array.from({ length: Math.round((FANS.priceMax - FANS.priceMin) / 0.05) + 1 }, (_, i) => Math.round((FANS.priceMin + i * 0.05) * 100) / 100).map((lv) => (
-                <option key={lv} value={lv.toFixed(2)}>{__i18n_t("ui.office.office.c586fe06", { value: Math.round(lv * 100), value2: priceWon(lv).toLocaleString('ko-KR') })}</option>
+                <option key={lv} value={lv.toFixed(2)}>{npbUi() ? npbText('ticketOption', { percent: Math.round(lv * 100), price: nativeTicketPrice(leaguePrice(league.year) * lv) }) : __i18n_t("ui.office.office.c586fe06", { value: Math.round(lv * 100), value2: priceWon(lv).toLocaleString('ko-KR') })}</option>
               )))}
             </select>
           </label>
           {/* 1.8.4: postseason prices follow the regular one, and the gate is split game by game. */}
           <p class="muted small">
-            {__i18n_t("ui.office.text.fa58cf84", {
+            {npbUi() ? npbText('postseasonTickets', { first: nativeTicketPrice(leaguePrice(league.year) * club.price * POSTSEASON_GATE.price.semipo), second: nativeTicketPrice(leaguePrice(league.year) * club.price * POSTSEASON_GATE.price.po), final: nativeTicketPrice(leaguePrice(league.year) * club.price * POSTSEASON_GATE.price.ks), finalName: __i18n_t(leagueTerms().finalSeries) }) : __i18n_t("ui.office.text.fa58cf84", {
               wc: priceWon(club.price * POSTSEASON_GATE.price.wildcard).toLocaleString('ko-KR'),
               semi: priceWon(club.price * POSTSEASON_GATE.price.semipo).toLocaleString('ko-KR'),
               po: priceWon(club.price * POSTSEASON_GATE.price.po).toLocaleString('ko-KR'),
               ks: priceWon(club.price * POSTSEASON_GATE.price.ks).toLocaleString('ko-KR'),
             })}{' '}
-            {twelveClubs(league)
+            {npbUi() ? npbText('postseasonShares', { home: 100 * leagueProfile().economy!.postseason.qualifierHome, earlyGames: leagueProfile().economy!.postseason.earlyGames, early: 100 * leagueProfile().economy!.postseason.earlyClubShare, late: 100 * leagueProfile().economy!.postseason.lateClubShare }) : twelveClubs(league)
               ? __i18n_t("ui.office.text.47b8a7e6", { early: Math.round(POSTSEASON_GATE.npb.early.club * 100), players: Math.round(POSTSEASON_GATE.npb.early.players * 100), league: Math.round(POSTSEASON_GATE.npb.early.league * 100), late: (POSTSEASON_GATE.npb.late.club * 100).toFixed(1) })
               : __i18n_t("ui.office.text.736a57d9", { home: Math.round(POSTSEASON_GATE.home * 100), away: Math.round(POSTSEASON_GATE.away * 100), champion: Math.round(POSTSEASON_GATE.champion * 100), league: Math.round(POSTSEASON_GATE.league * 100) })}
           </p>
@@ -510,18 +512,18 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
             </select>
           </label>
           <h3>{__i18n_t("ui.office.office.24c6b09f")}</h3>
-          <p class="muted">{__i18n_t("ui.office.office.fd6ec273", { money: money(FANS.marketing.base) })}</p>
+          <p class="muted">{__i18n_t("ui.office.office.fd6ec273", { money: money(marketingBase()) })}</p>
           <label class="inline-form">
             연간 마케팅비
             <select value={String(club.marketing)} onChange={(e) => act({ kind: 'marketing', amount: Number((e.currentTarget as HTMLSelectElement).value) })} aria-label={__i18n_t("ui.office.office.f3365803")}>
-              {__i18n_display(Array.from({ length: FANS.marketing.max / 50_000 + 1 }, (_, i) => i * 50_000).map((v) => (
+              {__i18n_display(marketingChoices().map((v) => (
                 <option key={v} value={String(v)}>
                   {__i18n_display(v ? money(v) : '0')}
                 </option>
               )))}
             </select>
           </label>
-          <Schools league={league} act={act} />
+          {!npbUi() && <Schools league={league} act={act} />}
         </>
       ))}
 
@@ -704,7 +706,7 @@ function Spending({ league, act }: { league: LeagueState; act: (a: Action) => vo
               <td>
                 <div class="spend-tiers">
                   {SPEND.bonus.tiers.map((t, i) => (
-                    <span key={i}>{button('bonus', __i18n_t("ui.office.text.4a61a4ea", { money: money(t.cost), points: t.points, days: t.days }), i)}</span>
+                    <span key={i}>{button('bonus', __i18n_t("ui.office.text.4a61a4ea", { money: money(costOf('bonus', i, league)), points: t.points, days: t.days }), i)}</span>
                   ))}
                 </div>
               </td>
@@ -712,12 +714,12 @@ function Spending({ league, act }: { league: LeagueState; act: (a: Action) => vo
             <tr>
               <th scope="row">{__i18n_t("ui.office.text.54e52255")}</th>
               <td class="small">{__i18n_t("ui.office.text.84a6ab28", { season })}{sp.charter === season ? __i18n_t("ui.office.text.0e3bb2c1") : ''}</td>
-              <td>{button('charter', money(SPEND.charter.cost))}</td>
+              <td>{button('charter', money(costOf('charter', 0, league)))}</td>
             </tr>
             <tr>
               <th scope="row">{__i18n_t("ui.office.text.9c546993")}</th>
               <td class="small">{__i18n_t("ui.office.text.2dd9bb41", { pct: Math.round(SPEND.fanDay.popularity * 100) })}{sp.fanDay === season ? __i18n_t("ui.office.text.39bf4e4d") : ''}</td>
-              <td>{button('fanDay', money(SPEND.fanDay.cost))}</td>
+              <td>{button('fanDay', money(costOf('fanDay', 0, league)))}</td>
             </tr>
             <tr>
               <th scope="row">{__i18n_t("ui.office.text.f6661869")}</th>
@@ -729,7 +731,7 @@ function Spending({ league, act }: { league: LeagueState; act: (a: Action) => vo
               <td>
                 <div class="spend-tiers">
                   {SPEND.city.tiers.map((t, i) => (
-                    <span key={i}>{button('city', __i18n_t("ui.office.text.0c2f624f", { money: money(t.cost), pct: Math.round(cityGain(league, i) * 100) }), i)}</span>
+                    <span key={i}>{button('city', __i18n_t("ui.office.text.0c2f624f", { money: money(costOf('city', i, league)), pct: Math.round(cityGain(league, i) * 100) }), i)}</span>
                   ))}
                 </div>
               </td>
@@ -746,7 +748,7 @@ function Spending({ league, act }: { league: LeagueState; act: (a: Action) => vo
             <tr>
               <th scope="row">{__i18n_t("ui.office.text.bceb4b9f")}</th>
               <td class="small">{__i18n_t("ui.office.text.01250c9f", { most: SPEND.gift.most, trust: Math.round(u.trust ?? 0) })}</td>
-              <td>{button('gift', money(SPEND.gift.perPoint))}</td>
+              <td>{button('gift', money(costOf('gift', 0, league)))}</td>
             </tr>
           </tbody>
         </table>

@@ -58,11 +58,13 @@ it('recreates the versioned native NPB fixture deterministically and round-trips
   vi.stubEnv('VITE_LEAGUES', 'npb');
   const text = fixtureText();
   expect(createHash('sha256').update(text).digest('hex')).toBe('31108c6a96dab9c160faebc2342ff04cd3c6f8f36e6c16f7c033367096d0224d');
-  expect(serializeSave(buildNpbProfileFixture())).toBe(text);
+  const rebuilt = buildNpbProfileFixture();
+  (rebuilt.snapshot!.state as LeagueState).leagueVersion = 'npb-2026-v1';
+  expect(serializeSave(rebuilt)).toBe(text);
   const saved = parseSave(text);
   const state = saved.snapshot!.state as LeagueState;
   expect(saved).toMatchObject({ sim: '2.0.77', seed: NPB_FIXTURE_SEED, savedAt: NPB_FIXTURE_DATE, inputs: [] });
-  expect(state).toMatchObject({ league: 'npb', leagueVersion: 'npb-2026-v1', phase: 'offseason', year: 2026, history: [], scores: [], schedule: [], user: null });
+  expect(state).toMatchObject({ league: 'npb', leagueVersion: NPB_PROFILE.version, phase: 'offseason', year: 2026, history: [], scores: [], schedule: [], user: null });
   expect(stateProblem(state)).toBeNull();
   expect(state.teams.map((team) => team.id)).toEqual(NPB_CLUBS.map((team) => team.id));
   const players = Object.values(state.players);
@@ -80,10 +82,13 @@ it('recreates the versioned native NPB fixture deterministically and round-trips
   for (const roster of Object.values(state.rosters)) {
     expect(roster.active).toHaveLength(1); expect(roster.futures).toHaveLength(1); expect(roster.third).toHaveLength(1);
   }
-  expect(serializeSave(saved)).toBe(text);
+  const expected = JSON.parse(text);
+  expected.snapshot.state.leagueVersion = NPB_PROFILE.version;
+  expected.migratedProfileFrom = { league: 'npb', from: 'npb-2026-v1', to: NPB_PROFILE.version };
+  expect(saved).toEqual(expected);
   const store = memoryStore();
   await store.put('npb-v1', saved);
-  expect(serializeSave((await store.get('npb-v1'))!)).toBe(text);
+  expect(serializeSave((await store.get('npb-v1'))!)).toBe(serializeSave(saved));
   expect(leagueId()).toBe('kbo');
 });
 
@@ -92,9 +97,9 @@ it('refuses a changed NPB rules version without mutating the saved fixture', () 
   const saved = JSON.parse(fixtureText());
   const hash = () => createHash('sha256').update(JSON.stringify(saved)).digest('hex');
   const before = hash();
-  const restore = registerProfileForTest({ ...NPB_PROFILE, version: 'npb-2026-v2' });
+  const restore = registerProfileForTest({ ...NPB_PROFILE, version: 'unknown-future-version' });
   try { expect(() => parseSaveValue(saved)).toThrow(expect.objectContaining({ problem: 'leagueVersion' })); }
   finally { restore(); }
   expect(hash()).toBe(before);
-  expect(parseSaveValue(saved).snapshot?.state).toMatchObject({ leagueVersion: 'npb-2026-v1' });
+  expect(parseSaveValue(saved).snapshot?.state).toMatchObject({ leagueVersion: NPB_PROFILE.version });
 });

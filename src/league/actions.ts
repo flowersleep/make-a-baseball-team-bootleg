@@ -7,7 +7,9 @@ import { sixManAllowed } from './manager';
 import { setFavorite } from './favorites';
 import type { StaffRole } from './state';
 import { k as __i18n_k } from '../i18n/index';
-import { calendarPolicy } from './profile-calendar';
+import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
+import { signDraftRight } from './profile-draft-rights';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -119,6 +121,10 @@ export type Action =
   /** 2.0.48 (trade.ts): one of ours to a development contract in the winter. */
   | { kind: 'toDevelopment'; id: PlayerId }
   | { kind: 'signPool'; id: PlayerId }
+  | { kind: 'waiverClaim'; id: PlayerId }
+  | { kind: 'waiverWithdraw'; id: PlayerId }
+  /** Retry an existing agreement only; refused/unsigned offers never gain a new response. */
+  | { kind: 'retryDraftRight'; id: PlayerId }
   | { kind: 'devSend'; what: 'fall' | 'abl'; ids: PlayerId[] }
   | { kind: 'wrapCamp'; site: import('./development').CampSite }
   | { kind: 'foreignSwap'; out: PlayerId; in: string }
@@ -223,7 +229,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -410,6 +416,17 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'toDevelopment':
       makeDevelopment(s, action.id);
       break;
+    case 'waiverClaim':
+      if (s.user) claimProfileWaiver(s, action.id, s.user.teamId, profileCalendarDate(s));
+      break;
+    case 'waiverWithdraw':
+      if (s.user) withdrawProfileWaiver(s, action.id, profileCalendarDate(s));
+      break;
+    case 'retryDraftRight': {
+      const right = s.profileDraftRights?.[action.id];
+      if (s.user && right?.teamId === s.user.teamId) signDraftRight(s, right, profileCalendarDate(s));
+      break;
+    }
     case 'signPool':
       signFromPool(s, action.id);
       break;

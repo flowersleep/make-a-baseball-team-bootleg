@@ -1,0 +1,17 @@
+{
+  "penalty": {
+    "ko": "{name}({club}){particle} {why} 퇴장당했고, {league} 상벌위원회는 출장 정지 {games}경기와 제재금 {amount}을 내렸습니다.",
+    "en": "{name}{particle} ({club}) was ejected for {why}. The {league} disciplinary committee imposed a {games}-game suspension and a fine of {amount}.",
+    "ja": "{name}{particle}（{club}）は{why}で退場となり、{league}の賞罰委員会は出場停止{games}試合と制裁金{amount}を科しました。"
+  },
+  "legacyPenalty": {
+    "ko": "{name}({club}){particle} 퇴장당했고, {league} 상벌위원회는 출장 정지 {games}경기와 제재금 {amount}을 내렸습니다.",
+    "en": "{name}{particle} ({club}) was ejected. The {league} disciplinary committee imposed a {games}-game suspension and a fine of {amount}.",
+    "ja": "{name}{particle}（{club}）は退場となり、{league}の賞罰委員会は出場停止{games}試合と制裁金{amount}を科しました。"
+  },
+  "clubFine": {
+    "ko": "두 구단에는 각각 제재금 {amount}이 부과됐습니다.",
+    "en": "Each club was fined {amount}.",
+    "ja": "両球団にはそれぞれ制裁金{amount}が科されました。"
+  }
+}

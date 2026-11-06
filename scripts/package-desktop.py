@@ -49,7 +49,7 @@ for name in ['icon.svg','icon-180.png','icon-192.png','icon-512.png','manifest.w
 for name in ['main.cjs','preload.cjs','protocol.cjs','save-files.cjs','json-parts.mjs','messages.json']:
     shutil.copy2(source/'desktop'/name,app/'desktop'/name)
 (app/'package.json').write_text(json.dumps({'name':'baseball-team-port','version':'0.2.0','private':True,'main':'desktop/main.cjs'},indent=2),encoding='utf-8')
-receipt = {'runtime_source':str(runtime), 'executable_sha256':hashlib.sha256((out/'BaseballTeam.exe').read_bytes()).hexdigest(), 'original_game_removed':not (out/'resources/app.asar').exists(), 'renderer_sha256':hashlib.sha256((app/'renderer/index.html').read_bytes()).hexdigest(), 'save_location':'saves', 'simulation':'source game unchanged; source presentation feed only'}
+receipt = {'runtime_source':str(runtime), 'executable_sha256':hashlib.sha256((out/'BaseballTeam.exe').read_bytes()).hexdigest(), 'original_game_removed':not (out/'resources/app.asar').exists(), 'renderer_sha256':hashlib.sha256((app/'renderer/index.html').read_bytes()).hexdigest(), 'save_location':'saves', 'simulation':'shared simulation with league profiles; presentation uses recorded game events'}
 receipt['distribution'] = args.distribution
 receipt['desktop_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((app/'desktop').iterdir()) if p.is_file()}
 receipt['electron_version'] = (runtime/'version').read_text().strip() if (runtime/'version').is_file() else '33.4.11'

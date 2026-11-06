@@ -12,6 +12,7 @@ export interface NamedSaveSummary {
   team: string;
   year: number | null;
   phase: string;
+  phaseCode?: string;
   status: string;
   problem: string | null;
   mode:'korean'|'american'|'unknown';
@@ -75,7 +76,7 @@ export async function listNamedSaves(store: SaveStore): Promise<NamedSaveSummary
         const catalog=row.catalog;
         if(summary.kind==='manual'&&catalog.name!==null){try{summary.name=validName(catalog.name)}catch{/* Keep legacy labels usable. */}}
         Object.assign(summary,catalogIdentity(catalog));summary.year=catalog.at?.year??null;
-        const phase=catalog.at?.phase??'';summary.phase=PHASES[phase]||phase;
+        const phase=catalog.at?.phase??'';summary.phaseCode=phase;summary.phase=PHASES[phase]||phase;
         summary.status=summary.year?k('port.save.yearPhase',{year:summary.year,phase:summary.phase}):'새 게임';
         result.push(summary);continue;
       }
@@ -86,6 +87,7 @@ export async function listNamedSaves(store: SaveStore): Promise<NamedSaveSummary
       Object.assign(summary,saveIdentity(save));
       summary.year = save.snapshot?.at.year ?? null;
       const phase = save.snapshot?.at.phase ?? '';
+      summary.phaseCode = phase;
       summary.phase = PHASES[phase] || phase;
       summary.status = summary.year ? k('port.save.yearPhase', { year: summary.year, phase: summary.phase }) : '새 게임';
       summary.savedAt = save.savedAt;

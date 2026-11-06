@@ -1,0 +1,19 @@
+import { getLocale, type Locale } from '../i18n';
+import resource from '../i18n/profiles/npb-selection.json';
+import { setEra } from '../league/era';
+import { availableLeagues, type LeagueId } from '../rules/profile';
+
+export type LeagueSelection = LeagueId | 'american';
+/** Shared MLB is not exposed before stage 8. Legacy US remains a distinct shell. */
+export const selectableProfiles = () => availableLeagues().filter((id) => id !== 'mlb');
+export const selectionText = (key: keyof typeof resource, values: Record<string, string> = {}, locale: Locale = getLocale()) =>
+  resource[key][locale].replace(/\{(\w+)\}/g, (token, name: string) => values[name] ?? token);
+
+/** KBO keeps its original key; other profiles cannot reuse a KBO build in progress. */
+export const profileCreationKey = (seed: string, era: number, league: LeagueId) => {
+  const key = era ? `${seed}|era${era}` : seed;
+  return league === 'kbo' ? key : `${league}|${key}`;
+};
+
+/** Frozen US code expects the original shared Korean context for common helpers. */
+export const prepareLegacyAmericanContext = () => setEra(null);

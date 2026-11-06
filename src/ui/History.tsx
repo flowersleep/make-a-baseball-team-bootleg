@@ -1,4 +1,4 @@
-import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
+import { getLocale, display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 import { startYear } from '../league/era';
 import { HALL_VOTE, type HallVoteRow } from '../league/hallvote';
 import { offenseLabel, type Offense } from '../league/scandals';
@@ -11,8 +11,12 @@ import { faClass, faClassYears } from '../league/faclass';
 import { faGrades } from '../league/market';
 import { ageIn } from '../league/players';
 import { careerClubs } from '../league/clubnames';
+import { profileRoundLabel } from '../league/profile-bracket-view';
 import { ROUND_NAME } from '../league/postseason';
-import { LEAGUE_LABEL } from '../league/asiaseries';
+import { asiaLeagueLabel, LEAGUE_LABEL } from '../league/asiaseries';
+import { npbText, npbUi } from './profile-copy';
+import { profileBiographyText, profileEventName, profileNationalCountry, profileNationalText } from './profile-biography';
+import { leagueTerms } from '../rules/terms';
 import { avg, era, ip, obp, ops, slg } from '../league/stats';
 import { draftView, draftYears } from '../league/draftlog';
 import { gradeClass } from './grades';
@@ -79,7 +83,7 @@ function Awards({ league, onPlayer }: { league: LeagueState; onPlayer: (id: stri
   if (!years.length) return <p class="muted">{__i18n_t("ui.history.awards.17c0863a")}</p>;
   return (
     <>
-      <p class="muted">{__i18n_t("ui.history.awards.b17ac715")}</p>
+      <p class="muted">{(npbUi() ? npbText('rookieAwardModel') : __i18n_t("ui.history.awards.b17ac715"))}</p>
       {__i18n_display(years.map((y) => (
         <section key={y.year} class="award-year">
           <h3>{__i18n_display(y.year)}</h3>
@@ -111,7 +115,7 @@ function Awards({ league, onPlayer }: { league: LeagueState; onPlayer: (id: stri
               <strong>{__i18n_t("ui.history.text.3bc9f2c2")}</strong>{' '}
               {y.series.map((m, i) => (
                 <span key={i}>
-                  {ROUND_NAME[m.round]} <Who x={m} onPlayer={onPlayer} />
+                  {npbUi() ? __i18n_display(profileRoundLabel(m.round, getLocale())) : ROUND_NAME[m.round]} <Who x={m} onPlayer={onPlayer} />
                   {i < y.series.length - 1 ? ' · ' : ''}
                 </span>
               ))}
@@ -371,7 +375,7 @@ function Seasons({ league }: { league: LeagueState }) {
                     {/* 2.0.42: the Asia Series that winter (asiaseries.ts). */}
                     {(() => {
                       const a = league.asia?.find((x) => x.year === h.year);
-                      return a ? <div class="muted small">{__i18n_t("ui.history.text.8dc04067", { winner: a.winner === 'kbo' ? shortName(league, a.kbo, h.year) : `${a.clubs[a.winner]} (${LEAGUE_LABEL[a.winner]})` })}</div> : null;
+                      return a ? <div class="muted small">{__i18n_t("ui.history.text.8dc04067", { winner: a.winner === 'kbo' ? shortName(league, a.kbo, h.year) : `${a.clubs[a.winner]} (${npbUi() ? profileNationalText(asiaLeagueLabel(a, a.winner)) : LEAGUE_LABEL[a.winner]})` })}</div> : null;
                     })()}
                   </td>
                   <td>{__i18n_display(shortName(league, h.table[0]!.teamId, h.year))}</td>
@@ -396,7 +400,7 @@ function FuturesTable({ league }: { league: LeagueState }) {
   const h = [...league.history].reverse().find((x) => x.futures)!;
   return (
     <>
-      <h3>{__i18n_t("ui.history.futuresTable.b5dc6dec", { year: h.year })}</h3>
+      <h3>{(npbUi() ? npbText('farmSeason', { year: h.year, farm: __i18n_t(leagueTerms().farm) }) : __i18n_t("ui.history.futuresTable.b5dc6dec", { year: h.year }))}</h3>
       <div class="table-wrap" tabIndex={0}>
         <table class="record-table">
           <thead>
@@ -483,7 +487,7 @@ function National({ league, onPlayer, onBox }: { league: LeagueState; onPlayer: 
   if (!v.rows.length) return <p class="muted">{__i18n_t("ui.history.national.f3f55aff")}</p>;
   return (
     <>
-      <p class="muted">{__i18n_t("ui.history.national.a9d8690a", { length: v.rows.length, wins: v.wins, podiums: v.podiums, exemptions: v.exemptions })}</p>
+      <p class="muted">{(npbUi() ? npbText('nationalSummary', { country: profileNationalCountry(), events: v.rows.length, wins: v.wins, podiums: v.podiums }) : __i18n_t("ui.history.national.a9d8690a", { length: v.rows.length, wins: v.wins, podiums: v.podiums, exemptions: v.exemptions }))}</p>
       <div class="table-wrap" tabIndex={0}>
         <table class="record-table">
           <caption class="sr-only">{__i18n_t("ui.history.national.419bb35b")}</caption>
@@ -506,7 +510,7 @@ function National({ league, onPlayer, onBox }: { league: LeagueState; onPlayer: 
               <tr key={r.id}>
                 <td class="num">{__i18n_display(r.year)}</td>
                 <td>
-                  {__i18n_display(r.name)}
+                  {__i18n_display(profileEventName(r.id, r.name))}
                   {r.coach && <span class="muted small"> · {__i18n_display(r.coach)}</span>}
                 </td>
                 <td class={r.result === '우승' || r.result === '금메달' ? 'strong' : ''}>
@@ -557,7 +561,7 @@ function National({ league, onPlayer, onBox }: { league: LeagueState; onPlayer: 
       {games && open && (
         <div class="table-wrap" tabIndex={0}>
           <table class="record-table national-games">
-            <caption>{__i18n_display(v.rows.find((r) => r.id === open)?.name ?? '')}</caption>
+            <caption>{__i18n_display(profileEventName(open, v.rows.find((r) => r.id === open)?.name ?? ''))}</caption>
             <thead>
               <tr>
                 <th scope="col">{__i18n_t("ui.history.text.5caa75a8")}</th>
@@ -574,7 +578,7 @@ function National({ league, onPlayer, onBox }: { league: LeagueState; onPlayer: 
                   <td>{g.date.slice(5).replace('-', '/')}</td>
                   <td>{__i18n_display(g.stageText)}</td>
                   <td>
-                    {__i18n_display(g.opp)} <span class="muted small">{g.home ? __i18n_t("ui.history.text.13a46f96") : __i18n_t("ui.history.text.ef6b033f")}</span>
+                    {__i18n_display(profileNationalText(g.opp))} <span class="muted small">{g.home ? __i18n_t("ui.history.text.13a46f96") : __i18n_t("ui.history.text.ef6b033f")}</span>
                   </td>
                   <td class="num">{`${g.us}-${g.them}`}</td>
                   <td class={g.us > g.them ? 'strong' : ''}>{__i18n_display(g.result)}</td>
@@ -660,7 +664,7 @@ function Drafts({ league, onPlayer }: { league: LeagueState; onPlayer: (id: stri
                   )}
                 </td>
                 <td>{x.pos}</td>
-                <td class="small">{x.from}</td>
+                <td class="small">{profileBiographyText(x.from)}</td>
                 <td class={`num ${gradeClass(x.grade)}`}>{x.grade ?? '-'}</td>
                 <td>{x.now}</td>
                 <td class="num">{x.seasons}</td>

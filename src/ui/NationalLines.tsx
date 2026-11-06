@@ -4,6 +4,7 @@ import { finishText } from '../league/international';
 import { nationalLinesOf } from '../league/nationalgames';
 import { addInto, emptyBat, emptyPit, type LeagueState } from '../league/state';
 import { rates } from '../league/views';
+import { profileEventName } from './profile-biography';
 
 export function NationalLines({ league, id, pitcher }: { league: LeagueState; id: string; pitcher: boolean }) {
   const rows = nationalLinesOf(league, id);
@@ -46,7 +47,7 @@ export function NationalLines({ league, id, pitcher }: { league: LeagueState; id
             {rows.map((r) => (
               <tr key={r.id}>
                 <td class="num">{r.year}</td>
-                <td>{__i18n_display(r.name)}</td>
+                <td>{__i18n_display(profileEventName(r.id, r.name))}</td>
                 <td>{result(r)}</td>
                 {r.line.pit ? (
                   cells(r.line.pit)
@@ -106,7 +107,7 @@ export function NationalLines({ league, id, pitcher }: { league: LeagueState; id
           {rows.map((r) => (
             <tr key={r.id}>
               <td class="num">{r.year}</td>
-              <td>{__i18n_display(r.name)}</td>
+              <td>{__i18n_display(profileEventName(r.id, r.name))}</td>
               <td>{result(r)}</td>
               {r.line.bat ? (
                 cells(r.line.bat)

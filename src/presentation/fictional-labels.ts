@@ -2,6 +2,11 @@ import { STEAM_DISTRIBUTION } from '../core/distribution';
 import { getLocale, type Locale } from '../i18n/index';
 import type { Team } from '../model/types';
 import catalog from './fictional-catalog.json';
+import overseasCatalog from '../rules/data/overseas-clubs.json';
+import { NPB_CLUBS, npbClubName, npbOwnerName, npbParkName } from '../rules/profiles/npb-clubs';
+import { NPB_CITIES, NPB_CITY_LABELS } from '../rules/profiles/npb-cities';
+import foundingNames from '../i18n/profiles/npb-founding.json';
+import foundingUi from '../i18n/profiles/npb-selection.json';
 
 export interface FictionalLabel {
   id: string; group: string; field: string; clubId?: string;
@@ -22,6 +27,11 @@ export function fictionalLabel(row: FictionalLabel, locale: Locale = 'ko'): stri
   return overrides[row.id] ?? row.defaults[locale];
 }
 export function fictionalNameSettings(): Overrides { return { ...overrides }; }
+/** Saved posting identities can outnumber the legacy overseas catalog. UI projection only. */
+export function overseasClubLabel(clubId: string, savedNames: Record<Locale, string>, legacyDisplayId?: string, locale: Locale = getLocale()): string {
+  const legacy = legacyDisplayId ?? overseasCatalog.clubs.find((club) => club.id === clubId)?.legacyDisplayId;
+  return (legacy ? overrides[legacy] : undefined) ?? overrides[`overseas:${clubId}`] ?? savedNames[locale];
+}
 export function onFictionalNames(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
@@ -35,6 +45,14 @@ function validate(input: unknown): Overrides {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 80 || /[\u0000-\u001f\u007f]/.test(value))
       throw new Error('표시 명칭은 1~80자의 한 줄로 입력해 주세요.');
     if (value.trim() !== row.defaults.ko) clean[row.id] = value.trim();
+  }
+  // Keep the original 99-row catalog and its KBO/legacy US projection unchanged.
+  for (const club of overseasCatalog.clubs) {
+    const id = `overseas:${club.id}`, value = (input as Overrides)[id];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > 80 || /[\u0000-\u001f\u007f]/.test(value))
+      throw new Error('표시 명칭은 1~80자의 한 줄로 입력해 주세요.');
+    clean[id] = value.trim();
   }
   return clean;
 }
@@ -93,6 +111,27 @@ export function fictionalText(text: string, locale: Locale = 'ko', enabled = STE
 
 /** Typed team fields resolve shared ballpark names and ambiguous historic abbreviations by identity. */
 export function fictionalTeamView(team: Team, locale: Locale = getLocale()): Team {
+  const npb = NPB_CLUBS.find((club) => club.id === team.id);
+  if (npb) return { ...team,
+    name: team.name === npbClubName(npb) ? overrides[npb.catalogId] ?? npbClubName(npb, locale) : team.name,
+    short: team.short === npb.nickname.ko ? npb.nickname[locale] : team.short,
+    region: team.region === npb.city.ko ? npb.city[locale] : team.region,
+    parent: {...team.parent, name: team.parent.name === npbOwnerName(npb) ? npbOwnerName(npb, locale) : team.parent.name},
+    stadium: {...team.stadium, name: team.stadium.name === npbParkName(npb) ? npbParkName(npb, locale) : team.stadium.name},
+  };
+  const city=team.kind==='expansion' ? NPB_CITIES.find((row)=>row.name===team.region) : undefined;
+  if(city) {
+    const local=NPB_CITY_LABELS[city.id]!, nickname=foundingNames.nicknames.ko.findIndex((nick)=>team.name===`${city.name} ${nick}`);
+    const company=foundingNames.companies.ko.indexOf(team.parent.name);
+    const autoOwner=(key:'defaultCompany'|'defaultCityOwner')=>foundingUi[key].ko.replace('{city}',city.name)===team.parent.name;
+    return {...team,
+      name:nickname>=0?`${local.name[locale]} ${foundingNames.nicknames[locale][nickname]}`:team.name,
+      short:team.short===city.name.slice(0,4)?local.name[locale]:team.short,
+      region:local.name[locale],
+      parent:{...team.parent,name:company>=0?foundingNames.companies[locale][company]!:autoOwner('defaultCompany')?foundingUi.defaultCompany[locale].replace('{city}',local.name[locale]):autoOwner('defaultCityOwner')?foundingUi.defaultCityOwner[locale].replace('{city}',local.name[locale]):team.parent.name},
+      stadium:{...team.stadium,name:team.stadium.name===city.stadium.name?local.stadium[locale]:team.stadium.name},
+    };
+  }
   if (!STEAM_DISTRIBUTION) return team;
   const field = (name: string, value: string) => {
     const row = FICTIONAL_CATALOG.find(entry => entry.id === `club:${team.id}:${name}`);
@@ -104,7 +143,7 @@ export function fictionalTeamView(team: Team, locale: Locale = getLocale()): Tea
   return { ...team, name: field('name', team.name), short: field('short', team.short), color: fictionalColor(team.color), parent: { ...team.parent, name: field('company', team.parent.name) }, stadium: { ...team.stadium, name: field('stadium', team.stadium.name) } };
 }
 export function fictionalLeagueView<T extends { teams: Team[] }>(state: T): T {
-  return STEAM_DISTRIBUTION ? { ...state, teams: state.teams.map(team => fictionalTeamView(team)) } : state;
+  return STEAM_DISTRIBUTION || state.teams.some((team) => NPB_CLUBS.some((club) => club.id === team.id)) ? { ...state, teams: state.teams.map(team => fictionalTeamView(team)) } : state;
 }
 
 /** Colour projection of the supplied fictional domestic palette; stored club colours are not changed. */

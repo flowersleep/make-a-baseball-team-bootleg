@@ -9,7 +9,7 @@ import type { Player, PlayerId } from '../model/types';
 import { roleLabel } from './format';
 import { gradeClass } from './grades';
 import { useSort } from './sort';
-import { pathwayLabel } from '../league/amateur';
+import { profileBiographyText, profilePathway } from './profile-biography';
 import { draftPathOf } from '../league/offseason';
 import { FASTBALL_LABELS, fastballOf, pitchLabel, repertoire } from '../league/pitches';
 
@@ -78,7 +78,7 @@ export function DraftBoard({ draftYear, players, ageOf, selectedId, onSelect, ou
     rank: { value: (p) => p.amateur.draftRank, first: 1 },
     name: { value: (p) => p.name },
     role: { value: (p) => ['SP', 'RP', 'C', 'IF', 'OF'].indexOf(p.role), first: 1 },
-    path: { value: (p) => pathwayLabel(p) },
+    path: { value: (p) => profilePathway(p) },
     age: { value: (p) => ageOf(p), first: 1 },
     current: { value: (p) => p.scouting.current },
     future: { value: (p) => p.scouting.futureValue },
@@ -163,10 +163,10 @@ export function DraftBoard({ draftYear, players, ageOf, selectedId, onSelect, ou
                         {__i18n_t("ui.draftBoard.text.cf47bdcf")}
                       </span>
                     )}
-                    <span class="muted small draft-school">{__i18n_display(p.education.school)}</span>
+                    <span class="muted small draft-school">{__i18n_display(profileBiographyText(p.education.school))}</span>
                   </td>
                   <td>{__i18n_display(roleLabel(p.role))}</td>
-                  <td>{__i18n_display(pathwayLabel(p))}</td>
+                  <td>{__i18n_display(profilePathway(p))}</td>
                   <td class="num">{__i18n_display(ageOf(p))}</td>
                   <td class={`num ${gradeClass(p.scouting.current)}`}>{__i18n_display(p.scouting.current)}</td>
                   <td class={`num strong ${gradeClass(p.scouting.futureValue)}`}>{__i18n_display(p.scouting.futureValue)}</td>

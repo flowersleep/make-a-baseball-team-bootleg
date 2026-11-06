@@ -66,6 +66,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 5단계 NPB 연간 달력·교섭권/계약·웨이버·육성/포스팅·분배/보상·경제 연결을 완료했다. 타입·단위 검사 및 전체1728통과/기존실패2/건너뜀2, KBO해시/SIM_VERSION/보호271파일 유지와 NPB첫golden을 확인했다. [LEAGUE-PROFILE-STEP5.md](LEAGUE-PROFILE-STEP5.md) 이후6단계 화면 연결을 계속한다.
 
+2026-11-07 추가: 6단계 화면·저장·3언어 연결과 NPB v2 달력/규정 보정을 완료했다. 전체1836통과/기존실패2/건너뜀2, KBO 318화면 비교·해시/SIM_VERSION/보호271파일 유지, 새 창단→첫 시범경기→저장 재개 및 EXE UI 저장·재실행을 확인했다. 증거와 빌드별 범위는 [LEAGUE-PROFILE-STEP6.md](LEAGUE-PROFILE-STEP6.md)에 기록했으며 7단계로 계속한다.
+
 - git 도입과 기준 커밋 (`main` 7553f5c)
 - `src/rules/profile.ts`
   - `LeagueId`(`'kbo' | 'npb' | 'mlb'`), `LeagueProfile`, `Widen<T>`

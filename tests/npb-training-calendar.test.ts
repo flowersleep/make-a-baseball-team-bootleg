@@ -83,7 +83,34 @@ it('carries a late programme past opening with no games or registered days and s
   sendTrip(s, p.id, 'florida'); openSeason(s, '2027-02-21');
   const trip = s.user!.trips![0]!;
   expect(trip.until).toBe('2027-04-03'); expect(trip.until > s.schedule[0]!.date).toBe(true);
+  // The catalog fixture has only three administrative samples per club. Give this dated
+  // farm series two playable squads rather than asking that fixture to simulate a full league.
+  const home = s.user!.teamId, away = s.teams.find((team) => team.id !== home)!.id;
+  const farmIds: Record<string, string[]> = {};
+  for (const teamId of [home, away]) {
+    farmIds[teamId] = [];
+    for (let n = 0; n < 18; n++) {
+      const player = structuredClone(p), pitcher = n < 6;
+      player.id = `${teamId}-training-farm-${n}`; player.teamId = teamId; player.twoWay = false;
+      player.role = pitcher ? (n < 3 ? 'SP' : 'RP') : n % 8 === 0 ? 'C' : 'IF';
+      player.position = pitcher ? null : (['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'] as const)[n % 8]!;
+      player.contract = { teamId, kind: 'standard', signedIn: 2026, signingBonus: 0, salaries: [{ season: 2027, amount: 420 }] };
+      const tools = { contact: 50, power: 50, eye: 50, speed: 50, defense: 50, stuff: 50, command: 50, breaking: 50, stamina: 50 };
+      player.hidden.current = { ...tools }; player.hidden.potential = { ...tools };
+      player.scouting.tools = { ...tools }; player.scouting.futureTools = { ...tools }; player.scouting.current = 50;
+      s.players[player.id] = player; s.rosters[teamId]!.futures.push(player.id); farmIds[teamId]!.push(player.id);
+    }
+  }
+  const games = ['2027-03-20', '2027-04-02'].map((date) => ({ id: `training-farm-${date}`, date, home, away }));
+  s.futures = { teams: [home, away], schedule: games, next: 0, scores: [], lines: {}, training: {} };
   expect(beginProfileSeasonDay(s, '2027-04-02')).toBe(true); finishProfileSeasonDay(s, '2027-04-02');
+  expect(s.futures.scores.map((game) => game.id)).toEqual(games.map((game) => game.id));
+  expect(s.futures.next).toBe(games.length);
+  for (const teamId of [home, away]) {
+    expect(farmIds[teamId]!.some((id) => (s.futures!.lines[id]?.bat?.pa ?? 0) > 0)).toBe(true);
+    expect(farmIds[teamId]!.some((id) => (s.futures!.lines[id]?.pit?.outs ?? 0) > 0)).toBe(true);
+  }
+  expect(Object.values(s.lines).some((line) => (line.registeredDays ?? 0) > 0)).toBe(true);
   expect(trip.result).toBeUndefined(); expect(s.abroad?.[p.id]).toBe(trip.until);
   expect(s.lines[p.id]?.registeredDays ?? 0).toBe(0); expect(s.lines[p.id]?.bat).toBeUndefined();
   expect(s.futures!.lines[p.id]).toBeUndefined(); expect(available(s, p.id)).toBe(false);
@@ -93,6 +120,7 @@ it('carries a late programme past opening with no games or registered days and s
   expect(done.result).toBeDefined(); expect(saved.abroad?.[p.id]).toBeUndefined();
   expect(saved.rosters[p.teamId!]!.active).not.toContain(p.id);
   expect(saved.user!.ledger.filter((row) => row.amount === -750)).toHaveLength(1);
+  expect(saved.alerts?.filter((row) => row.id === `trip-${done.season}-${p.id}`)).toHaveLength(1);
   const settled = JSON.stringify(saved); syncProfileTrips(saved, trip.until); syncProfileTrips(saved, '2027-04-04');
   expect(JSON.stringify(saved)).toBe(settled);
 });

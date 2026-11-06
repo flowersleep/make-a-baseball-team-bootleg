@@ -18,6 +18,7 @@ import { ELEVEN_CLUB_SCHEDULE, EXPANSION_DEFAULTS, KBO_2026, TWELVE_CLUB_SCHEDUL
 export const KBO_PROFILE: LeagueProfile = {
   id: 'kbo',
   version: 'kbo-2026-v1',
+  board: { ruleChanges: true },
   rules: KBO_2026,
   // Lazy: history -> profile -> kbo -> history must not read a partially initialized module.
   rulesOfYear: (year, history) => rulesOfYear(year, history),

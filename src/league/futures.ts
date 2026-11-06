@@ -1,3 +1,4 @@
+import { emergencyFarmPitcher } from './manager';
 import { profileSchedule } from './profile-schedule';
 import { profileActivityBlocked } from './profile-registration';
 /* The futures league (퓨처스리그) and the split of each club below the first team.
@@ -58,7 +59,7 @@ export function makeFuturesLeague(s: LeagueState): FuturesSeason | null {
 }
 
 /** Who can play a futures game today for `teamId`. */
-export function futuresSquad(s: LeagueState, teamId: TeamId): PlayerId[] {
+export function futuresSquad(s: LeagueState, teamId: TeamId, date?: string): PlayerId[] {
   const healthy = (id: PlayerId) => s.players[id]?.status === 'active' && !s.injuries[id] && !s.away[id] && !s.abroad?.[id] && !s.suspended?.[id] && !profileActivityBlocked(s, id);
   if (teamId === militaryFarmTeam())
     return Object.values(s.players)
@@ -69,7 +70,14 @@ export function futuresSquad(s: LeagueState, teamId: TeamId): PlayerId[] {
   if (!firstTeamIds(s).includes(teamId)) return [...r.active, ...r[farmLevel().rosterKey]].filter(healthy);
   // Established first-team players and foreign players sent down work out with the squad but do not
   // take futures at-bats and innings from the prospects.
-  return r[farmLevel().rosterKey].filter((id) => healthy(id) && (farmLevel().includeEstablished || !established(s, s.players[id]!)));
+  const ids = r[farmLevel().rosterKey].filter((id) => healthy(id) && (farmLevel().includeEstablished || !established(s, s.players[id]!)));
+  // Registration is not a legal farm exclusion in this profile. Only cover a missing pitcher,
+  // never replace normal prospects with the whole first team or fabricate another player.
+  if (date && farmLevel().emergencyRegisteredPitcher && !ids.some((id) => isPitcher(s.players[id]!))) {
+    const cover = emergencyFarmPitcher(s, teamId, date, futuresPreference(s));
+    if (cover) ids.push(cover);
+  }
+  return ids;
 }
 
 /** A first-team regular: foreign, or a full season's work last year or half of one already this year. */

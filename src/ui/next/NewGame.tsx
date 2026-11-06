@@ -6,16 +6,20 @@ import { DifficultyStars } from '../../presentation/DifficultyStars';
 import { Icon } from '../../presentation/Icon';
 import { fictionalText } from '../../presentation/fictional-labels';
 import { getLocale } from '../../i18n/index';
-import { k as __i18n_k, t as __i18n_t } from '../../i18n/index';
+import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from '../profile-founding-ui';
 import { PARENT_COMPANY_TYPES, type ParentCompanyType } from '../../club/types';
-import { budgetFor, foundingRisks, STADIUM_PLANS } from '../../league/expansion';
-import { medalConditions, SCENARIOS, type ScenarioId } from '../../league/scenarios';
+import { budgetFor, STADIUM_PLANS } from '../../league/expansion';
+import type { ScenarioId } from '../../league/scenarios';
+import { profileMedalConditions as medalConditions } from '../profile-scenarios';
 import { PARENT } from '../../league/tuning';
 import type { Difficulty, ExpansionSettings } from '../../league/state';
 import { accentStyle } from '../display';
 import { money } from '../format';
 import { Help } from '../Help';
-import { COLORS, recommended, takenClubNames, type FoundingForm } from '../NewGame';
+import { COLORS, recommended, takenClubNames, ProfileAssignment, type FoundingForm } from '../NewGame';
+import { existingTeams } from '../../league/clubs';
+import { selectionText } from '../profile-selection';
+import { profileSettingsText } from '../profile-settings';
 import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from '../Settings';
 import { TwelveSettingField } from '../Twelve';
 
@@ -53,26 +57,28 @@ export function NextNewGame({
   const { def, locked, city, y0 } = f;
   const [mode, setMode] = useState<'free' | 'scenario'>(def && !def.free ? 'scenario' : 'free');
   const [homes, setHomes] = useState<'new' | 'shared'>(f.shared.some((c) => c.id === f.cityId) ? 'shared' : 'new');
-  const eras = SCENARIOS.filter((x) => x.free);
-  const goals = SCENARIOS.filter((x) => !x.free);
+  const eras = f.scenarios.filter((x) => x.free);
+  const goals = f.scenarios.filter((x) => !x.free);
   const seed = f.seed.trim() || initialSeed;
   // An empty name takes the one shown in its place: the sheet is complete as it opens.
-  const rec = recommended(city.id, city.name, f.color, f.name, f.short, f.parentName);
+  const rec = recommended(city.id, city.name, f.color, f.name, f.short, f.parentName, f.leagueId);
   const name = f.name.trim() || rec.name;
   const short = f.short.trim() || rec.short;
   const parentName = f.parentName.trim() || (f.parentType === 'citizen' ? __i18n_k("ui.newGame.newGame.7afbb51f", { name: city.name }) : rec.parentName);
+  const displayName = f.leagueId !== 'npb' || f.name.trim() ? name : `${f.cityLabel(city)} ${selectionText('defaultNickname')}`;
+  const displayParent = f.leagueId !== 'npb' || f.parentName.trim() ? parentName : selectionText(f.parentType === 'citizen' ? 'defaultCityOwner' : 'defaultCompany', {city:f.cityLabel(city)});
   const settings: ExpansionSettings = { ...f.settings, name, short, parentName };
   const b = budgetFor(settings);
-  const problems = [name.length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"), short.length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"), takenClubNames().includes(short) && __i18n_k("ui.newGame.newGame.problems.45ec712a")].filter(Boolean) as string[];
+  const problems = [name.length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"), short.length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"), takenClubNames().includes(short) && __i18n_k("ui.newGame.newGame.problems.45ec712a"), f.leagueId !== 'kbo' && existingTeams().some((team) => team.name === name) && selectionText('nameDuplicate')].filter(Boolean) as string[];
   const parentTypes = Object.keys(PARENT_COMPANY_TYPES) as ParentCompanyType[];
-  const money3 = parentTypes.map((t) => ({ t, b: budgetFor({ ...settings, parentType: t }), support: PARENT.support[t] }));
+  const money3 = parentTypes.map((t) => ({ t, b: budgetFor({ ...settings, parentType: t }), support: f.policy?.budgets[t].support ?? PARENT.support[t] }));
   const maxFund = Math.max(...money3.map((x) => x.b.fund)),
     maxPay = Math.max(...money3.map((x) => x.b.payrollBudget)),
     maxSupport = Math.max(...money3.map((x) => x.support));
   const list = homes === 'shared' ? f.shared : f.cities;
   const maxPop = Math.max(...[...f.cities, ...f.shared].map((c) => c.population));
   const parentNow = def?.legacy && f.parentType === 'namingRights' ? 'conglomerate' : f.parentType;
-  const left = b.fund - b.entryFee - b.developmentFund;
+  const left = b.fund - b.entryFee - b.developmentFund - (f.policy ? b.deposit : 0);
   const eraYear = (era: number | undefined) => 2026 + (era ?? 0);
   const pick = (id: ScenarioId | null) => f.pickScenario(id);
   return (
@@ -89,13 +95,13 @@ export function NextNewGame({
             ))}
           </span>
         </button>
-        <button type="button" role="radio" class="mode-card" aria-checked={mode === 'scenario'} onClick={() => (setMode('scenario'), (!def || def.free) && pick(goals[0]!.id))}>
+        {goals.length > 0 && <button type="button" role="radio" class="mode-card" aria-checked={mode === 'scenario'} onClick={() => (setMode('scenario'), (!def || def.free) && pick(goals[0]!.id))}>
           <strong>{__i18n_t("ui.next.newGame.text.4ca5847f")}</strong>
           <span class="chips">
             <span>{__i18n_t("ui.next.newGame.text.ee149165", { n: goals.length })}</span>
             <span>{__i18n_t("ui.next.newGame.text.9705e8f9")}</span>
           </span>
-        </button>
+        </button>}
         <button type="button" class="mode-card" disabled={!!busy} onClick={() => onSpectate(seed)}>
           <strong>{__i18n_t("ui.next.newGame.text.db98581b")}</strong>
           <span class="chips">
@@ -161,11 +167,11 @@ export function NextNewGame({
             <div class="ng-names">
               <label>
                 <span>{__i18n_t("ui.next.newGame.text.3417788b")}</span>
-                <input value={fictionalText(f.name, getLocale())} maxLength={12} disabled={locked.has('name')} placeholder={rec.name} onInput={(e) => f.setName((e.currentTarget as HTMLInputElement).value)} />
+                <input value={fictionalText(f.name, getLocale())} maxLength={12} disabled={locked.has('name')} placeholder={displayName} onInput={(e) => f.setName((e.currentTarget as HTMLInputElement).value)} />
               </label>
               <label class="short">
                 <span>{__i18n_t("ui.next.newGame.text.7d2842b0")}</span>
-                <input value={fictionalText(f.short, getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={rec.short} onInput={(e) => f.setShort((e.currentTarget as HTMLInputElement).value)} />
+                <input value={fictionalText(f.short, getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={f.leagueId === 'npb' && !f.short.trim() ? f.cityLabel(city) : rec.short} onInput={(e) => f.setShort((e.currentTarget as HTMLInputElement).value)} />
               </label>
               <div class="dots" role="radiogroup" aria-label={__i18n_t("ui.newGame.newGame.4b828e65")}>
                 {COLORS.map((c) => (
@@ -192,7 +198,7 @@ export function NextNewGame({
             <div class="city-grid">
               {list.map((c) => (
                 <button key={c.id} type="button" class="pick-card city" aria-pressed={c.id === f.cityId} disabled={locked.has('cityId')} onClick={() => f.setCityId(c.id)} title={`${c.competition}. ${c.note}`}>
-                  <strong>{c.name}</strong>
+                  <strong>{f.cityLabel(c)}</strong>
                   <Bar v={c.population} max={maxPop} />
                   <span class="city-facts">
                     <span>{__i18n_t("ui.next.newGame.text.5781354d", { n: Math.round(c.population / 10000) })}</span>
@@ -207,6 +213,7 @@ export function NextNewGame({
           </Row>
 
           <Row label={__i18n_t("ui.next.newGame.text.cf76b767")}>
+            <ProfileAssignment form={f}/>
             <div class="parent-grid">
               {money3.map(({ t, b: m, support }) => (
                 <button key={t} type="button" class="pick-card parent" title={PARENT_COMPANY_TYPES[t].summary} aria-pressed={t === parentNow} disabled={(locked.has('parentType') && t !== f.parentType) || (!!def?.legacy && t === 'namingRights')} onClick={() => f.setParentType(t)}>
@@ -228,7 +235,7 @@ export function NextNewGame({
             </div>
             <label class="ng-underline">
               <span>{f.parentType === 'citizen' ? __i18n_k("ui.newGame.newGame.607afb0c") : f.parentType === 'namingRights' ? __i18n_k("ui.newGame.newGame.47ed7893") : __i18n_k("ui.newGame.newGame.cf76b767")}</span>
-              <input value={fictionalText(f.parentName, getLocale())} maxLength={20} disabled={locked.has('parentName')} placeholder={parentName} onInput={(e) => f.setParentName((e.currentTarget as HTMLInputElement).value)} />
+              <input value={fictionalText(f.parentName, getLocale())} maxLength={20} disabled={locked.has('parentName')} placeholder={displayParent} onInput={(e) => f.setParentName((e.currentTarget as HTMLInputElement).value)} />
             </label>
           </Row>
 
@@ -279,18 +286,18 @@ export function NextNewGame({
           </Row>
 
           <details class="ng-more">
-            <summary>{__i18n_t("ui.next.newGame.text.4fcb5176")}</summary>
+            <summary>{f.leagueId === 'npb' ? selectionText('nextAdvancedSummary') : __i18n_t("ui.next.newGame.text.4fcb5176")}</summary>
             <Row label={__i18n_t("ui.newGame.newGame.5b164a3b")}>
               <div class="parent-grid">
                 {(Object.keys(STADIUM_PLANS) as Stadium[]).map((k) => (
                   <button key={k} type="button" class="pick-card" aria-pressed={k === f.stadium} onClick={() => f.setStadium(k)}>
                     <strong>{STADIUM_PLANS[k].label}</strong>
-                    <span class="muted small">{k === 'existing' ? __i18n_k("ui.newGame.newGame.bae3c0d0", { name: city.stadium.name, value: city.stadium.seats.toLocaleString('ko-KR') }) : __i18n_k("ui.newGame.newGame.67558972", { opens: STADIUM_PLANS[k].opens, name: city.stadium.name })}</span>
+                    <span class="muted small">{k === 'existing' ? __i18n_k("ui.newGame.newGame.bae3c0d0", { name: f.cityLabel(city,'stadium'), value: city.stadium.seats.toLocaleString('ko-KR') }) : __i18n_k("ui.newGame.newGame.67558972", { opens: STADIUM_PLANS[k].opens, name: f.cityLabel(city,'stadium') })}</span>
                   </button>
                 ))}
               </div>
             </Row>
-            {!def?.legacy && (
+            {!def?.legacy && !f.policy?.simultaneousCompanion && (
               <Row label={__i18n_t("ui.newGame.newGame.a91a78ef")}>
                 <TwelveSettingField value={f.twelveSetting} from={f.twelveFrom} onChange={f.setTwelve} />
               </Row>
@@ -300,10 +307,10 @@ export function NextNewGame({
                 <input type="checkbox" role="switch" checked={f.firing} disabled={locked.has('firing')} onChange={(e) => f.setFiring((e.currentTarget as HTMLInputElement).checked)} />
                 <span>{__i18n_t("ui.next.newGame.text.5836da78")}</span>
               </label>
-              <label class="switch">
+              {f.boardAvailable ? <label class="switch">
                 <input type="checkbox" role="switch" checked={f.board ?? (!f.firing || !!def?.legacy)} onChange={(e) => f.setBoard((e.currentTarget as HTMLInputElement).checked)} />
                 <span>{__i18n_t("ui.next.newGame.text.03f83ca5")}</span>
-              </label>
+              </label> : <p class="muted small">{profileSettingsText('fixedRules')}</p>}
             </Row>
             <Row label={__i18n_t("ui.next.newGame.text.94277611")}>
               <input class="ng-seed" value={f.seed} spellcheck={false} aria-label={__i18n_t("ui.next.newGame.text.94277611")} onInput={(e) => f.setSeed((e.currentTarget as HTMLInputElement).value)} />
@@ -313,18 +320,18 @@ export function NextNewGame({
 
         <aside class="ng-receipt" aria-labelledby="ng-receipt-name">
           <p class="receipt-kicker">{__i18n_t("ui.next.newGame.text.c8ed7f00", { year: y0 })}</p>
-          <h3 id="ng-receipt-name">{name}</h3>
+          <h3 id="ng-receipt-name">{displayName}</h3>
           <dl class="receipt-facts">
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.e9211ac8")}</dt>
               <dd>
-                {city.name} · {__i18n_t("ui.next.newGame.text.6c263851", { n: city.stadium.seats.toLocaleString('ko-KR') })}
+                {f.cityLabel(city)} · {__i18n_t("ui.next.newGame.text.6c263851", { n: city.stadium.seats.toLocaleString('ko-KR') })}
               </dd>
             </div>
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.cf76b767")}</dt>
               <dd>
-                {PARENT_COMPANY_TYPES[parentNow].label} · {parentName}
+                {PARENT_COMPANY_TYPES[parentNow].label} · {displayParent}
               </dd>
             </div>
             <div>
@@ -359,6 +366,7 @@ export function NextNewGame({
               <dt>{__i18n_t("ui.next.newGame.text.63088f52")}</dt>
               <dd>− {money(b.developmentFund)}</dd>
             </div>
+            {f.policy && <div><dt>{selectionText('depositLabel')}</dt><dd>− {money(b.deposit)}</dd></div>}
             <div class="total">
               <dt>{__i18n_t("ui.next.newGame.text.c6c82fe6")}</dt>
               <dd class={left < 0 ? 'minus' : undefined}>{money(left)}</dd>

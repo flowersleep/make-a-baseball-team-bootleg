@@ -9,6 +9,8 @@ import type { LeagueState } from '../league/state';
 import { clubhouse } from '../league/views';
 import { clubIn } from '../league/lineage';
 import { AlertList } from './Alerts';
+import { profileFoundingTimelineView } from './profile-founding-events';
+import { profileStoryView } from './profile-story-text';
 import { GENERATIVE_STORY_ENABLED } from '../core/distribution';
 
 type View = 'news' | 'timeline' | 'league' | 'achievements' | 'alerts';
@@ -25,9 +27,10 @@ const FILTERS: [Filter, string, NewsItem['kind'][]][] = [
 
 const KIND: Record<NewsItem['kind'], string> = { game: __i18n_k("ui.story.kIND.game.e0cee61a"), milestone: __i18n_k("ui.story.kIND.milestone.d84b6f4b"), month: __i18n_k("ui.story.kIND.month.e81e0fc4"), season: __i18n_k("ui.story.kIND.season.b3000412"), award: __i18n_k("ui.story.kIND.award.d95a37a4"), interview: __i18n_k("ui.story.kIND.interview.bc6034c8"), move: __i18n_k("ui.story.kIND.move.b16017b2"), injury: __i18n_k("ui.story.kIND.injury.501fb802"), allstar: '올스타' };
 
-export function NewsCard({ item, onRewrite, onRevert, busy }: { item: NewsItem; onRewrite?: (item: NewsItem) => void; onRevert?: (item: NewsItem) => void; busy?: boolean }) {
+export function NewsCard({ item, onRewrite, onRevert, busy, league }: { item: NewsItem; onRewrite?: (item: NewsItem) => void; onRevert?: (item: NewsItem) => void; busy?: boolean; league?: LeagueState }) {
   const [original, setOriginal] = useState(false);
-  const text = GENERATIVE_STORY_ENABLED && item.ai && !original ? item.ai : item;
+  const projected = league ? profileStoryView(league, item) : item;
+  const text = GENERATIVE_STORY_ENABLED && item.ai && !original ? item.ai : projected;
   return (
     <article class="news-card">
       <p class="muted small">
@@ -56,11 +59,11 @@ export function NewsCard({ item, onRewrite, onRevert, busy }: { item: NewsItem; 
           )))}
         </ul>
       ))}
-      {__i18n_display(!!item.detail?.length && (
+      {__i18n_display(!!projected.detail?.length && (
         <details class="news-facts">
-          <summary>{__i18n_t("ui.story.newsCard.1b51f1c3", { length: item.detail.length })}</summary>
+          <summary>{__i18n_t("ui.story.newsCard.1b51f1c3", { length: projected.detail.length })}</summary>
           <ul>
-            {__i18n_display(item.detail.map((d, i) => (
+            {__i18n_display(projected.detail.map((d, i) => (
               <li key={i}><IconText text={__i18n_displayText(d)} /></li>
             )))}
           </ul>
@@ -150,16 +153,16 @@ export function Story({ league, onRewrite, onRevert, busyId }: { league: LeagueS
         (news.length ? (
           <div class="news-list">
             {__i18n_display(news.slice(0, 60).map((n) => (
-              <NewsCard key={n.id} item={n} onRewrite={onRewrite} onRevert={onRevert} busy={busyId === n.id} />
+              <NewsCard key={n.id} item={n} league={league} onRewrite={onRewrite} onRevert={onRevert} busy={busyId === n.id} />
             )))}
           </div>
         ) : (
           <p class="muted">{__i18n_t("ui.story.story.1daaa090")}</p>
         )))}
-      {__i18n_display(view === 'alerts' && <AlertList alerts={league.alerts ?? []} />)}
+      {__i18n_display(view === 'alerts' && <AlertList alerts={league.alerts ?? []} league={league} />)}
       {__i18n_display(view === 'timeline' && (
         <ol class="plain timeline">
-          {__i18n_display([...(u.timeline ?? [])].reverse().map((t, i) => (
+          {__i18n_display([...(u.timeline ?? [])].reverse().map((event) => profileFoundingTimelineView(league, event)).map((t, i) => (
             <li key={i}>
               <span class="num strong">{__i18n_display(t.year)}</span> {__i18n_display(t.text)}
             </li>

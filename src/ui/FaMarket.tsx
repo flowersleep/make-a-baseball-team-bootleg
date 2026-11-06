@@ -36,7 +36,7 @@ import type { LeagueState } from '../league/state';
 import { FA } from '../league/tuning';
 import { positionLabel, shortName, statLine } from '../league/views';
 import type { FaPromise, Player, PlayerId } from '../model/types';
-import { currency, salaryCapFor } from '../rules/profile';
+import { currency, salaryCapFor, rules, leagueProfile } from '../rules/profile';
 import { salaryCapOn } from '../league/features';
 import { money, moneyShort, parseEok, shownLevel } from './format';
 import { gradeClass, shownFuture } from './grades';
@@ -44,6 +44,7 @@ import { positionKey, useSort } from './sort';
 import type { ComponentChildren } from 'preact';
 import { useFocusTrap } from './modal';
 import { useUi } from './useDisplay';
+import { profileAdminText as adminText, profileMoneyLabel } from './profile-admin';
 
 interface Props {
   league: LeagueState;
@@ -58,7 +59,7 @@ const manwon = (x: number) => currency().offerInput.fromInput(x);
 const lastWar = (league: LeagueState, id: PlayerId) => league.players[id]!.career.filter((c) => !c.level).at(-1)?.war;
 
 /** 2.0.48: a free agent who has yet to do his military service (미필). */
-const unserved = (p: Player) => p.service.military === 'pending';
+const unserved = (p: Player) => !!rules().military && p.service.military === 'pending';
 
 export function demandText(d: FaDemand) {
   switch (d.kind) {
@@ -371,7 +372,7 @@ function MoneyField({ label, value, onChange, step = 1, hint }: { label: string;
         {__i18n_display(hint && <span class="muted small"> {__i18n_display(hint)}</span>)}
       </span>
       <span class="money-stepper">
-        <button type="button" aria-label={__i18n_displayText(__i18n_k("ui.faMarket.moneyField.d192fc06", { label: label, step: step }))} onClick={() => bump(-step)}>
+        <button type="button" aria-label={leagueProfile().contracts ? adminText('moneyDecrease', { label, step }) : __i18n_displayText(__i18n_k("ui.faMarket.moneyField.d192fc06", { label: label, step: step }))} onClick={() => bump(-step)}>
           −
         </button>
         <input
@@ -394,7 +395,7 @@ function MoneyField({ label, value, onChange, step = 1, hint }: { label: string;
           }}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
         />
-        <button type="button" aria-label={__i18n_displayText(__i18n_k("ui.faMarket.moneyField.f1b1b7e3", { label: label, step: step }))} onClick={() => bump(step)}>
+        <button type="button" aria-label={leagueProfile().contracts ? adminText('moneyIncrease', { label, step }) : __i18n_displayText(__i18n_k("ui.faMarket.moneyField.f1b1b7e3", { label: label, step: step }))} onClick={() => bump(step)}>
           +
         </button>
       </span>
@@ -501,18 +502,18 @@ function TalkPanel({
           </div>
           <div class="fa-offer" role="group" aria-label={__i18n_t("ui.faMarket.talkPanel.d6f65fc1")}>
             <label>
-              보장 기간
+              {leagueProfile().contracts ? adminText('guaranteedYears') : '보장 기간'}
               <select value={form.years} onChange={(e) => set({ years: Number((e.currentTarget as HTMLSelectElement).value) })}>
                 {__i18n_display([1, 2, 3, 4, 5, 6].map((y) => (
                   <option key={y} value={y}>{__i18n_t("ui.faMarket.talkPanel.4f6a7548", { y: y })}</option>
                 )))}
               </select>
             </label>
-            <MoneyField label={__i18n_t("ui.faMarket.talkPanel.fae43edd")} value={form.bonus} step={1} onChange={(v) => set({ bonus: v })} />
-            <MoneyField label={__i18n_t("ui.faMarket.talkPanel.36a4f53a")} value={form.annual} step={0.5} onChange={(v) => set({ annual: v })} />
-            <MoneyField label={__i18n_t("ui.faMarket.talkPanel.1cffc0e9")} value={form.options} step={1} onChange={(v) => set({ options: v })} />
+            <MoneyField label={leagueProfile().contracts ? profileMoneyLabel('faBonus') : __i18n_t("ui.faMarket.talkPanel.fae43edd")} value={form.bonus} step={1} onChange={(v) => set({ bonus: v })} />
+            <MoneyField label={leagueProfile().contracts ? profileMoneyLabel('faAnnual') : __i18n_t("ui.faMarket.talkPanel.36a4f53a")} value={form.annual} step={0.5} onChange={(v) => set({ annual: v })} />
+            <MoneyField label={leagueProfile().contracts ? profileMoneyLabel('faOptions') : __i18n_t("ui.faMarket.talkPanel.1cffc0e9")} value={form.options} step={1} onChange={(v) => set({ options: v })} />
             <label>
-              기간 옵션
+              {leagueProfile().contracts ? adminText('termOption') : '기간 옵션'}
               <select value={extraKey(form)} onChange={(e) => set({ extra: extraOf((e.currentTarget as HTMLSelectElement).value) })}>
                 {__i18n_display(EXTRAS.map(([k, label]) => (
                   <option key={k} value={k}>
@@ -547,13 +548,13 @@ function TalkPanel({
                   set({ ceiling: on ? Math.max(guaranteed(form), Math.min(Math.round((guaranteed(form) * 1.2) / 1000) * 1000, most)) : undefined });
                 }}
               />{__i18n_display(' ')}
-              자동 증액: 경쟁 제안이 오거나 요구에 못 미치면 상한까지 알아서 올리기
+              {leagueProfile().contracts ? adminText('autoRaise') : '자동 증액: 경쟁 제안이 오거나 요구에 못 미치면 상한까지 알아서 올리기'}
             </label>
             {__i18n_display(form.ceiling !== undefined && (
-              <MoneyField label={__i18n_t("ui.faMarket.talkPanel.99042f38")} hint={__i18n_k("ui.faMarket.talkPanel.8ba56a86", { moneyShort: moneyShort(most) })} value={form.ceiling} step={5} onChange={(v) => set({ ceiling: v })} />
+              <MoneyField label={leagueProfile().contracts ? profileMoneyLabel('faCeiling') : __i18n_t("ui.faMarket.talkPanel.99042f38")} hint={__i18n_k("ui.faMarket.talkPanel.8ba56a86", { moneyShort: moneyShort(most) })} value={form.ceiling} step={5} onChange={(v) => set({ ceiling: v })} />
             ))}
           </div>
-          <p class="small">{__i18n_t("ui.faMarket.talkPanel.f895950a", { money: money(offerTotal(form)), money2: money(guaranteed(form)), value: Math.round((form.bonus / Math.max(1, guaranteed(form))) * 100), value2: ' ', moneyShort: moneyShort(budgetUse(form)), moneyShort2: moneyShort(Math.max(0, budgetLeft)), moneyShort3: moneyShort(Math.round(capHit(form))) })}</p>
+          <p class="small">{leagueProfile().contracts && !salaryCapOn(next) ? adminText('faTotal', { total: money(offerTotal(form)), guaranteed: money(guaranteed(form)), share: Math.round((form.bonus / Math.max(1, guaranteed(form))) * 100), budget: moneyShort(budgetUse(form)), left: moneyShort(Math.max(0, budgetLeft)) }) : __i18n_t("ui.faMarket.talkPanel.f895950a", { money: money(offerTotal(form)), money2: money(guaranteed(form)), value: Math.round((form.bonus / Math.max(1, guaranteed(form))) * 100), value2: ' ', moneyShort: moneyShort(budgetUse(form)), moneyShort2: moneyShort(Math.max(0, budgetLeft)), moneyShort3: moneyShort(Math.round(capHit(form))) })}</p>
           <div class={`fa-reaction ${x.band}`}>
             <div class="fa-meter" aria-hidden="true">
               <span style={{ width: `${meter * 100}%` }} />

@@ -67,6 +67,16 @@ it('visits skipped dates in order, expires rights only after their last day and 
 it('advances regular rest-day credit and farm dates before resolving each day, without pre-opening credit', () => {
   const s = fixture(), id = waivered(s), active = s.rosters[first]!.active[0]!;
   s.countedThrough = '2026-04-07';
+  // The calendar now rejects unplayable profile games instead of silently consuming them.
+  // Supply an actual small farm lineup while retaining the waiver subject and credit assertion.
+  const template = structuredClone(s.players[active]!);
+  for (const teamId of [home, first]) for (let n = 0; n < 14; n++) {
+    const p = structuredClone(template); p.id = `${teamId}-calendar-farm-${n}`; p.teamId = teamId;
+    p.status = 'active'; p.twoWay = false; p.role = n < 5 ? 'SP' : 'IF';
+    p.position = n < 5 ? null : (['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', '1B'] as const)[n - 5]!;
+    p.contract = { teamId, kind: 'standard', signedIn: 2025, signingBonus: 0, salaries: [{ season: 2026, amount: 420 }] };
+    s.players[p.id] = p; s.rosters[teamId]!.futures.push(p.id);
+  }
   s.futures!.schedule = ['08', '09', '10'].map((day) => ({ id: `farm-${day}`, date: `2026-04-${day}`, home, away: first }));
   beginProfileSeasonDay(s, '2026-04-10');
   expect(s.countedThrough).toBe('2026-04-09'); expect(s.lines[active]!.registeredDays).toBe(2);

@@ -15,9 +15,57 @@ export const PROFILE_OFFSEASON_STEPS: readonly OffseasonStep[] = [
   'released', 'foreign', 'check', 'camp',
 ];
 
+/** Early championships can open declarations/negotiations before the fixed rookie draft. Keep one market,
+ * stop its pre-draft segment strictly before draft day, then resume the same round after that day's draft. */
+const EARLY_PROFILE_OFFSEASON_STEPS: readonly OffseasonStep[] = [
+  'board', 'international', 'develop', 'retire', 'military', 'posting', 'freeAgency', 'draft', 'faAfterDraft',
+  'retentionPlan', 'faBeforeRegistration', 'retention', 'rookieContracts',
+  'special', 'faBeforeActiveDraft', 'secondDraft', 'faFinish', 'renew', 'limits',
+  'released', 'foreign', 'check', 'camp',
+];
+
+function seasonEndDate(s: LeagueState): string {
+  return s.postseason.flatMap((series) => series.games).map((game) => game.date).sort().at(-1) ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
+}
+function declarationsBeforeDraft(s: LeagueState): boolean {
+  const calendar = s.profileCalendar;
+  const dates = calendar?.freeAgency ?? freeAgencyDates(calendar?.seriesEndedOn ?? seasonEndDate(s));
+  return dates.declarationOpensOn < profileYearDates(s.offseason?.year ?? s.year).draftOn;
+}
+
+/** Chosen only from fixed season dates, never from a mutable step, round or draft-completion flag. */
+export const profileOffseasonSteps = (s: LeagueState): readonly OffseasonStep[] =>
+  declarationsBeforeDraft(s) ? EARLY_PROFILE_OFFSEASON_STEPS : PROFILE_OFFSEASON_STEPS;
+
+/** Map a v1 numeric cursor by its old meaning; never replay an unprocessed round in the past.
+ * The caller preserves/rejects the original save when a chronological checkpoint cannot be recovered. */
+export function migrateProfileOffseasonStep(s: LeagueState): { step: number } | { problem: string } {
+  const o = s.offseason;
+  if (!o) return { step: 0 };
+  const steps = profileOffseasonSteps(s);
+  if (!Number.isInteger(o.step) || o.step < 0 || o.step > PROFILE_OFFSEASON_STEPS.length) return { problem: 'invalid-offseason-step' };
+  if (o.step === PROFILE_OFFSEASON_STEPS.length) return { step: steps.length };
+  const dates = s.profileCalendar?.freeAgency ?? freeAgencyDates(s.profileCalendar?.seriesEndedOn ?? seasonEndDate(s));
+  const date = s.profileCalendar?.date;
+  if (!o.faDone && !o.fa?.closed && date) {
+    const offset = o.fa ? FA.rounds[o.fa.round] : 0;
+    if (offset === undefined) return { problem: 'invalid-market-round' };
+    const due = o.fa ? faDate(o.fa, offset) : dates.negotiationsOpenOn;
+    if (date > due) return { problem: 'market-round-already-overtaken' };
+    if (!o.fa && date > dates.declarationDeadline) return { problem: 'declaration-window-already-overtaken' };
+  }
+  let step = PROFILE_OFFSEASON_STEPS[o.step]!;
+  if (declarationsBeforeDraft(s)) {
+    if (step === 'freeAgency') step = 'faAfterDraft';
+    // Before the old draft started, its newly earlier market segment must run first.
+    else if (step === 'draft' && !o.draft && !o.fa) step = 'freeAgency';
+  }
+  return { step: steps.indexOf(step) };
+}
+
 export function initializeProfileOffseason(s: LeagueState): void {
   if (!leagueProfile().calendar) return;
-  const last = s.postseason.flatMap((series) => series.games).map((game) => game.date).sort().at(-1) ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
+  const last = seasonEndDate(s);
   s.profileCalendar ??= { year: s.year, date: last, completed: [] };
   const calendar = s.profileCalendar;
   calendar.seriesEndedOn ??= last;
@@ -35,6 +83,15 @@ export function advanceProfileOffseasonDate(s: LeagueState, date: string): boole
 
 export function prepareProfileOffseasonStep(s: LeagueState, step: OffseasonStep): void {
   if (!leagueProfile().calendar) return;
+  initializeProfileOffseason(s);
+  // A declaration is recorded when the market is prepared, within its existing legal window. New seasons
+  // reach its opening day; a migrated still-open window may already be partway through it.
+  if ((step === 'freeAgency' || step === 'faAfterDraft') && !s.offseason!.fa && !s.offseason!.faDone) {
+    const declaration = s.profileCalendar!.freeAgency!;
+    if (s.profileCalendar!.date < declaration.declarationOpensOn) advanceProfileOffseasonDate(s, declaration.declarationOpensOn);
+    else if (s.profileCalendar!.date > declaration.declarationDeadline) throw new Error('Profile declaration window has already passed');
+    return;
+  }
   const dates = profileYearDates(s.offseason!.year);
   const date = step === 'draft' && !s.offseason?.draft ? dates.draftOn : step === 'retentionPlan' ? dates.reserveDueOn
     : ['retention', 'rookieContracts', 'special'].includes(step) ? dates.reservePublishedOn
@@ -44,7 +101,8 @@ export function prepareProfileOffseasonStep(s: LeagueState, step: OffseasonStep)
 
 function boundary(s: LeagueState, step: OffseasonStep): string | undefined {
   const dates = profileYearDates(s.offseason!.year);
-  return step === 'freeAgency' ? dates.reserveDueOn
+  return step === 'freeAgency' && declarationsBeforeDraft(s) ? dates.draftOn
+    : step === 'freeAgency' || step === 'faAfterDraft' ? dates.reserveDueOn
     : step === 'faBeforeRegistration' ? dates.reservePublishedOn
       : step === 'faBeforeActiveDraft' ? dates.activeDraftOn : undefined;
 }

@@ -25,6 +25,13 @@ let board: readonly { from: number; item: string; value: number }[] = [];
     not name one (every save before the profiles). Only the id lives here, so this module imports nothing at run time. */
 let league: LeagueId = 'kbo';
 
+// Preserve standalone legacy era readers before profiles are loaded. The profile module installs a lazy
+// capability reader at initialization; no profile object or runtime profile import belongs in this module.
+let boardPolicyAllows: (id: LeagueId) => boolean = () => true;
+export function setBoardPolicyReader(reader: (id: LeagueId) => boolean) {
+  boardPolicyAllows = reader;
+}
+
 /** Sets the calendar from a league (its `era`, 0 when missing, and whether it plays history) or a shift in years. */
 export function setEra(from: { era?: number; historical?: boolean; league?: LeagueId; board?: { changes: { from: number; item: string; value: number }[] } } | number | null | undefined) {
   shift = typeof from === 'number' ? from : (from?.era ?? 0);
@@ -55,6 +62,7 @@ export function setEraBoard(changes: readonly { from: number; item: string; valu
 /** 1.9.9: the value the board set for `item` in force in `season` (the latest voted when omitted: a winter's signings
     are for the season the change starts), or undefined when it never changed it. */
 export function boardValue(item: string, season = Infinity): number | undefined {
+  if (board.length && !boardPolicyAllows(league)) return undefined;
   let out: number | undefined;
   for (const c of board) if (c.item === item && c.from <= season) out = c.value;
   return out;

@@ -1,3 +1,5 @@
+import { pitchedProfileFarmToday } from './profile-farm';
+import { farmLevel } from './farm';
 import { rulesFor } from '../rules/history';
 import { gameRules, type GameRuleContext } from '../rules/game';
 import { campLean } from './development';
@@ -488,6 +490,30 @@ export function starterFor(s: LeagueState, key: string, date: string, rotation: 
   return { p: pick, limit: starterLimit(pick, date, rest, hook, eraUsage(s.year)) };
 }
 
+/** Minimal farm emergency cover, with the first team's rotation and explicitly fixed starter protected.
+ * Existing public starter order/rest rules choose one unused, available pitcher; no registration changes. */
+export function emergencyFarmPitcher(s: LeagueState, teamId: TeamId, date: string, prefer: Prefer = none): PlayerId | undefined {
+  if (!farmLevel().emergencyRegisteredPitcher) return undefined;
+  const active = s.rosters[teamId]?.active ?? [];
+  const card = cardFor(s, { teamId });
+  const firstLean = managerLean(s, teamId);
+  const protectedIds = new Set(rotationFor(s, active, firstLean.prefer, card?.rotation).map((p) => p.id));
+  if (teamId === s.user?.teamId) {
+    for (const id of card?.rotation ?? []) protectedIds.add(id);
+    if (s.user.postPlan?.starter) protectedIds.add(s.user.postPlan.starter);
+  }
+  const candidates = active.filter((id) => {
+    const p = s.players[id];
+    return p?.teamId === teamId && p.status === 'active' && isPitcher(p) && available(s, id)
+      && !protectedIds.has(id) && s.arms[id]?.lastDate !== date && !pitchedProfileFarmToday(s, id, date);
+  });
+  const lean = managerLean(s, teamId, prefer);
+  const rotation = rotationFor(s, candidates, lean.prefer);
+  const hook = lean.style === 'quickHook' ? ENGINE.hook.quickHook : lean.style === 'patient' ? ENGINE.hook.patient : 0;
+  const draft = { ...s, rotation: { ...s.rotation } };
+  return starterFor(draft, `${teamId}:${farmLevel().rotationSuffix}`, date, rotation, hook)?.p.id;
+}
+
 /** How many pitches the manager gives today's starter: stamina, rest, April, the hook. */
 function starterLimit(p: Player, date: string, rest: number, hook: number, era: EraUsage | null = null): number {
   const stamina = t(p, 'stamina');
@@ -658,7 +684,8 @@ function withForm(s: LeagueState, date: string, team: TeamIn): TeamIn {
 
 export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away: SquadSpec, phase?: GameRuleContext['phase']): { home: TeamIn | null; away: TeamIn | null } {
   const plan = (x: SquadSpec) => {
-    const ids = x.ids ?? s.rosters[x.teamId]!.active;
+    const registered = x.ids ?? s.rosters[x.teamId]!.active;
+    const ids = !x.ids && farmLevel().emergencyRegisteredPitcher ? registered.filter((id) => !pitchedProfileFarmToday(s, id, date)) : registered;
     const { style, prefer } = managerLean(s, x.teamId, x.prefer);
     const card = cardFor(s, x);
     const rotation = rotationFor(s, ids, prefer, card?.rotation);

@@ -1,3 +1,4 @@
+import { profileMigrationNotice } from './profile-migration';
 import { quarantineFailedAutosave } from '../save/recovery';
 import { display as __i18n_display, k as __i18n_k, t as __i18n_t, getLocale } from '../i18n/index';
 import { scenarioDef } from '../league/scenarios';
@@ -26,6 +27,10 @@ import { desktopBridge } from '../desktop/bridge';
 import { pendingWork } from '../desktop/lifecycle';
 import { BoxScore } from './BoxScore';
 import { NewGameDialog } from './NewGameDialog';
+import { profileCreationKey, selectionText } from './profile-selection';
+import { profileOf } from '../rules/profile';
+import { profileDisclaimer } from './profile-copy';
+import { profileSaveText } from './profile-save-ui';
 import { SaveSlots, type SaveSlotMode } from './SaveSlots';
 import { StorySettings } from './StorySettings';
 import { DisplaySettings } from './DisplaySettings';
@@ -115,7 +120,7 @@ function dayStatus(s: LeagueState): string | null {
 function statusLine(s: LeagueState) {
   if (s.pending) return __i18n_k("ui.app.statusLine.93c4cfd1", { value: s.offseason ? __i18n_k("ui.app.statusLine.dfc7fe9a", { year: s.offseason.year }) : `${s.year}` });
   if (s.phase === 'postseason') {
-    const live = postseasonStatus(s);
+    const live = postseasonStatus(s, getLocale());
     if (live) return live;
     const ks = s.postseason.find((x) => x.round === 'ks');
     return __i18n_k("ui.app.statusLine.86001336", { year: s.year, value: ks ? shortName(s, ks.winner) : '-' });
@@ -129,9 +134,14 @@ function statusLine(s: LeagueState) {
 }
 
 export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|null)=>void;startFresh?:boolean}={}) {
-  const [leagueChoice,setLeagueChoice]=useState<'korean'|null>(null);
+  const [leagueChoice,setLeagueChoice]=useState<import('../rules/profile').LeagueId|null>(null);
   const [store, setStore] = useState<SaveStore | null>(null);
   const [league, setLeague] = useState<LeagueState | null>(null);
+  const saveText = (key: Parameters<typeof profileSaveText>[0]) => profileSaveText(key, (league ? league.league ?? 'kbo' : leagueChoice ?? 'kbo') !== 'kbo');
+  const gameTitle = () => {
+    const id=league ? league.league??'kbo' : leagueChoice??'kbo';
+    return id==='kbo' ? __i18n_t('ui.app.app.7fd36273') : selectionText('gameTitle',{league:fictionalText(__i18n_t(profileOf(id).terms.league),getLocale())});
+  };
   useEffect(()=>{if(!league)setLeagueChoice(null)},[league]);
   // en/ja: who the people in this game are (names read from the tables or romanized), and our club's typed names.
   useEffect(() => {
@@ -142,7 +152,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
     if (me) registerKept([me.name, me.short, me.parent?.name ?? ""]);
   }, [league]);
   // The calendar of the league on the page (1.6.0: a game may start before 2026).
-  setEra(league);
+  setEra(league ?? { league: leagueChoice ?? 'kbo' });
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   /** The founding screen shows the recovery choices (an autosave that would not open, or asked for). */
@@ -296,8 +306,9 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
 
   // 1.6.0: a league for 「백 투 더 패스트」 starts its history ten years earlier (a different build, kept apart).
   const build = (s: string, era = 0) => {
-    const key = era ? `${s}|era${era}` : s;
-    if (building.current?.seed !== key) building.current = { seed: key, promise: createInWorker(s, (year) => setProgress(__i18n_k("ui.app.build.promise.de766445", { year: year })), era) };
+    const selectedLeague = leagueChoice ?? 'kbo';
+    const key = profileCreationKey(s, era, selectedLeague);
+    if (building.current?.seed !== key) building.current = { seed: key, promise: createInWorker(s, (year) => setProgress(__i18n_k("ui.app.build.promise.de766445", { year: year })), era, selectedLeague) };
     return building.current.promise;
   };
 
@@ -318,6 +329,10 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
         if(saved?.format===US_SAVE_FORMAT&&onAmerican){onAmerican(saved);return;}
         const state = saved?.snapshot?.state as LeagueState | undefined;
         if (state?.teams) {
+          if (saved?.migratedProfileFrom) {
+            await st.copy(AUTO_SLOT, `backup-${saved.migratedProfileFrom.from}`);
+            setNotice(profileMigrationNotice(saved.migratedProfileFrom));
+          }
           show(state);
           setTab(state.user ? 'club' : 'standings');
           if (saved?.migratedFrom) {
@@ -358,8 +373,8 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
 
   // Start building a league as soon as the founding form is on screen.
   useEffect(() => {
-    if (!loading && !league) void build(seed).catch(() => undefined);
-  }, [loading, league]);
+    if (!loading && !league && (!onAmerican || leagueChoice)) void build(seed).catch(() => undefined);
+  }, [loading, league, leagueChoice]);
 
   // The draft class of this September (it fills next season's rosters): the 2027 draft is Draft Room's own pool.
   const draftYear = league ? (league.phase === 'offseason' && league.offseason ? league.offseason.year : league.year) : startYear();
@@ -545,14 +560,14 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       show(state);
       setTab(state.user ? 'club' : 'standings');
       await saveNow(store!, state);
-      setNotice(save.migratedFrom ? __i18n_k("ui.app.app.importSave.e3c248bc", { migratedFrom: save.migratedFrom, rELEASE: RELEASE }) : __i18n_k("ui.app.app.importSave.e3648aa1"));
+      setNotice(save.migratedProfileFrom ? profileMigrationNotice(save.migratedProfileFrom) : save.migratedFrom ? __i18n_k("ui.app.app.importSave.e3c248bc", { migratedFrom: save.migratedFrom, rELEASE: RELEASE }) : __i18n_k("ui.app.app.importSave.e3648aa1"));
     } catch (e) {
       setNotice(e instanceof SaveError || store.kind === 'native' ? (e instanceof Error ? e.message : String(e)) : __i18n_k("ui.app.app.importSave.e2604b5b"));
     }
   });
 
   const slotTask = (label: string, operation: () => Promise<void>): Promise<void> => {
-    if (closing.current || saveAction.current) return Promise.reject(new Error('저장 작업이 끝난 뒤 다시 시도해 주세요.'));
+    if (closing.current || saveAction.current) return Promise.reject(new Error(saveText('wait')));
     saveAction.current = true;
     setBusy(label);
     const job = (async () => {
@@ -568,9 +583,9 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       if (!closing.current) setBusy(null);
     });
   };
-  const saveSlot = (name: string, slot?: string) => slotTask('게임을 저장하는 중…', async () => {
+  const saveSlot = (name: string, slot?: string) => slotTask(saveText('saveProgress'), async () => {
     const current = latest.current;
-    if (!current) throw new Error('저장할 게임이 없습니다.');
+    if (!current) throw new Error(saveText('noGame'));
     // A fresh attempt clears a prior write error without rotating load targets before they are read.
     await saveNow(store, current);
     const save = snapshotSave(current);
@@ -584,7 +599,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       setLeague(null);
     }
   });
-  const loadSlot = (slot: string) => slotTask('게임을 불러오는 중…', async () => {
+  const loadSlot = (slot: string) => slotTask(saveText('loadProgress'), async () => {
     // Read and validate first, including when the selected row is the previous restore backup itself.
     const save = await loadNamedSave(store, slot);
     if(save.format===US_SAVE_FORMAT&&onAmerican){
@@ -594,7 +609,8 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       onAmerican(save);return;
     }
     const state = save.snapshot?.state as LeagueState | undefined;
-    if (!state?.teams) throw new SaveError('damaged', '진행 상황이 없는 저장입니다.');
+    if (!state?.teams) throw new SaveError('damaged', saveText('noProgress'));
+    if (save.migratedProfileFrom) await store.copy(slot, `backup-${save.migratedProfileFrom.from}`);
     const current = latest.current ?? parkedGame.current;
     if (current) await saveNow(store, current);
     await store.copy(AUTO_SLOT, UNDO_SLOT);
@@ -615,10 +631,11 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
     show(state);
     setTab(state.user ? 'club' : 'standings');
     setSaveMenu(null);
-    setNotice('저장한 게임을 불러왔습니다. 이전 진행은 자동 저장·백업 목록에 보관됩니다.');
+    setNotice(save.migratedProfileFrom ? profileMigrationNotice(save.migratedProfileFrom) : profileSaveText('loaded', !!state.league && state.league !== 'kbo'));
   });
   const saveDialog = saveMenu && (
     <SaveSlots
+      activeLeague={league ? league.league ?? 'kbo' : leagueChoice ?? 'kbo'}
       store={store}
       mode={saveMenu.mode}
       canSave={!!league}
@@ -635,12 +652,12 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       <>
         <header class="masthead start-head">
           <div>
-            <h1>{__i18n_t("ui.app.app.7fd36273")}</h1>
+            <h1>{gameTitle()}</h1>
             <p class="muted">{__i18n_t("ui.app.app.ec12bca1", { rELEASE: RELEASE })}</p>
           </div>
           <div class="row-actions">
             {/* 1.4.1: a game kept as a file, or one of the autosave's backups, can be picked up from the start. */}
-            {store.kind === 'native' ? <button type="button" disabled={!!busy} onClick={() => setSaveMenu({ mode: 'load' })}>불러오기</button> : <label class="file-button">
+            {store.kind === 'native' ? <button type="button" disabled={!!busy} onClick={() => setSaveMenu({ mode: 'load' })}>{saveText('load')}</button> : <label class="file-button">
               진행 파일 불러오기
               <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
             </label>}
@@ -655,9 +672,9 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
         {__i18n_display(recovering && <Recovery title={__i18n_t("ui.app.app.c817428e")} onLoadSaved={() => setSaveMenu({ mode: 'load' })} />)}
         {saveDialog}
         {onAmerican&&!leagueChoice?<LeagueSelect busy={!!busy} onSelect={mode=>{
-          if(mode==='korean')setLeagueChoice('korean');
+          if(mode!=='american')setLeagueChoice(mode);
           else void slotTask(__i18n_t('port.league.switching'),async()=>{const current=latest.current??parkedGame.current;if(current)await saveNow(store,current);onAmerican(null);});
-        }}/>:<>{onAmerican&&<button type="button" disabled={!!busy} onClick={()=>setLeagueChoice(null)}>{__i18n_t('port.league.back')}</button>}<NewGame seed={seed} busy={busy && `${busy}${progress ? ` · ${progress}` : ''}`} onFound={found} onSpectate={spectate} /></>}
+        }}/>:<>{onAmerican&&<button type="button" disabled={!!busy} onClick={()=>setLeagueChoice(null)}>{__i18n_t('port.league.back')}</button>}<NewGame key={leagueChoice ?? 'kbo'} leagueId={leagueChoice ?? 'kbo'} seed={seed} busy={busy && `${busy}${progress ? ` · ${progress}` : ''}`} onFound={found} onSpectate={spectate} /></>}
       </>
     );
 
@@ -879,14 +896,14 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
           }
           foot={
             <>
-              <button type="button" class="link" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? __i18n_display('저장') : __i18n_t("ui.app.app.2ba578d5")}</button>
-              {store.kind === 'native' ? <button type="button" class="link" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>{__i18n_display('불러오기')}</button> : <label class="file-button link">
+              <button type="button" class="link" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? __i18n_display(saveText('save')) : __i18n_t("ui.app.app.2ba578d5")}</button>
+              {store.kind === 'native' ? <button type="button" class="link" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>{__i18n_display(saveText('load'))}</button> : <label class="file-button link">
                 불러오기
                 <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
               </label>}
               <button type="button" class="link" aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>{__i18n_t("ui.app.app.c14a567e")}</button>
               <button type="button" class="link" aria-current={tab === 'help' ? 'page' : undefined} onClick={() => setTab('help')}>{__i18n_k("ui.app.tABS.label.e2654ac5")}</button>
-              <p class="muted small disclaimer">{DISCLAIMER}</p>
+              <p class="muted small disclaimer">{profileDisclaimer(DISCLAIMER)}</p>
             </>
           }
         />
@@ -894,7 +911,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       <aside class="sidebar">
         <header class="masthead">
           <div>
-            <h1>{__i18n_display(userTeam ? userTeam.name : __i18n_k("ui.app.app.7fd36273"))}</h1>
+            <h1>{__i18n_display(userTeam ? userTeam.name : gameTitle())}</h1>
             <p class="muted">{__i18n_t("ui.app.app.9cf15945", { value: userTeam ? __i18n_k("ui.app.app.41a35f43", { rELEASE: RELEASE }) : __i18n_k("ui.app.app.b03985f3", { rELEASE: RELEASE }), seed: league.seed })}</p>
           </div>
           <div class="row-actions">
@@ -917,20 +934,21 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
         </nav>
         <footer class="footer">
           <div class="save-actions">
-            <button type="button" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? '저장' : __i18n_t("ui.app.app.2ba578d5")}</button>
-            {store.kind === 'native' ? <button type="button" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>불러오기</button> : <label class="file-button">
+            <button type="button" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? saveText('save') : __i18n_t("ui.app.app.2ba578d5")}</button>
+            {store.kind === 'native' ? <button type="button" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>{saveText('load')}</button> : <label class="file-button">
               불러오기
               <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
             </label>}
             <span class="muted">{__i18n_display(store.kind === 'native' ? '진행 상황은 자동으로 저장됩니다' : store.kind === 'indexedDB' ? __i18n_k("ui.app.app.cdf1c4df") : __i18n_k("ui.app.app.9fa95b75"))}</span>
           </div>
-          <p class="muted small">{__i18n_display(DISCLAIMER)}</p>
+          <p class="muted small">{__i18n_display(profileDisclaimer(DISCLAIMER))}</p>
         </footer>
       </aside>
       )}
       {saveDialog}
       {newGameAsk && (
         <NewGameDialog
+          leagueId={league.league ?? 'kbo'}
           native={store.kind === 'native'}
           onClose={() => setNewGameAsk(false)}
           onSaveAndStart={() => {
@@ -966,6 +984,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
         <AlertPopup
           key={unseen[0]!.id}
           alerts={unseen}
+          league={league}
           onDone={(ids) => {
             setAlertsOpen(false);
             // Articles left out of the pop-ups count as read with the rest (they stay in the list).

@@ -20,7 +20,7 @@ import { clubState } from './fans';
 import { payroll } from './offseason';
 import { isForeign } from './players';
 import { rulesFor } from '../rules/history';
-import { salaryCapFor, rules } from '../rules/profile';
+import { boardRulesAvailable, leagueProfile, salaryCapFor, rules } from '../rules/profile';
 import { firstTeamIds, type Decision, type LeagueSide, type LeagueState } from './state';
 import { assignLeagues, twelveClubs } from './twelve';
 
@@ -180,8 +180,8 @@ export function currentValue(s: LeagueState, item: BoardItem, season: number): n
 }
 
 /** 2.0.17: the ball-strike system in `season` — the KBO's full ABS from 2024 (a history game before: the umpires),
-    or the board's. */
-export const absLevel = (season: number): number => boardValue('abs', season) ?? (playsHistory() && season < 2024 ? 0 : 2);
+    or the board's. A profile with a fixed rule basis takes precedence over legacy board data. */
+export const absLevel = (season: number): number => leagueProfile().umpiring?.absLevel ?? (boardValue('abs', season) ?? (playsHistory() && season < 2024 ? 0 : 2));
 /** How much a catcher's framing counts: all of it with the umpires calling, half with challenges, none with ABS. */
 export const framingWeight = (season: number) => [1, 0.5, 0][absLevel(season)] ?? 0;
 /** 2.0.17: a full-time national-team manager (the KBO's from 2017; a history game before: a club's). */
@@ -190,6 +190,7 @@ export const fullTimeManager = (season: number) => (boardValue('nationalManager'
 /** The items this league may vote on: two leagues only with an even number of clubs (and its postseason then fixed),
     the number of games not with the twelve-club schedule. */
 export function items(s: LeagueState, season: number): BoardItem[] {
+  if (!boardRulesAvailable(s)) return [];
   const clubs = firstTeamIds(s, season).length;
   const two = currentValue(s, 'twoLeagues', season) === 1;
   const rule = rules();
@@ -207,7 +208,7 @@ export function items(s: LeagueState, season: number): BoardItem[] {
 }
 
 /** The board meets this winter. */
-export const boardMeets = (s: LeagueState, year: number) => !!s.board?.on && year >= s.board.since && firstTeamIds(s, year).length >= 3;
+export const boardMeets = (s: LeagueState, year: number) => boardRulesAvailable(s) && !!s.board?.on && year >= s.board.since && firstTeamIds(s, year).length >= 3;
 
 // ── How the clubs vote ───────────────────────────────────────────────────────────────────────────
 
@@ -366,6 +367,7 @@ const resting = (s: LeagueState, year: number, item: BoardItem) => (s.board?.log
 
 /** The executive committee's motions this winter: from the league's state, one or two. */
 export function committeeMotions(s: LeagueState, year: number): BoardMotion[] {
+  if (!boardRulesAvailable(s)) return [];
   const next = year + 1;
   const r = rng(`${s.seed}|board|${year}`);
   const ids = firstTeamIds(s, year);
@@ -440,6 +442,7 @@ export function ownMotions(s: LeagueState, year: number, taken: BoardMotion[]): 
 
 /** Holds the winter's meeting: the motions (ours added), each club's vote (ours as given), the result, the news. */
 export function holdMeeting(s: LeagueState, year: number, motions: BoardMotion[], ours: Record<number, BoardVote> = {}) {
+  if (!boardRulesAvailable(s)) return;
   const b = s.board!;
   const ids = firstTeamIds(s, year);
   const sides = clubSides(s, year);
@@ -607,6 +610,7 @@ export function resolveBoard(s: LeagueState, d: Extract<Decision, { kind: 'board
 
 /** Season start: one league or two as the board last voted (none voted: as the league already is). */
 export function boardLeagues(s: LeagueState) {
+  if (!boardRulesAvailable(s)) return;
   const two = boardValue('twoLeagues', s.year);
   if (two === undefined) return;
   const tw = s.twelve;
@@ -636,6 +640,7 @@ export function boardLeagues(s: LeagueState) {
 /** The general manager switches the board on or off (the settings): it meets from the coming winter; a legacy
     game's not before 2026. */
 export function setBoardOn(s: LeagueState, on: boolean) {
+  if (!boardRulesAvailable(s)) return;
   const year = s.offseason?.year ?? s.year;
   if (!s.board) {
     if (on) s.board = { on: true, since: s.legacy ? Math.max(LEGACY_BOARD_FROM, year) : year, changes: [], log: [] };
@@ -707,6 +712,7 @@ export const ruleSeason = (s: LeagueState) => (s.offseason?.year ?? s.year) + 1;
 
 /** Why this rule cannot be set (null if it can). */
 export function checkRule(s: LeagueState, item: BoardItem, value: number): string | null {
+  if (!boardRulesAvailable(s)) return __i18n_k("league.board.text.a9648bbe");
   if (!s.user) return __i18n_k("league.board.text.e7e6c495");
   if (s.board?.on) return __i18n_k("league.board.text.92aafcd6");
   const range = BOARD_ITEMS[item];

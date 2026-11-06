@@ -1,3 +1,5 @@
+import type { LeagueUmpiringPolicy } from './umpiring';
+import type { LeagueBoardPolicy } from './board';
 import type { LeaguePostingMarketPolicy } from './posting-market';
 import type { LeagueTravelPolicy } from './travel';
 import type { LeagueCalendarPolicy } from './calendar';
@@ -29,7 +31,7 @@ import type { LeagueNames } from './names';
    would keep the first league's numbers after another league is loaded. */
 import type { YearRules } from './history';
 import type { LeagueCurrency } from './currency';
-import { leagueId } from '../league/era';
+import { leagueId, setBoardPolicyReader } from '../league/era';
 import type { ELEVEN_CLUB_SCHEDULE, TWELVE_CLUB_SCHEDULE } from './kbo2026';
 import type { LeagueRules, ExpansionTerms } from './types';
 export type { LeagueRules, ExpansionTerms } from './types';
@@ -78,8 +80,10 @@ export interface LeagueProfile {
   /** Features absent from this league, independently of the historical calendar. */
   disabledFeatures?: readonly Feature[];
   engine: EngineCalibration;
+  umpiring?: LeagueUmpiringPolicy;
   expansion: ExpansionTerms;
   founding?: LeagueFoundingPolicy;
+  board?: LeagueBoardPolicy;
   postingMarket?: LeaguePostingMarketPolicy;
   calendar?: LeagueCalendarPolicy;
   waivers?: LeagueWaiverPolicy;
@@ -134,6 +138,12 @@ export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
 
 /** The profile of the league in force (era.ts). */
 export const leagueProfile = () => profileOf(leagueId());
+/** Manual rule editing and automatic board votes require an explicitly supported profile policy. */
+export const boardRulesAvailable = (from?: { league?: LeagueId }): boolean =>
+  (from ? profileOf(from.league ?? 'kbo') : leagueProfile()).board?.ruleChanges === true;
+// era owns the saved context and has no runtime import of profile.ts. The lazy reader avoids that cycle
+// while also observing scoped test profiles and switching loaded games without a cached capability.
+setBoardPolicyReader((id) => profileOf(id).board?.ruleChanges === true);
 /** The rules' numbers of the league in force. */
 export const rules = () => leagueProfile().rules;
 /** The expansion club's terms in the league in force. */

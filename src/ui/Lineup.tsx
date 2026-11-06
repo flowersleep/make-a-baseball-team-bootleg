@@ -17,6 +17,7 @@ import { gradeClass } from './grades';
 import { Help } from './Help';
 import { ArmMeter } from './ArmMeter';
 import { useUi } from './useDisplay';
+import { profileFieldName } from './profile-biography';
 
 const SPOTS: Record<string, [number, number]> = {
   CF: [200, 40],
@@ -31,7 +32,7 @@ const SPOTS: Record<string, [number, number]> = {
 };
 
 /** Long names (foreign players) show their last word so they fit on the field. */
-const onField = (name: string) => (name.length > 5 && name.includes(' ') ? name.split(' ').at(-1)! : name);
+const onField = profileFieldName;
 
 /** A 20–80 grade cell, coloured above 60 and below 40. */
 const Grade = ({ g }: { g: number }) => <td class={`num grade-cell t${gradeTier(g)} ${g >= 60 ? 'plus' : g < 40 ? 'minus' : ''}`}>{__i18n_display(g || '-')}</td>;

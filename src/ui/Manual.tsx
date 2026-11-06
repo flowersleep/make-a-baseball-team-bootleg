@@ -15,6 +15,8 @@ import { entryRules } from '../league/postentry';
 import { useState } from 'preact/hooks';
 import { Help } from './Help';
 import { useUi } from './useDisplay';
+import { npbText, npbUi } from './profile-copy';
+import { npbFaq, npbGlossary, npbScreens, npbYear } from './profile-help';
 
 const K = () => rules();
 const eok = (manwon: number) => __i18n_k("ui.manual.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
@@ -35,6 +37,7 @@ const SCREENS: [string, string][] = [
 ];
 
 const glossary = (): [string, string][] => {
+  if (npbUi()) return npbGlossary();
   const rule = K(), comp = rule.freeAgency.compensation;
   return [
   [__i18n_t("ui.manual.text.e03ccaea"), __i18n_t("ui.manual.text.6e4e226c")],
@@ -122,14 +125,14 @@ export function Manual() {
       <div class="page-head">
         <div>
           <h2 id="manual-title">{__i18n_t("ui.manual.manual.e2654ac5")}</h2>
-          <p class="muted">{__i18n_t("ui.manual.manual.b2c95d12")}</p>
+          <p class="muted">{(npbUi() ? npbText('manualIntro') : __i18n_t("ui.manual.manual.b2c95d12"))}</p>
         </div>
       </div>
 
       <section class="settings-block" aria-labelledby="manual-year">
         <h2 id="manual-year">{__i18n_t("ui.manual.manual.a1ec70e8")}</h2>
         <dl class="manual-list">
-          {__i18n_display(YEAR.map(([k, v]) => (
+          {__i18n_display((npbUi() ? npbYear() : YEAR).map(([k, v]) => (
             <div key={k}>
               <dt>{__i18n_display(k)}</dt>
               <dd>{!GENERATIVE_STORY_ENABLED && v === __i18n_k("ui.manual.sCREENS.0cae1744") ? steamCopy('settingsScreens') : __i18n_display(v)}</dd>
@@ -141,7 +144,7 @@ export function Manual() {
       <section class="settings-block" aria-labelledby="manual-screens">
         <h2 id="manual-screens">{__i18n_t("ui.manual.manual.43c786f1")}</h2>
         <dl class="manual-list">
-          {__i18n_display(SCREENS.map(([k, v]) => (
+          {__i18n_display((npbUi() ? npbScreens() : SCREENS).map(([k, v]) => (
             <div key={k}>
               <dt>{__i18n_display(k)}</dt>
               <dd>{__i18n_display(v)}</dd>
@@ -152,7 +155,7 @@ export function Manual() {
 
       <section class="settings-block" aria-labelledby="manual-words">
         <h2 id="manual-words">{__i18n_t("ui.manual.manual.e17dd9c5")}</h2>
-        <p class="muted small">{__i18n_t("ui.manual.manual.7888bd43")}</p>
+        <p class="muted small">{(npbUi() ? npbText('manualModel') : __i18n_t("ui.manual.manual.7888bd43"))}</p>
         <dl class="manual-list">
           {__i18n_display(glossary().map(([k, v]) => (
             <div key={k}>
@@ -177,7 +180,7 @@ export function Manual() {
 
       <section class="settings-block" aria-labelledby="manual-faq">
         <h2 id="manual-faq">{__i18n_t("ui.manual.manual.ae2ce921")}</h2>
-        {__i18n_display(FAQ.map(([q, a]) => (
+        {__i18n_display((npbUi() ? npbFaq() : FAQ).map(([q, a]) => (
           <details key={q} class="help">
             <summary>{__i18n_display(q)}</summary>
             <p>{__i18n_display(a)}</p>
@@ -204,11 +207,11 @@ function NextManual() {
   ];
   const text = (x: unknown) => __i18n_displayText(x as string);
   const entries: { part: Part; title: string; body: string }[] = [
-    ...YEAR.map(([k, v]) => ({ part: 'year' as const, title: text(k), body: text(v) })),
-    ...SCREENS.map(([k, v]) => ({ part: 'screens' as const, title: text(k), body: text(v) })),
+    ...(npbUi() ? npbYear() : YEAR).map(([k, v]) => ({ part: 'year' as const, title: text(k), body: text(v) })),
+    ...(npbUi() ? npbScreens() : SCREENS).map(([k, v]) => ({ part: 'screens' as const, title: text(k), body: text(v) })),
     ...glossary().map(([k, v]) => ({ part: 'words' as const, title: text(k), body: text(v) })),
     ...decisionTips().map(([, tip]) => ({ part: 'decisions' as const, title: text(tip.title), body: tip.body.map(text).join(' ') })),
-    ...FAQ.map(([q, a]) => ({ part: 'faq' as const, title: text(q), body: text(a) })),
+    ...(npbUi() ? npbFaq() : FAQ).map(([q, a]) => ({ part: 'faq' as const, title: text(q), body: text(a) })),
   ];
   const q = query.trim().toLowerCase();
   const shown = entries.filter((e) => (part === 'all' || e.part === part) && (!q || `${e.title} ${e.body}`.toLowerCase().includes(q)));
@@ -218,8 +221,8 @@ function NextManual() {
         <div class="page-title-row">
           <h2 id="manual-title">{__i18n_t("ui.manual.manual.e2654ac5")}</h2>
           <Help>
-            <p>{__i18n_t("ui.manual.manual.b2c95d12")}</p>
-            <p>{__i18n_t("ui.manual.manual.7888bd43")}</p>
+            <p>{(npbUi() ? npbText('manualIntro') : __i18n_t("ui.manual.manual.b2c95d12"))}</p>
+            <p>{(npbUi() ? npbText('manualModel') : __i18n_t("ui.manual.manual.7888bd43"))}</p>
           </Help>
         </div>
         <div class="segmented" role="group" aria-label={__i18n_t("ui.manual.manual.e2654ac5")}>

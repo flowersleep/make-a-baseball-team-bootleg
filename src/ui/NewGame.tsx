@@ -2,20 +2,26 @@ import { Icon } from '../presentation/Icon';
 import { DifficultyStars } from '../presentation/DifficultyStars';
 import { fictionalText } from '../presentation/fictional-labels';
 import { getLocale } from '../i18n/index';
-import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
+import { display as __i18n_display, displayText as __i18n_displayText } from '../i18n/index';
+import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from './profile-founding-ui';
 import { useState } from 'preact/hooks';
 import { accentStyle } from './display';
 import { useDark, useUi } from './useDisplay';
 import { NextNewGame } from './next/NewGame';
-import { CITIES, cityById, REAL_CLUB_CITIES } from '../club/cities';
+import { CITIES, candidateCities, cityById, REAL_CLUB_CITIES, type City } from '../club/cities';
+import { boardRulesAvailable, profileOf, type LeagueId } from '../rules/profile';
+import { NPB_CITY_LABELS } from '../rules/profiles/npb-cities';
+import { selectionText } from './profile-selection';
+import { profileSettingsText } from './profile-settings';
 import { NORTH_CITIES } from '../league/north';
-import { medalConditions, SCENARIOS, scenarioDef, withScenario, type ScenarioId } from '../league/scenarios';
+import { scenarioDef, withScenario, type ScenarioId } from '../league/scenarios';
+import { foundingScenarioChoices, profileMedalConditions as medalConditions } from './profile-scenarios';
 import { readClears } from './clears';
 import { LEGACY_TAKEN_CITIES } from '../league/legacy1982';
 import { setEra, startYear } from '../league/era';
 import { PARENT_COMPANY_TYPES, type ParentCompanyType } from '../club/types';
 import { existingTeams } from '../league/clubs';
-import { budgetFor, difficultyStars, foundingRisks, STADIUM_PLANS } from '../league/expansion';
+import { budgetFor, difficultyStars, STADIUM_PLANS } from '../league/expansion';
 import type { Difficulty, ExpansionSettings, Promotion, TwelveSetting } from '../league/state';
 import { money } from './format';
 import { TwelveSettingField } from './Twelve';
@@ -28,6 +34,7 @@ export const takenClubNames = () => existingTeams().map((t) => t.short);
 type Stadium = ExpansionSettings['stadium'];
 
 interface Props {
+  leagueId?: LeagueId;
   seed: string;
   busy: string | null;
   onFound: (settings: ExpansionSettings, seed: string) => void;
@@ -38,15 +45,15 @@ const LOCK_LABEL: Record<string, string> = { cityId: __i18n_k("ui.newGame.lOCK_L
 
 /** The recommended first game (1.5.0): a big parent, the existing ballpark, a futures year with the guide. */
 export const NICKNAMES = [__i18n_k("ui.newGame.nICKNAMES.9a844dcf"), __i18n_k("ui.newGame.nICKNAMES.54445580"), __i18n_k("ui.newGame.nICKNAMES.ebdf4f1b"), __i18n_k("ui.newGame.nICKNAMES.2ac748b1")];
-export function recommended(cityId: string, cityName: string, color: string, name: string, short: string, parentName: string): ExpansionSettings {
-  const nick = NICKNAMES[Math.abs([...cityName].reduce((a, c) => a + c.charCodeAt(0), 0)) % NICKNAMES.length]!;
+export function recommended(cityId: string, cityName: string, color: string, name: string, short: string, parentName: string, leagueId: LeagueId = 'kbo'): ExpansionSettings {
+  const nick = leagueId === 'kbo' ? NICKNAMES[Math.abs([...cityName].reduce((a, c) => a + c.charCodeAt(0), 0)) % NICKNAMES.length]! : selectionText('defaultNickname', {}, 'ko');
   return {
     name: name.trim() || `${cityName} ${nick}`,
     short: short.trim() || cityName.slice(0, 4),
     color,
     cityId,
     parentType: 'conglomerate',
-    parentName: parentName.trim() || __i18n_k("ui.newGame.recommended.parentName.9d3feeed", { cityName: cityName }),
+    parentName: parentName.trim() || (leagueId === 'kbo' ? __i18n_k("ui.newGame.recommended.parentName.9d3feeed", { cityName: cityName }) : selectionText('defaultCompany', {city: cityName}, 'ko')),
     stadium: 'existing',
     promotion: 'afterFutures',
     difficulty: 'normal',
@@ -56,14 +63,22 @@ export function recommended(cityId: string, cityName: string, color: string, nam
 }
 
 /** 2.0.62: the founding form's state and what follows from it, for the legacy page and the new one alike. */
-export function useFoundingForm(initialSeed: string) {
+export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo') {
+  const profile = profileOf(leagueId);
+  const boardAvailable = boardRulesAvailable({ league: leagueId });
+  const policy = profile.founding;
+  const scenarios = foundingScenarioChoices(leagueId);
+  setEra({league: leagueId});
+  const initialCity = policy?.cities()[0]?.id ?? 'ulsan';
   const dark = useDark();
   // 2.0.42: the scenarios this browser has cleared (clears.ts).
   const [clears] = useState(readClears);
   const [name, setName] = useState('');
   const [short, setShort] = useState('');
   const [color, setColor] = useState(COLORS[0]!);
-  const [cityId, setCityId] = useState('ulsan');
+  const [cityId, setCityId] = useState(initialCity);
+  const [majorLeague, setMajorLeague] = useState(policy?.leagues[0] ?? '');
+  const [farmGroup, setFarmGroup] = useState(policy?.expansionFarmGroups[0] ?? '');
   const [parentType, setParentType] = useState<ParentCompanyType>('conglomerate');
   const [parentName, setParentName] = useState('');
   const [stadium, setStadium] = useState<Stadium>('existing');
@@ -80,7 +95,7 @@ export function useFoundingForm(initialSeed: string) {
   const [twelve, setTwelve] = useState<TwelveSetting>({ mode: 'off' });
   // 1.6.0: a scenario sets some of the conditions (and locks some of them).
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
-  const def = scenarioDef(scenario);
+  const def = scenarios.find((choice)=>choice.id===scenario) ?? null;
   const locked = new Set<string>(def?.locked ?? []);
   const pickScenario = (id: ScenarioId | null) => {
     const before = def?.fixed;
@@ -88,7 +103,8 @@ export function useFoundingForm(initialSeed: string) {
     if (before?.name) setName('');
     if (before?.short) setShort('');
     if (before?.parentName) setParentName('');
-    if (before?.cityId && !CITIES.some((c) => c.id === before.cityId) && !REAL_CLUB_CITIES.some((c) => c.id === before.cityId)) setCityId('ulsan');
+    if (id && !scenarios.some((x) => x.id === id)) return;
+    if (before?.cityId && !candidateCities().some((c) => c.id === before.cityId) && !REAL_CLUB_CITIES.some((c) => c.id === before.cityId)) setCityId(initialCity);
     // Its other conditions go back to where a new form starts.
     if (before?.parentType) setParentType('conglomerate');
     if (before?.difficulty) setDifficulty('normal');
@@ -112,16 +128,18 @@ export function useFoundingForm(initialSeed: string) {
     if (f.tutorial != null) setGuide(f.tutorial);
     if (f.autoPrep != null) setAutoPrep(f.autoPrep);
   };
+  setEra({league: leagueId, era: def?.era ?? 0});
   const city = cityById(cityId)!;
+  const cityLabel = (value: City, field: 'name' | 'stadium' = 'name') => leagueId === 'npb' ? NPB_CITY_LABELS[value.id]?.[field][getLocale()] ?? (field === 'name' ? value.name : value.stadium.name) : (field === 'name' ? value.name : value.stadium.name);
   // 1.9.2: the north's scenarios found the club in one of the north's cities.
   // 1.9.5: the legacy start leaves out the cities of the clubs history founds later (전주 — 쌍방울).
-  const cities = locked.has('cityId') ? [city] : def?.north ? NORTH_CITIES : def?.legacy ? CITIES.filter((c) => !LEGACY_TAKEN_CITIES.includes(c.id)) : CITIES;
+  const cities = locked.has('cityId') ? [city] : def?.north ? NORTH_CITIES : def?.legacy ? CITIES.filter((c) => !LEGACY_TAKEN_CITIES.includes(c.id)) : candidateCities();
   // 2.0.22: the homes of the clubs already in the league too (not in a legacy or northern start).
-  const shared = locked.has('cityId') || def?.north || def?.legacy ? [] : REAL_CLUB_CITIES;
+  const shared = policy || locked.has('cityId') || def?.north || def?.legacy ? [] : REAL_CLUB_CITIES;
   // The twelfth club comes once ours is in the first team.
   // 1.6.0: 「백 투 더 패스트」 founds the club ten years earlier.
   // The page has no league yet: the calendar follows the scenario picked (the ballpark years and the risks too).
-  setEra(def?.era ?? 0);
+  setEra({league: leagueId, era: def?.era ?? 0});
   const y0 = startYear();
   const twelveFrom = promotion === 'immediate' ? y0 + 1 : y0 + 2;
   const twelveSetting: TwelveSetting = twelve.mode === 'year' ? { mode: 'year', year: Math.max(twelveFrom, twelve.year ?? twelveFrom + 2) } : twelve;
@@ -139,10 +157,11 @@ export function useFoundingForm(initialSeed: string) {
     difficulty,
     scenario: null,
     ...(firing ? { firing } : {}),
-    ...((board ?? (!firing || !!def?.legacy)) ? { board: true } : {}),
+    ...(boardAvailable && (board ?? (!firing || !!def?.legacy)) ? { board: true } : {}),
     ...(guide ? { tutorial: true } : {}),
     ...(autoPrep ? { autoPrep: true } : {}),
-    ...(twelveSetting.mode !== 'off' ? { twelve: twelveSetting } : {}),
+    ...(!policy?.simultaneousCompanion && twelveSetting.mode !== 'off' ? { twelve: twelveSetting } : {}),
+    ...(policy ? {profileAssignment: {league: majorLeague, farmGroup}} : {}),
   }, scenario);
   const b = budgetFor(settings);
   const stars = difficultyStars(settings);
@@ -152,17 +171,33 @@ export function useFoundingForm(initialSeed: string) {
     !short.trim() && __i18n_k("ui.newGame.newGame.problems.3d9fbf16"),
     short.trim().length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"),
     takenClubNames().includes(short.trim()) && __i18n_k("ui.newGame.newGame.problems.45ec712a"),
+    leagueId !== 'kbo' && existingTeams().some((t) => t.name === name.trim()) && selectionText('nameDuplicate'),
     !parentName.trim() && __i18n_k("ui.newGame.newGame.problems.628ec02e"),
   ].filter(Boolean) as string[];
 
-  return { dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
+  return { leagueId, policy, boardAvailable, scenarios, majorLeague, setMajorLeague, farmGroup, setFarmGroup, cityLabel, dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
 }
 
 export type FoundingForm = ReturnType<typeof useFoundingForm>;
 
-export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props) {
+/** Both founding layouts submit the same explicit league/farm assignment. */
+export function ProfileAssignment({form: f}: {form: FoundingForm}) {
+  if (!f.policy) return null;
+  return <fieldset class="fields" data-profile-assignment={f.leagueId}>
+    <legend>{selectionText('assignment')}</legend>
+    <label>{selectionText('assignment')}<select data-profile-league value={f.majorLeague} onChange={(event) => f.setMajorLeague(event.currentTarget.value)}>
+      {f.policy.leagues.map((id) => <option key={id} value={id}>{id === 'central' || id === 'pacific' ? selectionText(id) : id}</option>)}
+    </select></label>
+    <label>{selectionText('farmAssignment')}<select data-profile-farm value={f.farmGroup} onChange={(event) => f.setFarmGroup(event.currentTarget.value)}>
+      {f.policy.expansionFarmGroups.map((id) => <option key={id} value={id}>{id === 'central' ? selectionText('centralFarm') : id === 'east' ? selectionText('east') : id}</option>)}
+    </select></label>
+    {f.policy.simultaneousCompanion && <p class="muted small">{selectionText('companion')}</p>}
+  </fieldset>;
+}
+
+export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId = 'kbo' }: Props) {
   const ui = useUi();
-  const form = useFoundingForm(initialSeed);
+  const form = useFoundingForm(initialSeed, leagueId);
   if (ui === 'new') return <NextNewGame f={form} initialSeed={initialSeed} busy={busy} onFound={onFound} onSpectate={onSpectate} />;
   const { dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems } = form;
 
@@ -178,7 +213,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
             <strong>{__i18n_t("ui.newGame.newGame.1d4597df")}</strong>
             <span class="muted">{__i18n_t("ui.newGame.newGame.5a30de75")}</span>
           </button>
-          {__i18n_display(SCENARIOS.map((x) => (
+          {__i18n_display(form.scenarios.map((x) => (
             <button key={x.id} type="button" class="choice" role="radio" aria-checked={scenario === x.id} aria-pressed={scenario === x.id} onClick={() => pickScenario(x.id)}>
               <strong>
                 {__i18n_display(x.title)}
@@ -221,8 +256,8 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
       {__i18n_display(!def && (
       <section class="quick-start" aria-labelledby="ng-quick">
         <h3 id="ng-quick">{__i18n_t("ui.newGame.newGame.4debda00")}</h3>
-        <p class="muted small">{__i18n_t("ui.newGame.newGame.e5593665", { name: city.name })}</p>
-        <button type="button" class="primary" disabled={!!busy} onClick={() => onFound(recommended(city.id, city.name, color, name, short, parentName), seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.dcf783da")}</button>
+        <p class="muted small">{__i18n_t("ui.newGame.newGame.e5593665", { name: form.cityLabel(city) })}</p>
+        <button type="button" class="primary" disabled={!!busy} onClick={() => onFound({...recommended(city.id, city.name, color, name, short, parentName, leagueId), ...(settings.profileAssignment ? {profileAssignment:settings.profileAssignment} : {})}, seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.dcf783da")}</button>
       </section>
       ))}
 
@@ -235,7 +270,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
           </label>
           <label>
             약칭
-            <input value={fictionalText(short, getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={__i18n_displayText(city.name)} onInput={(e) => setShort((e.currentTarget as HTMLInputElement).value)} />
+            <input value={fictionalText(short, getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={__i18n_displayText(form.cityLabel(city))} onInput={(e) => setShort((e.currentTarget as HTMLInputElement).value)} />
           </label>
         </div>
         <div class="swatches" role="radiogroup" aria-label={__i18n_t("ui.newGame.newGame.4b828e65")}>
@@ -253,9 +288,9 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
         <div class="choice-grid">
           {__i18n_display(cities.map((c) => (
             <button key={c.id} type="button" class="choice" aria-pressed={c.id === cityId} disabled={locked.has('cityId')} onClick={() => setCityId(c.id)}>
-              <strong>{__i18n_display(c.name)}</strong>
+              <strong>{__i18n_display(form.cityLabel(c))}</strong>
               <span class="muted">{__i18n_t("ui.newGame.newGame.e6bc2339", { value: Math.round(c.population / 10000), market: c.market })}</span>
-              <span class="muted">{__i18n_t("ui.newGame.newGame.67b862d4", { name: c.stadium.name, value: c.stadium.seats.toLocaleString('ko-KR'), value2: c.stadium.real ? '' : __i18n_k("ui.newGame.newGame.a1d2d5e8") })}</span>
+              <span class="muted">{__i18n_t("ui.newGame.newGame.67b862d4", { name: form.cityLabel(c, 'stadium'), value: c.stadium.seats.toLocaleString('ko-KR'), value2: c.stadium.real ? '' : __i18n_k("ui.newGame.newGame.a1d2d5e8") })}</span>
             </button>
           )))}
         </div>
@@ -279,6 +314,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
       </section>
 
       <section class="form-block" aria-labelledby="ng-parent">
+        <ProfileAssignment form={form}/>
         <h3 id="ng-parent">{__i18n_t("ui.newGame.newGame.cf76b767")}</h3>
         <div class="choice-grid">
           {__i18n_display((Object.keys(PARENT_COMPANY_TYPES) as ParentCompanyType[]).map((t) => (
@@ -323,14 +359,14 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
       </section>
 
       <details class="form-block advanced">
-        <summary>{__i18n_t("ui.newGame.newGame.e2301d27")}</summary>
+        <summary>{form.leagueId === 'npb' ? selectionText('advancedSummary') : __i18n_t("ui.newGame.newGame.e2301d27")}</summary>
       <section class="form-block" aria-labelledby="ng-stadium">
         <h3 id="ng-stadium">{__i18n_t("ui.newGame.newGame.5b164a3b")}</h3>
         <div class="choice-grid">
           {__i18n_display((Object.keys(STADIUM_PLANS) as Stadium[]).map((k) => (
             <button key={k} type="button" class="choice" aria-pressed={k === stadium} onClick={() => setStadium(k)}>
               <strong>{__i18n_display(STADIUM_PLANS[k].label)}</strong>
-              <span class="muted">{__i18n_display(k === 'existing' ? __i18n_k("ui.newGame.newGame.bae3c0d0", { name: city.stadium.name, value: city.stadium.seats.toLocaleString('ko-KR') }) : __i18n_k("ui.newGame.newGame.67558972", { opens: STADIUM_PLANS[k].opens, name: city.stadium.name }))}</span>
+              <span class="muted">{__i18n_display(k === 'existing' ? __i18n_k("ui.newGame.newGame.bae3c0d0", { name: form.cityLabel(city,'stadium'), value: city.stadium.seats.toLocaleString('ko-KR') }) : __i18n_k("ui.newGame.newGame.67558972", { opens: STADIUM_PLANS[k].opens, name: form.cityLabel(city,'stadium') }))}</span>
             </button>
           )))}
         </div>
@@ -338,7 +374,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
 
       {/* 2.0.43 (the user's request): the twelve-club setting in a unified game too — four northern clubs with ours,
           and the twelfth club makes sixteen. */}
-      {!def?.legacy && (<section class="form-block" aria-labelledby="ng-twelve">
+      {!def?.legacy && !form.policy?.simultaneousCompanion && (<section class="form-block" aria-labelledby="ng-twelve">
         <h3 id="ng-twelve">{__i18n_t("ui.newGame.newGame.a91a78ef")}</h3>
         <TwelveSettingField value={twelveSetting} from={twelveFrom} onChange={setTwelve} />
         {def?.north && twelveSetting.mode !== 'off' && <p class="muted small">{__i18n_t("ui.newGame.text.88ee64f5")}</p>}
@@ -357,9 +393,9 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate }: Props)
         <label class="check">
           <input type="checkbox" checked={firing} disabled={locked.has('firing')} onChange={(e) => setFiring((e.currentTarget as HTMLInputElement).checked)} /> 성적이 나쁘면 모기업이 단장을 해임할 수 있음 (끄면 샌드박스)
         </label>
-        <label class="check">
+        {form.boardAvailable ? <label class="check">
           <input type="checkbox" checked={board ?? (!firing || !!def?.legacy)} onChange={(e) => setBoard((e.currentTarget as HTMLInputElement).checked)} /> {__i18n_t("ui.newGame.text.e2f4a6e6")}
-        </label>
+        </label> : <p class="muted small">{profileSettingsText('fixedRules')}</p>}
         <label class="seed-field">
           시드
           <input value={seed} spellcheck={false} onInput={(e) => setSeed((e.currentTarget as HTMLInputElement).value)} />

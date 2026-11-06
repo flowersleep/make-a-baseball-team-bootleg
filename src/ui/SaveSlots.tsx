@@ -1,4 +1,5 @@
-import { profileOf } from '../rules/profile';
+import { profileOf, type LeagueId } from '../rules/profile';
+import { profileSaveText, saveSlotStatus, saveSlotName } from './profile-save-ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { listNamedSaves, type NamedSaveSummary } from '../save/slots';
 import type { SaveStore } from '../save/store';
@@ -9,6 +10,7 @@ import './save-slots.css';
 export type SaveSlotMode = 'save' | 'load';
 
 interface Props {
+  activeLeague?: LeagueId;
   store: SaveStore;
   mode: SaveSlotMode;
   defaultName?: string;
@@ -25,29 +27,33 @@ const savedWhen = (iso: string) => {
 };
 
 /** Keep actionable game copy separate from native IPC diagnostics, without hiding the original cause. */
-function describeProblem(raw: string): { summary: string; detail: string | null } {
+function describeProblem(raw: string, profile: boolean): { summary: string; detail: string | null } {
+  const text = (key: Parameters<typeof profileSaveText>[0]) => profileSaveText(key, profile);
   const damaged = raw.match(/SAVE_CORRUPT:\s*([\s\S]+)/)?.[1];
   if (damaged) return { summary: t('port.save.corrupt'), detail: raw };
-  if (/\b(?:EPERM|EACCES)\b/.test(raw)) return { summary: '저장 폴더의 접근 권한과 다른 프로그램의 파일 사용 여부를 확인한 뒤 다시 시도해 주세요.', detail: raw };
-  if (/\bENOSPC\b/.test(raw)) return { summary: '저장 장치의 여유 공간을 확보한 뒤 다시 시도해 주세요.', detail: raw };
-  if (/\b(?:ENOENT|ENOTDIR|EISDIR)\b/.test(raw)) return { summary: '저장 폴더와 파일이 올바른 위치에 있는지 확인한 뒤 다시 시도해 주세요.', detail: raw };
-  if (/Error invoking remote method|\bIPC\b/.test(raw)) return { summary: '저장 파일을 처리하지 못했으니 저장 폴더 상태를 확인한 뒤 다시 시도해 주세요.', detail: raw };
+  if (/\b(?:EPERM|EACCES)\b/.test(raw)) return { summary: text('access'), detail: raw };
+  if (/\bENOSPC\b/.test(raw)) return { summary: text('space'), detail: raw };
+  if (/\b(?:ENOENT|ENOTDIR|EISDIR)\b/.test(raw)) return { summary: text('location'), detail: raw };
+  if (/Error invoking remote method|\bIPC\b/.test(raw)) return { summary: text('ipc'), detail: raw };
   // Game/schema/name validation is already written for the player.
   return { summary: raw, detail: null };
 }
 
-function SaveProblem({ message, inline = false }: { message: string; inline?: boolean }) {
-  const { summary, detail } = describeProblem(message);
+function SaveProblem({ message, inline = false, profile = false }: { message: string; inline?: boolean; profile?: boolean }) {
+  const { summary, detail } = describeProblem(message, profile);
+  const text = (key: Parameters<typeof profileSaveText>[0]) => profileSaveText(key, profile);
   return (
     <div class={inline ? 'save-slot-problem small' : 'notice'} role={inline ? undefined : 'alert'}>
       <p>{summary}</p>
-      {detail && <details><summary>오류 세부 정보</summary><pre class="error-text" tabIndex={0}>{detail}</pre></details>}
+      {detail && <details><summary>{text('details')}</summary><pre class="error-text" tabIndex={0}>{detail}</pre></details>}
     </div>
   );
 }
 
 /** The disk catalog and the active league stay outside the view, so either can change independently. */
-export function SaveSlots({ store, mode: initialMode, defaultName = '', canSave, saveBeforeNewGame = false, onSave, onLoad, onClose }: Props) {
+export function SaveSlots({ store, mode: initialMode, defaultName = '', canSave, saveBeforeNewGame = false, onSave, onLoad, onClose, activeLeague = 'kbo' }: Props) {
+  const profile = activeLeague !== 'kbo';
+  const text = (key: Parameters<typeof profileSaveText>[0]) => profileSaveText(key, profile);
   const locale=getLocale();
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState(defaultName);
@@ -112,14 +118,14 @@ export function SaveSlots({ store, mode: initialMode, defaultName = '', canSave,
       {saves.map((row) => (
         <li key={row.slot} data-save-slot={row.slot}>
           <div class="save-slot-description">
-            <strong>{row.name}</strong>
+            <strong>{saveSlotName(row)}</strong>
             {row.mode!=='unknown'&&<span class="muted small">{t(row.league ? profileOf(row.league).terms.league : row.mode==='american'?'port.league.american':'port.league.korean')}</span>}
-            <span>{[row.team, row.status || (row.year ? t('port.save.yearPhase', { year: row.year, phase: row.phase }) : '')].filter(Boolean).join(' · ')}</span>
+            <span>{[row.team, saveSlotStatus(row)].filter(Boolean).join(' · ')}</span>
             <span class="muted small">{t('port.save.savedAt', { time: savedWhen(row.savedAt) })}</span>
-            {row.problem && <SaveProblem message={row.problem} inline />}
+            {row.problem && <SaveProblem message={row.problem} inline profile={profile} />}
           </div>
           <button type="button" disabled={working || !!row.problem} onClick={() => { setProblem(''); setConfirm({ kind: mode, row }); }}>
-            {mode === 'save' ? '덮어쓰기' : '불러오기'}
+            {mode === 'save' ? text('overwrite') : text('load')}
           </button>
         </li>
       ))}
@@ -129,46 +135,46 @@ export function SaveSlots({ store, mode: initialMode, defaultName = '', canSave,
   return (
     <div class="overlay save-slots-overlay" onClick={(event) => event.target === event.currentTarget && close()}>
       <div class="dialog save-slots-dialog" role="dialog" aria-modal="true" aria-labelledby="save-slots-title" aria-describedby="save-slots-description" aria-busy={working} ref={box}>
-        <h2 id="save-slots-title" tabIndex={0}>{saveBeforeNewGame ? '새 게임을 시작하기 전에 저장' : '저장·불러오기'}</h2>
-        <p id="save-slots-description" class="muted">{saveBeforeNewGame ? '저장을 마치면 새 게임 화면으로 이동합니다.' : '게임을 이름으로 저장하고 목록에서 이어서 진행할 수 있습니다.'}</p>
+        <h2 id="save-slots-title" tabIndex={0}>{saveBeforeNewGame ? text('before') : text('title')}</h2>
+        <p id="save-slots-description" class="muted">{saveBeforeNewGame ? text('afterSave') : text('description')}</p>
         {!saveBeforeNewGame && (
-          <div class="segmented" role="group" aria-label="저장 메뉴">
-            {canSave && <button type="button" aria-pressed={mode === 'save'} disabled={working} onClick={() => chooseMode('save')}>저장</button>}
-            <button type="button" aria-pressed={mode === 'load'} disabled={working} onClick={() => chooseMode('load')}>불러오기</button>
+          <div class="segmented" role="group" aria-label={text('menu')}>
+            {canSave && <button type="button" aria-pressed={mode === 'save'} disabled={working} onClick={() => chooseMode('save')}>{text('save')}</button>}
+            <button type="button" aria-pressed={mode === 'load'} disabled={working} onClick={() => chooseMode('load')}>{text('load')}</button>
           </div>
         )}
-        {problem && <SaveProblem message={problem} />}
-        {working && <p class="notice" role="status">{mode === 'save' ? '게임을 저장하고 있습니다…' : '현재 진행을 보관하고 게임을 불러오고 있습니다…'}</p>}
+        {problem && <SaveProblem message={problem} profile={profile} />}
+        {working && <p class="notice" role="status">{mode === 'save' ? text('saving') : text('loading')}</p>}
         {confirm && (
           <section class="save-slot-confirm" aria-labelledby="save-slot-confirm-title">
-            <h3 id="save-slot-confirm-title">{confirm.kind === 'save' ? '이 저장을 덮어쓸까요?' : '이 게임을 불러올까요?'}</h3>
-            <p><strong>{confirm.row.name}</strong></p>
-            <p class="small">{confirm.kind === 'save' ? '선택한 저장의 진행 상황이 현재 진행 상황으로 바뀝니다.' : canSave ? '현재 진행은 불러오기 전 백업으로 보관됩니다.' : '선택한 저장 시점부터 이어서 진행합니다.'}</p>
+            <h3 id="save-slot-confirm-title">{confirm.kind === 'save' ? text('confirmOverwrite') : text('confirmLoad')}</h3>
+            <p><strong>{saveSlotName(confirm.row)}</strong></p>
+            <p class="small">{confirm.kind === 'save' ? text('overwriteNote') : canSave ? text('backupNote') : text('continueNote')}</p>
             <div class="actions">
               <button type="button" class="primary" data-confirm-save disabled={working} onClick={() => void perform(() => confirm.kind === 'save' ? onSave(confirm.row.name, confirm.row.slot) : onLoad(confirm.row.slot))}>
-                {confirm.kind === 'save' ? '덮어쓰기 확인' : '불러오기 확인'}
+                {confirm.kind === 'save' ? text('overwriteConfirm') : text('loadConfirm')}
               </button>
-              <button type="button" disabled={working} onClick={() => setConfirm(null)}>취소</button>
+              <button type="button" disabled={working} onClick={() => setConfirm(null)}>{text('cancel')}</button>
             </div>
           </section>
         )}
         {mode === 'save' && canSave && (
           <form class="save-slot-new" onSubmit={(event) => { event.preventDefault(); if (name.trim() && !confirm) void perform(() => onSave(name.trim())); }}>
-            <label for="save-slot-name">저장 이름</label>
+            <label for="save-slot-name">{text('name')}</label>
             <div class="row-actions">
               <input id="save-slot-name" value={name} maxLength={80} disabled={working || !!confirm} autoComplete="off" onInput={(event) => setName(event.currentTarget.value)} />
-              <button type="submit" class="primary" disabled={working || !!confirm || !name.trim()}>새로 저장</button>
+              <button type="submit" class="primary" disabled={working || !!confirm || !name.trim()}>{text('new')}</button>
             </div>
           </form>
         )}
         <div class="save-slot-catalog" aria-live="polite">
-          <h3>직접 저장한 게임</h3>
-          {reading ? <p class="muted">저장 목록을 확인하고 있습니다…</p> : manual.length ? listing(manual) : <p class="muted">직접 저장한 게임이 아직 없습니다.</p>}
-          {mode === 'load' && !reading && automatic.length > 0 && <><h3>자동 저장·백업</h3>{listing(automatic)}</>}
+          <h3>{text('manual')}</h3>
+          {reading ? <p class="muted">{text('reading')}</p> : manual.length ? listing(manual) : <p class="muted">{text('empty')}</p>}
+          {mode === 'load' && !reading && automatic.length > 0 && <><h3>{text('backups')}</h3>{listing(automatic)}</>}
         </div>
         <div class="actions save-slot-footer">
-          <button type="button" disabled={working || reading} onClick={() => { setConfirm(null); setRevision((value) => value + 1); }}>목록 새로고침</button>
-          <button type="button" disabled={working} onClick={close}>닫기</button>
+          <button type="button" disabled={working || reading} onClick={() => { setConfirm(null); setRevision((value) => value + 1); }}>{text('refresh')}</button>
+          <button type="button" disabled={working} onClick={close}>{text('close')}</button>
         </div>
       </div>
     </div>

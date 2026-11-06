@@ -6,19 +6,23 @@ import { mlbTotals, mlbView } from '../league/mlb';
 import type { LeagueState } from '../league/state';
 import { usd } from '../league/foreign';
 import { isPitcher } from '../league/players';
+import type { OverseasClub } from '../league/overseas-clubs';
+import { npbText, npbUi } from './profile-copy';
+import { overseasEntryDetail, overseasEntrySummary, profileOverseasClub } from './profile-overseas';
 
 const f3 = (x: number) => x.toFixed(3).replace(/^0/, '');
 const ipText = (ip: number) => String(ip).replace(/\.0$/, '');
 
 /** His seasons abroad, a row a year, with the totals. */
-export function MlbTable({ p }: { p: Pick<Player, 'mlb' | 'role'> }) {
+export function MlbTable({ p, clubs }: { p: Pick<Player, 'mlb' | 'role'>; clubs?: readonly OverseasClub[] }) {
   const m = p.mlb;
   if (!m) return null;
   const t = mlbTotals(p);
   const npb = m.league === 'npb';
   return (
     <>
-      <p class="small">{m.via === 'fa' ? __i18n_t("ui.mlb.text.63b9b962", { year: m.posted, club: m.club, years: m.years, money: usd(m.total) }) : __i18n_t("ui.mlb.text.6b5935cf", { year: m.posted, club: m.club, years: m.years, money: usd(m.total) })}</p>
+      <p class="small">{m.entryContract ? overseasEntrySummary(m.entryContract, clubs) : m.via === 'fa' ? __i18n_t("ui.mlb.text.63b9b962", { year: m.posted, club: m.club, years: m.years, money: usd(m.total) }) : __i18n_t("ui.mlb.text.6b5935cf", { year: m.posted, club: m.club, years: m.years, money: usd(m.total) })}</p>
+      {m.entryContract && overseasEntryDetail(m.entryContract) && <p class="muted small">{overseasEntryDetail(m.entryContract)}</p>}
       {!m.seasons.length ? (
         <p class="muted">{__i18n_t("ui.mlb.text.1d6989b6")}</p>
       ) : (
@@ -60,7 +64,7 @@ export function MlbTable({ p }: { p: Pick<Player, 'mlb' | 'role'> }) {
                 <tr key={x.year}>
                   <td class="num">{x.year}</td>
                   <td>
-                    <span class="tag">{npb ? 'NPB' : 'MLB'}</span> {x.club}
+                    <span class="tag">{npb ? 'NPB' : 'MLB'}</span> {m.entryContract ? profileOverseasClub(x.clubId, x.club, m.entryContract, clubs) : x.club}
                   </td>
                   <Cells bat={x.bat} pit={x.pit} />
                   <td class="num">{x.war.toFixed(1)}</td>
@@ -71,7 +75,7 @@ export function MlbTable({ p }: { p: Pick<Player, 'mlb' | 'role'> }) {
                       <tr key={`${x.year}-m`} class="muted">
                         <td class="num" />
                         <td>
-                          <span class="tag">{npb ? __i18n_t("ui.mlb.text.602ac124") : __i18n_t("ui.mlb.text.17a44873")}</span> {npb ? x.club : __i18n_t("ui.mlb.text.41479c1d")}
+                          <span class="tag">{npb ? __i18n_t("ui.mlb.text.602ac124") : __i18n_t("ui.mlb.text.17a44873")}</span> {npb ? x.club : m.entryContract ? profileOverseasClub(x.clubId, x.club, m.entryContract, clubs) : __i18n_t("ui.mlb.text.41479c1d")}
                         </td>
                         <Cells bat={x.minors.bat} pit={x.minors.pit} />
                         <td class="num">-</td>
@@ -113,7 +117,7 @@ export function MlbTable({ p }: { p: Pick<Player, 'mlb' | 'role'> }) {
           </table>
         </div>
       )}
-      <p class="muted small">{__i18n_t("ui.mlb.text.5779fc12")}</p>
+      <p class="muted small">{m.entryContract ? npbText('overseasSummary') : __i18n_t("ui.mlb.text.5779fc12")}</p>
     </>
   );
 }
@@ -156,7 +160,7 @@ export function MlbList({ league, onPlayer }: { league: LeagueState; onPlayer: (
   if (!rows.length) return <p class="muted">{__i18n_t("ui.mlb.text.4a43ce6f")}</p>;
   return (
     <>
-      <p class="muted small">{__i18n_t("ui.mlb.text.8e3315b8")}</p>
+      <p class="muted small">{npbUi() ? npbText('overseasSummary') : __i18n_t("ui.mlb.text.8e3315b8")}</p>
       <div class="table-wrap">
         <table class="record-table">
           <thead>
@@ -183,7 +187,7 @@ export function MlbList({ league, onPlayer }: { league: LeagueState; onPlayer: (
                   </button>
                 </td>
                 <td>{x.kboClub}</td>
-                <td class="small">{__i18n_t("ui.mlb.text.a30a1b76", { club: x.club, years: x.years, money: usd(x.total) })}</td>
+                <td class="small">{x.entryContract ? overseasEntrySummary(x.entryContract, league.profilePosting?.clubs) : __i18n_t("ui.mlb.text.a30a1b76", { club: x.club, years: x.years, money: usd(x.total) })}</td>
                 <td class="small">{x.status}</td>
                 <td class="num">{x.totals.seasons}</td>
                 <td class="small">

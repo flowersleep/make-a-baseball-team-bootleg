@@ -1,0 +1,92 @@
+{
+  "amount": {
+    "ko": "{value}엔",
+    "en": "¥{value}",
+    "ja": "{value}円"
+  },
+  "fine": {
+    "ko": "제재금 {amount}.",
+    "en": "Fine: {amount}.",
+    "ja": "制裁金{amount}。"
+  },
+  "cash": {
+    "ko": "현금 {amount}",
+    "en": "cash {amount}",
+    "ja": "金銭{amount}"
+  },
+  "legacyRecord": {
+    "ko": "저장된 과거 기사입니다. 당시 기록의 서술을 보존하며, 현재 프로필의 규정 안내가 아닙니다.",
+    "en": "This is a saved historical article. Its account is preserved; it is not a guide to the current profile rules.",
+    "ja": "保存された過去の記事です。当時の記述を保持しており、現在のプロファイルの規則を説明するものではありません。"
+  },
+  "draftPreview": {
+    "ko": "{date} 신인 지명을 앞두고 구단 스카우트들이 꼽은 상위 후보입니다. {list}. {tail}",
+    "en": "Scouts' leading prospects ahead of the rookie draft on {date}: {list}. {tail}",
+    "ja": "{date}の新人選択を前に、球団スカウトが挙げた上位候補です。{list}。{tail}"
+  },
+  "allStarSide": {
+    "ko": "{league} 올스타",
+    "en": "{league} All-Stars",
+    "ja": "{league}選抜"
+  },
+  "outSafe": {
+    "ko": "아웃·세이프",
+    "en": "out/safe",
+    "ja": "アウト・セーフ"
+  },
+  "homeRunFoul": {
+    "ko": "홈런·파울",
+    "en": "home run/foul",
+    "ja": "本塁打・ファウル"
+  },
+  "fairFoul": {
+    "ko": "페어·파울",
+    "en": "fair/foul",
+    "ja": "フェア・ファウル"
+  },
+  "ballStrike": {
+    "ko": "볼·스트라이크",
+    "en": "ball/strike",
+    "ja": "ボール・ストライク"
+  },
+  "passed": {
+    "ko": "찬성 {yes}표로 통과(필요 {need}표)",
+    "en": "passed with {yes} votes in favor ({need} required)",
+    "ja": "賛成{yes}票で可決（必要{need}票）"
+  },
+  "rejected": {
+    "ko": "찬성 {yes}표로 부결(필요 {need}표)",
+    "en": "rejected with {yes} votes in favor ({need} required)",
+    "ja": "賛成{yes}票で否決（必要{need}票）"
+  },
+  "effective": {
+    "ko": "{year}시즌부터",
+    "en": "effective from the {year} season",
+    "ja": "{year}シーズンから適用"
+  },
+  "faService": {
+    "ko": "FA 자격 {old}시즌 → {next}시즌",
+    "en": "FA eligibility: {old} → {next} seasons",
+    "ja": "FA資格：{old}シーズン→{next}シーズン"
+  },
+  "allStarElection": {
+    "ko": "투표가 끝나 {first}와 {second}의 베스트12가 정해졌다. 감독 추천 선수까지 양 팀 {squad}명씩이다. {tail}",
+    "en": "Voting has ended, and the Best 12 for the {first} and {second} are set. Including manager’s picks, each team has {squad} players. {tail}",
+    "ja": "投票が終了し、{first}と{second}のベスト12が決まった。監督推薦選手を含め、両チーム{squad}人ずつとなる。{tail}"
+  },
+  "draftPreviewTitle": {
+    "ko": "신인 지명 {date}… 스카우트가 꼽은 상위 {n}명",
+    "en": "Rookie draft on {date}: scouts’ top {n}",
+    "ja": "{date}の新人選択へ：スカウトが挙げる上位{n}人"
+  },
+  "farmManager": {
+    "ko": "2군 감독",
+    "en": "Farm manager",
+    "ja": "二軍監督"
+  },
+  "domesticCombat": {
+    "ko": "국내 격투기 단체와 계약했다.",
+    "en": "He has signed with a domestic fighting promotion.",
+    "ja": "国内の格闘技団体と契約した。"
+  }
+}

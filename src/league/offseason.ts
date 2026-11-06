@@ -1031,8 +1031,8 @@ const hooks: OffseasonHooks = {};
 export const setOffseasonHooks = (h: OffseasonHooks) => Object.assign(hooks, h);
 
 export const OFFSEASON_STEPS = ['board', 'international', 'develop', 'retire', 'military', 'posting', 'freeAgency', 'renew', 'draft', 'special', 'secondDraft', 'limits', 'released', 'foreign', 'check', 'camp'] as const;
-export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish';
-export const offseasonSteps = (_s: LeagueState): readonly OffseasonStep[] => leagueProfile().calendar ? PROFILE_OFFSEASON_STEPS : OFFSEASON_STEPS;
+export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faAfterDraft' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish';
+export const offseasonSteps = (s: LeagueState): readonly OffseasonStep[] => leagueProfile().calendar ? profileOffseasonSteps(s) : OFFSEASON_STEPS;
 
 export function beginOffseason(s: LeagueState) {
   s.offseason = { year: s.year, step: 0, draft: leagueProfile().calendar ? s.profileCalendar?.draft ?? null : null, released: [], done: [] };
@@ -1052,10 +1052,13 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
     prepareProfileOffseasonStep(s, step);
     if (leagueProfile().calendar && !o.draft && s.profileCalendar?.draft) o.draft = s.profileCalendar.draft;
     if (s.pending) return 'waiting';
+    // Both calendar segments share one market's options/declarations. A migrated draft-first winter
+    // can reach the second segment before that original decision, so key it by its original meaning.
+    const decisionStep = step === 'faAfterDraft' ? 'freeAgency' : step;
     // A user decision that belongs before the automatic part of this step.
-    if (!o.done.includes(step)) {
-      const d = hooks.decide?.(s, step) ?? null;
-      o.done.push(step);
+    if (!o.done.includes(decisionStep)) {
+      const d = hooks.decide?.(s, decisionStep) ?? null;
+      o.done.push(decisionStep);
       if (d) {
         s.pending = d;
         return 'waiting';
@@ -1140,6 +1143,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         mlbWinter(s, year);
         runAiPosting(s, next);
         break;
+      case 'faAfterDraft':
       case 'faBeforeRegistration':
       case 'faBeforeActiveDraft':
       case 'faFinish':
@@ -1168,13 +1172,13 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
             break;
           }
           if (!profileMarketRoundBeforeBoundary(s, m, step)) break;
-          if (s.user && !m.run) {
-            s.pending = roundDecision(m);
-            return 'waiting';
-          }
           if (!advanceProfileMarketRound(s, m, step)) {
             if (s.pending) return 'waiting';
             break;
+          }
+          if (s.user && !m.run) {
+            s.pending = roundDecision(m);
+            return 'waiting';
           }
           const touched = playRound(s, m, next);
           if (m.run === 'round' || (m.run === 'news' && touched)) delete m.run;
@@ -1322,7 +1326,7 @@ export { lastRecord, removeFromRoster };
 
 import { recordDraftRight } from './profile-draft-rights';
 
-import { PROFILE_OFFSEASON_STEPS, initializeProfileOffseason, prepareProfileOffseasonStep, runProfileAdministrativeStep, profileMarketRoundBeforeBoundary, advanceProfileMarketRound, settleProfileBootstrapDraft } from './profile-offseason';
+import { profileOffseasonSteps, initializeProfileOffseason, prepareProfileOffseasonStep, runProfileAdministrativeStep, profileMarketRoundBeforeBoundary, advanceProfileMarketRound, settleProfileBootstrapDraft } from './profile-offseason';
 import { finishProfileFoundingRoster } from './rival';
 import { profileDomesticFaReserved } from './profile-free-agency';
 

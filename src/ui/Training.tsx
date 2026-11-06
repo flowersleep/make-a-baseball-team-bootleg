@@ -8,13 +8,15 @@ import { TOOL_LABELS, type ToolKey } from '../draftroom';
 import type { Action } from '../league/actions';
 import { ageIn, isPitcher } from '../league/players';
 import { orgPlayers, type LeagueState, type SiteId } from '../league/state';
-import { checkTrip, lastStartText, SITE_IDS, SITES, tripDates, tripRecord, tripSeason } from '../league/training';
+import { checkTrip, lastStartText, SITE_IDS, SITES, trainingSite, tripDates, tripRecord, tripSeason } from '../league/training';
 import { TRAINING } from '../league/tuning';
 import { LEARN, learnable, learnChance } from '../league/newpitch';
 import { PITCH_LABELS, repertoire, type PitchType } from '../league/pitches';
 import { positionLabel } from '../league/views';
 import { money } from './format';
-import { CAMP_IDS, CAMP_SITES, campClosed, checkCamp, checkDev, DEV, devCandidates, devYear, type CampSite } from '../league/development';
+import { npbText, npbUi } from './profile-copy';
+import { leagueTerms } from '../rules/terms';
+import { CAMP_IDS, CAMP_SITES, campClosed, campSite, checkCamp, checkDev, DEV, developmentCost, devCandidates, devYear, type CampSite } from '../league/development';
 import { positionKey, useSort } from './sort';
 import { Gauges } from './next/Gauges';
 import { Help } from './Help';
@@ -34,7 +36,7 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
   const u = league.user!;
   const [site, setSite] = useState<SiteId>('tokyo');
   const when = tripSeason(league);
-  const S = SITES[site];
+  const S = trainingSite(site);
   const year = when?.season ?? league.year;
   const fits = useMemo(
     () =>
@@ -47,7 +49,7 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
   // 2.0.24 (the user's request): the first team, the futures and the reserves shown apart.
   const [squad, setSquad] = useState<Squad>('all');
   const squadKey = (id: string): Squad => (r?.active.includes(id) ? 'active' : r?.futures.includes(id) ? 'futures' : r?.third.includes(id) ? 'third' : 'all');
-  const squadOf = (id: string) => (r?.active.includes(id) ? __i18n_t("ui.training.text.ef2caeba") : r?.futures.includes(id) ? __i18n_t("ui.training.text.e6607847") : r?.third.includes(id) ? __i18n_t("ui.training.text.0dce8d6b") : '');
+  const squadOf = (id: string) => (r?.active.includes(id) ? __i18n_t("ui.training.text.ef2caeba") : r?.futures.includes(id) ? (npbUi() ? __i18n_t(leagueTerms().farm) : __i18n_t("ui.training.text.e6607847")) : r?.third.includes(id) ? __i18n_t("ui.training.text.0dce8d6b") : '');
   const shown = squad === 'all' ? fits : fits.filter((p) => squadKey(p.id) === squad);
   const { sorted, th } = useSort(
     shown,
@@ -74,7 +76,7 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
     // 2.0.66 (the user's request): every player's programme and intensity, and the farm coaches' monthly reports.
     ['plans', __i18n_t("ui.training.text.671db5f5")],
     ['farm', __i18n_t("ui.training.text.ab09962d")],
-    ['trip', __i18n_t("ui.training.text.b4927759")],
+    ['trip', (npbUi() ? npbText('personalTraining') : __i18n_t("ui.training.text.b4927759"))],
     ['fall', __i18n_t("ui.training.text.f285e071")],
     ['abl', __i18n_t("ui.training.text.37d4233b")],
     ['camp', __i18n_t("ui.training.text.dce453a2")],
@@ -107,16 +109,16 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
               ]}
             >
               <span class="small">
-                {away.length > 0 && __i18n_t("ui.training.training.bb74e8bf", { value: away.map((t) => league.players[t.id]?.name).join(', ') })}{' '}
-                <Help title={__i18n_t("ui.training.text.b4927759")}>{__i18n_t("ui.training.training.101d8cf2", { lastStartText: lastStartText, seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax })}</Help>
+                {away.length > 0 && (npbUi() ? npbText('bookedTraining', { players: away.map((t) => league.players[t.id]?.name).join(', ') }) : __i18n_t("ui.training.training.bb74e8bf", { value: away.map((t) => league.players[t.id]?.name).join(', ') }))}{' '}
+                <Help title={(npbUi() ? npbText('personalTraining') : __i18n_t("ui.training.text.b4927759"))}>{(npbUi() ? npbText('personalTrainingHelp', { seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax }) : __i18n_t("ui.training.training.101d8cf2", { lastStartText: lastStartText, seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax }))}</Help>
               </span>
             </Gauges>
           ) : (
-            <p>{__i18n_t("ui.training.training.101d8cf2", { lastStartText: lastStartText, seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax })}</p>
+            <p>{(npbUi() ? npbText('personalTrainingHelp', { seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax }) : __i18n_t("ui.training.training.101d8cf2", { lastStartText: lastStartText, seasonMax: TRAINING.seasonMax, winterMax: TRAINING.winterMax }))}</p>
           )}
           <div class="choice-grid trip-sites">
             {__i18n_display(SITE_IDS.map((id) => {
-              const x = SITES[id];
+              const x = trainingSite(id);
               return (
                 <button key={id} type="button" class="choice" aria-pressed={site === id} title={next ? __i18n_displayText(x.note) : undefined} onClick={() => setSite(id)}>
                   <strong>
@@ -141,7 +143,7 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
           <div class="segmented" role="group" aria-label={__i18n_t("ui.training.text.5d24a2fc")}>
             {(['all', 'active', 'futures', 'third'] as const).map((k) => (
               <button key={k} type="button" aria-pressed={squad === k} onClick={() => setSquad(k)}>
-                {k === 'active' ? __i18n_t("ui.training.text.ef2caeba") : k === 'futures' ? __i18n_t("ui.training.text.e6607847") : k === 'third' ? __i18n_t("ui.training.text.0dce8d6b") : __i18n_t("ui.training.text.934dd25e")} <span class="count">{k === 'all' ? fits.length : fits.filter((p) => squadKey(p.id) === k).length}</span>
+                {k === 'active' ? __i18n_t("ui.training.text.ef2caeba") : k === 'futures' ? (npbUi() ? __i18n_t(leagueTerms().farm) : __i18n_t("ui.training.text.e6607847")) : k === 'third' ? __i18n_t("ui.training.text.0dce8d6b") : __i18n_t("ui.training.text.934dd25e")} <span class="count">{k === 'all' ? fits.length : fits.filter((p) => squadKey(p.id) === k).length}</span>
               </button>
             ))}
           </div>
@@ -236,7 +238,7 @@ export function Training({ league, onAct, onPlayer }: { league: LeagueState; onA
           ) : (
             <p class="muted">{(u.tripsCleared ?? 0) > 0 ? __i18n_t("ui.training.text.bb50e4ae") : __i18n_t("ui.training.training.7ba8c700")}</p>
           ))}
-          {__i18n_display(!next && away.length > 0 && <p class="muted small">{__i18n_t("ui.training.training.bb74e8bf", { value: away.map((t) => league.players[t.id]?.name).join(', ') })}</p>)}
+          {__i18n_display(!next && away.length > 0 && <p class="muted small">{(npbUi() ? npbText('bookedTraining', { players: away.map((t) => league.players[t.id]?.name).join(', ') }) : __i18n_t("ui.training.training.bb74e8bf", { value: away.map((t) => league.players[t.id]?.name).join(', ') }))}</p>)}
         </>
       )}
     </div>
@@ -336,8 +338,8 @@ function DevPick({ league, kind, onAct, onPlayer }: { league: LeagueState; kind:
     <>
       <p class="muted small">
         {kind === 'fall'
-          ? __i18n_t("ui.training.text.9d1e46be", { max: D.max, cost: money(D.cost) })
-          : __i18n_t("ui.training.text.b6dd3647", { max: D.max, cost: money(D.cost) })}
+          ? __i18n_t("ui.training.text.9d1e46be", { max: D.max, cost: money(developmentCost(kind)) })
+          : __i18n_t("ui.training.text.b6dd3647", { max: D.max, cost: money(developmentCost(kind)) })}
       </p>
       {done ? (
         <p class="muted">{__i18n_t("ui.training.text.0e7a6713")}</p>
@@ -377,7 +379,7 @@ function DevPick({ league, kind, onAct, onPlayer }: { league: LeagueState; kind:
           </div>
           <p class="inline-form">
             <button type="button" class="primary" disabled={!picked.length || !!checkDev(league, kind, picked)} onClick={() => (onAct({ kind: 'devSend', what: kind, ids: picked }), setPicked([]))}>
-              {__i18n_t("ui.training.text.5539e8b5", { n: picked.length, cost: money(picked.length * D.cost) })}
+              {__i18n_t("ui.training.text.5539e8b5", { n: picked.length, cost: money(picked.length * developmentCost(kind)) })}
             </button>
             <span class="muted small">{__i18n_display(picked.length ? (checkDev(league, kind, picked) ?? '') : (why ?? ''))}</span>
           </p>
@@ -403,7 +405,7 @@ export function CampChoices({ site, year, onPick, onNone }: { site: CampSite | n
   return (
     <div class="choice-grid">
       {CAMP_IDS.map((id) => {
-        const C = CAMP_SITES[id];
+        const C = campSite(id);
         // 2.0.50: a league that plays history goes abroad only from the place's year.
         const closed = campClosed(id, year);
         return (

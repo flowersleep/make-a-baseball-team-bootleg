@@ -41,7 +41,8 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
  * growth/injury model, not Korean roster rules. Availability is controlled by the build registry. */
 export const NPB_PROFILE: LeagueProfile = {
   id: 'npb',
-  version: 'npb-2026-v1',
+  board: { ruleChanges: false },
+  version: 'npb-2026-v2',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,
   money: {
@@ -59,7 +60,7 @@ export const NPB_PROFILE: LeagueProfile = {
   names: NPB_NAMES,
   farm: {
     levels: [{ id: 'npb-farm', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',
-      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true }],
+      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true, emergencyRegisteredPitcher: true }],
     reserveKey: 'third',
     militaryTeam: null,
     militaryLabel: () => '',
@@ -71,6 +72,7 @@ export const NPB_PROFILE: LeagueProfile = {
   featureYears: NPB_FEATURE_FROM,
   disabledFeatures: NPB_UNAVAILABLE_FEATURES,
   engine: { bb: 1, hbp: 1, k: 1, hr: 1, babip: 1 },
+  umpiring: NPB_POLICY.umpiring,
   expansion: NPB_EXPANSION,
   founding: NPB_FOUNDING,
   postingMarket: NPB_POSTING_MARKET,

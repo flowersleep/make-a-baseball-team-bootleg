@@ -2,7 +2,7 @@ import { currency } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 import { isPitcherRole, ROLE_LABELS, type AmateurRecord, type Role } from '../draftroom';
 import type { Player } from '../model/types';
-import { MANWON_PER_USD } from '../league/contracts';
+import { storedFromUsd } from '../league/contracts';
 import { usd } from '../league/foreign';
 import { loadDisplay } from './display';
 import { priceLevel } from '../league/pricelevel';
@@ -50,9 +50,9 @@ export { WON_PER_YEN } from '../rules/profiles/kbo-currency';
 export const moneyShort = (real: number, year?: number) => currency().format(nominal(real, year), true, loadDisplay().currency);
 
 /** 2.0.60 (the user's request: 외국인 계약금을 매번 환율로 계산하기 불편): US dollars and, beside them, what they come to
-    at the game's rate (MANWON_PER_USD) in the money the screen shows — "85만 달러 (≈11.9억)". Dollars alone when the
+    at the profile's fixed game rate in the money the screen shows — "85만 달러 (≈11.9억)". Dollars alone when the
     display is in dollars. */
-export const wonOfUsd = (dollars: number, year?: number) => moneyShort(Math.round(dollars * MANWON_PER_USD), year);
+export const wonOfUsd = (dollars: number, year?: number) => moneyShort(storedFromUsd(dollars), year);
 export const usdWon = (dollars: number, year?: number) => (loadDisplay().currency === 'usd' ? usd(dollars) : `${usd(dollars)} (≈${wonOfUsd(dollars, year)})`);
 
 /** 만 원 amounts as "1억 7,500만" / "3,000만". */

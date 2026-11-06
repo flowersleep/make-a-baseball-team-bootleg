@@ -28,7 +28,7 @@ import { milestone, unlock } from './milestones';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { foreignNewCapUsd, minimumSalaryFor, expansionTerms, leagueProfile, rules } from '../rules/profile';
+import { boardRulesAvailable, foreignNewCapUsd, minimumSalaryFor, expansionTerms, leagueProfile, rules } from '../rules/profile';
 import { foreignContract, storedFromUsd, renewSalary, salaryIn, usdTotal } from './contracts';
 import { splitContract, usd } from './foreign';
 import { dealTotal, reply, signsElsewhere, suggestedOffer, termsFor, type ForeignOffer } from './foreigntalks';
@@ -225,7 +225,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
   if (settings.scenario) s.user.scenario = { status: 'active' };
   // 1.9.9: the board changes the rules by vote; in a legacy game only once the KBO's own history is played out.
-  if (settings.board) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
+  if (settings.board && boardRulesAvailable(s)) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
   // 1.8.1, scenario 돌아온 탕아: SSG has moved to its dome in 청라, leaving 문학 to us (game fiction).
   if (settings.scenario === 'prodigal') {
     const ssg = s.teams.find((t) => t.id === 'ssg');
