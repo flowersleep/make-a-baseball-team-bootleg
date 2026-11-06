@@ -336,6 +336,8 @@ HANDOFF 3장 규칙에 더해 아래를 지킵니다.
 
 ## 7. Codex에 붙여 넣을 지시문
 
+> 2026-11-06: 4단계부터는 [LEAGUE-PROFILE-CONTINUE.md](LEAGUE-PROFILE-CONTINUE.md)의 연속 진행 방식과 지시문을 씁니다. 아래 지시문의 "한 단계를 마치면 멈춤"은 취소되었습니다.
+
 처음 한 번:
 
 ```
