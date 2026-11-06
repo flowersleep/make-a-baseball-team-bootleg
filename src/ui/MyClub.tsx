@@ -1,3 +1,5 @@
+import { profileRosterUi, profileFarmLabel, profileRosterText } from './profile-roster-ui';
+import { leagueProfile } from '../rules/profile';
 import { IconText } from '../presentation/IconText';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The user's club in three views: an overview you can read at a glance, the squads (with the general
@@ -239,7 +241,7 @@ function Overview({ league, onPlayer }: { league: LeagueState; onPlayer: (id: st
   const steps = [
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.bc754946") },
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.f4703124") },
-    ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: __i18n_k("ui.myClub.steps.label.51439b09") }] : []),
+    ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: (profileRosterUi() ? profileFarmLabel() : __i18n_k("ui.myClub.steps.label.51439b09")) }] : []),
     { year: u.firstTeamYear - 1, label: __i18n_k("ui.myClub.steps.label.0b486138") },
     { year: u.firstTeamYear, label: __i18n_k("ui.myClub.steps.label.48bea069") },
   ];
@@ -247,7 +249,7 @@ function Overview({ league, onPlayer }: { league: LeagueState; onPlayer: (id: st
     <>
       <div class="cards">
         <div class="card">
-          <p class="card-label">{__i18n_display(inFirstTeam ? __i18n_k("ui.myClub.overview.6b921fd2", { year: league.year }) : __i18n_k("ui.myClub.overview.b5dc6dec", { year: league.year }))}</p>
+          <p class="card-label">{__i18n_display(inFirstTeam ? __i18n_k("ui.myClub.overview.6b921fd2", { year: league.year }) : (profileRosterUi() ? profileRosterText('farmYear', { year: league.year }) : __i18n_k("ui.myClub.overview.b5dc6dec", { year: league.year })))}</p>
           <p class="card-value">{__i18n_display(inFirstTeam && row ? (side ? __i18n_t("ui.myClub.text.99f21377", { league: side, rank: row.rank }) : __i18n_k("ui.myClub.overview.b372d067", { rank: row.rank })) : games.length ? __i18n_k("ui.myClub.overview.44b431c7", { w: record.w, l: record.l }) : __i18n_k("ui.myClub.overview.d103f6c7"))}</p>
           <p class="card-sub">
             {__i18n_display(inFirstTeam && row ? __i18n_k("ui.myClub.overview.133887b6", { w: row.w, l: row.l, value: row.t, value2: rates.fmt3(row.pct), value3: row.gb ? __i18n_k("ui.myClub.overview.66ea1b23", { gb: row.gb }) : '' }) : __i18n_k("ui.myClub.overview.265daa15", { firstTeamYear: u.firstTeamYear }))}
@@ -457,7 +459,7 @@ function NextOverview({ league, onPlayer }: { league: LeagueState; onPlayer: (id
   const steps = [
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.bc754946") },
     { year: startYear(), label: __i18n_k("ui.myClub.steps.label.f4703124") },
-    ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: __i18n_k("ui.myClub.steps.label.51439b09") }] : []),
+    ...(u.firstTeamYear === startYear() + 2 ? [{ year: startYear() + 1, label: (profileRosterUi() ? profileFarmLabel() : __i18n_k("ui.myClub.steps.label.51439b09")) }] : []),
     { year: u.firstTeamYear - 1, label: __i18n_k("ui.myClub.steps.label.0b486138") },
     { year: u.firstTeamYear, label: __i18n_k("ui.myClub.steps.label.48bea069") },
   ];
@@ -492,7 +494,7 @@ function NextOverview({ league, onPlayer }: { league: LeagueState; onPlayer: (id
       <div class="dash-3">
         <section class="sheet-box" aria-labelledby="form-title">
           <h3 id="form-title">
-            <span>{inFirstTeam ? __i18n_t("ui.myClub.text.caf016a4", { n: last.length }) : __i18n_t("ui.myClub.text.2945a8dc", { n: last.length })}</span>
+            <span>{inFirstTeam ? __i18n_t("ui.myClub.text.caf016a4", { n: last.length }) : (profileRosterUi() ? profileRosterText('farmRecent', { n: last.length }) : __i18n_t("ui.myClub.text.2945a8dc", { n: last.length }))}</span>
             {last.length > 0 && <span class="num">{__i18n_t("ui.myClub.text.44b431c7", { w: wins, l: losses })}</span>}
           </h3>
           {last.length > 0 && (
@@ -715,7 +717,7 @@ function Management({ league, onPlayer, onAct, setMsg }: { league: LeagueState; 
   const u = league.user!;
   const ui = useUi();
   const manual = u.entry === 'manual';
-  const inSeason = league.phase === 'regular';
+  const inSeason = league.phase === 'regular' || (!!leagueProfile().registration && league.phase === 'postseason' && !!league.bracket?.live.some((series) => series.round !== 'ks' && [series.high, series.low].includes(u.teamId)));
   const move = (id: string, to: SquadName) => {
     const problem = canMove(league, id, to);
     setMsg(problem ?? '');
@@ -731,8 +733,8 @@ function Management({ league, onPlayer, onAct, setMsg }: { league: LeagueState; 
       ? (r: Row) => {
           const options: [string, string][] = [];
           if (squad !== 'active' && !r.development) options.push(['active', __i18n_k("ui.myClub.management.buttons.2d59a29f")]);
-          if (squad === 'active') options.push(['futures', __i18n_k("ui.myClub.management.buttons.d871bf18")]);
-          if (squad === 'third') options.push(['futures', __i18n_k("ui.myClub.management.buttons.83e5b1fc")]);
+          if (squad === 'active') options.push(['futures', (profileRosterUi() ? profileRosterText('demote') : __i18n_k("ui.myClub.management.buttons.d871bf18"))]);
+          if (squad === 'third') options.push(['futures', (profileRosterUi() ? profileRosterText('toFarm') : __i18n_k("ui.myClub.management.buttons.83e5b1fc"))]);
           if (squad !== 'third') options.push(['third', __i18n_k("ui.myClub.management.buttons.14ade685")]);
           if (r.development) options.push(['register', __i18n_k("ui.myClub.management.buttons.1f0b92a7")]);
           if (r.role === 'SP' || r.role === 'RP') options.push(['role', r.role === 'SP' ? __i18n_k("ui.myClub.management.buttons.ab8df524") : __i18n_k("ui.myClub.management.buttons.183edd64")]);
@@ -817,8 +819,8 @@ function Management({ league, onPlayer, onAct, setMsg }: { league: LeagueState; 
     <>
       <p class="muted">
         {__i18n_display(manual
-          ? __i18n_k("ui.myClub.management.33df9976")
-          : __i18n_k("ui.myClub.management.c2f6f619"))}
+          ? (profileRosterUi() ? profileRosterText('manual') : __i18n_k("ui.myClub.management.33df9976"))
+          : (profileRosterUi() ? profileRosterText('automatic') : __i18n_k("ui.myClub.management.c2f6f619")))}
         {__i18n_display(manual && !inSeason && __i18n_k("ui.myClub.management.04b78a59"))}
       </p>
       <CaptainsCard league={league} onAct={onAct} />

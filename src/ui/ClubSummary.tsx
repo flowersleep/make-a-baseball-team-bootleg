@@ -1,3 +1,4 @@
+import { profileRosterUi, profileRosterText } from './profile-roster-ui';
 import { getLocale } from '../i18n';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The club at a glance (V0.7.7), always in the sidebar: standing, the next game, money and who is out. */
@@ -64,9 +65,9 @@ export function ClubSummary({ league, onTab }: { league: LeagueState; onTab: (ta
           <dd>{__i18n_display(moneyShort(u.fund))}</dd>
         </div>
         <div>
-          <dt>{__i18n_t("ui.clubSummary.clubSummary.5fc96861")}</dt>
+          <dt>{(profileRosterUi() ? profileRosterText('injuryLabel') : __i18n_t("ui.clubSummary.clubSummary.5fc96861"))}</dt>
           <dd>
-            <button type="button" class="link" onClick={() => onTab('club')} title={__i18n_displayText([...hurt, ...knocks].map(([id, i]) => `${league.players[id]!.name} ${i.part ?? ''}`).join(', '))}>{__i18n_t("ui.clubSummary.clubSummary.e15d2e0c", { length: hurt.length, length2: knocks.length, soldiers: soldiers })}</button>
+            <button type="button" class="link" onClick={() => onTab('club')} title={__i18n_displayText([...hurt, ...knocks].map(([id, i]) => `${league.players[id]!.name} ${i.part ?? ''}`).join(', '))}>{(profileRosterUi() ? profileRosterText('injuryCounts', { hurt: hurt.length, knocks: knocks.length }) : __i18n_t("ui.clubSummary.clubSummary.e15d2e0c", { length: hurt.length, length2: knocks.length, soldiers: soldiers }))}</button>
           </dd>
         </div>
       </dl>

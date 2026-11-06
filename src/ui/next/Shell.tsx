@@ -1,3 +1,4 @@
+import { profileRosterUi, profileRosterText } from '../profile-roster-ui';
 /* 2.0.62 (the user's mockups, 새 UI): the page's frame — the club's brand and its numbers at a glance in the sidebar,
    the menu in two groups (the club's own work, the league and its records), the file links at its foot; and the bar
    over the page with the day, today's game and the day's buttons. The layout says what each part is: no labels or
@@ -101,7 +102,7 @@ function Hud({ league, onClub }: { league: LeagueState; onClub: () => void }) {
           <dt>{__i18n_t("ui.next.shell.text.7d657386")}</dt>
           <dd>
             <button type="button" class={`link${hurt ? ' minus' : ''}`} onClick={onClub}>
-              {__i18n_t("ui.next.shell.text.3389bc8a", { hurt, knocks, soldiers })}
+              {(profileRosterUi() ? profileRosterText('injurySummary', { hurt, knocks }) : __i18n_t("ui.next.shell.text.3389bc8a", { hurt, knocks, soldiers }))}
             </button>
           </dd>
         </div>

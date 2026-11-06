@@ -1,3 +1,4 @@
+import { profileRosterUi, profileRosterText } from './profile-roster-ui';
 import { t as __i18n_t } from '../i18n/index';
 /* 2.0.66 (the user's request): the coaches' monthly reports on our futures and reserve players (league/farmreport.ts),
    and a player's training — his programme and how hard he trains (league/drills.ts). */
@@ -109,7 +110,7 @@ export function FarmReportView({ league, onPlayer }: { league: LeagueState; onPl
               <th scope="col">{__i18n_t("ui.farmReport.text.5d24a2fc")}</th>
               <th scope="col">{__i18n_t("ui.farmReport.text.7262eacd")}</th>
               <th scope="col">{__i18n_t("ui.farmReport.text.71d8e2f2")}</th>
-              <th scope="col">{__i18n_t("ui.farmReport.text.a61ad788")}</th>
+              <th scope="col">{(profileRosterUi() ? profileRosterText('farmResults') : __i18n_t("ui.farmReport.text.a61ad788"))}</th>
               <th scope="col">{__i18n_t("ui.farmReport.text.d3a4a038")}</th>
               <th scope="col">{__i18n_t("ui.farmReport.text.d2c8fb18")}</th>
               <th scope="col">{__i18n_t("ui.farmReport.text.74fa69bb")}</th>

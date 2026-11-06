@@ -1,3 +1,6 @@
+import { militaryServiceOn } from '../../rules/access';
+import { profileRosterUi, profileFarmLabel, profileRosterText } from '../profile-roster-ui';
+import { currency } from '../../rules/profile';
 /* 2.0.63 (the user's mockups, 새 UI): a club's players, one squad at a time — the squad, the view (시즌 · 상세 · 능력치,
    상세 in two pages) and the captains on one bar; pitchers and hitters in two sheets whose first heading counts them.
    The numbers that need the league (ERA-, FIP-, wRC+, WAR) only for the first team's own season. */
@@ -150,7 +153,7 @@ function headCols(ctx: Ctx, pitchers: boolean, posControl?: (r: Row) => Componen
 }
 
 const moneyCols: Col[] = [
-  { key: 'salary', label: __i18n_t("ui.squad.pitcherTable.cbf383ec"), num: true, sort: (r) => r.salary + r.usd * 0.14, cell: salaryText },
+  { key: 'salary', label: __i18n_t("ui.squad.pitcherTable.cbf383ec"), num: true, sort: (r) => r.salary + r.usd * currency().storagePerUSD, cell: salaryText },
   { key: 'fa', label: 'FA', num: true, sort: (r) => r.fa.year ?? 9999, first: 1, cell: (r) => <span title={r.fa.text} class={r.fa.left === 0 || r.fa.left === 1 ? 'strong' : undefined}>{r.fa.short}</span> },
 ];
 
@@ -307,10 +310,10 @@ export function NextSquad({
   const pitchers = rows.filter((r) => r.pitcher),
     hitters = rows.filter((r) => !r.pitcher);
   const minors = key !== 'active' && view !== 'ratings';
-  const title = (n: number, label: string) => `${label} (${__i18n_t("ui.next.squad.text.c876675f", { n })})${minors ? ` · ${__i18n_t("ui.next.squad.text.fe953583")}` : ''}`;
+  const title = (n: number, label: string) => `${label} (${__i18n_t("ui.next.squad.text.c876675f", { n })})${minors ? ` · ${(profileRosterUi() ? profileRosterText('farmResults') : __i18n_t("ui.next.squad.text.fe953583"))}` : ''}`;
   const squads: [SquadKey, string][] = [
     ['active', __i18n_t("ui.squad.sQUADS.label.ef2caeba")],
-    ['futures', __i18n_t("ui.squad.sQUADS.label.e6607847")],
+    ['futures', (profileRosterUi() ? profileFarmLabel() : __i18n_t("ui.squad.sQUADS.label.e6607847"))],
     ['third', __i18n_t("ui.squad.sQUADS.label.0dce8d6b")],
     ['military', __i18n_t("ui.squad.sQUADS.label.285374d7")],
   ];
@@ -319,7 +322,7 @@ export function NextSquad({
     <div class="squad next-squad">
       <div class="squad-bar">
         <div class="segmented" role="group" aria-label={__i18n_t("ui.squad.squad.5b9daec2")}>
-          {squads.map(([k, label]) => (
+          {squads.filter(([k]) => !profileRosterUi() || k !== 'military' || militaryServiceOn()).map(([k, label]) => (
             <button key={k} type="button" aria-pressed={key === k} onClick={() => setKey(k)}>
               {label} <span class="count">({roster[k].length})</span>
             </button>

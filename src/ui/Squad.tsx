@@ -1,3 +1,6 @@
+import { militaryServiceOn } from '../rules/access';
+import { profileRosterUi, profileFarmLabel, profileRosterText } from './profile-roster-ui';
+import { currency } from '../rules/profile';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* A club's players, one squad at a time (1군 / 퓨처스 / 잔류군 / 군 복무), pitchers and hitters in
    separate tables with the numbers that matter for each. Every heading sorts. The user's club adds a
@@ -85,7 +88,7 @@ function PitcherTable({ rows, onPlayer, actions, posControl }: { rows: Row[]; on
       era: { value: (r) => (p(r)?.outs ? rates.era(p(r)!) : 99), first: 1 },
       whip: { value: (r) => (p(r)?.outs ? rates.whip(p(r)!) : 99), first: 1 },
       k: { value: (r) => p(r)?.k ?? 0 },
-      salary: { value: (r) => r.salary + r.usd * 0.14 },
+      salary: { value: (r) => r.salary + r.usd * currency().storagePerUSD },
       fa: { value: (r) => r.fa.year ?? 9999, first: 1 },
     },
     { key: 'pos', dir: 1 },
@@ -170,7 +173,7 @@ function HitterTable({ rows, onPlayer, actions, posControl }: { rows: Row[]; onP
       rbi: { value: (r) => b(r)?.rbi ?? 0 },
       sb: { value: (r) => b(r)?.sb ?? 0 },
       ops: { value: (r) => (b(r)?.pa ? rates.ops(b(r)!) : 0) },
-      salary: { value: (r) => r.salary + r.usd * 0.14 },
+      salary: { value: (r) => r.salary + r.usd * currency().storagePerUSD },
       fa: { value: (r) => r.fa.year ?? 9999, first: 1 },
     },
     { key: 'pos', dir: 1 },
@@ -332,13 +335,14 @@ function LegacySquad({
     setViewState(v);
   };
   const rows = roster[key];
-  const note = SQUADS.find((x) => x.key === key)?.note;
+  const squads = profileRosterUi() ? SQUADS.filter((x) => x.key !== 'military' || militaryServiceOn()).map((x) => x.key === 'futures' ? { ...x, label: profileFarmLabel() } : x.key === 'third' ? { ...x, note: profileRosterText('reserveNote') } : x) : SQUADS;
+  const note = squads.find((x) => x.key === key)?.note;
   const futuresNumbers = key === 'futures' || key === 'third' || key === 'military';
   return (
     <div class="squad">
       <div class="squad-bar">
         <div class="segmented" role="group" aria-label={__i18n_t("ui.squad.squad.5b9daec2")}>
-          {__i18n_display(SQUADS.map((x) => (
+          {__i18n_display(squads.map((x) => (
             <button key={x.key} type="button" aria-pressed={key === x.key} onClick={() => setKey(x.key)}>
               {__i18n_display(x.label)} <span class="count">{__i18n_display(roster[x.key].length)}</span>
             </button>
@@ -355,7 +359,7 @@ function LegacySquad({
         {__i18n_display(toolbar)}
       </div>
       {__i18n_display(note && <p class="muted">{__i18n_display(note)}</p>)}
-      {__i18n_display(futuresNumbers && <p class="muted">{__i18n_t("ui.squad.squad.8bd0631b")}</p>)}
+      {__i18n_display(futuresNumbers && <p class="muted">{(profileRosterUi() ? profileRosterText('farmNote') : __i18n_t("ui.squad.squad.8bd0631b"))}</p>)}
       {__i18n_display(!rows.length && <p class="empty">{__i18n_t("ui.squad.squad.8abc45cd")}</p>)}
       {view === 'ratings' ? (
         <>
