@@ -10,7 +10,8 @@ import { k as __i18n_k } from '../i18n/index';
 import type { PlayerId, TeamId } from '../model/types';
 import { playGame, currentStandings, record, beginProfileSeasonDay, finishProfileSeasonDay } from './season';
 import { firstTeamIds, type LeagueState, type SeriesResult } from './state';
-import { clubState, leaguePrice } from './fans';
+import { attendance, clubState, leaguePrice } from './fans';
+import { recordProfilePostseasonGameCash } from './profile-postseason-cash';
 import { POSTSEASON_GATE } from './tuning';
 import { compactBox, isUserGame, keepBox } from './boxscore';
 import { gameMoments } from './milestones';
@@ -158,11 +159,11 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
     s.postLines ??= {};
     record(s, out.home, date, s.postLines);
     record(s, out.away, date, s.postLines);
-    // Postseason games sell out; the ticket money goes to the league's pool (RULES.md §13).
     const seats = s.teams.find((t) => t.id === home)!.stadium.capacity;
-    const att = Math.round(seats * (0.97 + (i % 3) * 0.01));
-    // 1.8.4: the home club's price raised for the round; the money is split game by game (finance.ts).
-    const gate = Math.round(att * postseasonTicket(s, home, x.round));
+    const game = { id, home, away, date };
+    const att = s.profileCash ? attendance(s, game) : Math.round(seats * (0.97 + (i % 3) * 0.01));
+    const gate = Math.round(att * (s.profileCash ? leaguePrice(s.year) : postseasonTicket(s, home, x.round)));
+    recordProfilePostseasonGameCash(s, game, att, x.round, i + 1);
     s.postseasonGate = (s.postseasonGate ?? 0) + gate;
     x.games.push({ id, date, home, away, hs: out.home.runs, as: out.away.runs, att, gate });
     addParts(x, out.home);

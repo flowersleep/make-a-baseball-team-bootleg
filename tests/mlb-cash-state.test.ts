@@ -11,6 +11,7 @@ import { profileCashRuntimeProblem } from '../src/league/profile-cash-runtime-va
 import { developmentClass } from '../src/leagues/us/player-supply';
 import { createProfileMinorSigning,initializeProfileServiceEstimate } from '../src/league/profile-service-contracts';
 import { finishRecordedProfileHistoryWinter } from '../src/league/profile-major-history';
+import { recordProfilePostseasonGameCash } from '../src/league/profile-postseason-cash';
 let restore:()=>void;
 beforeEach(()=>{restore=registerProfileForTest(MLB_PROFILE);setEra({league:'mlb'});});
 afterEach(()=>{setEra(null);restore();});
@@ -40,6 +41,18 @@ it('records completed-game cash once and keeps settlement, opening and advance s
   openBooks(s);advanceSupport(s,2026);settleFinances(s,2026);
   expect(s.profileCash).toEqual(before);
   expect(parentSupport(s,club,99_999_999)).toBe(0);
+});
+it('splits postseason gates on game day and reimburses travel only for the first two wildcard games', () => {
+  const s = fixture(), home = s.teams[0]!.id, away = s.teams[1]!.id;
+  const game = { id: 'wc-1', home, away, date: '2026-01-01' };
+  recordProfilePostseasonGameCash(s, game, 20_000, 'wildcard', 1);
+  recordProfilePostseasonGameCash(s, game, 20_000, 'wildcard', 1);
+  expect(profileActualClubReport(s, home, 2026)).toMatchObject({ revenue: { postseason: 227.5 }, expenses: { gameDays: 100 } });
+  expect(profileActualClubReport(s, away, 2026)).toMatchObject({ revenue: { postseason: 167.5 }, expenses: { gameDays: 100 } });
+  recordProfilePostseasonGameCash(s, { ...game, id: 'wc-3' }, 20_000, 'wildcard', 3);
+  expect(profileActualClubReport(s, away, 2026)).toMatchObject({ revenue: { postseason: 465 }, expenses: { gameDays: 200 } });
+  finishProfileGameDay(s, game.date);
+  expect(profileCashRuntimeProblem(s.profileCash)).toBeNull();
 });
 it('refuses to reconstruct January actual cash from a later final roster or a missing F-est origin',()=>{
   const s=createHistoryState('no-history');s.year=2015;

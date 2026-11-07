@@ -1,6 +1,6 @@
 import type { ClubReport,LeagueState } from './state';
 import { profileOf } from '../rules/profile';
-import { profileNativeToCashCents,profileCashToNative,assertProfileCashMirror,type ProfileCashOpening } from './profile-cash-book';
+import { openProfileCashAccount,profileNativeToCashCents,profileCashToNative,assertProfileCashMirror,type ProfileCashOpening } from './profile-cash-book';
 import { createProfileCashRuntime,closeProfileCashDay,applyProfileRuntimePayment,runtimeAcquisitionCash } from './profile-cash-runtime';
 import { createProfileMajorPayCalendar } from './profile-major-payroll';
 import type { ProfilePayrollObservation } from './profile-payroll-accrual';
@@ -8,6 +8,8 @@ import { requireProfileContractTerm } from './profile-contract-term';
 import { profileFinanceBookProblem,profileFastFinanceBounds } from './profile-finance-validation';
 import { profileCashDate,type ProfileCashOperatingPlan } from './profile-cash-calendar';
 import { recordProfileBasePay } from './profile-service-contracts';
+import { MLB_FOUNDING_BUDGETS } from '../rules/profiles/mlb-founding';
+import { addCalendarDays } from './profile-calendar';
 
 /** One explicit boundary, invoked before the first actual civil date. It cannot reconstruct
  * January ownership from a February roster or repair an already-progressed save. */
@@ -43,6 +45,30 @@ export function profileCashOperatingPlans(s:LeagueState,date:string):Record<stri
     plans[team.id]={plan,phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
   }
   return plans;
+}
+
+/** Owner operating capital is separate from the existing owner-funded entry fee evidence. */
+export function openProfileFoundingCash(s: LeagueState, date: string): void {
+  const runtime = s.profileCash;
+  if (!runtime) return;
+  if (!s.user || !s.twelve || !runtime.through || addCalendarDays(runtime.through, 1) !== date) {
+    throw new Error('Expansion operating cash requires both clubs and the open founding day');
+  }
+  const plan = s.user.settings.financePlan ?? 'standard';
+  const clubs = { ...runtime.cash.clubs };
+  const staged = { ...runtime.cash, clubs };
+  const openings = [
+    { clubId: s.user.teamId, native: s.user.fund },
+    { clubId: s.twelve.teamId, native: MLB_FOUNDING_BUDGETS[plan].fund },
+  ];
+  for (const { clubId, native } of openings) {
+    openProfileCashAccount(staged, {
+      id: `actual-opening:${clubId}`, clubId, openedOn: date,
+      amountCents: profileNativeToCashCents(native),
+      source: { kind: 'owner-operating-capital', plan, evidenceRef: `founding:${date}:${clubId}` },
+    });
+  }
+  runtime.cash = staged;
 }
 /** Current ownership and signed contract facts only. An expired agreement is not a new renewal. */
 export function observeProfilePayroll(s:LeagueState,date:string):ProfilePayrollObservation[] {

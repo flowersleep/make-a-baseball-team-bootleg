@@ -21,6 +21,7 @@ import { DEMOTION, FANS, FINANCE as F, POSTSEASON_GATE } from './tuning';
 import { concessionsShare, facilityUpkeep, premiumShare } from './facilities';
 import { favouritesMerch } from './life';
 import { profileActualClubReport } from './profile-cash-state';
+import { profileCashToNative } from './profile-cash-book';
 
 /** The league's broadcast money for `year` (990억 for 2024–26; the next deal assumed 10% higher, then flat: V0.16). */
 export function broadcastPool(year: number): number {
@@ -67,6 +68,15 @@ function between(pts: [number, number][], year: number): number {
  */
 export function postseasonTakes(s: LeagueState): Record<TeamId, number> {
   const out: Record<TeamId, number> = {};
+  if (s.profileCash) {
+    for (const receipt of Object.values(s.profileCash.cash.operations)) {
+      const request = receipt.request;
+      if (receipt.status !== 'paid' || request.kind !== 'payment' || request.category !== 'postseason' ||
+          request.accountingYear !== s.year || !request.toClubId) continue;
+      out[request.toClubId] = (out[request.toClubId] ?? 0) + profileCashToNative(receipt.paidCents);
+    }
+    return out;
+  }
   const add = (id: TeamId, x: number) => (out[id] = (out[id] ?? 0) + Math.round(x));
   const gateOf = (g: { att?: number; gate?: number }) => g.gate ?? Math.round((g.att ?? 0) * leaguePrice(s.year) * FANS.postseasonPrice);
   for (const x of s.postseason)

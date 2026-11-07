@@ -1,4 +1,7 @@
 import { recordOwnerFundedEntry } from './profile-entry-funding';
+import { openProfileFoundingCash } from './profile-cash-state';
+import { createProfileMinorSigning } from './profile-service-contracts';
+import { beginProfileSeasonDay } from './season';
 import { foreignOwnershipRoom } from './profile-registration';
 import { profileDistributionDecision, submitProfileDistribution } from './profile-distribution';
 import { foundingAssignments, foundingSavedMessage } from './profile-founding';
@@ -202,6 +205,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   const city = cityById(settings.cityId);
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
   const y0 = startYear();
+  if (s.profileCash && !beginProfileSeasonDay(s, foundingDate())) throw new Error('The league paused before the founding day');
   const firstTeamYear = settings.promotion === 'immediate' ? y0 + 1 : y0 + 2;
   const plan = STADIUM_PLANS[settings.stadium];
   const team: Team = {
@@ -258,6 +262,12 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
     if (founding.simultaneousCompanion) foundRival(s, { ...suggestRival(s, y0), format: 'two' }, y0, firstTeamYear);
     if (founding.entryFeeFunding === 'owner-contribution' && s.twelve) recordOwnerFundedEntry(s, s.twelve.teamId, foundingDate());
   } else s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.6c985efe", { value: b.deposit / 10000 }), amount: 0 });
+  if (s.profileCash) {
+    openProfileFoundingCash(s, foundingDate());
+    const reserve = (s.majorRoster ??= { reserve: {} }).reserve;
+    reserve[EXPANSION_ID] ??= [];
+    if (s.twelve) reserve[s.twelve.teamId] ??= [];
+  }
   if (plan.opens) s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.4fa11646", { label: plan.label, opens: plan.opens }), amount: 0 });
   // 1.6.0, scenario 강철야구: the first squad is retired players and players nobody drafted, and a bigger tryout.
   s.pending = settings.scenario === 'steel' ? { kind: 'tryout', candidates: [...comebackPool(s), ...tryoutPool(s).filter((p) => p.status === 'amateur')].map((p) => p.id), max: STEEL.tryout } : { kind: 'tryout', candidates: tryoutPool(s).map((p) => p.id), max: 20 };
@@ -703,6 +713,17 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     case 'tryout': {
       for (const id of input.ids) {
         const p = s.players[id]!;
+        if (s.profileCash) {
+          const date = profileCalendarDate(s);
+          const signing = createProfileMinorSigning(s, p, u.teamId, date, 0);
+          if (!p.career.length) p.proSince = Number(date.slice(0, 4));
+          p.profileMinorPayroll = signing.minorPayroll;
+          sign(s, p, u.teamId, signing.contract);
+          const roster = s.rosters[u.teamId]!;
+          roster[farmLevel().rosterKey] = roster[farmLevel().rosterKey].filter(playerId => playerId !== id);
+          roster.third.push(id);
+          continue;
+        }
         const first = startYear() + 1;
         p.proSince = Math.max(p.proSince, first);
         sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: first - 1, signingBonus: 0, salaries: [{ season: first, amount: p.career.length ? renewSalary(p, first, s) : minimumSalaryFor(first) }] });
