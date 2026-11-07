@@ -109,3 +109,21 @@ it('reserves an accepted FA bonus in cents and pays each installment once after 
   expect(closeProfileCashDay(saved, first.date, [], plans, () => calendar)).toBe(false);
   expect(profileCashRuntimeProblem(saved)).toBeNull();
 });
+
+it('defers changes to existing player accrual until a later cash failure is ruled out', () => {
+  const book = fixture(), calendar = createProfileMajorPayCalendar(2026);
+  const observed = { ...row, firstSignedOn: '2026-01-01' };
+  closeProfileCashDay(book, '2026-01-01', [observed], plans, () => calendar);
+  book.scheduledPayments = {
+    invalid: { id: 'invalid', kind: 'payment', basis: 'actual', date: '2026-01-02',
+      accountingYear: 2026, category: 'gate', evidenceRef: 'invalid', toClubId: 'missing', amountCents: 200 },
+  };
+  const before = JSON.stringify(book), player = book.payroll[2026]!.players.p;
+  expect(() => closeProfileCashDay(book, '2026-01-02', [observed], plans, () => calendar)).toThrow();
+  expect(JSON.stringify(book)).toBe(before);
+  expect(book.payroll[2026]!.players.p).toBe(player);
+  delete book.scheduledPayments.invalid;
+  expect(closeProfileCashDay(book, '2026-01-02', [observed], plans, () => calendar)).toBe(true);
+  expect(book.payroll[2026]!.players.p!.segments.at(-1)!.through).toBe('2026-01-02');
+  expect(profileCashRuntimeProblem(book)).toBeNull();
+});

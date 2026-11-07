@@ -1,7 +1,7 @@
 import { addCalendarDays } from './profile-calendar';
 import { createProfileCashBook,openProfileCashAccount,commitProfileCash,prepareProfileCash,profileCashReceipt,stageProfileCashBook,adoptProfileCashJournal,type ProfileCashBook,type ProfileCashOpening,type ProfileCashPayment } from './profile-cash-book';
 import { profileCashDate,profileMonthlyFixedCash,recordProfileCashSolvency,type ProfileCashOperatingPlan,type ProfileCashSolvencyYear } from './profile-cash-calendar';
-import { createProfilePayrollAccrualBook,accrueProfilePayrollDay,type ProfilePayrollAccrualBook,type ProfilePayrollBatch,type ProfilePayrollObservation } from './profile-payroll-accrual';
+import { createProfilePayrollAccrualBook,prepareProfilePayrollAccrualDay,adoptProfilePayrollAccrualDay,type ProfilePayrollAccrualBook,type ProfilePayrollBatch,type ProfilePayrollObservation } from './profile-payroll-accrual';
 import { payProfilePayrollDay,profileAcquisitionCash } from './profile-payroll-payments';
 import { applyMinorOperatingEvent,closeMinorOperatingYear,type ProfileMinorOperatingBook } from './profile-minor-operating-account';
 import type { ProfileMajorPayCalendar } from './profile-major-payroll';
@@ -96,9 +96,12 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     payroll: { ...book.payroll }, minor: { ...book.minor }, solvency: { ...book.solvency }, months: { ...book.months },
   };
   const old=book.payroll[year];
-  let payroll=old?{...old,players:{...old.players},clubs:{...old.clubs}}:createProfilePayrollAccrualBook(date);
+  let payroll=old?{...old,players:payday?{...old.players}:old.players}:createProfilePayrollAccrualBook(date);
   let minor=book.minor[year] ?? {schema:1 as const,year,clubs:{},events:{}};
-  accrueProfilePayrollDay(payroll,date,observed,calendarFor);
+  const accrued = prepareProfilePayrollAccrualDay(payroll,date,observed,calendarFor);
+  // P15 reads each player's new amount before paying. Other days only read club totals,
+  // so their player updates can wait until all financial operations have succeeded.
+  payroll = payday ? adoptProfilePayrollAccrualDay(accrued) : accrued.book;
   next.payroll[year]=payroll;
   next.minor[year]=minor;
   for (const id of clubs) {
@@ -149,5 +152,6 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     if (batch) newlyPaid.push(batch);
   }
   next.cash=adoptProfileCashJournal(next.cash);
+  if (!payday) adoptProfilePayrollAccrualDay(accrued);
   next.through=date;Object.assign(book,next);return true;
 }

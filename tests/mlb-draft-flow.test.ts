@@ -12,6 +12,7 @@ import { autoAnnual, checkAnnual, resolveAnnual, rookieBonusDecision } from '../
 import { advanceProfileMarketRound, initializeProfileOffseason, prepareProfileOffseasonStep, profileOffseasonSteps } from '../src/league/profile-offseason';
 import type { FaMarket } from '../src/league/fa';
 import { createMlbDraftPayrollCache } from '../src/league/profile-mlb-draft-rights';
+import { createProfileCashRuntime } from '../src/league/profile-cash-runtime';
 
 let restore: () => void;
 beforeEach(() => { restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' }); });
@@ -130,6 +131,32 @@ it('keeps a shared signing batch identical to independent payroll forecasts afte
     expect(signDraftRight(batched, batched.profileDraftRights![id]!, '2026-07-11', forecasts)).toBe(expected);
   }
   expect(Object.values(batched.profileDraftRights!).filter(right => right.state === 'signed')).toHaveLength(65);
+  expect(JSON.stringify(batched)).toBe(JSON.stringify(plain));
+});
+
+it('rechecks remaining cash after each successful signing within one batch', () => {
+  const source = fixture(), date = '2026-07-11';
+  const cash = (bonusFor: (club: string) => number) => createProfileCashRuntime('signing-batch', date,
+    source.teams.map(({ id }) => ({ id: `opening:${id}`, clubId: id, openedOn: date,
+      amountCents: Math.round(bonusFor(id) * 100_000) + 100,
+      source: { kind: 'approved-standard-budget', plan: 'standard', evidenceRef: 'test' } as const })));
+  source.profileCash = cash(() => 100_000);
+  const draft = openDraft(source, 2026, mlbProfileDraftSlots(source, 2026));
+  for (let count = 0; count < 65; count++) {
+    const id = mlbDraftEligible(source, draft)[0]!;
+    makePick(source, draft, source.players[id]!);
+    const right = source.profileDraftRights![id]!;
+    right.agreedBonus = right.bonus;
+  }
+  const rights = Object.values(source.profileDraftRights!);
+  source.profileCash = cash(club => rights.find(right => right.teamId === club)!.bonus);
+  const plain = structuredClone(source), batched = structuredClone(source), forecasts = createMlbDraftPayrollCache();
+  for (const right of rights) {
+    const expected = signDraftRight(plain, plain.profileDraftRights![right.id]!, date);
+    expect(signDraftRight(batched, batched.profileDraftRights![right.id]!, date, forecasts)).toBe(expected);
+  }
+  expect(Object.values(batched.profileDraftRights!).filter(right => right.state === 'signed')).toHaveLength(30);
+  expect(Object.values(batched.profileCash!.cash.clubs).every(club => club.balanceCents === 100)).toBe(true);
   expect(JSON.stringify(batched)).toBe(JSON.stringify(plain));
 });
 

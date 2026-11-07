@@ -148,11 +148,13 @@ export function rivalDay(s: LeagueState, date: string) {
   if (s.playerRivals?.year !== s.year) drawRivals(s, s.year);
   const me = s.user?.teamId;
   if (!me) return;
+  let dateBoxes: NonNullable<LeagueState['boxes']>[string][] | undefined;
   for (const r of rivalriesOf(s)) {
     const a = s.players[r.a],
       b = s.players[r.b];
     if (!a || !b || (a.teamId !== me && b.teamId !== me)) continue;
-    const box = Object.values(s.boxes ?? {}).find((x) => x.date === date && ((x.home === a.teamId && x.away === b.teamId) || (x.home === b.teamId && x.away === a.teamId)));
+    if (s.league === 'mlb') dateBoxes ??= Object.values(s.boxes ?? {}).filter(x => x.date === date);
+    const box = (dateBoxes ?? Object.values(s.boxes ?? {})).find((x) => x.date === date && ((x.home === a.teamId && x.away === b.teamId) || (x.home === b.teamId && x.away === a.teamId)));
     if (!box) continue;
     const score = (p: Player) => {
       const side = box.home === p.teamId ? 1 : 0;

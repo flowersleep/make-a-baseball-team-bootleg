@@ -50,9 +50,23 @@ export interface MlbDraftPayrollCache {
   payroll: Map<TeamId, DraftPayroll>;
   owned?: Map<TeamId, Player[]>;
   weakest: Map<TeamId, Player | undefined>;
+  cash: Map<TeamId, number | undefined>;
+  counts: Map<TeamId, number>;
 }
 export function createMlbDraftPayrollCache(): MlbDraftPayrollCache {
-  return { payroll: new Map(), weakest: new Map() };
+  return { payroll: new Map(), weakest: new Map(), cash: new Map(), counts: new Map() };
+}
+function draftAcquisitionCash(s: LeagueState, teamId: TeamId, date: string, forecasts?: MlbDraftPayrollCache): number | undefined {
+  if (!forecasts) return profileMlbCpuAcquisitionCash(s, teamId, date);
+  if (!forecasts.cash.has(teamId)) forecasts.cash.set(teamId, profileMlbCpuAcquisitionCash(s, teamId, date));
+  return forecasts.cash.get(teamId);
+}
+function draftOrganizationSize(s: LeagueState, teamId: TeamId, forecasts?: MlbDraftPayrollCache): number {
+  const cached = forecasts?.counts.get(teamId);
+  if (cached !== undefined) return cached;
+  const count = orgIds(s, teamId).length;
+  forecasts?.counts.set(teamId, count);
+  return count;
 }
 /** Lazy: dates with no payable rights must not scan the entire historical population. */
 function draftPayrollPlayers(s: LeagueState, teamId: TeamId, forecasts?: MlbDraftPayrollCache): Player[] | undefined {
@@ -81,7 +95,7 @@ export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftR
   if (s.profileCash && (Math.round(right.agreedBonus * 1_000) / 1_000 !== right.agreedBonus ||
       date !== (s.profileCash.through ? addCalendarDays(s.profileCash.through, 1) : s.profileCash.openedOn))) return 'agreement';
   if (!major) throw new Error('MLB signing requires an organization policy');
-  const full = orgIds(s, right.teamId).length >= major.organizationLimit;
+  const full = draftOrganizationSize(s, right.teamId, forecasts) >= major.organizationLimit;
   if (full && !replacement) return 'roster';
   const projection = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus);
   const minorBudget = leagueProfile().economy?.farm;
@@ -96,7 +110,7 @@ export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftR
   if (!cached) forecasts?.payroll.set(right.teamId, payroll);
   const minorTotal = profileCashToNative(payroll.minorCents) - (replacement ? payroll.byPlayer.get(replacement.id) ?? 0 : 0);
   if (minorTotal + projection.contract.salaries[0]!.amount > minorBudget) return 'payroll';
-  const available = profileMlbCpuAcquisitionCash(s, right.teamId, date) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
+  const available = draftAcquisitionCash(s, right.teamId, date, forecasts) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
   if (right.agreedBonus > available) return 'fund';
   return null;
 }
@@ -105,10 +119,14 @@ export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftR
 export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date: string, forecasts?: MlbDraftPayrollCache): boolean {
   const major = leagueProfile().majorRoster!;
   const year = Number(date.slice(0, 4));
-  if (s.profileCash && right.teamId !== s.user?.teamId && right.agreedBonus !== undefined &&
-      right.agreedBonus > profileMlbCpuAcquisitionCash(s, right.teamId, date)!) return false;
-  const replacement = s.profileCash && right.teamId !== s.user?.teamId && orgIds(s, right.teamId).length === major.organizationLimit
+  const size = draftOrganizationSize(s, right.teamId, forecasts);
+  const replacement = s.profileCash && right.teamId !== s.user?.teamId && size === major.organizationLimit
     ? draftReplacement(s, right.teamId, s.players[right.id], year, forecasts) : undefined;
+  // An admission without a legal place cannot spend cash. Check this unchanged RC1 result
+  // before building the expensive mandatory-roster cash forecast for each failed retry.
+  if (size >= major.organizationLimit && !replacement) return false;
+  if (s.profileCash && right.teamId !== s.user?.teamId && right.agreedBonus !== undefined &&
+      right.agreedBonus > draftAcquisitionCash(s, right.teamId, date, forecasts)!) return false;
   if (mlbDraftRightSigningProblem(s, right, date, replacement, forecasts)) return false;
   const p = s.players[right.id]!, plan = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus!);
   if (s.profileCash) {
@@ -122,6 +140,8 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
   p.proSince = Number(date.slice(0, 4));
   s.rosters[right.teamId]!.third.push(p.id);
   forecasts?.weakest.delete(right.teamId);
+  forecasts?.cash.delete(right.teamId);
+  forecasts?.counts.delete(right.teamId);
   const payroll = forecasts?.payroll.get(right.teamId);
   if (payroll && plan.minorPayroll.firstSignedOn > date) { forecasts!.payroll.delete(right.teamId); forecasts!.owned = undefined; }
   else if (payroll) {

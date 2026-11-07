@@ -1,3 +1,4 @@
+import { validProfileCivilDate as validDate } from './profile-civil-date';
 import { createT0MinorPayrollCalendar, salaryT0MinorPlayer, type T0MinorPayrollCalendar, type T0MinorSeasonDates } from '../leagues/us/minor-payroll-calendar';
 import { MLB_MINOR_PAY } from '../rules/profiles/mlb-contracts';
 import type { Player, PlayerId, TeamId } from '../model/types';
@@ -36,7 +37,6 @@ export interface ProfilePayBounds {
   minor: Record<ProfileMinorLevel, T0MinorSeasonDates>;
 }
 const dayCount = (from: string, through: string) => Math.round((Date.parse(through) - Date.parse(from)) / 86_400_000) + 1;
-const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 const nativeCents = (amount: number) => Math.round(amount * 100_000) / 100_000;
 
 /** Approved D1 month/day template, used as a forecast when real scheduled bounds are unavailable.

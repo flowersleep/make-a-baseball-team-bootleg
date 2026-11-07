@@ -35,14 +35,14 @@ function sameAssignment(a: ProfilePayrollObservation, b: ProfilePayrollObservati
     a.minorAnnual === b.minorAnnual && a.minorWeekly === b.minorWeekly && a.majorSalaryGuaranteed === b.majorSalaryGuaranteed && a.employment === b.employment;
 }
 
-/** Observed assignments only. Consecutive equal rates form intervals; no games or service days are
- * manufactured. The entire day's evidence is validated before any changes are committed. */
-export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: string, rows: readonly ProfilePayrollObservation[],
-  calendarFor: (clubId: string) => ProfileMajorPayCalendar): boolean {
+/** Prepare a complete observed day without touching its owned player dictionary. The caller may
+ * finish the remaining financial checks before adopting the prepared player rows. */
+export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook, date: string, rows: readonly ProfilePayrollObservation[],
+  calendarFor: (clubId: string) => ProfileMajorPayCalendar) {
   if (book.schema !== 1 || profileCashDate(date).year !== book.year) throw new Error('Invalid payroll book year');
-  if (book.through === date) return false;
+  if (book.through === date) return { book, updates: [] as [string, ProfilePlayerAccrual][] };
   if (date !== (book.through ? addCalendarDays(book.through, 1) : book.openedOn)) throw new Error('Payroll accrual requires consecutive observed dates');
-  const seen = new Set<string>(), updates: Record<string, ProfilePlayerAccrual> = {};
+  const seen = new Set<string>(), updates: [string, ProfilePlayerAccrual][] = [];
   const clubs: ProfilePayrollAccrualBook['clubs'] = {};
   const calendars = new Map<string, ProfileMajorPayCalendar>();
   const dayContext = new Map<ProfileMajorPayCalendar, ReturnType<typeof profileMajorPayDayContext>>();
@@ -73,11 +73,25 @@ export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: s
     if (last && last.through === book.through && last.dailyNative === dailyNative && last.cost === cost && sameAssignment(last.assignment, row)) {
       segments[segments.length - 1] = { ...last, through: date };
     } else segments.push({ from: date, through: date, assignment: { ...row }, dailyNative, cost });
-    updates[row.playerId] = { segments, totals };
+    updates.push([row.playerId, { segments, totals }]);
   }
-  for (const [id, value] of Object.entries(updates)) book.players[id] = value;
-  book.clubs = { ...book.clubs, ...clubs };
-  book.through = date;
+  return { book: { ...book, clubs: { ...book.clubs, ...clubs }, through: date }, updates };
+}
+
+/** All fallible checks have finished before this dictionary adoption. Existing interval tails
+ * remain immutable; no large dictionary copy is needed for an ordinary non-payday. */
+export function adoptProfilePayrollAccrualDay(prepared: ReturnType<typeof prepareProfilePayrollAccrualDay>): ProfilePayrollAccrualBook {
+  for (const [id, value] of prepared.updates) prepared.book.players[id] = value;
+  return prepared.book;
+}
+
+/** Observed assignments only. No games or service days are manufactured. Invalid observations
+ * cannot leave a partial day; the runtime can additionally defer adoption until cash checks pass. */
+export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: string, rows: readonly ProfilePayrollObservation[],
+  calendarFor: (clubId: string) => ProfileMajorPayCalendar): boolean {
+  const prepared = prepareProfilePayrollAccrualDay(book, date, rows, calendarFor);
+  if (prepared.book === book) return false;
+  Object.assign(book, adoptProfilePayrollAccrualDay(prepared));
   return true;
 }
 

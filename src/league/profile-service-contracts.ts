@@ -1,3 +1,4 @@
+import { validProfileCivilDate as validDate } from './profile-civil-date';
 import type { Contract, Player, TeamId } from '../model/types';
 import { leagueProfile, profileOf } from '../rules/profile';
 import type { LeagueServiceArbitrationPolicy, ServiceContractQuote } from '../rules/profiles/mlb-contracts';
@@ -18,7 +19,6 @@ type ServicePlayer = Player & { profileMinorPayroll?: ProfileMinorPayroll; servi
 type MajorContract = Contract & { major?: ProfileMajorContractTerms };
 const nonnegative = (n: number) => Number.isFinite(n) && n >= 0;
 const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
-const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 const salary = (p: Player, year: number) => p.contract?.salaries.find(row => row.season === year)?.amount;
 const policyFor = (s?: LeagueState) => (s ? profileOf(s.league ?? 'kbo') : leagueProfile()).serviceArbitration;
 

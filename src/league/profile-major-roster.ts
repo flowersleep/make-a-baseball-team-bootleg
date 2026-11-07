@@ -1,3 +1,4 @@
+import { validProfileCivilDate as validDate } from './profile-civil-date';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import type { LeagueMajorRosterPolicy } from '../rules/profiles/mlb-rules';
 import { profileOf } from '../rules/profile';
@@ -17,7 +18,6 @@ export function majorReserveRoleTargets(policy: LeagueMajorRosterPolicy) {
   const pitchers = Math.floor(policy.reserveLimit * policy.regular.pitchers / policy.regular.active);
   return { pitchers, hitters: policy.reserveLimit - pitchers };
 }
-const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 
 export function majorRosterProblemText(problem: MajorRosterProblem): string {
   return messages[problem.kind][getLocale()].replaceAll('{maximum}', String(problem.maximum ?? ''));
