@@ -42,7 +42,7 @@ try {
     const key = `${locale}-${width}`;
     await page.screenshot({ path: join(output, `${key}.png`), fullPage: true });
     await page.screenshot({ path: join(output, `${key}-overview.png`), fullPage: false });
-    if (!audit.fontFaces.some((face) => face.family === (locale === 'ja' ? 'Pretendard JP' : 'Pretendard') && face.status === 'loaded') || audit.overflow > 0 || audit.clipped.length || errors.length || audit.tables !== 10 || audit.cards !== 12 || audit.cutlines !== 10) failures.push({ key, audit, errors });
+    if (!audit.fontFaces.some((face) => face.family === (locale === 'ja' ? 'Noto Sans JP' : 'IBM Plex Sans KR') && face.status === 'loaded') || audit.overflow > 0 || audit.clipped.length || errors.length || audit.tables !== 10 || audit.cards !== 12 || audit.cutlines !== 10) failures.push({ key, audit, errors });
     cases.push({ key, ...audit, errors });
     await page.close();
   }

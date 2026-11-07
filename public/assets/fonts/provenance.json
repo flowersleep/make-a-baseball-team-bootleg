@@ -3,7 +3,7 @@
   "pretendardRelease": "v1.3.9",
   "pretendardCommit": "5c41199ea0024a9e0b2cb31735265056e5472d76",
   "tossfaceCommit": "37720aa5cf2ec9a853a9787f29e39002c58cc2e7",
-  "fontPolicy": "Pretendard for text; official Pretendard JP family for retained Japanese localization; original Tossface only inside icon spans.",
+  "fontPolicy": "IBM Plex Sans KR (+ IBM Plex Sans for Latin accents) for text; Noto Sans JP for Japanese; Do Hyeon for headings; IBM Plex Mono for figures; Pretendard and Pretendard JP kept as the last fallback; original Tossface only inside icon spans.",
   "files": [
     {
       "path": "pretendard/PretendardVariable.woff2",
@@ -146,6 +146,107 @@
       "sha256": "e2ff035f12aaaa930740729abcc1e9c1e4c032e76be3ca853a7427a93d0bf8c4",
       "modified": true,
       "note": "Readable notice or extracted text; font binaries are unmodified."
+    },
+    {
+      "path": "ibm-plex-sans-kr/IBMPlexSansKR-Regular.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans-kr/fonts/complete/woff2/hinted/IBMPlexSansKR-Regular.woff2",
+      "bytes": 438540,
+      "sha256": "055a35664c3c3965161c92292504c5633ba9604ec904edc1ed799bf2a436276d",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans-kr/IBMPlexSansKR-Medium.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans-kr/fonts/complete/woff2/hinted/IBMPlexSansKR-Medium.woff2",
+      "bytes": 439816,
+      "sha256": "c00dcd8a9c32a6b6ab8c6b3119e68b3d7aa6eba6f4441d5493019cc019dcdd1e",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans-kr/IBMPlexSansKR-SemiBold.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans-kr/fonts/complete/woff2/hinted/IBMPlexSansKR-SemiBold.woff2",
+      "bytes": 434484,
+      "sha256": "5ad7db28ba74d59fe14c260205c62ddb701320f4f098d8a45ef2757bebc29666",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans-kr/LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans-kr/LICENSE.txt",
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans/IBMPlexSans-Regular.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans/fonts/complete/woff2/IBMPlexSans-Regular.woff2",
+      "bytes": 63020,
+      "sha256": "ba711a3085ff9f27440b6b9c4550cfc47c97bf36591d5da958b975bb3add8c1a",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans/IBMPlexSans-Medium.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2",
+      "bytes": 66740,
+      "sha256": "5660f8a658f8bb50dbc005232f885eadffd2bc1c235c4f6fbb63469d1f9cde6d",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans/IBMPlexSans-SemiBold.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans/fonts/complete/woff2/IBMPlexSans-SemiBold.woff2",
+      "bytes": 67060,
+      "sha256": "f78048030eab62e860efa39a0df79e2e5581bf122eb95b9bc42c0b8a4988d205",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-sans/LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-sans/LICENSE.txt",
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-mono/IBMPlexMono-Medium.woff2",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-mono/fonts/complete/woff2/IBMPlexMono-Medium.woff2",
+      "bytes": 50400,
+      "sha256": "33faf307fa6031fb4062276d7320a6d632de890cbb347576fd80cfa01077bc25",
+      "modified": false
+    },
+    {
+      "path": "ibm-plex-mono/LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/IBM/plex/48e8676114c04f29033b4b53da4ec579f8846297/packages/plex-mono/LICENSE.txt",
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "modified": false
+    },
+    {
+      "path": "do-hyeon/DoHyeon-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/dohyeon/DoHyeon-Regular.ttf",
+      "bytes": 879764,
+      "sha256": "35644be7f28e0a68a447b1f7af351dcde5674b870f24f7b5f43e26d00b4ab653",
+      "modified": false
+    },
+    {
+      "path": "do-hyeon/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/dohyeon/OFL.txt",
+      "bytes": 4347,
+      "sha256": "de5ff32211a4340b01477af39ee339d639438955e409f79b666d4b9207f3c92c",
+      "modified": false
+    },
+    {
+      "path": "noto-sans-jp/NotoSansJP[wght].ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+      "bytes": 9589900,
+      "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+      "modified": false
+    },
+    {
+      "path": "noto-sans-jp/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notosansjp/OFL.txt",
+      "bytes": 4388,
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "modified": false
     }
-  ]
+  ],
+  "ibmPlexCommit": "48e8676114c04f29033b4b53da4ec579f8846297",
+  "googleFontsCommit": "86aced91de05cd4f96a06838124cca45be337b2b",
+  "refetchedAt": "2026-11-07"
 }

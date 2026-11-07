@@ -41,7 +41,7 @@ try{
   await page.locator('.save-slot-footer button').first().waitFor();await page.waitForFunction(()=>!document.querySelector('.save-slot-footer button')?.disabled);
   assert.equal(await page.locator('#save-slots-title').innerText(),messages['port.save.title']);
   const doc=await cdp.send('DOM.getDocument'),node=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#save-slots-title'}),fonts=(await cdp.send('CSS.getPlatformFontsForNode',{nodeId:node.nodeId})).fonts;
-  assert.ok(fonts.length>0&&fonts.every(f=>f.familyName.includes('Pretendard')));assert.equal(await page.locator('input[type=file]').count(),0);
+  assert.ok(fonts.length>0&&fonts.every(f=>/IBM Plex|Do Hyeon|Noto Sans JP|Pretendard/.test(f.familyName)));assert.equal(await page.locator('input[type=file]').count(),0);
   await captureNativePage(app,page,path.join(evidence,`save-${locale}.png`));receipt.views.push({locale,fonts:fonts.map(f=>f.familyName)});await page.keyboard.press('Escape');await page.locator('.save-slots-dialog').waitFor({state:'hidden'});
  }
  await stage('three-language-native-slot-dialogs');

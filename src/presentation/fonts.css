@@ -1,4 +1,73 @@
-/* Import once after the original UI stylesheet. Font bytes remain official and unmodified. */
+/* Import once after the original UI stylesheet. Font bytes remain official and unmodified (provenance.json).
+
+   The game's type (the user's choice, CLUB-CONTENT-HANDOFF.md CF): IBM Plex Sans KR for text, IBM Plex Sans for the
+   Latin letters it lacks (accents for Spanish), Noto Sans JP for Japanese, Do Hyeon for headings and IBM Plex Mono
+   for figures. Pretendard stays as the last fallback, so any glyph the new faces lack still renders as before. */
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  src: url('/assets/fonts/ibm-plex-sans-kr/IBMPlexSansKR-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  src: url('/assets/fonts/ibm-plex-sans-kr/IBMPlexSansKR-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  src: url('/assets/fonts/ibm-plex-sans-kr/IBMPlexSansKR-SemiBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/assets/fonts/ibm-plex-sans/IBMPlexSans-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Noto Sans JP';
+  src: url('/assets/fonts/noto-sans-jp/NotoSansJP[wght].ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Do Hyeon';
+  src: url('/assets/fonts/do-hyeon/DoHyeon-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/assets/fonts/ibm-plex-mono/IBMPlexMono-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+
+/* The previous faces, kept as the last fallback. */
 @font-face {
   font-family: 'Pretendard';
   src: url('/assets/fonts/pretendard/PretendardVariable.woff2') format('woff2');
@@ -6,8 +75,6 @@
   font-weight: 45 920;
   font-display: block;
 }
-
-/* The original game retains ja. JP is an official member of the Pretendard family. */
 @font-face {
   font-family: 'Pretendard JP';
   src: url('/assets/fonts/pretendard/PretendardJPVariable.woff2') format('woff2');
@@ -17,11 +84,15 @@
 }
 
 :root {
-  --game-text-font: 'Pretendard', 'Pretendard JP';
+  --game-text-font: 'IBM Plex Sans KR', 'IBM Plex Sans', 'Pretendard', 'Pretendard JP';
+  --game-display-font: 'Do Hyeon', 'IBM Plex Sans KR', 'IBM Plex Sans', 'Pretendard';
+  --game-number-font: 'IBM Plex Mono', 'IBM Plex Sans KR', 'Pretendard';
 }
 
 html:lang(ja) {
-  --game-text-font: 'Pretendard JP', 'Pretendard';
+  --game-text-font: 'Noto Sans JP', 'IBM Plex Sans', 'Pretendard JP', 'Pretendard';
+  /* Do Hyeon has no kana or kanji: Japanese headings use the text face, bolder. */
+  --game-display-font: 'Noto Sans JP', 'IBM Plex Sans', 'Pretendard JP';
 }
 
 /* Override the original Japanese/system/seed stacks without changing layout or game rules. */
@@ -37,4 +108,33 @@ samp,
 svg text,
 .seed input {
   font-family: var(--game-text-font) !important;
+}
+
+/* Headings: the display face (one weight; Japanese gets a heavier text weight instead). */
+h1,
+h2,
+h3 {
+  font-family: var(--game-display-font) !important;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+html:lang(ja) h1,
+html:lang(ja) h2,
+html:lang(ja) h3 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Figures that stand alone (number cells, ratings, uniform and rank numbers). */
+.num,
+.numbers,
+.card-value,
+.profile-number,
+.gradebar-num,
+.velocity strong,
+.uniform,
+.retired-number,
+.prospect-rank {
+  font-family: var(--game-number-font) !important;
+  font-variant-numeric: tabular-nums;
 }

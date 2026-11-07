@@ -109,7 +109,7 @@ try {
   const doc = await cdp.send('DOM.getDocument');
   const title = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#save-slots-title' });
   const platformFonts = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: title.nodeId });
-  check(platformFonts.fonts.length && platformFonts.fonts.every((font) => /Pretendard/.test(font.familyName)), 'save dialog actual Korean glyphs render with Pretendard only', platformFonts.fonts);
+  check(platformFonts.fonts.length && platformFonts.fonts.every((font) => /IBM Plex|Do Hyeon|Noto Sans JP|Pretendard/.test(font.familyName)), 'save dialog actual Korean glyphs render with bundled game fonts only', platformFonts.fonts);
   const typography = await page.evaluate(() => ({ body: getComputedStyle(document.body).fontFamily, dialog: getComputedStyle(document.querySelector('.save-slots-dialog')).fontFamily, input: getComputedStyle(document.querySelector('#save-slot-name')).fontFamily }));
   check(typography.body === typography.dialog && typography.body === typography.input, 'slot dialog and input inherit the existing game typography', typography);
   for (let i = 0; i < 12; i++) {
@@ -195,7 +195,7 @@ try {
   check((await failureAlert.locator(':scope > p').textContent()).includes('접근 권한') && !(await failureAlert.locator(':scope > p').textContent()).includes('Error invoking'), 'native write failure gives a readable Korean instruction');
   check(!(await failureAlert.locator('pre').isVisible()), 'native IPC and local path details stay collapsed by default');
   await failureAlert.locator('summary').click();
-  check((await failureAlert.locator('pre').textContent()).includes('EPERM') && (await failureAlert.locator('pre').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Pretendard'), 'expanded diagnostics preserve the actual native error using Pretendard');
+  check((await failureAlert.locator('pre').textContent()).includes('EPERM') && (await failureAlert.locator('pre').evaluate((element) => getComputedStyle(element).fontFamily)).includes('IBM Plex Sans KR'), 'expanded diagnostics preserve the actual native error using the game text font');
   await failureAlert.locator('summary').click();
   await page.screenshot({ path: join(evidence, 'save-write-failure.png') });
   restoreBlocker();

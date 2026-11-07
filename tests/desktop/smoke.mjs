@@ -45,14 +45,14 @@ try {
   check(await page.evaluate(()=>!!window.baseballDesktop?.save),'isolated native save bridge available');
   check((await page.locator('h1').textContent()).includes('고래'),'real source JSON fixture migrated into portable native save');
   await page.evaluate(()=>document.fonts.ready);
-  const fonts=await page.evaluate(()=>({body:getComputedStyle(document.body).fontFamily,loaded:document.fonts.check('16px Pretendard')}));
-  check(fonts.loaded && fonts.body.includes('Pretendard'),'Pretendard loaded in packaged native renderer');
+  const fonts=await page.evaluate(()=>({body:getComputedStyle(document.body).fontFamily,loaded:document.fonts.check('16px "IBM Plex Sans KR"')&&document.fonts.check('16px "Do Hyeon"')}));
+  check(fonts.loaded && fonts.body.includes('IBM Plex Sans KR'),'game fonts (IBM Plex Sans KR, Do Hyeon) loaded in packaged native renderer');
   const cdp=await page.context().newCDPSession(page);
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
   const doc=await cdp.send('DOM.getDocument');
   const node=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'h1'});
   const platformFonts=await cdp.send('CSS.getPlatformFontsForNode',{nodeId:node.nodeId});
-  check(platformFonts.fonts.length>0 && platformFonts.fonts.every(f=>/Pretendard/.test(f.familyName)),'actual rendered heading uses only Pretendard font files');
+  check(platformFonts.fonts.length>0 && platformFonts.fonts.every(f=>/IBM Plex|Do Hyeon|Noto Sans JP|Pretendard/.test(f.familyName)),'actual rendered heading uses only bundled game font files');
   await page.screenshot({path:join(evidence,'native-club.png')});
   for(const tab of ['선수단','순위','기록','구단','역대','드래프트 후보','설정','도움말']) {
     const nav=page.locator('nav.tabs').getByRole('button',{name:tab,exact:true});

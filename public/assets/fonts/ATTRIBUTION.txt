@@ -1,4 +1,17 @@
-이 게임의 본문에는 길형진이 제작한 Pretendard 및 공식 Pretendard JP 패밀리가 사용됩니다.
+이 게임의 본문에는 IBM Plex Sans KR과 IBM Plex Sans, 일본어 본문에는 Noto Sans JP, 제목에는 Do Hyeon, 숫자에는 IBM Plex Mono가 사용됩니다.
+IBM Plex: https://github.com/IBM/plex
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". SIL Open Font License 1.1.
+라이선스 전문: ibm-plex-sans-kr/LICENSE.txt, ibm-plex-sans/LICENSE.txt, ibm-plex-mono/LICENSE.txt
+
+Do Hyeon: https://github.com/google/fonts/tree/main/ofl/dohyeon
+Copyright 2018 The Do Hyeon Project Authors. SIL Open Font License 1.1.
+라이선스 전문: do-hyeon/OFL.txt
+
+Noto Sans JP: https://github.com/google/fonts/tree/main/ofl/notosansjp
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. SIL Open Font License 1.1.
+라이선스 전문: noto-sans-jp/OFL.txt
+
+보조 글꼴로 길형진이 제작한 Pretendard 및 공식 Pretendard JP 패밀리가 사용됩니다.
 Pretendard: https://github.com/orioncactus/pretendard
 Copyright (c) 2021, Kil Hyung-jin. SIL Open Font License 1.1.
 라이선스 전문: pretendard/LICENSE.txt

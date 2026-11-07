@@ -1016,6 +1016,12 @@ function drawItem(pen: Pen, it: Item) {
   if (it.mark === 'selected' || it.mark === 'synergy' || it.mark === 'landmark') outline(pen, { ...it, mark: it.mark === 'landmark' ? 'synergy' : it.mark });
 }
 
+/** The game's text faces (presentation/fonts.css); Japanese first in Japanese, so kanji take Japanese shapes. */
+const LABEL_FONT = () =>
+  typeof document !== 'undefined' && document.documentElement.lang === 'ja'
+    ? '"Noto Sans JP", "IBM Plex Sans", "Pretendard JP", system-ui, sans-serif'
+    : '"IBM Plex Sans KR", "IBM Plex Sans", "Pretendard", system-ui, sans-serif';
+
 function tag(pen: Pen, it: Item, taken: { x: number; y: number; w: number }[]) {
   if (!it.label) return;
   const { g, pal } = pen;
@@ -1023,7 +1029,7 @@ function tag(pen: Pen, it: Item, taken: { x: number; y: number; w: number }[]) {
   let [x, y] = pen.s(r.x + r.w / 2, r.y + r.d / 2, Math.max(0.3, it.h) + (it.look === 'ballpark' ? 1.2 : 0.35));
   // A building with a badge carries its label just above the badge.
   if (it.sig?.icon) { const b = badgeAt(pen, it, it.sig); x = b.x; y = b.y - b.rad - 2; }
-  g.font = `600 ${Math.max(10, Math.min(13, pen.v.tile * 0.34))}px "IBM Plex Sans KR", "Noto Sans KR", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif`;
+  g.font = `600 ${Math.max(10, Math.min(13, pen.v.tile * 0.34))}px ${LABEL_FONT()}`;
   const w = g.measureText(it.label).width + 10;
   // Skip a label that would cover one already drawn (the selected building's goes first).
   if (taken.some((t) => Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - y) < 18)) return;
