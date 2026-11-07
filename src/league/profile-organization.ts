@@ -6,6 +6,7 @@ import { keepValue } from './players';
 import { renewSalary, salaryIn } from './contracts';
 import { noteMove } from './moves';
 import { farmLevel } from './farm';
+import { mlbExpansionPolicy } from './profile-mlb-expansion';
 
 /** Explicit non-renewal, separate from an in-contract release or a unilateral development conversion. */
 export interface ProfileRetention { year: number; teamId: TeamId; date: string; released: PlayerId[]; reservedRookies: number; reservedDistribution: number }
@@ -14,7 +15,8 @@ export function distributionPlaces(s: LeagueState, teamId: TeamId, year: number)
   const policy = leagueProfile().founding;
   if (!policy || !s.user || !s.twelve || ![s.user.teamId, s.twelve.teamId].includes(teamId)) return 0;
   if (s.teams.find((team) => team.id === teamId)?.founded !== year) return 0;
-  const target = Object.keys(policy.baseLeagues).length * policy.distribution.rounds * policy.distribution.perClubPerRound / 2;
+  const target = leagueProfile().serviceArbitration ? mlbExpansionPolicy.picksPerNewClub.reduce((sum, picks) => sum + picks, 0) :
+    Object.keys(policy.baseLeagues).length * policy.distribution.rounds * policy.distribution.perClubPerRound / 2;
   return Math.max(0, target - (s.profileDistribution?.picks.filter((pick) => pick.to === teamId).length ?? 0));
 }
 

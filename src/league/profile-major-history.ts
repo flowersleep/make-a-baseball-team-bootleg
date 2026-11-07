@@ -33,7 +33,7 @@ export function selectProfileHistoryAdditions(owned: readonly Player[], pool: re
 
 /** Exact vacancies only. Source abilities, positions and growth are retained, while the profile supplies
  * N1/R95/Q1 identities. Fast history uses S15, and recorded history uses the actual winter signing date. */
-export function fillProfileHistoryVacancies(s: LeagueState, year: number, signedOn?: string): Player[] {
+export function fillProfileHistoryVacancies(s: LeagueState, year: number, signedOn?: string, source: 'history' | 'expansion' = 'history'): Player[] {
   const profile = profileOf(s.league ?? 'kbo'), policy = profile.majorRoster;
   if (!policy || !profile.serviceArbitration) return [];
   const closedThrough = s.profileCash?.through;
@@ -46,15 +46,15 @@ export function fillProfileHistoryVacancies(s: LeagueState, year: number, signed
     const owned = orgPlayers(s, team.id).filter(p => p.status === 'active');
     if (owned.length === policy.organizationLimit) continue;
     if (owned.length > policy.organizationLimit) throw new Error('H1 cannot discard existing contracts to make room');
-    const key = `${s.seed}|profile-history-recruit|${team.id}`;
-    const raw = developmentClass(key, year, 0).map(p => ({ ...p, id: `${team.id}:${p.id}` }));
+    const key = source === 'history' ? `${s.seed}|profile-history-recruit|${team.id}` : `${s.seed}|profile-expansion-recruit|${team.id}`;
+    const raw = developmentClass(key, year, 0).map(p => ({ ...p, id: source === 'history' ? `${team.id}:${p.id}` : `expansion:${team.id}:${p.id}` }));
     const localized = profile.names.draftClass(raw, key, signedOn);
     const selected = selectProfileHistoryAdditions(owned, localized, policy.organizationLimit);
     const prepared = selected.map(p => {
       const date = signedOn ?? p.origin.entryEligibility?.assessedOn;
       if (!date || Number(date.slice(0, 4)) !== year) throw new Error('H1 entrant has no first-signing date');
       const plan = createProfileMinorSigning(s, p, team.id, date, 0);
-      plan.minorPayroll.firstSignedBasis = signedOn ? 'R1-history' : 'historical-S15';
+      plan.minorPayroll.firstSignedBasis = source === 'expansion' ? 'recorded' : signedOn ? 'R1-history' : 'historical-S15';
       plan.contract.major!.basis = 'R1';
       return { p, plan };
     });

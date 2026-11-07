@@ -801,11 +801,13 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
     if (problem) return problem;
   }
   const majorPolicy = majorRosterPolicy(s);
+  const reservedExpansionPlaces = distributionPlaces(s, teamId, next - 1);
   if (majorPolicy) {
     const reserve = majorReserveIds(s, teamId)!;
     if (!s.majorRoster?.reserve[teamId]) return majorRosterProblemText({ kind: 'missingReserve' });
     const additions = Object.keys(proposed).filter(id => !reserve.includes(id));
-    if (reserve.length + additions.length > majorPolicy.reserveLimit) return majorRosterProblemText({ kind: 'reserve', maximum: majorPolicy.reserveLimit });
+    const usableReserve = majorPolicy.reserveLimit - reservedExpansionPlaces;
+    if (reserve.length + additions.length > usableReserve) return majorRosterProblemText({ kind: 'reserve', maximum: usableReserve });
     // The history CPU uses the same depth preference as reserve initialization when filling vacancies.
     // An existing registration can be renewed even if its role already exceeds the preference.
     if (s.profileHistory?.kind === 'simulated' && s.profileCash && !s.user && additions.length) {
@@ -823,8 +825,8 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
   const incoming = Object.keys(proposed).filter((id) => !owned.has(id)).length;
   const user = s.user?.teamId === teamId;
   const max = rulesFor(next).rosterLimit;
-  const room = user ? Math.max(0, max - owned.size - distributionPlaces(s, teamId, next - 1)) : profileSigningRoom(s, teamId, next - 1);
-  if (incoming > room || (!user && incoming > 0 && distributionPlaces(s, teamId, next - 1) > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
+  const room = user ? Math.max(0, max - owned.size - reservedExpansionPlaces) : profileSigningRoom(s, teamId, next - 1);
+  if (incoming > room || (!majorPolicy && !user && incoming > 0 && reservedExpansionPlaces > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
   const heldOwn = user ? m.order.filter((id) => m.talks[id]!.from === teamId && isOpen(m.talks[id]!)) : [];
   const excluded = [...new Set([...Object.keys(proposed), ...heldOwn])];
   const base = profilePlannedPayroll(s, teamId, next, excluded, quoteAnnual)

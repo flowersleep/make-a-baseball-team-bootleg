@@ -401,10 +401,15 @@ export function rivalTrim(s: LeagueState, next: number, club?: FoundingClub) {
 }
 
 import { profileSigningRoom, profilePlannedPayroll, profilePayrollBudget } from './profile-organization';
+import { fillProfileHistoryVacancies } from './profile-major-history';
 
 export function finishProfileFoundingRoster(s: LeagueState, year: number): void {
   const club = s.twelve;
   if (!leagueProfile().founding || !club || club.founded !== year || !s.profileDistribution?.done) return;
+  if (s.profileDistribution.mlb) {
+    fillProfileHistoryVacancies(s, year, s.profileDistribution.mlb.date, 'expansion');
+    return;
+  }
   const target = Math.min(RIVAL.tryout, rosterLimit(year + 1) - foreignSlots(s, club.teamId, year + 1).regular);
   const count = Math.max(0, target - registeredIds(s, club.teamId).length);
   if (count) rivalTryout(s, year, club.teamId, club.gm, true, { count, make: (p) => p });
