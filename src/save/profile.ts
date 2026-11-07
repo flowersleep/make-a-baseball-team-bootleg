@@ -1,6 +1,7 @@
 import { k } from '../i18n';
 import { isLeagueId, profileOf } from '../rules/profile';
 import { profileContractTermProblem } from '../league/profile-contract-term';
+import { profileSavedFinanceProblem } from '../league/profile-finance-validation';
 
 export interface LeagueSaveProblem {
   problem: 'leagueUnavailable' | 'leagueVersion' | 'damaged';
@@ -24,7 +25,7 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
     problem: 'leagueVersion',
     message: k('port.profile.saveVersion', { league: state.league, version: String(state.leagueVersion ?? ''), current: profile.version }),
   };
-  if (state.league === 'mlb' && state.leagueVersion === 'mlb-2026-v2') {
+  if (state.league === 'mlb' && ['mlb-2026-v2','mlb-2026-v3'].includes(String(state.leagueVersion))) {
     const players = (raw as { players?: unknown }).players;
     if (players && typeof players === 'object' && !Array.isArray(players)) {
       for (const player of Object.values(players)) {
@@ -35,6 +36,9 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
         }
       }
     }
+  }
+  if (state.league === 'mlb' && state.leagueVersion === 'mlb-2026-v3' && profileSavedFinanceProblem(raw, profile)) {
+    return { problem: 'damaged', message: k('port.profile.financeHistoryIncomplete') };
   }
   return null;
 }

@@ -56,6 +56,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 ## 5. 완료한 것 (0~1단계)
 
+2026-11-07 추가: 사용자 답변 원문을 보존하고 C-month/P15·CBT 지원 범위를 확정했다. 8단계 F-est/B-pay 저장 경계(MLB v3), 서비스 FA 자격, 월별 현금 달력 계산을 연결/검증했으며 빠른670통과·KBO/NPB golden 불변이다. 실제 현금 소비자와 이후 순서는 [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 최신 단위부터 계속한다.
+
 2026-11-06 추가: 6장 2단계도 완료했습니다. 타입 검사·빠른 확인·전체 검사(1513 통과, 기존 실패 2, 건너뜀 2)가 기준선과 같고, golden 및 `SIM_VERSION`은 유지했습니다. 변경 목록과 검증 기록은 [LEAGUE-PROFILE-STEP2.md](LEAGUE-PROFILE-STEP2.md)를 참조하세요. 3단계 이후와 7장 결정은 진행하지 않았습니다.
 
 2026-11-06 추가: 새 ROADMAP 3단계를 완료했습니다. 타입 검사·빠른 확인 54개·전체 검사(1528 통과, 기존 실패 2, 건너뜀 2), KBO golden·SIM_VERSION 보존을 확인했습니다. 자세한 경계와 다음 4단계는 [LEAGUE-PROFILE-STEP3.md](LEAGUE-PROFILE-STEP3.md)를 참조하세요.

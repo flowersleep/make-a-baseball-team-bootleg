@@ -15,7 +15,7 @@ import { LEGACY_ERA, LEGACY_START, legacyTeams } from './legacy1982';
 import { estimatedSalary, freeAgentContract, renewSalary, salaryIn } from './contracts';
 import { closeMarket, faDate, openMarket, playRound, settlePeriodOptions } from './fa';
 import { creditProfileVirtualService, fillProfileHistoryVacancies, prepareProfileHistoryRosters } from './profile-major-history';
-import { recordProfileBasePay } from './profile-service-contracts';
+import { closeProfileFastHistoryYear, prepareProfileFastHistoryYearEnd, requireProfileFastHistoryWinter } from './profile-fast-finance';
 import { FA } from './tuning';
 import { closeSeason, developPlayer, enforceLimits, enlist, leaveLeague, refreshForeigners, retirementChance, runOffseason, runWholeDraft, setSalary } from './offseason';
 import { applyInternational } from './national';
@@ -100,6 +100,7 @@ function virtualSeason(s: LeagueState,observe?:BootstrapSeasonObserver) {
 function fastOffseason(s: LeagueState) {
   const year = s.year,
     next = year + 1;
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) prepareProfileFastHistoryYearEnd(s);
   applyInternational(s, year);
   // 2.0.8: other clubs' young arms now and then learn a pitch.
   learnWinter(s, year);
@@ -147,13 +148,9 @@ function fastOffseason(s: LeagueState) {
 export function runProfileHistoryWinter(s: LeagueState, next: number): void {
   const profile = profileOf(s.league ?? 'kbo');
   if (!profile.serviceArbitration || s.profileHistory?.kind !== 'fast' || next !== s.year + 1) throw new Error('H1 winter requires explicit fast-history context');
+  const initialEmpty = requireProfileFastHistoryWinter(s);
   s.majorRoster ??= { reserve: {} };
   for (const team of s.teams) s.majorRoster.reserve[team.id] ??= [];
-  for (const p of Object.values(s.players)) {
-    if (p.status !== 'active' || !p.teamId || !p.contract) continue;
-    const amount = Math.max(salaryIn(p, s.year), p.contract.major?.minorAnnualMinimum ?? 0);
-    recordProfileBasePay(s, p, s.year, amount, 'conservative-bootstrap');
-  }
   const openedOn = `${s.year}-11-09`;
   s.profileCalendar = { year: s.year, date: openedOn, completed: [] };
   s.offseason = { year: s.year, step: 0, draft: null, released: [], done: [] };
@@ -168,6 +165,7 @@ export function runProfileHistoryWinter(s: LeagueState, next: number): void {
   }
   closeMarket(s, market, next);
   fillProfileHistoryVacancies(s, s.year);
+  if (initialEmpty) closeProfileFastHistoryYear(s, s.year, 'initial-minor-contract-projection');
   prepareProfileHistoryRosters(s, next, s.profileCalendar.date);
   for (const p of Object.values(s.players)) {
     if (p.status !== 'active' || !p.teamId || p.contract?.salaries.some(row => row.season === next)) continue;

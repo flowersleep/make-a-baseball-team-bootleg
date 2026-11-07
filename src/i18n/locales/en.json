@@ -11131,5 +11131,6 @@
   "port.profile.mlbFinal": "World Championship",
   "port.profile.unitThousandDollars": "1,000 USD",
   "port.mlb.ownerEntryContribution": "Separate owner contribution for the expansion fee",
-  "port.profile.contractTermsIncomplete": "This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup."
+  "port.profile.contractTermsIncomplete": "This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.",
+  "port.profile.financeHistoryIncomplete": "This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup."
 }

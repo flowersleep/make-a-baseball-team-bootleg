@@ -11131,5 +11131,6 @@
   "port.profile.mlbFinal": "세계 챔피언십",
   "port.profile.unitThousandDollars": "천 달러",
   "port.mlb.ownerEntryContribution": "가입비 구단주 별도 출자",
-  "port.profile.contractTermsIncomplete": "선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요."
+  "port.profile.contractTermsIncomplete": "선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.",
+  "port.profile.financeHistoryIncomplete": "과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요."
 }

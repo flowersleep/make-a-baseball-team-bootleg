@@ -10,6 +10,7 @@ import { registerProfileForTest } from '../src/rules/profile';
 import { makeSave, parseSave, serializeSave } from '../src/save/format';
 import { buildNpbProfileFixture } from './fixtures/npb-profile-fixture';
 import type { LeagueState } from '../src/league/state';
+import { attachSyntheticClosedMlbFinanceHistory } from './fixtures/mlb-finance-history';
 
 let restore: () => void;
 beforeEach(() => { restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' }); });
@@ -53,6 +54,7 @@ it('uses the same explicit term for a player-held option and preserves it throug
   settlePeriodOptions(s, 2029);
   expect(profileContractAnnual(p.contract, 2029)).toBe(20_000);
   expect(profileGuaranteedContractAav(p.contract, 2030)).toBe(20_000);
+  attachSyntheticClosedMlbFinanceHistory(s); // Explicit test-only financial evidence, not a production repair.
   const save = makeSave(s.seed, [], { at: { year: s.year, phase: 'offseason' }, state: s }, new Date('2026-11-07T00:00:00Z'));
   const text = serializeSave(save);
   const loaded = parseSave(text).snapshot!.state as LeagueState;

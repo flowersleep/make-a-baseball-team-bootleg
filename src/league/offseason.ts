@@ -1,6 +1,7 @@
 import { openMlbDraftFromSlots, mlbProfileDraftSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
 import { profileServiceContractQuote, recordProfileContract } from './profile-service-contracts';
+import { profileServiceFreeAgent } from './profile-service-free-agency';
 import { createProfileContractTerm } from './profile-contract-term';
 import { refundFoundingDeposit } from './profile-founding';
 import { pendingProfileWaiver } from './profile-waivers';
@@ -521,6 +522,8 @@ export function faSeasonsFor(p: Player, season: number): number {
 }
 
 export function isFreeAgent(p: Player, next: number) {
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (servicePolicy) return profileServiceFreeAgent(p, next, servicePolicy);
   if (isForeign(p) || p.status !== 'active' || !p.teamId) return false;
   if (p.contract && p.contract.salaries.some((x) => x.season >= next)) return false;
   const s = p.service;
@@ -546,6 +549,10 @@ export function payroll(s: LeagueState, teamId: TeamId, season: number) {
 
 /** Players who reach free agency this winter and have a market (the rest re-sign as usual). */
 export function freeAgentsFor(s: LeagueState, next: number): Player[] {
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (servicePolicy) return Object.values(s.players)
+    .filter(p => !pendingProfilePosting(s, p.id) && profileServiceFreeAgent(p, next, servicePolicy))
+    .sort((a, b) => b.scouting.current - a.scouting.current);
   return Object.values(s.players)
     // 2.0.74: and, under the game option, long-serving foreign players (foreignfa.ts).
     .filter((p) => !pendingProfilePosting(s, p.id) && (isFreeAgent(p, next) || isForeignFreeAgent(s, p, next) || (homeFreeAgent(p, next) && !!lastKboClub(s, p))))

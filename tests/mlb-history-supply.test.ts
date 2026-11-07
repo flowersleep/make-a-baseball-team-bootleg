@@ -4,7 +4,8 @@ import { registerProfileForTest } from '../src/rules/profile';
 import { MLB_PROFILE } from '../src/rules/profiles/mlb';
 import { creditProfileVirtualService, fillProfileHistoryVacancies, prepareProfileHistoryRosters } from '../src/league/profile-major-history';
 import { createProfileMajorPromotion } from '../src/league/profile-service-contracts';
-import { runProfileHistoryWinter } from '../src/league/history';
+import { createHistoryState, runProfileHistoryWinter } from '../src/league/history';
+import { closeProfileFastHistoryYear } from '../src/league/profile-fast-finance';
 import { majorRegistrationAvailable } from '../src/league/profile-major-roster';
 import { currentValue, isPitcher } from '../src/league/players';
 import { buildNpbProfileFixture } from './fixtures/npb-profile-fixture';
@@ -64,24 +65,26 @@ it('labels virtual service estimates, gives the signing year zero, and does not 
   expect(plan.contract.salaries.at(-1)!.amount).toBe(780);
 });
 
-it('connects a fast H1 winter to actual C1 contract rows while keeping pay and service estimates labelled', () => {
-  const s = fixture(), team = s.teams[0]!.id;
-  s.profileHistory = { kind: 'fast', throughYear: 2027 };
-  runProfileHistoryWinter(s, 2027);
-  expect(Object.values(s.players)).toHaveLength(175);
-  expect(Object.values(s.players).every(p => p.contract!.salaries.some(row => row.season === 2027))).toBe(true);
+it('connects a complete 30-club fast H1 winter while keeping pay and service estimates labelled', () => {
+  const s = createHistoryState('mlb-finance-history'), team = s.teams[0]!.id;
+  s.year = 1995; s.phase = 'offseason';
+  s.profileHistory = { kind: 'fast', throughYear: 2014 };
+  runProfileHistoryWinter(s, 1996);
+  expect(Object.values(s.players)).toHaveLength(30 * 175);
+  expect(Object.values(s.players).every(p => p.contract!.salaries.some(row => row.season === 1996))).toBe(true);
   expect(s.majorRoster!.reserve[team]).toHaveLength(40);
-  expect(s.profileCalendar!.date).toBe('2027-02-01');
+  expect(s.profileCalendar!.date).toBe('1996-02-01');
   expect(s.schedule).toEqual([]); expect(s.lines).toEqual({});
   const p = s.players[s.rosters[team]!.active[0]!]!;
   const firstDate = p.profileMinorPayroll!.firstSignedOn;
   expect(majorRegistrationAvailable(s, team, p.id, `${Number(firstDate.slice(0, 4)) - 1}-12-31`)).toBe(false);
-  expect(() => createProfileMajorPromotion(s, p, 2026, `${Number(firstDate.slice(0, 4)) - 1}-12-31`)).toThrow('first professional signing');
+  expect(() => createProfileMajorPromotion(s, p, 1995, `${Number(firstDate.slice(0, 4)) - 1}-12-31`)).toThrow('first professional signing');
   expect(majorRegistrationAvailable(s, team, p.id, firstDate)).toBe(true);
-  s.year = 2027;
-  creditProfileVirtualService(s, 2027, team, Object.values(s.players).sort((a, b) => currentValue(b) - currentValue(a)));
-  runProfileHistoryWinter(s, 2028);
-  expect(p.service.majorContractService!.salaryPayments.find(row => row.season === 2027)).toMatchObject({ basis: 'conservative-bootstrap' });
+  s.year = 1996;
+  for (const club of s.teams) creditProfileVirtualService(s, 1996, club.id, Object.values(s.players).filter(p => p.teamId === club.id).sort((a, b) => currentValue(b) - currentValue(a)));
+  closeProfileFastHistoryYear(s, 1996);
+  runProfileHistoryWinter(s, 1997);
+  expect(p.service.majorContractService!.salaryPayments.find(row => row.season === 1996)).toMatchObject({ basis: 'conservative-bootstrap' });
   expect(p.service.majorContractService!.salaryPayments.some(row => row.basis === 'actual')).toBe(false);
   expect(s.schedule).toEqual([]); expect(s.lines).toEqual({});
 });

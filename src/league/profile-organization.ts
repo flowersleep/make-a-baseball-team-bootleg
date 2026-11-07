@@ -44,7 +44,7 @@ export function profilePayrollBudget(s: LeagueState, teamId: TeamId): number {
 }
 
 export function profilePlannedPayroll(s: LeagueState, teamId: TeamId, next: number, without: readonly PlayerId[] = []): number {
-  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || renewSalary(p, next)), 0);
+  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || renewSalary(p, next, leagueProfile().serviceArbitration ? s : undefined)), 0);
 }
 
 /** Only expiring contracts can be left unreserved. Future guaranteed salaries and pending waivers survive. */

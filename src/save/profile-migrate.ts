@@ -1,4 +1,5 @@
 import type { LeagueState } from '../league/state';
+import { isProfileFinancePristineStart, profileFastFinanceBounds } from '../league/profile-finance-validation';
 import { withEra } from '../league/era';
 import { migrateProfileOffseasonStep } from '../league/profile-offseason';
 import { isLeagueId, profileOf, type LeagueId } from '../rules/profile';
@@ -61,6 +62,13 @@ const STEPS: readonly Step[] = [{
         return roster && Object.keys(roster).length === 3 && ['active', 'futures', 'third'].every(key =>
           Array.isArray(roster[key as keyof typeof roster]) && roster[key as keyof typeof roster].length === 0);
       });
+  },
+}, {
+  league: 'mlb', from: 'mlb-2026-v2', to: 'mlb-2026-v3',
+  apply(state) {
+    const bounds = profileFastFinanceBounds(state.era ?? 0);
+    return isProfileFinancePristineStart(state, bounds.firstYear, bounds.lastFastYear,
+      Object.keys(profileOf('mlb').founding?.baseLeagues ?? {}));
   },
 }];
 

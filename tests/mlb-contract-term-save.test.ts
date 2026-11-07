@@ -44,11 +44,12 @@ it('migrates only a genuinely untouched empty v1 bootstrap and keeps queued inpu
   expect(migrateLeagueSnapshot({ ...state, profileFinanceEstimates: { basis: 'F-est', clubs: {}, seasons: [] } })).toBeNull();
 });
 
-it('roundtrips newly created terms and rejects missing or conflicting current agreement evidence before repairs', () => {
+it('rejects the old populated cohort without F-est history and preserves term-corruption input bytes', () => {
   const state = buildMlbPerfFixture(30);
   const save = makeSave(state.seed, [], { at: { year: state.year, phase: 'offseason' }, state }, now);
   const text = serializeSave(save);
-  expect(serializeSave(parseSave(text))).toBe(text);
+  expect(() => parseSave(text)).toThrow(expect.objectContaining({ problem: 'damaged' }));
+  expect(serializeSave(save)).toBe(text);
   const player = Object.values(state.players).find(p => p.contract?.major?.kind === 'major')!;
   expect(player.contract!.major!.term).toBeDefined();
   for (const damage of ['missing', 'conflicting', 'duplicate-current'] as const) {

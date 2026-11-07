@@ -11,6 +11,7 @@ import { movePlayer } from '../src/league/entry';
 import { makeSave, parseSave, serializeSave } from '../src/save/format';
 import { loadSave } from './helpers';
 import type { LeagueState } from '../src/league/state';
+import { attachSyntheticClosedMlbFinanceHistory } from './fixtures/mlb-finance-history';
 import * as injuries from '../src/league/injuries';
 import * as life from '../src/league/life';
 
@@ -101,6 +102,7 @@ it('persists a partially played day and never repeats daily events, completed ga
   expect(s.profileCalendar!.closedThrough).toBe('2026-06-17');
   const score = structuredClone(s.scores[0]), firstRotations = Object.fromEntries([s.schedule[0]!.home, s.schedule[0]!.away].map(id => [id, s.rotation[id]]));
   expect(s.rotation[user]).toBeUndefined(); expect(dayEvents).toHaveBeenCalledTimes(1);
+  attachSyntheticClosedMlbFinanceHistory(s); // A valid current-version accounting fixture for this codec case.
   const loaded = parseSave(serializeSave(makeSave(s.seed, [], { at: { year: s.year, phase: 'regularSeason' }, state: s }))).snapshot!.state as LeagueState;
   repairManually(loaded, user, hurt);
   playDay(loaded);
