@@ -135,14 +135,14 @@ export const MLB_NAMES: LeagueNames = {
   nameLabel: mlbNameLabel, playerLabel: mlbPlayerNameLabel, biographyLabel: mlbBiographyLabel,
   // The class already has its saved N1 identity. A historical label pass must not redraw its country/name.
   eraName: (name) => name,
-  draftClass: (players, key) => {
+  draftClass: (players, key, assessedOn) => {
     const used = new Set(players.filter((p) => p.origin.kind === 'foreign' || p.origin.identity).map((p) => p.name));
     return players.map((p) => {
       if (p.origin.kind === 'foreign' || p.origin.identity) return p;
       const year = p.origin.draftYear;
       if (!Number.isSafeInteger(year) || year! < 1 || year! > 9999) throw new Error('MLB fictional entry requires the source draft year');
       const identity = mlbIdentity(key, p.id, used);
-      const assessment = mlbHistoricalFirstSigningDate(key, p.id, identity.birthCountry, year!);
+      const assessment = assessedOn ?? mlbHistoricalFirstSigningDate(key, p.id, identity.birthCountry, year!);
       const eligibility = mlbEntryEligibility(key, p, identity, assessment);
       // No ability, contract, professional start, birthday, career or service fields are changed.
       return { ...p, name: identity.names.ko, birthplace: identity.countryNames.ko,

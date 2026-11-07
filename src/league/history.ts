@@ -14,7 +14,7 @@ import { existingTeams } from './clubs';
 import { LEGACY_ERA, LEGACY_START, legacyTeams } from './legacy1982';
 import { estimatedSalary, freeAgentContract, renewSalary, salaryIn } from './contracts';
 import { closeMarket, faDate, openMarket, playRound, settlePeriodOptions } from './fa';
-import { creditProfileVirtualService, fillProfileHistoryVacancies, prepareProfileHistoryRosters } from './profile-major-history';
+import { creditProfileVirtualService, fillProfileHistoryVacancies, finishRecordedProfileHistoryWinter, prepareProfileHistoryRosters } from './profile-major-history';
 import { closeProfileFastHistoryYear, prepareProfileFastHistoryYearEnd, requireProfileFastHistoryWinter } from './profile-fast-finance';
 import { FA } from './tuning';
 import { closeSeason, developPlayer, enforceLimits, enlist, leaveLeague, refreshForeigners, retirementChance, runOffseason, runWholeDraft, setSalary } from './offseason';
@@ -25,6 +25,8 @@ import { balanceDepth, changePosition, positionMove } from './positions';
 import { driftPotential } from './scouting';
 import { playRegularSeason, startSeason } from './season';
 import { emptyRoster, orgPlayers, type LeagueState } from './state';
+import { openProfileActualCash } from './profile-cash-state';
+import { beginProfileGameDay } from './profile-game-calendar';
 
 /** The usual calendar; a game started earlier (era.ts) moves both by its shift. */
 export const HISTORY_START = 2015;
@@ -157,16 +159,31 @@ export function runProfileHistoryWinter(s: LeagueState, next: number): void {
   settlePeriodOptions(s, next);
   const market = openMarket(s, next); market.openedOn = openedOn;
   s.offseason.fa = market;
+  const recordedStart = s.year === s.profileHistory.throughYear ? `${next}-01-01` : undefined;
   while (!market.closed) {
     const day = FA.rounds[market.round];
     if (day === undefined) throw new Error('Historical market exceeded its original round calendar');
-    s.profileCalendar.date = faDate(market, day);
+    const date = faDate(market, day);
+    if (recordedStart && date >= recordedStart) {
+      if (!s.profileCash) {
+        openProfileActualCash(s, recordedStart);
+        s.profileCalendar.date = recordedStart;
+      }
+      if (!beginProfileGameDay(s, date)) throw new Error('Historical winter unexpectedly paused');
+    } else {
+      s.profileCalendar.date = date;
+    }
     playRound(s, market, next);
   }
   closeMarket(s, market, next);
-  fillProfileHistoryVacancies(s, s.year);
-  if (initialEmpty) closeProfileFastHistoryYear(s, s.year, 'initial-minor-contract-projection');
-  prepareProfileHistoryRosters(s, next, s.profileCalendar.date);
+  if (recordedStart) {
+    if (!s.profileCash) throw new Error('Historical winter did not reach the actual cash start');
+    finishRecordedProfileHistoryWinter(s, next);
+  } else {
+    fillProfileHistoryVacancies(s, s.year);
+    if (initialEmpty) closeProfileFastHistoryYear(s, s.year, 'initial-minor-contract-projection');
+    prepareProfileHistoryRosters(s, next, s.profileCalendar.date);
+  }
   for (const p of Object.values(s.players)) {
     if (p.status !== 'active' || !p.teamId || p.contract?.salaries.some(row => row.season === next)) continue;
     setSalary(p, next, renewSalary(p, next, s), s);

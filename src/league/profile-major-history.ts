@@ -6,6 +6,7 @@ import { orgPlayers, type LeagueState } from './state';
 import { addMajorReserve, initializeMajorReserve, selectMajorActive } from './profile-major-roster';
 import { createProfileMajorPromotion, createProfileMinorSigning, initializeProfileServiceEstimate, recordProfileContract } from './profile-service-contracts';
 import type { ProfileMinorLevel } from './profile-major-payroll';
+import { addCalendarDays, profileCalendarDate } from './profile-calendar';
 
 /** H1/R1 management preference from the accepted 175-player source model: about half pitchers and
  * twelve catchers. These are supply preferences, not additional legal roster limits or six playing teams. */
@@ -31,10 +32,15 @@ export function selectProfileHistoryAdditions(owned: readonly Player[], pool: re
 }
 
 /** Exact vacancies only. Source abilities, positions and growth are retained, while the profile supplies
- * N1/R95/Q1 identities and S15 first-signing facts before any professional activity is possible. */
-export function fillProfileHistoryVacancies(s: LeagueState, year: number): Player[] {
+ * N1/R95/Q1 identities. Fast history uses S15, and recorded history uses the actual winter signing date. */
+export function fillProfileHistoryVacancies(s: LeagueState, year: number, signedOn?: string): Player[] {
   const profile = profileOf(s.league ?? 'kbo'), policy = profile.majorRoster;
   if (!policy || !profile.serviceArbitration) return [];
+  const closedThrough = s.profileCash?.through;
+  if (signedOn && (!closedThrough || signedOn !== profileCalendarDate(s) ||
+      signedOn !== addCalendarDays(closedThrough, 1) || Number(signedOn.slice(0, 4)) !== year)) {
+    throw new Error('Recorded H1 entrants must sign on the open winter calendar day');
+  }
   const added: Player[] = [];
   for (const team of s.teams) {
     const owned = orgPlayers(s, team.id).filter(p => p.status === 'active');
@@ -42,13 +48,13 @@ export function fillProfileHistoryVacancies(s: LeagueState, year: number): Playe
     if (owned.length > policy.organizationLimit) throw new Error('H1 cannot discard existing contracts to make room');
     const key = `${s.seed}|profile-history-recruit|${team.id}`;
     const raw = developmentClass(key, year, 0).map(p => ({ ...p, id: `${team.id}:${p.id}` }));
-    const localized = profile.names.draftClass!(raw, key);
+    const localized = profile.names.draftClass(raw, key, signedOn);
     const selected = selectProfileHistoryAdditions(owned, localized, policy.organizationLimit);
     const prepared = selected.map(p => {
-      const date = p.origin.entryEligibility?.assessedOn;
-      if (!date || Number(date.slice(0, 4)) !== year) throw new Error('H1 entrant has no S15 first-signing evidence');
+      const date = signedOn ?? p.origin.entryEligibility?.assessedOn;
+      if (!date || Number(date.slice(0, 4)) !== year) throw new Error('H1 entrant has no first-signing date');
       const plan = createProfileMinorSigning(s, p, team.id, date, 0);
-      plan.minorPayroll.firstSignedBasis = 'historical-S15';
+      plan.minorPayroll.firstSignedBasis = signedOn ? 'R1-history' : 'historical-S15';
       plan.contract.major!.basis = 'R1';
       return { p, plan };
     });
@@ -56,11 +62,17 @@ export function fillProfileHistoryVacancies(s: LeagueState, year: number): Playe
       p.status = 'active'; p.teamId = team.id; p.proSince = year;
       p.contract = plan.contract; p.profileMinorPayroll = plan.minorPayroll;
       p.service.military = 'exempt';
-      initializeProfileServiceEstimate(s, p, year);
+      if (!signedOn) initializeProfileServiceEstimate(s, p, year);
       s.players[p.id] = p; s.rosters[team.id]!.third.push(p.id); added.push(p);
     }
   }
   return added;
+}
+
+export function finishRecordedProfileHistoryWinter(s: LeagueState, next: number): void {
+  const date = profileCalendarDate(s);
+  fillProfileHistoryVacancies(s, next, date);
+  prepareProfileHistoryRosters(s, next, date);
 }
 
 /** Preserve existing reserve rights. Empty places use original keep/current scouting, reserving enough

@@ -1,6 +1,6 @@
 import type { LeagueState } from './state';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
-import { aiDraftChoice, makePick, openProfileCalendarDraft } from './offseason';
+import { aiDraftChoice, makePick, openProfileCalendarDraft, renewControlledMlbContracts } from './offseason';
 import { mlbRookieBonusDecision, prepareMlbDraftPlan, runMlbDraft, updateMlbUnsignedAcademics } from './profile-mlb-draft';
 import { processMlbCpuDraftAgreements } from './profile-mlb-draft-rights';
 import { processAgreedDraftRights } from './profile-draft-rights';
@@ -10,6 +10,7 @@ import { processAgreedDraftRights } from './profile-draft-rights';
 export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
   const calendar = s.profileCalendar ??= { year: s.year, date, completed: [] };
   if (s.pending) return false;
+  renewControlledMlbContracts(s, date);
   if (s.profileHistory?.kind === 'fast') return true;
   const dates = mlbYearDates(s.year), key = `draft:${s.year}`;
   if (s.profileHistory?.kind === 'simulated') {

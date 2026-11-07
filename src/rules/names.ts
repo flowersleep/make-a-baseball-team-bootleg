@@ -11,7 +11,7 @@ export interface LeagueNames {
   biographyLabel?: (text: string, locale: Locale) => string;
   makeName: (r: () => number, used: Set<string>) => { name: string };
   eraName: (name: string, birthYear: number, key: string, used: Set<string>) => string;
-  draftClass: (players: Player[], key: string) => Player[];
+  draftClass: (players: Player[], key: string, assessedOn?: string) => Player[];
   /** Optional display adapter for fictional domestic education records. No save mutation. */
   careerStage?: (entry: HistoryEntry, pathway: string) => Pick<Stage, 'kind' | 'label'> | undefined;
 }

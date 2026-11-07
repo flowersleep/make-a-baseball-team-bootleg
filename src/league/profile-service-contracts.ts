@@ -186,6 +186,9 @@ export function recordProfileContract(s: LeagueState, p: ServicePlayer, contract
   if (quote.kind === 'arbitration' && award && award.annual !== amount) throw new Error('Conflicting arbitration contract');
   const ledger = p.service.majorContractService ??= newLedger();
   if (isMajor && !ledger.majorContractSeasons.includes(year)) ledger.majorContractSeasons.push(year);
-  if (quote.kind === 'arbitration' && !award) ledger.arbitrationAwards.push({ season: year, annual: amount, basis: s.profileHistory?.kind === 'fast' ? 'bootstrap-estimate' : 'actual' });
+  if (quote.kind === 'arbitration' && !award) {
+    const estimated = s.profileHistory?.kind === 'fast' && (!s.profileCash || date < s.profileCash.openedOn);
+    ledger.arbitrationAwards.push({ season: year, annual: amount, basis: estimated ? 'bootstrap-estimate' : 'actual' });
+  }
   contract.major = { ...terms, term: structuredClone(options.term) };
 }

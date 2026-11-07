@@ -76,6 +76,7 @@ import { seasonFans } from './fans';
 import { aiStaffWinter } from './staff';
 import { runAiPosting } from './posting';
 import { mlbWinter } from './mlb';
+import { finishRecordedProfileHistoryWinter } from './profile-major-history';
 import { GROWTH, OFFSEASON as O, STAFF } from './tuning';
 import { aiTakesKnown, expireForeignPool, foreignPoolAsk, leavePool, poolChoice, toForeignPool } from './foreignpool';
 import { draftReturnees, overseasDirects } from './returnees';
@@ -599,6 +600,18 @@ function renewContracts(s: LeagueState, next: number) {
     const kind = p.contract?.kind === 'development' && !lastRecord(p, next - 1)?.days ? 'development' : 'standard';
     p.contract = { teamId: p.teamId, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(p.contract?.salaries ?? []).slice(-3), { season: next, amount }] };
   }
+}
+
+/** Start paying controlled players at the civil-year boundary, even while FA talks continue. */
+export function renewControlledMlbContracts(s: LeagueState, date: string): void {
+  const next = (s.offseason?.year ?? s.year) + 1;
+  if (!s.profileCash || date !== `${next}-01-01`) return;
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (!servicePolicy) return;
+  const controlled = Object.values(s.players).filter(p =>
+    p.status === 'active' && p.teamId && !p.contract?.salaries.some(row => row.season === next) &&
+    !profileServiceFreeAgent(p, next, servicePolicy));
+  for (const p of controlled) setSalary(p, next, renewSalary(p, next, s), s);
 }
 
 // ── Rookie draft ─────────────────────────────────────────────────────────────────────────────────
@@ -1239,6 +1252,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         runProfileAdministrativeStep(s, step);
         break;
       case 'renew':
+        if (s.profileCash && s.profileHistory?.kind === 'simulated') finishRecordedProfileHistoryWinter(s, next);
         renewContracts(s, next);
         // 2.0.73: the free agents signed and the salaries set, each club names its Larry Bird player (bird.ts).
         nameBirds(s, next);
@@ -1274,6 +1288,8 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         if (leagueProfile().founding) finishProfileFoundingRoster(s, year);
         break; // expansion special draft: entirely a user decision (see expansion.ts)
       case 'secondDraft': {
+        // Recorded history uses its FA and H1 supply flow. Rule 5 is a live-league transaction.
+        if (s.profileHistory?.kind === 'simulated' && leagueProfile().serviceArbitration) break;
         if (!isSecondDraftYear(year) || isFantasyWinter(s, year)) break;
         if (!o.second) o.second = openSecondDraft(s, year);
         const u = s.user;

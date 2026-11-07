@@ -7,6 +7,7 @@ import type { ProfilePayrollObservation } from './profile-payroll-accrual';
 import { requireProfileContractTerm } from './profile-contract-term';
 import { profileFinanceBookProblem,profileFastFinanceBounds } from './profile-finance-validation';
 import { profileCashDate,type ProfileCashOperatingPlan } from './profile-cash-calendar';
+import { recordProfileBasePay } from './profile-service-contracts';
 
 /** One explicit boundary, invoked before the first actual civil date. It cannot reconstruct
  * January ownership from a February roster or repair an already-progressed save. */
@@ -82,10 +83,9 @@ function syncPaidSalaryEvidence(s:LeagueState) {
     for(const batch of Object.values(payroll.batches)) if(runtime.cash.operations[batch.id]?.status==='paid') for(const row of batch.players) sums[row.playerId]=(sums[row.playerId] ?? 0)+row.amountCents;
     for(const [id,amount] of Object.entries(sums)) {
       const p=s.players[id];if(!p) continue;
-      const ledger=p.service.majorContractService;if(!ledger) throw new Error('Actual salary has no service contract ledger');
-      const old=ledger.salaryPayments.find(row=>row.season===payroll.year),basePaid=profileCashToNative(amount);
+      const old=p.service.majorContractService?.salaryPayments.find(row=>row.season===payroll.year),basePaid=profileCashToNative(amount);
       if(old && old.basis!=='actual') throw new Error('Actual salary overlaps a conservative estimate');
-      if(old) old.basePaid=basePaid;else ledger.salaryPayments.push({season:payroll.year,basePaid,basis:'actual'});
+      if(old) old.basePaid=basePaid;else recordProfileBasePay(s,p,payroll.year,basePaid,'actual');
     }
   }
 }

@@ -53,7 +53,8 @@ export function majorReserveProblem(s: LeagueState, teamId: TeamId, ids: readonl
 export function majorRegistrationAvailable(s: LeagueState, teamId: TeamId, id: PlayerId, date = profileCalendarDate(s)): boolean {
   if (!majorRosterPolicy(s)) return false;
   const p = s.players[id];
-  return !!p && p.teamId === teamId && p.status === 'active' && (!p.profileMinorPayroll || p.profileMinorPayroll.firstSignedOn <= date) && !offRoster(s, id) && !profileActivityBlocked(s, id);
+  return !!p && p.teamId === teamId && p.status === 'active' && (!p.profileMinorPayroll || p.profileMinorPayroll.firstSignedOn <= date) &&
+    !offRoster(s, id, s.phase === 'postseason' ? date : undefined) && !profileActivityBlocked(s, id);
 }
 
 export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[], date: string, complete = false, ownership?: MajorOwnershipIndex): MajorRosterProblem | null {

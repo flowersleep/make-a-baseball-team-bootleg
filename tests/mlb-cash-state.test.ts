@@ -10,6 +10,7 @@ import { advanceSupport,openBooks,parentSupport,settleFinances } from '../src/le
 import { profileCashRuntimeProblem } from '../src/league/profile-cash-runtime-validation';
 import { developmentClass } from '../src/leagues/us/player-supply';
 import { createProfileMinorSigning,initializeProfileServiceEstimate } from '../src/league/profile-service-contracts';
+import { finishRecordedProfileHistoryWinter } from '../src/league/profile-major-history';
 let restore:()=>void;
 beforeEach(()=>{restore=registerProfileForTest(MLB_PROFILE);setEra({league:'mlb'});});
 afterEach(()=>{setEra(null);restore();});
@@ -58,4 +59,39 @@ it('observes a signed player through the shared loop and derives actual wage evi
   expect(salary.segments[0]!.from).toBe('2026-01-15');
   expect(p.service.majorContractService!.salaryPayments).toEqual([{season:2026,basePaid:0.63143,basis:'actual'}]);
   expect(profileCashRuntimeProblem(s.profileCash)).toBeNull();
+});
+it('renews controlled players in January and starts H-now wages only after the winter closes', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  s.teams = [s.teams[0]!];
+  for (const id of Object.keys(s.profileCash!.cash.clubs)) if (id !== club) delete s.profileCash!.cash.clubs[id];
+  s.year = 2025;
+  s.profileHistory = { kind: 'fast', throughYear: 2025 };
+  s.majorRoster = { reserve: { [club]: [] } };
+  const [controlled, freeAgent] = developmentClass('controlled-january', 2025, 0);
+  for (const p of [controlled!, freeAgent!]) {
+    const signing = createProfileMinorSigning(s, p, club, '2025-07-15', 0);
+    Object.assign(p, { teamId: club, status: 'active', contract: signing.contract, profileMinorPayroll: signing.minorPayroll });
+    s.players[p.id] = p;
+    s.rosters[club]!.third.push(p.id);
+  }
+  freeAgent!.service.creditedSeasons = 6;
+  beginProfileGameDay(s, '2026-02-01');
+  expect(controlled!.contract!.major!.signedOn).toBe('2026-01-01');
+  expect(s.profileCash!.payroll[2026]!.players[controlled!.id]!.segments[0]!.from).toBe('2026-01-02');
+  expect(freeAgent!.contract!.major!.signedOn).toBe('2025-07-15');
+  expect(s.profileCash!.payroll[2026]!.players[freeAgent!.id]).toBeUndefined();
+  freeAgent!.teamId = null;
+  s.rosters[club]!.third = [controlled!.id];
+  finishRecordedProfileHistoryWinter(s, 2026);
+  const additions = Object.values(s.players).filter(p => p.profileMinorPayroll?.firstSignedBasis === 'R1-history');
+  expect(additions).toHaveLength(174);
+  for (const p of additions) {
+    expect(p.proSince).toBe(2026);
+    expect(p.origin.entryEligibility?.assessedOn).toBe('2026-02-01');
+    expect(p.contract!.major!.signedOn).toBe('2026-02-01');
+    expect(s.profileCash!.payroll[2026]!.players[p.id]).toBeUndefined();
+  }
+  finishProfileGameDay(s, '2026-02-01');
+  const minor = additions.find(p => p.contract!.major!.kind === 'minor')!;
+  expect(s.profileCash!.payroll[2026]!.players[minor.id]!.segments[0]!.from).toBe('2026-02-01');
 });

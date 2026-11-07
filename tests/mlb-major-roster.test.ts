@@ -162,6 +162,22 @@ it('uses the limits in the shared manager and postseason entry paths', () => {
   expect(checkEntry(s, home, september, '2026-10-03', 'ks')).not.toBeNull();
 });
 
+it('selects an MLB pitcher who returns on the first game of the series', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  const reserve = initializeMajorReserve(s, home, '2026-04-01')!;
+  const pitchers = reserve.filter(id => isPitcher(s.players[id]!));
+  s.phase = 'postseason';
+  const returning = pitchers[8]!;
+  for (const id of pitchers.slice(8)) {
+    s.injuries[id] = { until: id === returning ? '2026-10-03' : '2026-10-04', days: 5, onList: true };
+  }
+  const entry = chooseEntry(s, home, '2026-10-03', 'ks');
+  expect(entry).toContain(returning);
+  expect(entry.filter(id => isPitcher(s.players[id]!))).toHaveLength(9);
+  expect(checkEntry(s, home, entry, '2026-10-03', 'ks')).toBeNull();
+  expect(checkEntry(s, home, entry, '2026-10-02', 'ks')).not.toBeNull();
+});
+
 it('allows an immediate legal recall in the common manual roster UI and rejects a non-reserve recall', () => {
   const s = fixture(), home = s.teams[0]!.id;
   initializeMajorReserve(s, home, '2026-04-01');

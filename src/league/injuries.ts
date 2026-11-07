@@ -162,10 +162,14 @@ function pick(list: InjuryType[], r: () => number, weight: (t: InjuryType) => nu
 /** Out of the lineup today for any reason (injured, a knock, the national team). */
 export const sidelined = (s: LeagueState, id: PlayerId) => !!s.injuries[id] || !!s.away?.[id] || !!s.abroad?.[id] || !!s.suspended?.[id];
 /** Off the first team: on the injured list, in rehab or with the national team (a knock does not count). */
-export const offRoster = (s: LeagueState, id: PlayerId) => {
+export const offRoster = (s: LeagueState, id: PlayerId, date?: string) => {
   const i = s.injuries[id];
   // 2.0.36: sent down for a set time (discipline.ts).
-  return (!!i && !i.dtd) || !!s.away?.[id] || !!s.abroad?.[id] || !!s.suspended?.[id] || !!s.discipline?.[id];
+  if (!date) return (!!i && !i.dtd) || !!s.away?.[id] || !!s.abroad?.[id] || !!s.suspended?.[id] || !!s.discipline?.[id];
+  const away = s.away?.[id], suspension = s.suspended?.[id], discipline = s.discipline?.[id];
+  return (!!i && !i.dtd && date < i.until) || (!!away && date <= away) || !!s.abroad?.[id] ||
+    (!!suspension && (!!suspension.games || !suspension.until || date < suspension.until)) ||
+    (!!discipline && date < discipline.until);
 };
 
 /** A major operation's lasting mark on the player: hidden ability, and a little more fragile. */
