@@ -1,3 +1,4 @@
+import type { ProfileConfirmedCashObligation } from './profile-cash-obligations';
 import { addCalendarDays } from './profile-calendar';
 import { createProfileCashBook,openProfileCashAccount,commitProfileCash,prepareProfileCash,profileCashReceipt,stageProfileCashBook,adoptProfileCashJournal,type ProfileCashBook,type ProfileCashOpening,type ProfileCashPayment } from './profile-cash-book';
 import { profileCashDate,profileMonthlyFixedCash,recordProfileCashSolvency,type ProfileCashOperatingPlan,type ProfileCashSolvencyYear } from './profile-cash-calendar';
@@ -12,6 +13,7 @@ export interface ProfileCashMonth {
 }
 export interface ProfileCashRuntime {
   schema:1; openedOn:string; through?:string; cash:ProfileCashBook;
+  confirmedObligations?: Record<string, ProfileConfirmedCashObligation>;
   payroll:Record<number,ProfilePayrollAccrualBook>; minor:Record<number,ProfileMinorOperatingBook>;
   solvency:Record<number,ProfileCashSolvencyYear>; months:Record<string,ProfileCashMonth>;
   scheduledPayments?: Record<string, ProfileCashPayment>;
@@ -27,7 +29,9 @@ export function createProfileCashRuntime(id:string,openedOn:string,openings:read
   return {schema:1,openedOn,cash,payroll:{},minor:{},solvency:{},months:{}};
 }
 export function runtimeAcquisitionCash(book:ProfileCashRuntime,clubId:string) {
-  return profileAcquisitionCash(book.cash,Object.values(book.payroll),clubId,0,Object.values(book.minor));
+  const confirmed = Object.values(book.confirmedObligations ?? {}).reduce((sum, row) =>
+    sum + (row.payment.fromClubId === clubId ? row.payment.amountCents : 0), 0);
+  return profileAcquisitionCash(book.cash,Object.values(book.payroll),clubId,confirmed,Object.values(book.minor));
 }
 const cashClubExists = (book: ProfileCashRuntime, id: string) => Object.hasOwn(book.cash.clubs, id);
 function monthRow(book:ProfileCashRuntime,clubId:string,date:string,balance:number) {
@@ -91,7 +95,8 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   for (const row of observed) if (row.rule5Share && !cashClubExists(book, row.rule5Share.returningClub)) throw new Error('Rule 5 salary payer has no cash account');
   // Prepare the complete financial day before adoption. Immutable interval tails are shared.
   const cash = book.cash;
-  const due = Object.values(book.scheduledPayments ?? {}).filter(payment => payment.date === date);
+  const confirmedDue = Object.values(book.confirmedObligations ?? {}).filter(row => row.payment.date === date).map(row => row.payment);
+  const due = [...Object.values(book.scheduledPayments ?? {}).filter(payment => payment.date === date), ...confirmedDue];
   const next: ProfileCashRuntime = {
     ...book,
     cash: payday || due.length ? stageProfileCashBook(cash, true) : cash,
@@ -113,7 +118,10 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   }
   if (due.length) {
     next.scheduledPayments = { ...book.scheduledPayments };
+    if (confirmedDue.length) next.confirmedObligations = { ...book.confirmedObligations };
     for (const payment of due) {
+      // The due receipt (paid or unpaid) now owns this liability; never count both.
+      if (next.confirmedObligations?.[payment.id]) delete next.confirmedObligations[payment.id];
       applyProfileRuntimePayment(next, payment);
       delete next.scheduledPayments[payment.id];
     }

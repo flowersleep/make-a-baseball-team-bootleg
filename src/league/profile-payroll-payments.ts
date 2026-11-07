@@ -28,7 +28,7 @@ export function payProfilePayrollDay(cash: ProfileCashBook, payroll: ProfilePayr
   const operationIds: string[] = [];
   if (!profileCashDate(date).payday) return { cash, payroll, minor, changed:false, operationIds };
   const prepared = prepareProfilePayrollBatches(payroll,date);
-  const otherPaydayCategories = ['minor-budget-funding', 'minor-nonpayroll', 'fa-incentive', 'draft-overage-fee'];
+  const otherPaydayCategories = ['minor-budget-funding', 'minor-nonpayroll', 'fa-incentive', 'draft-overage-fee', 'competitive-balance-tax'];
   // Every unpaid receipt contributes to its payer's outstanding balance.
   const hasUnpaid = Object.values(cash.clubs).some(club => club.unpaidCents > 0);
   const unpaid = hasUnpaid ? Array.from(profileCashReceipts(cash)).filter(row => row.status === 'unpaid' &&

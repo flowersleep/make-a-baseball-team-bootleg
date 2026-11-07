@@ -1,3 +1,4 @@
+import { addCalendarDays } from './profile-calendar';
 import { validateUSRule5SalaryShare } from '../leagues/us/rule5-return-salary';
 import { assertProfileCashBookSemantics } from './profile-cash-validation';
 import { profileCashDate } from './profile-cash-calendar';
@@ -17,6 +18,20 @@ export function profileCashRuntimeProblem(raw:unknown):string|null {
     if(book.through && (profileCashDate(book.through),book.through<book.openedOn)) fail('Invalid actual cash timeline');
     assertProfileCashBookSemantics(book.cash);
     const through=book.through ?? book.openedOn;
+    if (book.confirmedObligations !== undefined && !object(book.confirmedObligations)) fail('Invalid confirmed liabilities');
+    for (const [id, obligation] of Object.entries(book.confirmedObligations ?? {})) {
+      const payment = obligation.payment;
+      profileCashDate(obligation.confirmedOn); profileCashDate(payment.date);
+      const account = payment.fromClubId && book.cash.clubs[payment.fromClubId];
+      if (!account || account.opening.source.kind === 'restricted-minor-operations' ||
+          obligation.confirmedOn < account.opening.openedOn || obligation.confirmedOn > (book.through ? addCalendarDays(book.through, 1) : book.openedOn) ||
+          payment.id !== id || !id || payment.kind !== 'payment' || payment.basis !== 'actual' ||
+          payment.admission !== 'obligation' || payment.toClubId || payment.consumeReservationIds?.length ||
+          !cents(payment.amountCents) || !payment.amountCents || !payment.category || !payment.evidenceRef ||
+          !Number.isSafeInteger(payment.accountingYear) || payment.accountingYear < 1 || payment.accountingYear > 9999 ||
+          payment.date <= obligation.confirmedOn || payment.date <= through || book.cash.operations[id] ||
+          book.scheduledPayments?.[id] || book.cash.reservations[id]) fail('Confirmed liability contradicts its payment boundary');
+    }
     if (book.scheduledPayments !== undefined && !object(book.scheduledPayments)) fail('Invalid scheduled cash');
     for (const [id, payment] of Object.entries(book.scheduledPayments ?? {})) {
       const reservation = book.cash.reservations[id];
