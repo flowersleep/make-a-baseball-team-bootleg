@@ -5,9 +5,9 @@
     "clubId": "kiwoom",
     "field": "name",
     "defaults": {
-      "ko": "윤슬 아처스",
-      "en": "Yunseul Archers",
-      "ja": "ユンスル・アーチャーズ"
+      "ko": "서울 레전즈",
+      "en": "Seoul Legends",
+      "ja": "ソウルレジェンズ"
     },
     "aliases": [
       "키움 히어로즈",
@@ -34,9 +34,9 @@
       "넥센 히어로즈",
       "Nexen Heroes",
       "ネクセン・ヒーローズ",
-      "윤슬 아처스",
-      "Yunseul Archers",
-      "ユンスル・アーチャーズ"
+      "서울 레전즈",
+      "Seoul Legends",
+      "ソウルレジェンズ"
     ],
     "originalColor": "#821734",
     "color": "#5b21b6"
@@ -47,9 +47,9 @@
     "clubId": "kiwoom",
     "field": "short",
     "defaults": {
-      "ko": "윤슬",
-      "en": "Yunseul",
-      "ja": "ユンスル"
+      "ko": "레전즈",
+      "en": "Legends",
+      "ja": "レジェンズ"
     },
     "aliases": [
       "키움",
@@ -76,9 +76,9 @@
       "넥센",
       "Nexen",
       "ネクセン",
-      "윤슬",
-      "Yunseul",
-      "ユンスル"
+      "레전즈",
+      "Legends",
+      "レジェンズ"
     ],
     "originalColor": "#821734",
     "color": "#5b21b6"
@@ -89,9 +89,9 @@
     "clubId": "kiwoom",
     "field": "company",
     "defaults": {
-      "ko": "윤슬증권 (명명권)",
-      "en": "Yunseul Securities (Naming Rights)",
-      "ja": "ユンスル証券（命名権）"
+      "ko": "레전즈증권 (명명권)",
+      "en": "Legends Securities (Naming Rights)",
+      "ja": "レジェンズ証券（命名権）"
     },
     "aliases": [
       "키움증권 (명명권)",
@@ -121,9 +121,9 @@
       "키움증권",
       "Kiwoom Securities",
       "キウム証券",
-      "윤슬증권 (명명권)",
-      "Yunseul Securities (Naming Rights)",
-      "ユンスル証券（命名権）"
+      "레전즈증권 (명명권)",
+      "Legends Securities (Naming Rights)",
+      "レジェンズ証券（命名権）"
     ],
     "originalColor": "#821734",
     "color": "#5b21b6"
@@ -152,17 +152,17 @@
     "clubId": "nc",
     "field": "name",
     "defaults": {
-      "ko": "미리내 아이언스",
-      "en": "Mirinae Irons",
-      "ja": "ミリネ・アイアンズ"
+      "ko": "창원 랩터스",
+      "en": "Changwon Raptors",
+      "ja": "昌原ラプターズ"
     },
     "aliases": [
       "NC 다이노스",
       "NC Dinos",
       "NCダイノス",
-      "미리내 아이언스",
-      "Mirinae Irons",
-      "ミリネ・アイアンズ"
+      "창원 랩터스",
+      "Changwon Raptors",
+      "昌原ラプターズ"
     ],
     "originalColor": "#255581",
     "color": "#15803d"
@@ -173,15 +173,15 @@
     "clubId": "nc",
     "field": "short",
     "defaults": {
-      "ko": "미리내",
-      "en": "Mirinae",
-      "ja": "ミリネ"
+      "ko": "랩터스",
+      "en": "Raptors",
+      "ja": "ラプターズ"
     },
     "aliases": [
       "NC",
-      "미리내",
-      "Mirinae",
-      "ミリネ"
+      "랩터스",
+      "Raptors",
+      "ラプターズ"
     ],
     "originalColor": "#255581",
     "color": "#15803d"
@@ -192,9 +192,9 @@
     "clubId": "nc",
     "field": "company",
     "defaults": {
-      "ko": "미리내소프트",
-      "en": "Mirinae Soft",
-      "ja": "ミリネソフト"
+      "ko": "랩터스소프트",
+      "en": "Raptors Soft",
+      "ja": "ラプターズソフト"
     },
     "aliases": [
       "NC소프트",
@@ -203,9 +203,9 @@
       "엔씨소프트",
       "NCSoft",
       "エヌシーソフト",
-      "미리내소프트",
-      "Mirinae Soft",
-      "ミリネソフト"
+      "랩터스소프트",
+      "Raptors Soft",
+      "ラプターズソフト"
     ],
     "originalColor": "#255581",
     "color": "#15803d"
@@ -237,9 +237,9 @@
     "clubId": "hanwha",
     "field": "name",
     "defaults": {
-      "ko": "해든 메테오스",
-      "en": "Haedeun Meteors",
-      "ja": "ヘドゥン・メテオス"
+      "ko": "대전 팰컨스",
+      "en": "Daejeon Falcons",
+      "ja": "大田ファルコンズ"
     },
     "aliases": [
       "한화 이글스",
@@ -248,9 +248,9 @@
       "빙그레 이글스",
       "Binggrae Eagles",
       "ビングレ・イーグルス",
-      "해든 메테오스",
-      "Haedeun Meteors",
-      "ヘドゥン・メテオス"
+      "대전 팰컨스",
+      "Daejeon Falcons",
+      "大田ファルコンズ"
     ],
     "originalColor": "#d9541f",
     "color": "#c2410c"
@@ -261,9 +261,9 @@
     "clubId": "hanwha",
     "field": "short",
     "defaults": {
-      "ko": "해든",
-      "en": "Haedeun",
-      "ja": "ヘドゥン"
+      "ko": "팰컨스",
+      "en": "Falcons",
+      "ja": "ファルコンズ"
     },
     "aliases": [
       "한화",
@@ -272,9 +272,9 @@
       "빙그레",
       "Binggrae",
       "ビングレ",
-      "해든",
-      "Haedeun",
-      "ヘドゥン"
+      "팰컨스",
+      "Falcons",
+      "ファルコンズ"
     ],
     "originalColor": "#d9541f",
     "color": "#c2410c"
@@ -285,9 +285,9 @@
     "clubId": "hanwha",
     "field": "company",
     "defaults": {
-      "ko": "해든그룹",
-      "en": "Haedeun Group",
-      "ja": "ヘドゥングループ"
+      "ko": "팰컨스그룹",
+      "en": "Falcons Group",
+      "ja": "ファルコンズグループ"
     },
     "aliases": [
       "한화그룹",
@@ -296,9 +296,9 @@
       "빙그레",
       "Binggrae",
       "ビングレ",
-      "해든그룹",
-      "Haedeun Group",
-      "ヘドゥングループ"
+      "팰컨스그룹",
+      "Falcons Group",
+      "ファルコンズグループ"
     ],
     "originalColor": "#d9541f",
     "color": "#c2410c"
@@ -330,17 +330,17 @@
     "clubId": "lotte",
     "field": "name",
     "defaults": {
-      "ko": "단비 크루저스",
-      "en": "Danbi Cruisers",
-      "ja": "タンビ・クルーザーズ"
+      "ko": "부산 타이탄스",
+      "en": "Busan Titans",
+      "ja": "釜山タイタンズ"
     },
     "aliases": [
       "롯데 자이언츠",
       "Lotte Giants",
       "ロッテ・ジャイアンツ",
-      "단비 크루저스",
-      "Danbi Cruisers",
-      "タンビ・クルーザーズ"
+      "부산 타이탄스",
+      "Busan Titans",
+      "釜山タイタンズ"
     ],
     "originalColor": "#bf293d",
     "color": "#854d0e"
@@ -351,17 +351,17 @@
     "clubId": "lotte",
     "field": "short",
     "defaults": {
-      "ko": "단비",
-      "en": "Danbi",
-      "ja": "タンビ"
+      "ko": "타이탄스",
+      "en": "Titans",
+      "ja": "タイタンズ"
     },
     "aliases": [
       "롯데",
       "Lotte",
       "ロッテ",
-      "단비",
-      "Danbi",
-      "タンビ"
+      "타이탄스",
+      "Titans",
+      "タイタンズ"
     ],
     "originalColor": "#bf293d",
     "color": "#854d0e"
@@ -372,17 +372,17 @@
     "clubId": "lotte",
     "field": "company",
     "defaults": {
-      "ko": "단비그룹",
-      "en": "Danbi Group",
-      "ja": "タンビグループ"
+      "ko": "타이탄스그룹",
+      "en": "Titans Group",
+      "ja": "タイタンズグループ"
     },
     "aliases": [
       "롯데그룹",
       "Lotte Group",
       "ロッテグループ",
-      "단비그룹",
-      "Danbi Group",
-      "タンビグループ"
+      "타이탄스그룹",
+      "Titans Group",
+      "タイタンズグループ"
     ],
     "originalColor": "#bf293d",
     "color": "#854d0e"
@@ -411,9 +411,9 @@
     "clubId": "ssg",
     "field": "name",
     "defaults": {
-      "ko": "새봄 세일러스",
-      "en": "Saebom Sailors",
-      "ja": "セボム・セーラーズ"
+      "ko": "인천 오션즈",
+      "en": "Incheon Oceans",
+      "ja": "仁川オーシャンズ"
     },
     "aliases": [
       "SSG 랜더스",
@@ -425,9 +425,9 @@
       "SK 와이번스",
       "SK Wyverns",
       "SKワイバーンズ",
-      "새봄 세일러스",
-      "Saebom Sailors",
-      "セボム・セーラーズ"
+      "인천 오션즈",
+      "Incheon Oceans",
+      "仁川オーシャンズ"
     ],
     "originalColor": "#b8243a",
     "color": "#0f766e"
@@ -438,9 +438,9 @@
     "clubId": "ssg",
     "field": "short",
     "defaults": {
-      "ko": "새봄",
-      "en": "Saebom",
-      "ja": "セボム"
+      "ko": "오션즈",
+      "en": "Oceans",
+      "ja": "オーシャンズ"
     },
     "aliases": [
       "SSG",
@@ -448,9 +448,9 @@
       "Ssangbangwool",
       "サンバンウル",
       "SK",
-      "새봄",
-      "Saebom",
-      "セボム"
+      "오션즈",
+      "Oceans",
+      "オーシャンズ"
     ],
     "originalColor": "#b8243a",
     "color": "#0f766e"
@@ -461,9 +461,9 @@
     "clubId": "ssg",
     "field": "company",
     "defaults": {
-      "ko": "새봄그룹",
-      "en": "Saebom Group",
-      "ja": "セボムグループ"
+      "ko": "오션즈그룹",
+      "en": "Oceans Group",
+      "ja": "オーシャンズグループ"
     },
     "aliases": [
       "신세계그룹",
@@ -475,9 +475,9 @@
       "SK그룹",
       "SK Group",
       "SKグループ",
-      "새봄그룹",
-      "Saebom Group",
-      "セボムグループ"
+      "오션즈그룹",
+      "Oceans Group",
+      "オーシャンズグループ"
     ],
     "originalColor": "#b8243a",
     "color": "#0f766e"
@@ -512,17 +512,17 @@
     "clubId": "kt",
     "field": "name",
     "defaults": {
-      "ko": "여울 볼츠",
-      "en": "Yeoul Bolts",
-      "ja": "ヨウル・ボルツ"
+      "ko": "수원 소서러스",
+      "en": "Suwon Sorcerers",
+      "ja": "水原ソーサラーズ"
     },
     "aliases": [
       "KT 위즈",
       "KT Wiz",
       "KTウィズ",
-      "여울 볼츠",
-      "Yeoul Bolts",
-      "ヨウル・ボルツ"
+      "수원 소서러스",
+      "Suwon Sorcerers",
+      "水原ソーサラーズ"
     ],
     "originalColor": "#343b48",
     "color": "#334155"
@@ -533,15 +533,15 @@
     "clubId": "kt",
     "field": "short",
     "defaults": {
-      "ko": "여울",
-      "en": "Yeoul",
-      "ja": "ヨウル"
+      "ko": "소서러스",
+      "en": "Sorcerers",
+      "ja": "ソーサラーズ"
     },
     "aliases": [
       "KT",
-      "여울",
-      "Yeoul",
-      "ヨウル"
+      "소서러스",
+      "Sorcerers",
+      "ソーサラーズ"
     ],
     "originalColor": "#343b48",
     "color": "#334155"
@@ -552,15 +552,15 @@
     "clubId": "kt",
     "field": "company",
     "defaults": {
-      "ko": "여울텔레콤",
-      "en": "Yeoul Telecom",
-      "ja": "ヨウルテレコム"
+      "ko": "소서러스텔레콤",
+      "en": "Sorcerers Telecom",
+      "ja": "ソーサラーズテレコム"
     },
     "aliases": [
       "KT",
-      "여울텔레콤",
-      "Yeoul Telecom",
-      "ヨウルテレコム"
+      "소서러스텔레콤",
+      "Sorcerers Telecom",
+      "ソーサラーズテレコム"
     ],
     "originalColor": "#343b48",
     "color": "#334155"
@@ -592,9 +592,9 @@
     "clubId": "doosan",
     "field": "name",
     "defaults": {
-      "ko": "가람 하운즈",
-      "en": "Garam Hounds",
-      "ja": "カラム・ハウンズ"
+      "ko": "서울 코디악스",
+      "en": "Seoul Kodiaks",
+      "ja": "ソウルコディアックス"
     },
     "aliases": [
       "두산 베어스",
@@ -603,9 +603,9 @@
       "OB 베어스",
       "OB Bears",
       "OBベアーズ",
-      "가람 하운즈",
-      "Garam Hounds",
-      "カラム・ハウンズ"
+      "서울 코디악스",
+      "Seoul Kodiaks",
+      "ソウルコディアックス"
     ],
     "originalColor": "#243556",
     "color": "#1e3a5f"
@@ -616,18 +616,18 @@
     "clubId": "doosan",
     "field": "short",
     "defaults": {
-      "ko": "가람",
-      "en": "Garam",
-      "ja": "カラム"
+      "ko": "코디악스",
+      "en": "Kodiaks",
+      "ja": "コディアックス"
     },
     "aliases": [
       "두산",
       "Doosan",
       "斗山",
       "OB",
-      "가람",
-      "Garam",
-      "カラム"
+      "코디악스",
+      "Kodiaks",
+      "コディアックス"
     ],
     "originalColor": "#243556",
     "color": "#1e3a5f"
@@ -638,17 +638,17 @@
     "clubId": "doosan",
     "field": "company",
     "defaults": {
-      "ko": "가람그룹",
-      "en": "Garam Group",
-      "ja": "カラムグループ"
+      "ko": "코디악스그룹",
+      "en": "Kodiaks Group",
+      "ja": "コディアックスグループ"
     },
     "aliases": [
       "두산그룹",
       "Doosan Group",
       "斗山グループ",
-      "가람그룹",
-      "Garam Group",
-      "カラムグループ"
+      "코디악스그룹",
+      "Kodiaks Group",
+      "コディアックスグループ"
     ],
     "originalColor": "#243556",
     "color": "#1e3a5f"
@@ -680,9 +680,9 @@
     "clubId": "lg",
     "field": "name",
     "defaults": {
-      "ko": "솔빛 코메츠",
-      "en": "Solbit Comets",
-      "ja": "ソルビッ・コメッツ"
+      "ko": "서울 제미니스",
+      "en": "Seoul Geminis",
+      "ja": "ソウルジェミニーズ"
     },
     "aliases": [
       "LG 트윈스",
@@ -691,9 +691,9 @@
       "MBC 청룡",
       "MBC Blue Dragons",
       "MBC青龍",
-      "솔빛 코메츠",
-      "Solbit Comets",
-      "ソルビッ・コメッツ"
+      "서울 제미니스",
+      "Seoul Geminis",
+      "ソウルジェミニーズ"
     ],
     "originalColor": "#a51f4f",
     "color": "#b42318"
@@ -704,16 +704,16 @@
     "clubId": "lg",
     "field": "short",
     "defaults": {
-      "ko": "솔빛",
-      "en": "Solbit",
-      "ja": "ソルビッ"
+      "ko": "제미니스",
+      "en": "Geminis",
+      "ja": "ジェミニーズ"
     },
     "aliases": [
       "LG",
       "MBC",
-      "솔빛",
-      "Solbit",
-      "ソルビッ"
+      "제미니스",
+      "Geminis",
+      "ジェミニーズ"
     ],
     "originalColor": "#a51f4f",
     "color": "#b42318"
@@ -724,9 +724,9 @@
     "clubId": "lg",
     "field": "company",
     "defaults": {
-      "ko": "솔빛그룹",
-      "en": "Solbit Group",
-      "ja": "ソルビッグループ"
+      "ko": "제미니스그룹",
+      "en": "Geminis Group",
+      "ja": "ジェミニーズグループ"
     },
     "aliases": [
       "LG그룹",
@@ -735,9 +735,9 @@
       "문화방송",
       "Munhwa Broadcasting Corporation",
       "文化放送(MBC)",
-      "솔빛그룹",
-      "Solbit Group",
-      "ソルビッグループ"
+      "제미니스그룹",
+      "Geminis Group",
+      "ジェミニーズグループ"
     ],
     "originalColor": "#a51f4f",
     "color": "#b42318"
@@ -769,17 +769,17 @@
     "clubId": "samsung",
     "field": "name",
     "defaults": {
-      "ko": "다솜 스태그스",
-      "en": "Dasom Stags",
-      "ja": "ダソム・スタッグス"
+      "ko": "대구 레오스",
+      "en": "Daegu Leos",
+      "ja": "大邱レオス"
     },
     "aliases": [
       "삼성 라이온즈",
       "Samsung Lions",
       "サムスン・ライオンズ",
-      "다솜 스태그스",
-      "Dasom Stags",
-      "ダソム・スタッグス"
+      "대구 레오스",
+      "Daegu Leos",
+      "大邱レオス"
     ],
     "originalColor": "#2865b7",
     "color": "#1d4ed8"
@@ -790,17 +790,17 @@
     "clubId": "samsung",
     "field": "short",
     "defaults": {
-      "ko": "다솜",
-      "en": "Dasom",
-      "ja": "ダソム"
+      "ko": "레오스",
+      "en": "Leos",
+      "ja": "レオス"
     },
     "aliases": [
       "삼성",
       "Samsung",
       "サムスン",
-      "다솜",
-      "Dasom",
-      "ダソム"
+      "레오스",
+      "Leos",
+      "レオス"
     ],
     "originalColor": "#2865b7",
     "color": "#1d4ed8"
@@ -811,17 +811,17 @@
     "clubId": "samsung",
     "field": "company",
     "defaults": {
-      "ko": "다솜그룹",
-      "en": "Dasom Group",
-      "ja": "ダソムグループ"
+      "ko": "레오스그룹",
+      "en": "Leos Group",
+      "ja": "レオスグループ"
     },
     "aliases": [
       "삼성그룹",
       "Samsung Group",
       "サムスングループ",
-      "다솜그룹",
-      "Dasom Group",
-      "ダソムグループ"
+      "레오스그룹",
+      "Leos Group",
+      "レオスグループ"
     ],
     "originalColor": "#2865b7",
     "color": "#1d4ed8"
@@ -857,9 +857,9 @@
     "clubId": "kia",
     "field": "name",
     "defaults": {
-      "ko": "도담 레오파즈",
-      "en": "Dodam Leopards",
-      "ja": "トダム・レオパーズ"
+      "ko": "광주 벵골스",
+      "en": "Gwangju Bengals",
+      "ja": "光州ベンガルズ"
     },
     "aliases": [
       "KIA 타이거즈",
@@ -868,9 +868,9 @@
       "해태 타이거즈",
       "Haitai Tigers",
       "ヘテ・タイガース",
-      "도담 레오파즈",
-      "Dodam Leopards",
-      "トダム・レオパーズ"
+      "광주 벵골스",
+      "Gwangju Bengals",
+      "光州ベンガルズ"
     ],
     "originalColor": "#b52a3e",
     "color": "#9f1239"
@@ -881,18 +881,18 @@
     "clubId": "kia",
     "field": "short",
     "defaults": {
-      "ko": "도담",
-      "en": "Dodam",
-      "ja": "トダム"
+      "ko": "벵골스",
+      "en": "Bengals",
+      "ja": "ベンガルズ"
     },
     "aliases": [
       "KIA",
       "해태",
       "Haitai",
       "ヘテ",
-      "도담",
-      "Dodam",
-      "トダム"
+      "벵골스",
+      "Bengals",
+      "ベンガルズ"
     ],
     "originalColor": "#b52a3e",
     "color": "#9f1239"
@@ -903,9 +903,9 @@
     "clubId": "kia",
     "field": "company",
     "defaults": {
-      "ko": "도담자동차그룹",
-      "en": "Dodam Motor Group",
-      "ja": "トダム自動車グループ"
+      "ko": "벵골스자동차그룹",
+      "en": "Bengals Motor Group",
+      "ja": "ベンガルズ自動車グループ"
     },
     "aliases": [
       "현대자동차그룹",
@@ -917,9 +917,9 @@
       "기아자동차",
       "Kia Motors",
       "起亜自動車",
-      "도담자동차그룹",
-      "Dodam Motor Group",
-      "トダム自動車グループ"
+      "벵골스자동차그룹",
+      "Bengals Motor Group",
+      "ベンガルズ自動車グループ"
     ],
     "originalColor": "#b52a3e",
     "color": "#9f1239"

@@ -353,7 +353,7 @@ try {
   await page.getByRole('button', { name: '가상 이름 세트 넣기' }).click();
   await page.getByRole('button', { name: '이름 적용' }).click();
   await page.locator('nav.tabs').getByRole('button', { name: '순위', exact: true }).click();
-  check((await page.locator('.standings').first().textContent())?.includes('솔빛'), 'standings show the renamed clubs');
+  check((await page.locator('.standings').first().textContent())?.includes('제미니스'), 'standings show the renamed clubs');
   await page.locator('nav.tabs').getByRole('button', { name: '설정', exact: true }).click();
   await page.locator('#settings-clubs').screenshot({ path: join(shots, 'club-names.png') });
   await page.getByRole('button', { name: '실제 이름 넣기' }).click();

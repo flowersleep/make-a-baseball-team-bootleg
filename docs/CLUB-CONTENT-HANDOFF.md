@@ -228,6 +228,24 @@
 - 한 경기 진행 중 구장 굽기 횟수는 카메라 수 이하입니다.
 - `tests/match-port.test.ts`와 `tests/match-trace.test.ts`가 통과합니다.
 
+### CF: 게임 글꼴 교체 (표시만, 결과 변화 없음)
+
+사용자가 목업(리그 시나리오 북, 프런트오피스 구상)의 글꼴을 게임에 쓰기로 했습니다. 지금 게임은 Pretendard(`src/presentation/fonts.css`, `public/assets/fonts/pretendard`)를 모든 글자에 씁니다.
+
+| 역할 | 글꼴 | 굵기 | 쓰는 곳 |
+|---|---|---|---|
+| 본문 (ko·en·es) | **IBM Plex Sans KR** | 400, 500, 600 | 모든 화면의 기본 글자(지금 `--game-text-font` 자리) |
+| 본문 (ja) | **Noto Sans JP** | 400, 600 | `html:lang(ja)`일 때 앞에 둠(지금 Pretendard JP 자리) |
+| 제목 | **Do Hyeon** | 400 | 화면 제목, 시나리오 제목, 탭 제목, 카드 제목. 새 토큰 `--game-display-font`. 일본어에는 글리프가 없으므로 ja에서는 Noto Sans JP 600으로 대체 |
+| 숫자·기록 | **IBM Plex Mono** | 500 | 순위표, 박스스코어, 금액, 서번트 수치 등 숫자 열. 새 토큰 `--game-number-font`와 `font-variant-numeric: tabular-nums` |
+
+- **라이선스:** 넷 모두 SIL Open Font License 1.1이라 Steam 배포와 동봉이 가능합니다. 글꼴 파일을 고치지 않고 공식 배포본(woff2) 그대로 `public/assets/fonts/<글꼴>/`에 넣고, 각 폴더에 `LICENSE.txt`(OFL 원문)를 두고, `ATTRIBUTION.txt`, `provenance.json`(받은 곳, 버전, 해시), `scripts/collect-notices.mjs`의 고지 목록에 Pretendard처럼 추가합니다.
+- **불러오기:** 데스크톱은 오프라인이므로 Google Fonts CDN을 쓰지 않고 로컬 파일만 씁니다(`@font-face`, `font-display: block`은 지금과 같게).
+- **글자 범위:** 한국어 본문 글꼴이 크므로 굵기는 위 표만 넣습니다. 번들 크기 변화를 보고서에 적습니다. 스페인어(C9)의 á é í ó ú ñ ü ¿ ¡가 네 글꼴에 모두 있는지 확인하고, 없으면(특히 Do Hyeon) 해당 글자만 본문 글꼴로 대체되도록 글꼴 목록을 둡니다.
+- **바꾸는 방법:** `fonts.css`의 `--game-text-font`를 바꾸고 제목·숫자 토큰을 추가합니다. 원본 UI 스타일은 지금처럼 이 파일 한 곳에서 덮어씁니다. Pretendard는 마지막 대체 글꼴로 남깁니다.
+- **3D 지도 이름표와 중계 자막:** `src/content/iso/scene.ts`의 이름표 글꼴 목록과 중계 자막도 같은 토큰의 글꼴 이름을 씁니다(캔버스는 CSS 변수를 읽지 못하므로 글꼴 이름을 직접 적음).
+- **완료 조건:** ko·en·ja 화면 점검(1440px·390px)에서 넘침, 잘린 글자, 두부(□) 문자 없음. 글꼴 교체 전후 스크린샷을 `docs/localization/screens/`에 남김. KBO golden 불변. 리그 프로필 병합 전에도 진행할 수 있습니다.
+
 ### C8: 마무리
 
 - 3개 언어 전부, `i18n:guard`(critical·major 0). 클럽 콘텐츠 문구는 모두 `content-messages.tsv`에 있어야 함
@@ -267,7 +285,7 @@
 ```
 작업 폴더: C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-content (브랜치 club-content)
 docs/CLUB-CONTENT-HANDOFF.md를 끝까지 읽고, 규칙을 지키며 진행해 주세요.
-리그 프로필 작업이 main에 병합되기 전이면 C2a와 C7(그리고 스페인어 계획의 ES0·ES1)만 진행하고, 병합된 뒤에는 C0부터 C9까지 순서대로 진행해 주세요. C9는 docs/SPANISH-LOCALE-PLAN.md를 따릅니다.
+리그 프로필 작업이 main에 병합되기 전이면 C2a, C7, CF(게임 글꼴)와 스페인어 계획의 ES0·ES1만 진행하고, 병합된 뒤에는 C0부터 C9까지 순서대로 진행해 주세요. C9는 docs/SPANISH-LOCALE-PLAN.md를 따릅니다.
 - 새 문구는 src/i18n/content-messages.tsv에 ko/en/ja로 넣고(C9 뒤에는 es까지) npm run i18n:guard를 통과시키세요.
 - 결과가 바뀌는 단계(C1·C2b·C3~C6)는 기능 플래그로 꺼 둔 채 개발하고, C8에서 SIM_VERSION을 한 번에 올리세요.
 - 단계마다 커밋, 단계 끝 전체 테스트, docs/CLUB-CONTENT-STEP<n>.md 보고서를 쓰고 다음 단계로 넘어가세요.

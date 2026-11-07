@@ -231,7 +231,7 @@ content.scenario.npbKansai.tagline	리그에서 가장 열광적인 팬을 가�
 content.scenario.npbKansai.story1	우승하면 도시가 들썩이지만, 연패하면 신문 1면이 단장을 탓합니다.	Win and the whole city celebrates; lose a few and the front pages blame the GM.	優勝すれば街が沸き、連敗すれば新聞の一面がGMを責めます。
 content.scenario.npbKansai.story2	관중은 늘 가득하지만, 팬 기대와 언론 압박이 두 배입니다.	The stands are always full, but fan expectations and press pressure count double.	スタンドは常に満員ですが、ファンの期待と報道の圧力が2倍です。
 content.scenario.npbKansai.goal	5시즌 안에 리그 우승(동), 리그 우승 2회(은), 최종 시리즈 우승(금)	Within five seasons: a pennant (bronze), two pennants (silver), a championship (gold)	5シーズン以内にリーグ優勝（銅）、リーグ優勝2回（銀）、日本一（金）
-content.scenario.npbShowa.title	쇼와의 아홉 해	Nine Years of Showa	昭和の九年
+content.scenario.npbShowa.title	V9의 시대	The V9 Era	V9の時代
 content.scenario.npbShowa.tagline	1965년으로 돌아가, 아홉 해 연속 우승으로 향하는 도쿄 왕조에 맞섭니다	Go back to 1965 and stand against a Tokyo dynasty on its way to nine straight titles	1965年に戻り、9年連続日本一へ向かう東京の王朝に挑みます
 content.scenario.npbShowa.story1	지명타자도, 육성선수도, 돔구장도 없던 시대입니다. 드래프트는 막 시작되었습니다.	An age with no DH, no development players and no domes; the draft has only just begun.	指名打者も育成選手もドーム球場もない時代です。ドラフトは始まったばかりです。
 content.scenario.npbShowa.story2	왕조와 같은 리그의 한 구단을 맡아 왕조의 연속 우승을 끊어야 합니다.	Take over a club in the dynasty’s league and end the dynasty's streak.	王朝と同じリーグの球団を引き受け、王朝の連覇を止めなければなりません。
@@ -246,7 +246,7 @@ content.scenario.mlbMontreal.tagline	2004년에 구단을 잃은 몬트리올에
 content.scenario.mlbMontreal.story1	1994년, 이 도시의 구단은 리그 최고 승률이었지만 파업으로 시즌이 끝났습니다.	In 1994 the city's club had the league's best record when a strike ended the season.	1994年、この街の球団はリーグ最高勝率でしたが、ストライキでシーズンが終わりました。
 content.scenario.mlbMontreal.story2	오래된 돔은 비어 있고 팬들은 아직 기다립니다. 끝내지 못한 시즌을 끝내세요.	The old dome stands empty and the fans are still waiting. Finish the season that was never finished.	古いドームは空のまま、ファンはまだ待っています。終わらなかったシーズンを終わらせましょう。
 content.scenario.mlbMontreal.goal	10시즌 안에 평균 관중 2만 5천(동), 포스트시즌(은), 최종 시리즈 우승(금)	Within ten seasons: an average crowd of 25,000 (bronze), the postseason (silver), a championship (gold)	10シーズン以内に平均観客2万5千人（銅）、ポストシーズン（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbMoneyball.title	출루의 경제학	The On-Base Economy	出塁の経済学
+content.scenario.mlbMoneyball.title	머니볼	Moneyball	マネーボール
 content.scenario.mlbMoneyball.tagline	2002년, 연봉 총액 하위권 구단을 맡아 데이터로 맞섭니다	In 2002, take over a low-payroll club and fight back with data	2002年、年俸総額が下位の球団を引き受け、データで立ち向かいます
 content.scenario.mlbMoneyball.story1	주전 세 명이 FA로 떠났고, 연봉 예산은 리그 평균의 40%입니다.	Three regulars just left in free agency, and your payroll budget is 40% of the league average.	主力3人がFAで去り、年俸予算はリーグ平均の40%です。
 content.scenario.mlbMoneyball.story2	출루율처럼 시장이 싸게 보는 능력을 찾아 사세요.	Find and buy what the market undervalues, like on-base skills.	出塁率のように市場が安く見ている能力を見つけて獲得しましょう。
@@ -256,13 +256,13 @@ content.scenario.mlbProcess.tagline	리그 최하위 구단을 맡아, 구단주
 content.scenario.mlbProcess.story1	베테랑을 유망주로 바꾸고 드래프트 상위 지명을 모으세요. 처음 세 해는 성적으로 평가하지 않습니다.	Trade veterans for prospects and stockpile top draft picks; the first three years aren't judged on results.	ベテランを有望株に替え、ドラフト上位指名を集めましょう。最初の3年は成績で評価されません。
 content.scenario.mlbProcess.story2	네 번째 해부터는 구단주와 팬이 결과를 요구합니다.	From the fourth year on, the owner and the fans want results.	4年目からはオーナーとファンが結果を求めます。
 content.scenario.mlbProcess.goal	7시즌 안에 포스트시즌(동), 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: the postseason (bronze), a pennant (silver), a championship (gold)	7シーズン以内にポストシーズン（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbCurse.title	저주를 깨라	Break the Curse	呪いを解け
-content.scenario.mlbCurse.tagline	리그에서 가장 오래 우승하지 못한 구단을 맡습니다	Take over the club with the league's longest title drought	リーグで最も長く優勝から遠ざかっている球団を引き受けます
-content.scenario.mlbCurse.story1	수십 년의 실패가 쌓여 팬들은 저주를 믿기 시작했습니다.	Decades of failure have the fans believing in a curse.	何十年もの失敗で、ファンは呪いを信じ始めています。
-content.scenario.mlbCurse.story2	포스트시즌에서 질 때마다 팬의 불안이 커지고, 우승하면 도시가 기억할 해가 됩니다.	Every postseason loss deepens the dread; a title would be a year the city never forgets.	ポストシーズンで負けるたびにファンの不安は増し、優勝すれば街が忘れない年になります。
+content.scenario.mlbCurse.title	염소의 저주	The Goat Curse	ヤギの呪い
+content.scenario.mlbCurse.tagline	1945년을 끝으로 최종 시리즈에 오르지 못한 시카고의 구단을 맡습니다	Take over the Chicago club that has not reached the final series since 1945	1945年を最後に優勝決定シリーズから遠ざかるシカゴの球団を引き受けます
+content.scenario.mlbCurse.story1	1945년, 염소를 데리고 온 팬이 구장에서 쫓겨나며 이 구단은 다시는 이기지 못할 거라고 말했다는 이야기가 전해집니다.	In 1945, the story goes, a fan turned away at the gate with his goat swore the club would never win again.	1945年、ヤギを連れて球場から追い出されたファンが「この球団は二度と勝てない」と言い残したと伝えられています。
+content.scenario.mlbCurse.story2	포스트시즌에서 질 때마다 팬들은 염소를 떠올립니다. 우승하면 도시가 기억할 해가 됩니다.	Every postseason loss sends the fans back to the goat; a title would be a year the city never forgets.	ポストシーズンで負けるたびにファンはヤギを思い出します。優勝すれば街が忘れない年になります。
 content.scenario.mlbCurse.goal	8시즌 안에 포스트시즌 시리즈 승리(동), 리그 우승(은), 최종 시리즈 우승(금)	Within eight seasons: win a postseason series (bronze), a pennant (silver), a championship (gold)	8シーズン以内にポストシーズンのシリーズ勝利（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbWestward.title	서부로	Go West	西へ
-content.scenario.mlbWestward.tagline	1957년, 뉴욕의 구단을 맡아 서부 해안으로 옮깁니다	In 1957, take over a New York club and move it to the West Coast	1957年、ニューヨークの球団を引き受け、西海岸へ移転します
+content.scenario.mlbWestward.title	브루클린이여 안녕	Goodbye, Brooklyn	さらば、ブルックリン
+content.scenario.mlbWestward.tagline	1957년, 브루클린의 구단을 맡아 서부 해안으로 옮깁니다	In 1957, take over the Brooklyn club and move it to the West Coast	1957年、ブルックリンの球団を引き受け、西海岸へ移転します
 content.scenario.mlbWestward.story1	낡은 구장과 줄어드는 관중, 그리고 비행기로 이어질 새 시장이 있습니다.	An aging ballpark, shrinking crowds, and a new market that air travel can now reach.	古い球場、減る観客、そして空の便で結ばれる新しい市場があります。
 content.scenario.mlbWestward.story2	옮긴 뒤 몇 해는 임시 구장을 쓰며 새 구장을 지어야 합니다.	After the move you play a few years in a temporary park while you build a new one.	移転後の数年は仮球場を使いながら、新球場を建てなければなりません。
 content.scenario.mlbWestward.goal	10시즌 안에 관중 2배(동), 새 구장 개장(은), 최종 시리즈 우승(금)	Within ten seasons: crowds doubled (bronze), a new ballpark open (silver), a championship (gold)	10シーズン以内に観客2倍（銅）、新球場の開業（銀）、優勝決定シリーズ制覇（金）

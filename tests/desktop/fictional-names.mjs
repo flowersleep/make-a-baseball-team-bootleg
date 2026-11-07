@@ -57,7 +57,7 @@ try {
   const versions = await app.evaluate(() => process.versions);
   check(versions.electron === (process.env.PORT_ELECTRON_VERSION || '44.9.3'), 'current packaged Electron runtime launched', versions.electron);
   await page.locator('nav.tabs').getByRole('button', { name: '순위', exact: true }).click();
-  check((await page.locator('main').textContent()).includes('윤슬'), 'old real-name save renders the supplied fictional domestic alias');
+  check((await page.locator('main').textContent()).includes('레전즈'), 'old real-name save renders the supplied fictional domestic alias');
   await closeNormally(); // Establish the source migration baseline through the real application.
   const baseline = await readState(), beforeHash = sha(JSON.stringify(baseline));
   await launch();
@@ -94,7 +94,7 @@ try {
   const scenarioProfile = join(evidence, 'scenario-saves');
   mkdirSync(scenarioProfile, { recursive: true });
   await launch(scenarioProfile, false);
-  for (const [scenario, club, company] of [['돌격대의 귀환', 'ssg', '새봄'], ['돌아온 탕아', 'kiwoom', '윤슬증권 (명명권)']]) {
+  for (const [scenario, club, company] of [['돌격대의 귀환', 'ssg', '오션즈'], ['돌아온 탕아', 'kiwoom', '레전즈증권 (명명권)']]) {
     await page.locator('.scenario-grid').getByRole('radio', { name: new RegExp(scenario) }).click();
     check(await page.getByLabel('구단명', { exact: true }).inputValue() === catalog.find(row => row.id === `club:${club}:name`).defaults.ko, scenario + ' preset name input shows the fictional label');
     check(await page.getByLabel('약칭', { exact: true }).inputValue() === catalog.find(row => row.id === `club:${club}:short`).defaults.ko, scenario + ' preset abbreviation input shows the fictional label');
@@ -112,10 +112,10 @@ try {
   await launch(scenarioProfile);
   await settings();
   const clubInputValues = await page.locator('.club-names input').evaluateAll(inputs => inputs.map(node => node.value));
-  check(clubInputValues.includes('윤슬 아처스') && clubInputValues.includes('윤슬'), 'historic expansion club settings inputs show fictional names');
+  check(clubInputValues.includes('서울 레전즈') && clubInputValues.includes('레전즈'), 'historic expansion club settings inputs show fictional names');
   check(!clubInputValues.some(value => /현대|쌍방울/.test(value)), 'historic original labels do not leak into club settings input values');
   await page.locator('.save-actions').getByRole('button', { name: '저장', exact: true }).click();
-  check((await page.locator('#save-slot-name').inputValue()).startsWith('윤슬 아처스 '), 'new save name defaults to the fictional display name');
+  check((await page.locator('#save-slot-name').inputValue()).startsWith('서울 레전즈 '), 'new save name defaults to the fictional display name');
   await page.screenshot({ path: join(evidence, 'fictional-scenario-save.png') });
   await closeNormally();
   check(sha(JSON.stringify(JSON.parse(await scenarioStore.read('auto')).snapshot.state)) === scenarioBeforeHash, 'historic scenario display and save dialog preserve serialized simulation state');

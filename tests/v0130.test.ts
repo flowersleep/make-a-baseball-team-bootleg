@@ -72,9 +72,9 @@ describe('club names', () => {
     const s = structuredClone(base);
     s.pending = { kind: 'tryout' } as unknown as LeagueState['pending'];
     apply(s, { kind: 'clubNames', labels: FICTIONAL_LABELS });
-    expect(s.teams.find((t) => t.id === 'lg')!.name).toBe('솔빛 코메츠');
+    expect(s.teams.find((t) => t.id === 'lg')!.name).toBe('서울 제미니스');
     const text = serializeSave(makeSave(s.seed, [], { at: { year: s.year, phase: 'regularSeason' }, state: s }));
-    expect(text).toContain('솔빛 코메츠');
+    expect(text).toContain('서울 제미니스');
   });
 
   it('names never feed the simulation: the same seed plays the same games under other names', () => {

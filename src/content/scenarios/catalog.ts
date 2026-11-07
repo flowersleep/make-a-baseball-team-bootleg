@@ -195,13 +195,13 @@ export const LEAGUE_SCENARIOS: readonly LeagueScenario[] = [
   { id: 'mlbProcess', leagues: ['mlb'], start: { kind: 'takeover', pick: 'worst' }, stars: 4, mods: { grace: 3, trustLoss: 1.3 }, events: [], needs: ['takeover'],
     medals: { bronze: [{ kind: 'postseason', within: 7 }], silver: [{ kind: 'pennant', within: 7 }], gold: [{ kind: 'title', within: 7 }] },
     theme: 'A full teardown: three judged-free years, then results.' },
-  { id: 'mlbCurse', leagues: ['mlb'], start: { kind: 'takeover', pick: 'longestDrought' }, stars: 4, mods: { fanPressure: 1.5 }, events: [], needs: ['takeover', 'fanPressure'],
+  { id: 'mlbCurse', leagues: ['mlb'], start: { kind: 'takeover', pick: { city: 'chicago' } }, stars: 4, mods: { fanPressure: 1.5 }, events: [], needs: ['takeover', 'fanPressure'],
     medals: { bronze: [{ kind: 'seriesWin', within: 8 }], silver: [{ kind: 'pennant', within: 8 }], gold: [{ kind: 'title', within: 8 }] },
-    theme: 'Decades-long title droughts and the curses fans blame them on.' },
+    theme: 'Chicago, 1945: a fan and his goat turned away, and a drought blamed on the curse for decades.' },
   { id: 'mlbWestward', leagues: ['mlb'], year: 1957, start: { kind: 'takeover', pick: { city: 'newYork' } }, stars: 5, mods: {},
     events: [{ at: 0, kind: 'relocationVote', data: { city: 'losAngeles' } }, { at: 1, kind: 'tempPark', data: { seasons: 3 } }], needs: ['takeover', 'era', 'relocation', 'tempPark', 'newPark'],
     medals: { bronze: [{ kind: 'crowd', within: 10, times: 2 }], silver: [{ kind: 'ownPark', within: 10 }], gold: [{ kind: 'title', within: 10 }] },
-    theme: '1957–58: New York clubs move to the West Coast and play in temporary parks.' },
+    theme: '1957–58: a Brooklyn club moves to the West Coast and plays in a temporary park while its new one is built.' },
 ];
 
 // Every scenario has its title key (the build's i18n check fails on a missing one); this keeps them referenced.
