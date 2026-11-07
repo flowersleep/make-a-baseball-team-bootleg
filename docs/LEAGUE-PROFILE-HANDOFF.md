@@ -96,7 +96,9 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 8단계 기본 드래프트 보상/일반1R 박탈 순서 조립과 최종 계약금 풀 계산을 독립 모듈로 검증했다. 타입/번역critical0·major0·빠른559통과/성능1건너뜀·보호271/KBO/SIM_VERSION 불변. 실제 현금·기한·다음 해 소비 연결 전이며8단계는 계속 진행 중이다. [STEP8](LEAGUE-PROFILE-STEP8.md) 참조.
 
-2026-11-07 추가: 8단계 계약별 적용 기간/보장 평균 연봉과MLBv2 저장 경계를 연결했다. 타입·번역critical0/major0·빠른575통과/성능1건너뜀·보호271/KBO/NPB/SIM_VERSION 유지. v1원본5종 보존 및 미상약정 추정이행 거절. 실제 과거재정·현금·지명 원장 연결은 계속한다. [STEP8](LEAGUE-PROFILE-STEP8.md) 참조.
+2026-11-07 추가: 8단계 계약별 적용 기간/보장 평균 연봉과MLBv2 저장 경계를 연결했다. 옵션 보완 포함 타입·번역critical0/major0·빠른579통과/성능1건너뜀·보호271/KBO/NPB/SIM_VERSION 유지. v1원본5종 보존 및 미상약정 추정이행 거절. 실제 과거재정·현금·지명 원장 연결은 계속한다. [STEP8](LEAGUE-PROFILE-STEP8.md) 참조.
+
+2026-11-07 추가: 8단계 현금·지명 원장 기초6파일과 집중64/빠른613검사·타입·번역critical0/major0 통과. 실제 runtime/저장 연결 전이며KBO/NPB/SIM_VERSION 유지. F1 지급 주기는 결과에 크게 영향을 주어 C-month/C-season 질문 대기, 독립 연결 작업은 계속한다. [STEP8](LEAGUE-PROFILE-STEP8.md), [현금 지급일 비교표](MLB-CASH-DATES-PROPOSAL.md) 참조.
 
 ## 6. 남은 단계와 완료 조건
 
