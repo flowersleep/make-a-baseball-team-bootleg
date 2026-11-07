@@ -3,7 +3,7 @@
 작성: 2026-11-07 · 브랜치 `club-content` (작업 폴더 `C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-content`)
 기준: `league-profile`의 `d2a9b4b`(리그 프로필 6단계 중간 커밋)에서 갈라짐
 목업: https://claude.ai/artifact/CkVQpjQLcTTudGyFAMy8XJ (사용자 확인용, 4차)
-스페인어 계획: `docs/SPANISH-LOCALE-PLAN.md` (C9)
+스페인어 계획: `docs/SPANISH-LOCALE-PLAN.md` (C9) · 리그별 시나리오와 기존 구단 맡기: `docs/LEAGUE-SCENARIOS-HANDOFF.md` (S0~S6, 이 문서와 같은 브랜치)
 
 이 문서를 끝까지 읽고 시작하세요. 사용자가 확정한 방향을 그대로 옮긴 것입니다.
 

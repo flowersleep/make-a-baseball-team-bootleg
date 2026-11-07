@@ -164,3 +164,117 @@ content.exhibit.hits2000	통산 2,000안타 배트	2,000th Career Hit Bat	通算
 content.exhibit.wins100	통산 100승 모자	100th Career Win Cap	通算100勝の帽子
 content.exhibit.mvpTrophy	MVP 트로피 복제품	MVP Trophy Replica	MVPトロフィーのレプリカ
 content.exhibit.retired	영구결번 액자	Retired Number Frame	永久欠番の額
+content.scenario.ui.start	시작 방식	Starting Mode	スタート方式
+content.scenario.ui.found	새 구단 창단	Found a new club	新球団を創設
+content.scenario.ui.takeover	기존 구단 맡기	Take over an existing club	既存球団を引き受ける
+content.scenario.ui.pick.choose	직접 고르기	Custom	自分で選ぶ
+content.scenario.ui.pick.bottom3	지난 시즌 하위 세 팀	Last season's bottom three	昨季の下位3球団
+content.scenario.ui.pick.champion	지난 시즌 챔피언	Last season's champion	昨季の優勝球団
+content.scenario.ui.pick.smallestMarket	시장이 가장 작은 구단	The smallest-market club	市場が最も小さい球団
+content.scenario.ui.pick.lowestPayroll	연봉 총액 하위 세 팀	The three lowest payrolls	年俸総額の下位3球団
+content.scenario.ui.pick.worst	지난 시즌 최하위	Last season's last place	昨季の最下位
+content.scenario.ui.pick.longestDrought	가장 오래 우승하지 못한 구단	The longest title drought	最も長く優勝から遠ざかっている球団
+content.scenario.ui.pick.club	정해진 구단	A set club	決められた球団
+content.scenario.ui.pick.city	정해진 도시의 구단	A set city's club	決められた都市の球団
+content.scenario.takeoverFree.title	기존 구단 단장	GM of an Existing Club	既存球団のGM
+content.scenario.takeoverFree.tagline	창단 대신 리그의 기존 구단을 골라 단장으로 부임합니다	Skip the founding: pick any club in the league and take over as GM	創設ではなく、リーグの既存球団を選んでGMに就任します
+content.scenario.takeoverFree.story1	선수단, 계약, 장부, 구장, 모기업까지 그 구단의 모든 것을 그대로 이어받습니다.	You inherit everything: roster, contracts, books, ballpark and owner.	選手、契約、帳簿、球場、親会社まで、その球団のすべてを引き継ぎます。
+content.scenario.takeoverFree.story2	목표는 없습니다. 구단주의 평가와 해임은 설정대로 동작합니다.	There is no goal; the owner's reviews and firing follow your settings.	目標はありません。オーナーの評価と解任は設定どおりに動きます。
+content.scenario.takeoverFree.goal	없음(자유 진행)	None (free play)	なし（自由進行）
+content.scenario.takeoverRebuild.title	바닥에서	From the Bottom	どん底から
+content.scenario.takeoverRebuild.tagline	지난 시즌 하위 세 팀 중 하나를 맡아 다시 세웁니다	Take one of last season's bottom three clubs and rebuild it	昨季の下位3球団から1つを選び、立て直します
+content.scenario.takeoverRebuild.story1	팬은 떠나고, 좋은 선수는 장기 계약에 묶여 있거나 곧 FA입니다.	The fans are leaving, and the good players are tied to long deals or about to hit free agency.	ファンは離れ、主力は長期契約に縛られているか、まもなくFAです。
+content.scenario.takeoverRebuild.story2	구단주는 네 시즌을 기다려 주기로 했습니다.	The owner has agreed to give you four seasons.	オーナーは4シーズン待つと約束しました。
+content.scenario.takeoverRebuild.goal	4시즌 안에 포스트시즌(동), 정규시즌 1위(은), 최종 우승(금)	Within four seasons: the postseason (bronze), first place in the regular season (silver), the title (gold)	4シーズン以内にポストシーズン（銅）、レギュラーシーズン1位（銀）、優勝（金）
+content.scenario.takeoverDynasty.title	왕조의 무게	The Weight of a Dynasty	王朝の重み
+content.scenario.takeoverDynasty.tagline	지난 시즌 챔피언을 맡습니다. 지키는 것이 더 어렵습니다	Take over last season's champion. Staying on top is harder.	昨季の優勝球団を引き受けます。守るほうが難しいのです
+content.scenario.takeoverDynasty.story1	주전은 서른을 넘겼고, 연봉 총액은 리그 최고이며, 구단주는 매년 우승을 기대합니다.	The regulars are past thirty, the payroll is the league's highest, and the owner expects a title every year.	主力は30歳を超え、年俸総額はリーグ最高、オーナーは毎年の優勝を期待しています。
+content.scenario.takeoverDynasty.story2	포스트시즌을 놓친 해에는 신뢰가 크게 깎입니다.	Missing the postseason costs you a great deal of trust.	ポストシーズンを逃した年は信頼が大きく下がります。
+content.scenario.takeoverDynasty.goal	5시즌 연속 포스트시즌(동), 그중 우승 1회(은), 2회(금)	Postseason in five straight seasons (bronze), with one title (silver) or two (gold)	5シーズン連続ポストシーズン（銅）、うち優勝1回（銀）、2回（金）
+content.scenario.takeoverSmallMarket.title	작은 시장의 셈법	Small-Market Math	スモールマーケットの計算
+content.scenario.takeoverSmallMarket.tagline	시장이 가장 작은 구단을 맡습니다. 연봉 예산은 리그 평균의 60%로 고정입니다	Take the smallest-market club; your payroll budget is fixed at 60% of the league average	市場が最も小さい球団を引き受けます。年俸予算はリーグ平均の60%で固定です
+content.scenario.takeoverSmallMarket.story1	돈으로 이길 수 없다면 남들이 보지 못하는 가치를 찾아야 합니다.	If you can't outspend them, find the value nobody else sees.	お金で勝てないなら、他球団が見落とす価値を見つけるしかありません。
+content.scenario.takeoverSmallMarket.story2	구단주는 흑자를 지키는 한 성적을 묻지 않습니다.	The owner won't judge results as long as the books stay in the black.	黒字を守る限り、オーナーは成績を問いません。
+content.scenario.takeoverSmallMarket.goal	5시즌 중 포스트시즌 2회(동), 3회(은), 우승 1회(금)	Two postseasons in five seasons (bronze), three (silver), or a title (gold)	5シーズン中ポストシーズン2回（銅）、3回（銀）、優勝1回（金）
+content.scenario.kboBusan.title	구도의 숙원	Baseball City's Long Wait	野球の街の悲願
+content.scenario.kboBusan.tagline	{club} 단장으로 부임해 30년 넘은 우승 가뭄을 끝냅니다	Become GM of {club} and end a title drought of more than thirty years	{club}のGMに就任し、30年以上続く優勝の空白を終わらせます
+content.scenario.kboBusan.story1	부산의 팬은 리그에서 가장 뜨겁고, 그만큼 성적에 엄격합니다.	Busan's fans are the league's most passionate, and just as hard on results.	釜山のファンはリーグで最も熱く、そのぶん成績に厳しいのです。
+content.scenario.kboBusan.story2	팬의 기대가 두 배로 반영되어, 연패 때 관중과 신뢰가 빠르게 줄어듭니다.	Fan expectations count double: losing streaks drain crowds and trust fast.	ファンの期待が2倍に反映され、連敗すると観客と信頼が急速に減ります。
+content.scenario.kboBusan.goal	7시즌 안에 최종 시리즈 진출(동), 정규시즌 1위(은), 최종 시리즈 우승(금)	Within seven seasons: reach the final series (bronze), finish first (silver), win the final series (gold)	7シーズン以内に優勝決定シリーズ進出（銅）、レギュラーシーズン1位（銀）、優勝決定シリーズ制覇（金）
+content.scenario.kboSponsor.title	모기업 없는 구단	A Club Without a Parent	親会社のない球団
+content.scenario.kboSponsor.tagline	{club} 단장으로 부임해, 모기업 지원 없이 첫 우승에 도전합니다	Become GM of {club} and chase a first title with no parent company behind you	{club}のGMに就任し、親会社の支援なしで初優勝に挑みます
+content.scenario.kboSponsor.story1	수입은 네이밍 스폰서와 선수 판매에서 나옵니다. 스타를 팔아야 버틸 수 있습니다.	Money comes from the naming sponsor and from selling players; you survive by selling stars.	収入はネーミングスポンサーと選手の売却から。スターを売らなければ持ちこたえられません。
+content.scenario.kboSponsor.story2	구단주 지원금이 없고, 해외 진출 이적료는 장부에 그대로 들어옵니다.	There is no owner support, and posting fees go straight into the books.	オーナーの支援金はなく、海外移籍の譲渡金はそのまま帳簿に入ります。
+content.scenario.kboSponsor.goal	6시즌 안에 최종 시리즈 진출(동), 진출 2회(은), 최종 시리즈 우승(금)	Within six seasons: reach the final series (bronze), reach it twice (silver), win the final series (gold)	6シーズン以内に優勝決定シリーズ進出（銅）、進出2回（銀）、優勝決定シリーズ制覇（金）
+content.scenario.npbRealignment.title	2004, 합병의 겨울	2004: The Winter of Mergers	2004年、合併の冬
+content.scenario.npbRealignment.tagline	한 리그의 구단이 합병으로 사라진 해, 센다이에 새 구단을 세웁니다	The year a club in one of the two leagues merges out of existence, found a new club in Sendai	一方のリーグの球団が合併で消えた年、仙台に新球団を創ります
+content.scenario.npbRealignment.story1	선수 파업 끝에 리그는 12구단을 지키기로 했고, 빈자리를 채울 새 구단이 필요합니다.	After a players’ strike, the league chose to keep twelve clubs and needs a new one to fill the gap.	選手のストライキを経てリーグは12球団維持を決め、空いた枠を埋める新球団が必要です。
+content.scenario.npbRealignment.story2	선수는 합병 구단이 보호하고 남은 명단에서 나눠 받습니다. 첫해는 혹독합니다.	Your players come from what the merged club left unprotected; the first year will be brutal.	選手は合併球団のプロテクト外から分配されます。1年目は過酷です。
+content.scenario.npbRealignment.goal	5시즌 안에 A클래스(3위 이내)(동), 9시즌 안에 리그 우승(은), 최종 시리즈 우승(금)	A-class (top three) within five seasons (bronze); within nine, a pennant (silver) or a championship (gold)	5シーズン以内にAクラス（銅）、9シーズン以内にリーグ優勝（銀）、日本一（金）
+content.scenario.npbHokkaido.title	북쪽 대지로	To the Northern Land	北の大地へ
+content.scenario.npbHokkaido.tagline	도쿄에서 구장을 빌려 쓰는 구단을 맡아 삿포로로 옮깁니다	Take over a Tokyo club that rents its dome and move it to Sapporo	東京で球場を間借りする球団を引き受け、札幌へ移転します
+content.scenario.npbHokkaido.story1	같은 돔을 쓰는 인기 구단의 그늘에서 관중은 늘 절반이었습니다.	In the shadow of the popular club that shares its dome, your crowds have always been half.	同じドームを使う人気球団の陰で、観客はいつも半分でした。
+content.scenario.npbHokkaido.story2	첫 겨울에 연고 이전을 결정합니다. 새 땅의 팬을 얻고, 언젠가 자기 구장을 지어야 합니다.	Decide the move in your first winter, win over a new region, and one day build your own park.	最初の冬に本拠地移転を決めます。新天地のファンをつかみ、いつか自前の球場を建てましょう。
+content.scenario.npbHokkaido.goal	10시즌 안에 관중 1.5배(동), 리그 우승(은), 자체 구장 개장과 최종 시리즈 우승(금)	Within ten seasons: crowds up 1.5 times (bronze), a pennant (silver), your own ballpark and a championship (gold)	10シーズン以内に観客1.5倍（銅）、リーグ優勝（銀）、自前球場の開業と日本一（金）
+content.scenario.npbIkusei.title	육성의 나라	Grown at Home	育成の国
+content.scenario.npbIkusei.tagline	3군·4군까지 둔 부자 구단을 맡아, 등번호 세 자리 육성선수로 우승합니다	Take over a wealthy club with third and fourth teams and win with three-digit-number development players	三軍・四軍まで持つ資金力のある球団を引き受け、3桁背番号の育成選手で優勝します
+content.scenario.npbIkusei.story1	첫 세 시즌 동안 FA 영입이 막히고 외국인 선수는 두 명까지입니다.	For the first three seasons you cannot sign free agents and may carry only two foreign players.	最初の3シーズンはFA補強ができず、外国人選手は2人までです。
+content.scenario.npbIkusei.story2	대신 육성선수 명단은 넉넉하고, 2군 시설은 최고 수준입니다.	In return the development player roster is generous and the farm facilities are first-rate.	その代わり育成選手枠は十分で、二軍施設は最高水準です。
+content.scenario.npbIkusei.goal	7시즌 안에 육성선수 출신 주전 3명(동), 5명과 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: three regulars who started as development players (bronze), five plus a pennant (silver), a championship (gold)	7シーズン以内に育成選手出身のレギュラー3人（銅）、5人とリーグ優勝（銀）、日本一（金）
+content.scenario.npbPosting.title	꿈의 무대로 보내는 법	Sending a Star Overseas	夢の舞台へ送り出す
+content.scenario.npbPosting.tagline	두 슈퍼스타가 미국 진출을 원하는 구단을 맡습니다	Take over a club whose two superstars want to play in North America	2人のスーパースターが北米挑戦を望む球団を引き受けます
+content.scenario.npbPosting.story1	포스팅을 허락하면 이적료가 들어오고, 막으면 신뢰와 사기가 떨어집니다.	Allow the posting and the fee comes in; block it and trust and morale fall.	ポスティングを認めれば譲渡金が入り、拒めば信頼と士気が下がります。
+content.scenario.npbPosting.story2	둘을 보낸 뒤에도 이기는 구단이 될 수 있을까요.	Can the club keep winning after both are gone?	2人を送り出した後も勝てる球団でいられるでしょうか。
+content.scenario.npbPosting.goal	두 선수를 보낸 뒤 3시즌 안에 A클래스(동), 리그 우승(은), 최종 시리즈 우승(금)	After both are posted, within three seasons: A-class (bronze), a pennant (silver), a championship (gold)	2人を送り出した後、3シーズン以内にAクラス（銅）、リーグ優勝（銀）、日本一（金）
+content.scenario.npbKansai.title	간사이의 열광	Kansai Fever	関西の熱狂
+content.scenario.npbKansai.tagline	리그에서 가장 열광적인 팬을 가진 니시노미야 구단을 맡습니다	Take over the Nishinomiya club with the most fervent fans in the league	リーグで最も熱狂的なファンを持つ西宮の球団を引き受けます
+content.scenario.npbKansai.story1	우승하면 도시가 들썩이지만, 연패하면 신문 1면이 단장을 탓합니다.	Win and the whole city celebrates; lose a few and the front pages blame the GM.	優勝すれば街が沸き、連敗すれば新聞の一面がGMを責めます。
+content.scenario.npbKansai.story2	관중은 늘 가득하지만, 팬 기대와 언론 압박이 두 배입니다.	The stands are always full, but fan expectations and press pressure count double.	スタンドは常に満員ですが、ファンの期待と報道の圧力が2倍です。
+content.scenario.npbKansai.goal	5시즌 안에 리그 우승(동), 리그 우승 2회(은), 최종 시리즈 우승(금)	Within five seasons: a pennant (bronze), two pennants (silver), a championship (gold)	5シーズン以内にリーグ優勝（銅）、リーグ優勝2回（銀）、日本一（金）
+content.scenario.npbShowa.title	쇼와의 아홉 해	Nine Years of Showa	昭和の九年
+content.scenario.npbShowa.tagline	1965년으로 돌아가, 아홉 해 연속 우승으로 향하는 도쿄 왕조에 맞섭니다	Go back to 1965 and stand against a Tokyo dynasty on its way to nine straight titles	1965年に戻り、9年連続日本一へ向かう東京の王朝に挑みます
+content.scenario.npbShowa.story1	지명타자도, 육성선수도, 돔구장도 없던 시대입니다. 드래프트는 막 시작되었습니다.	An age with no DH, no development players and no domes; the draft has only just begun.	指名打者も育成選手もドーム球場もない時代です。ドラフトは始まったばかりです。
+content.scenario.npbShowa.story2	왕조와 같은 리그의 한 구단을 맡아 왕조의 연속 우승을 끊어야 합니다.	Take over a club in the dynasty’s league and end the dynasty's streak.	王朝と同じリーグの球団を引き受け、王朝の連覇を止めなければなりません。
+content.scenario.npbShowa.goal	9시즌 안에 리그 우승(동), 왕조의 연속 우승을 9회 전에 끊기(은), 최종 시리즈 우승(금)	Within nine seasons: a pennant (bronze), end the dynasty's streak before it reaches nine (silver), a championship (gold)	9シーズン以内にリーグ優勝（銅）、王朝の連覇を9回より前に止める（銀）、日本一（金）
+content.scenario.mlbExpansion.title	서른세 번째 구단	The Thirty-Third Club	33番目の球団
+content.scenario.mlbExpansion.tagline	리그가 34개 구단으로 늘어나는 해, 새 구단 둘 중 하나를 세웁니다	The year the league grows to 34 clubs, found one of the two new teams	リーグが34球団に拡張される年、2つの新球団の1つを創ります
+content.scenario.mlbExpansion.story1	후보 도시는 내슈빌, 솔트레이크시티, 포틀랜드, 샬럿, 몬트리올입니다.	The candidate cities are Nashville, Salt Lake City, Portland, Charlotte and Montreal.	候補都市はナッシュビル、ソルトレイクシティ、ポートランド、シャーロット、モントリオールです。
+content.scenario.mlbExpansion.story2	확장 드래프트로 선수단을 꾸리고, 리그는 지구를 다시 나눕니다.	You build the roster in an expansion draft, and the league redraws its divisions.	エクスパンション・ドラフトで選手を集め、リーグは地区を再編します。
+content.scenario.mlbExpansion.goal	6시즌 안에 포스트시즌(동), 지구 우승(은), 10시즌 안에 최종 시리즈 우승(금)	The postseason within six seasons (bronze), a division title (silver), a championship within ten (gold)	6シーズン以内にポストシーズン（銅）、地区優勝（銀）、10シーズン以内に優勝決定シリーズ制覇（金）
+content.scenario.mlbMontreal.title	몬트리올의 귀환	Montreal Returns	モントリオールの帰還
+content.scenario.mlbMontreal.tagline	2004년에 구단을 잃은 몬트리올에 다시 프로 구단을 세웁니다	Bring a top-flight club back to Montreal, which lost its team in 2004	2004年に球団を失ったモントリオールに、再びプロ球団を創ります
+content.scenario.mlbMontreal.story1	1994년, 이 도시의 구단은 리그 최고 승률이었지만 파업으로 시즌이 끝났습니다.	In 1994 the city's club had the league's best record when a strike ended the season.	1994年、この街の球団はリーグ最高勝率でしたが、ストライキでシーズンが終わりました。
+content.scenario.mlbMontreal.story2	오래된 돔은 비어 있고 팬들은 아직 기다립니다. 끝내지 못한 시즌을 끝내세요.	The old dome stands empty and the fans are still waiting. Finish the season that was never finished.	古いドームは空のまま、ファンはまだ待っています。終わらなかったシーズンを終わらせましょう。
+content.scenario.mlbMontreal.goal	10시즌 안에 평균 관중 2만 5천(동), 포스트시즌(은), 최종 시리즈 우승(금)	Within ten seasons: an average crowd of 25,000 (bronze), the postseason (silver), a championship (gold)	10シーズン以内に平均観客2万5千人（銅）、ポストシーズン（銀）、優勝決定シリーズ制覇（金）
+content.scenario.mlbMoneyball.title	출루의 경제학	The On-Base Economy	出塁の経済学
+content.scenario.mlbMoneyball.tagline	2002년, 연봉 총액 하위권 구단을 맡아 데이터로 맞섭니다	In 2002, take over a low-payroll club and fight back with data	2002年、年俸総額が下位の球団を引き受け、データで立ち向かいます
+content.scenario.mlbMoneyball.story1	주전 세 명이 FA로 떠났고, 연봉 예산은 리그 평균의 40%입니다.	Three regulars just left in free agency, and your payroll budget is 40% of the league average.	主力3人がFAで去り、年俸予算はリーグ平均の40%です。
+content.scenario.mlbMoneyball.story2	출루율처럼 시장이 싸게 보는 능력을 찾아 사세요.	Find and buy what the market undervalues, like on-base skills.	出塁率のように市場が安く見ている能力を見つけて獲得しましょう。
+content.scenario.mlbMoneyball.goal	5시즌 중 포스트시즌 3회(동), 한 시즌 100승(은), 최종 시리즈 우승(금)	Three postseasons in five seasons (bronze), a 100-win season (silver), a championship (gold)	5シーズン中ポストシーズン3回（銅）、シーズン100勝（銀）、優勝決定シリーズ制覇（金）
+content.scenario.mlbProcess.title	바닥까지, 그리고 정상으로	Tear It Down	解体から頂点へ
+content.scenario.mlbProcess.tagline	리그 최하위 구단을 맡아, 구단주가 허락한 세 해 동안 모든 것을 다시 짭니다	Take over the league's worst club and rebuild everything in the three years the owner allows	リーグ最下位の球団を引き受け、オーナーが許した3年間ですべてを作り直します
+content.scenario.mlbProcess.story1	베테랑을 유망주로 바꾸고 드래프트 상위 지명을 모으세요. 처음 세 해는 성적으로 평가하지 않습니다.	Trade veterans for prospects and stockpile top draft picks; the first three years aren't judged on results.	ベテランを有望株に替え、ドラフト上位指名を集めましょう。最初の3年は成績で評価されません。
+content.scenario.mlbProcess.story2	네 번째 해부터는 구단주와 팬이 결과를 요구합니다.	From the fourth year on, the owner and the fans want results.	4年目からはオーナーとファンが結果を求めます。
+content.scenario.mlbProcess.goal	7시즌 안에 포스트시즌(동), 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: the postseason (bronze), a pennant (silver), a championship (gold)	7シーズン以内にポストシーズン（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
+content.scenario.mlbCurse.title	저주를 깨라	Break the Curse	呪いを解け
+content.scenario.mlbCurse.tagline	리그에서 가장 오래 우승하지 못한 구단을 맡습니다	Take over the club with the league's longest title drought	リーグで最も長く優勝から遠ざかっている球団を引き受けます
+content.scenario.mlbCurse.story1	수십 년의 실패가 쌓여 팬들은 저주를 믿기 시작했습니다.	Decades of failure have the fans believing in a curse.	何十年もの失敗で、ファンは呪いを信じ始めています。
+content.scenario.mlbCurse.story2	포스트시즌에서 질 때마다 팬의 불안이 커지고, 우승하면 도시가 기억할 해가 됩니다.	Every postseason loss deepens the dread; a title would be a year the city never forgets.	ポストシーズンで負けるたびにファンの不安は増し、優勝すれば街が忘れない年になります。
+content.scenario.mlbCurse.goal	8시즌 안에 포스트시즌 시리즈 승리(동), 리그 우승(은), 최종 시리즈 우승(금)	Within eight seasons: win a postseason series (bronze), a pennant (silver), a championship (gold)	8シーズン以内にポストシーズンのシリーズ勝利（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
+content.scenario.mlbWestward.title	서부로	Go West	西へ
+content.scenario.mlbWestward.tagline	1957년, 뉴욕의 구단을 맡아 서부 해안으로 옮깁니다	In 1957, take over a New York club and move it to the West Coast	1957年、ニューヨークの球団を引き受け、西海岸へ移転します
+content.scenario.mlbWestward.story1	낡은 구장과 줄어드는 관중, 그리고 비행기로 이어질 새 시장이 있습니다.	An aging ballpark, shrinking crowds, and a new market that air travel can now reach.	古い球場、減る観客、そして空の便で結ばれる新しい市場があります。
+content.scenario.mlbWestward.story2	옮긴 뒤 몇 해는 임시 구장을 쓰며 새 구장을 지어야 합니다.	After the move you play a few years in a temporary park while you build a new one.	移転後の数年は仮球場を使いながら、新球場を建てなければなりません。
+content.scenario.mlbWestward.goal	10시즌 안에 관중 2배(동), 새 구장 개장(은), 최종 시리즈 우승(금)	Within ten seasons: crowds doubled (bronze), a new ballpark open (silver), a championship (gold)	10シーズン以内に観客2倍（銅）、新球場の開業（銀）、優勝決定シリーズ制覇（金）
+content.scenario.club.sendai.name	센다이 노스윈즈	Sendai Northwinds	仙台ノースウインズ
+content.scenario.club.sendai.short	노스윈즈	Northwinds	ノースウインズ
+content.scenario.club.montreal.name	몬트리올 보야저스	Montreal Voyageurs	モントリオール・ヴォヤジャーズ
+content.scenario.club.montreal.short	보야저스	Voyageurs	ヴォヤジャーズ
+content.scenario.club.nashville.name	내슈빌 스트링스	Nashville Strings	ナッシュビル・ストリングス
+content.scenario.club.nashville.short	스트링스	Strings	ストリングス
+content.scenario.club.saltLake.name	솔트레이크 피크스	Salt Lake Peaks	ソルトレイク・ピークス
+content.scenario.club.saltLake.short	피크스	Peaks	ピークス
+content.scenario.club.portland.name	포틀랜드 팀버라인스	Portland Timberlines	ポートランド・ティンバーラインズ
+content.scenario.club.portland.short	팀버라인스	Timberlines	ティンバーラインズ
+content.scenario.club.charlotte.name	샬럿 크라운스	Charlotte Crowns	シャーロット・クラウンズ
+content.scenario.club.charlotte.short	크라운스	Crowns	クラウンズ
