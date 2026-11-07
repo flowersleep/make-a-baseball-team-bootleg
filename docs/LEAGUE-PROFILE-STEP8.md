@@ -765,3 +765,10 @@ KBO 고정 코호트와 창단 이후 MLB 2027년 저장에서 같은 공개 `ap
 | `logGame` | `league/gamelog.ts` | 153.85 | 1.14% |
 
 - 마감 전 타입 검사 및 영향 범위·KBO golden 빠른 검사 115개 통과(16파일,20.99초). 최종 전체 검사는 이어서 실행한다. 원자료: release-cache-quick.log.
+
+### 8단계 종료
+
+- `3ca310f` 전체 검사: 2,386 통과 / 기존 실패 2 / 3 건너뜀(390파일, 1,006.66초). 새 실패 0. 원자료 `step8-final-full.log`.
+- 같은 코드의 타입·집중 검사 115개 통과, i18n critical 0·major 0. KBO golden `9865d66f…`, NPB v3 golden `805410ee…`, SIM_VERSION 2.0.77 유지.
+- Draft Room·기존 미국 상세판·KBO 이사회·SIM_VERSION 변경 없음. 이사회 B0~B6와 미국형 진행·현금·급여·선수 공급·최종 성능 검증 완료.
+- main 병합과 push 없음. 병합 판단은 전체 11단계 마감 뒤 사용자에게 남긴다. 곧바로 9단계 공용 시나리오를 진행한다.
