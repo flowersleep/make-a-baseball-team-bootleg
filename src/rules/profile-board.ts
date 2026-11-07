@@ -17,7 +17,7 @@ export const PROFILE_BOARD_DEFERRED: Readonly<Record<BoardLeague, Readonly<Recor
     interleague: 'The approved 143-game schedule has a fixed interleague allocation.',
   },
   mlb: {
-    amateurDraft: 'Historical amateur acquisition is being connected in B4.',
+    amateurDraft: 'Historical amateur acquisition belongs to the later S5 scenario integration.',
     internationalDraft: 'The approved simple international market has no draft order.',
     qualifyingOffer: 'The simplified profile explicitly excludes qualifying offers.',
     salaryFloor: 'No payroll-floor enforcement or distribution rule.',
@@ -45,7 +45,7 @@ export function savedProfileBoardValue(changes: readonly ProfileBoardChange[], i
  * In particular, Japanese foreign registration is five (six during expansion),
  * and the simplified US profile has no qualifying-offer compensation. */
 export function profileBoardDefault(profile: LeagueProfile, item: AgendaItem, year: number, historical = false): number {
-  if (historical && item.history?.some(span => year >= (span.from ?? -Infinity) && year <= (span.until ?? Infinity))) {
+  if (historical) {
     const value = defaultFor(item, year);
     if (value !== 'profile') return value;
   }
@@ -72,6 +72,16 @@ export function profileBoardDefault(profile: LeagueProfile, item: AgendaItem, ye
   }
   const value = defaultFor(item, year);
   return value === 'profile' ? 0 : value;
+}
+
+/** S4/S5 can freeze their historical start in the existing BoardChange container.
+ * The source catalogue retains unsupported historical rules for those later
+ * scenarios; this does not enable an unimplemented schedule or acquisition path. */
+export function profileHistoricalBoardChanges(profile: LeagueProfile, startYear: number): ProfileBoardChange[] {
+  if (profile.id === 'kbo') return [];
+  if (!Number.isInteger(startYear) || startYear < 1000 || startYear > 9999) throw new Error('Invalid historical board year');
+  return profileBoardCatalogue(profile.id).map(item => ({ from: startYear, item: item.id,
+    value: profileBoardDefault(profile, item, startYear, true) }));
 }
 
 /** Keep the accepted profile default selectable even when the generic agenda

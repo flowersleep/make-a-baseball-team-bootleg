@@ -56,8 +56,9 @@ function motions(s: LeagueState, year: number, facts: ProfileBoardFacts): Profil
     const cause = facts.causes[item.cause] ?? 0;
     if (cause <= 0) return [];
     const now = profileCurrentBoardValue(s, item, year + 1), value = stepFrom(item, now, !descending.has(item.id));
-    if (value === null) return [];
-    return [{ item: item.id, now, value, by: null, push: .2 + cause * .35,
+    // Zero disables FA; it is not a further reduction of the required service.
+    if (value === null || ['faDomestic', 'faOverseas'].includes(item.id) && value === 0) return [];
+    return [{ item: item.id, now, value, by: null, push: .13 + cause * .13,
       ...(['unionMotion', 'bargaining'].includes(item.cause) ? { union: true as const } : {}) }];
   }).sort((a, b) => b.push - a.push || a.item.localeCompare(b.item)).slice(0, 2);
 }
@@ -82,6 +83,7 @@ export function profileBoardDecision(s: LeagueState, year: number): ProfileBoard
     sides: committee.map(m => items.find(i => i.id === m.item)?.side ?? null) };
 }
 function playersView(motion: ProfileBoardMotion): number {
+  if (['faDomestic', 'faOverseas'].includes(motion.item) && (!motion.value || !motion.now)) return motion.value ? 1 : -1;
   const up = motion.value > motion.now ? 1 : -1;
   if (['faSeasons', 'faDomestic', 'faOverseas', 'postingSeasons', 'salaryReduction', 'reserveClause', 'draftRounds'].includes(motion.item)) return -up;
   if (['ppi', 'universalDH', 'alDH', 'centralDH', 'rosterLimit', 'activeDraft', 'developmentRoster', 'cap'].includes(motion.item)) return up;

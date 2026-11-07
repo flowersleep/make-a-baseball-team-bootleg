@@ -9,6 +9,7 @@ import { setEra } from '../../../src/league/era';
 import { profileBoardDecision, setProfileBoardOn, setProfileRule } from '../../../src/league/profile-board-meeting';
 import { installProfileBoard } from '../../../src/league/profile-board-state';
 import { ProfileBoardBody, ProfileBoardOptions } from '../../../src/ui/ProfileBoard';
+import { Decision } from '../../../src/ui/Decision';
 import { buildNpbProfileFixture } from '../../fixtures/npb-profile-fixture';
 import type { LeagueState } from '../../../src/league/state';
 import '../../../src/ui/styles.css';
@@ -18,6 +19,7 @@ import '../../../src/presentation/fonts.css';
 registerProfileForTest(MLB_PROFILE); registerProfileForTest(NPB_PROFILE);
 function Panel({ league: s, mode }: { league: LeagueState; mode: string }) {
   const [choices, choose] = useState<Record<string, string>>({}), [, redraw] = useState(0);
+  if (mode.startsWith('draft-')) return <Decision league={s} onSubmit={() => {}} onPlayer={() => {}} />;
   if (mode === 'settings') return <ProfileBoardOptions league={s} busy={false} onAct={action => {
     if (action.kind === 'board') setProfileBoardOn(s, action.on);
     if (action.kind === 'profileRule') setProfileRule(s, action.item, action.value);
@@ -39,6 +41,11 @@ window.renderBoard = (league, locale, mode) => {
   s.rosters = Object.fromEntries(s.teams.map(t => [t.id, { active: [], futures: [], third: [] }]));
   s.user = { teamId: s.teams[0]!.id, firstTeamYear: s.year } as LeagueState['user'];
   s.offseason = { year: s.year, step: 0, draft: null, released: [], done: [] };
+  if (mode.startsWith('draft-')) {
+    const label = mode === 'draft-cb-a' ? 'CB-A' : mode === 'draft-cb-b' ? 'CB-B' : 'PPI';
+    s.offseason.draft = { year: s.year, pool: [], slots: [], next: 0, developmentDone: false };
+    s.pending = { kind: 'draftPick', label, overall: 33 };
+  }
   installProfileBoard(s, { on: mode !== 'settings', since: s.year, changes: [], log: [] });
   setEra(s); applyLocale(locale, false);
   render(<main class="page" style={{ padding: '20px', maxWidth: '1240px' }}><Panel key={`${league}-${locale}-${mode}`} league={s} mode={mode} /></main>, document.getElementById('app')!);

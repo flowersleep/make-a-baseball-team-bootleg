@@ -14,17 +14,17 @@ await build({ configFile: false, root: join(root, 'tests/browser/board'), public
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_BIN });
 const cases = [], failures = [];
 try {
-  for (const league of ['npb', 'mlb']) for (const mode of ['vote', 'settings']) for (const locale of ['ko', 'en', 'ja']) for (const width of [1280, 390]) {
+  for (const league of ['npb', 'mlb']) for (const mode of ['vote', 'settings', ...(league === 'mlb' ? ['draft-cb-a', 'draft-cb-b', 'draft-ppi'] : [])]) for (const locale of ['ko', 'en', 'ja']) for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(pathToFileURL(join(output, 'build/index.html')).href);
     await page.evaluate(args => window.renderBoard(...args), [league, locale, mode]);
-    await page.locator(mode === 'vote' ? '.board-motion' : '.rule-editor').first().waitFor();
+    await page.locator(mode === 'vote' ? '.board-motion' : mode === 'settings' ? '.rule-editor' : '.decision').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     if (mode === 'vote') {
       await page.getByRole('radio').last().click();
       if (await page.getByRole('radio').last().getAttribute('aria-checked') !== 'true') errors.push('Vote button did not update');
-    } else {
+    } else if (mode === 'settings') {
       const select = page.locator('.rule-grid select').first();
       const value = await select.locator('option').last().getAttribute('value');
       await select.selectOption(value);

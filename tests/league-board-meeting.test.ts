@@ -145,3 +145,32 @@ it('allows restoring accepted Japanese profile defaults outside the generic agen
   expect(profileOf('npb').rules.posting!.seasons).toBe(0);
   expect(profileOf('npb').draftPolicy).toHaveProperty('development.organizationTarget', 10);
 });
+
+it('does not propose abolishing FA as a shorter-service player benefit', () => {
+  const s = fixture('npb');
+  profileBoardState(s)!.changes = [{ from: 2026, item: 'faDomestic', value: 7 }, { from: 2026, item: 'faOverseas', value: 8 }];
+  setEra(s);
+  expect(profileBoardDecision(s, 2026)!.motions.some(m => ['faDomestic', 'faOverseas'].includes(m.item) && m.value === 0)).toBe(false);
+  const refused = new Set<boolean>();
+  for (let index = 0; index < 20; index++) {
+    const trial = fixture('npb'); trial.seed = `abolition-${index}`;
+    holdProfileBoardMeeting(trial, 2026, [{ item: 'faDomestic', now: 8, value: 7, by: null, push: 1 }], ['yes']);
+    const board = profileBoardState(trial)!;
+    board.log = []; board.changes = [{ from: 2026, item: 'faDomestic', value: 7 }]; trial.offseason!.boardHeld = false;
+    setEra(trial);
+    holdProfileBoardMeeting(trial, 2026, [{ item: 'faDomestic', now: 7, value: 0, by: null, push: 1 }], ['yes']);
+    refused.add(!!board.log[0]!.withdrawn);
+  }
+  expect(refused.has(true)).toBe(true);
+});
+
+it('allows dissent and defeats for ordinary committee proposals across deterministic seeds', () => {
+  const outcomes = new Set<boolean>();
+  for (let index = 0; index < 40; index++) {
+    const s = fixture('npb'); s.seed = `committee-${index}`;
+    const d = profileBoardDecision(s, 2026)!;
+    holdProfileBoardMeeting(s, 2026, d.motions, d.motions.map(() => 'yes'));
+    for (const row of profileBoardState(s)!.log) outcomes.add(row.passed);
+  }
+  expect([...outcomes].sort()).toEqual([false, true]);
+});

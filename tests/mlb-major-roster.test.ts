@@ -119,6 +119,33 @@ it.each([false, true])('registers a pre-series injury replacement without rewrit
   expect(s.postEntry.injuryReplacements![home]).toHaveLength(1);
 });
 
+it('uses the existing injury petition when 26 eligible players include fewer than nine pitchers', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  const players = Object.values(s.players), arms = players.filter(isPitcher), bats = players.filter(p => !isPitcher(p));
+  const entry = [...arms.slice(0, 8), ...bats.slice(0, 18)].map(p => p.id), hurt = arms[8]!, replacement = arms[9]!;
+  s.majorRoster = { reserve: { [home]: [...entry, hurt.id] } }; s.rosters[home]!.active = [...entry];
+  s.phase = 'postseason'; s.user = { ...loadSave('2.0.76').user!, teamId: s.teams[1]!.id };
+  s.injuries[hurt.id] = { until: '2026-11-01', days: 50, onList: true, part: 'test' };
+  const eligible = [...entry, hurt.id];
+  s.postEntry = { year: 2026, domestic: { [home]: eligible }, foreign: { [home]: eligible } };
+  replacement.contract!.major = { kind: 'major', signedOn: '2026-01-01', majorSalaryGuaranteed: true,
+    minorAnnualMinimum: 127.1, minorWeekly: 0, basis: 'C1-T1-C2', term: createProfileContractTerm({
+      signedOn: '2026-01-01', salaries: replacement.contract!.salaries, signingBonus: 0 }) };
+  const contract = structuredClone(replacement.contract);
+  s.profileCash = { through: '2026-09-27', payroll: { 2026: { players: { [replacement.id]: { segments: [
+    { from: '2026-01-01', through: '2026-09-27', assignment: { teamId: home } },
+  ] } } } } } as unknown as NonNullable<LeagueState['profileCash']>;
+  expect(chooseEntry(s, home, '2026-09-30', 'wildcard')).toHaveLength(26);
+  expect(checkEntry(s, home, entry, '2026-09-30', 'wildcard')).not.toBeNull();
+  openEntries(s, [{ round: 'wildcard', high: home, low: 'absent-fixture-club', date: '2026-09-30' }], false);
+  const selected = s.rosters[home]!.active;
+  expect(selected).toHaveLength(26);
+  expect(selected.filter(id => isPitcher(s.players[id]!))).toHaveLength(9);
+  expect(checkEntry(s, home, selected, '2026-09-30', 'wildcard')).toBeNull();
+  expect(replacement.contract).toEqual(contract);
+  expect(s.postEntry.injuryReplacements![home]).toHaveLength(1);
+});
+
 it('does not infer two-way qualification, promote non-reserve players, or ignore an actual training absence', () => {
   const s = fixture(), home = s.teams[0]!.id;
   initializeMajorReserve(s, home, '2026-04-01');

@@ -99,7 +99,12 @@ export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string, round?:
   chooseActive(s, teamId, { size: entryRules(roundOf(s, teamId, round)).registered, pitchers: majorRosterPolicy(s)?.postseason.pitchers ?? ENTRY_PITCHERS, from: entryCandidates(s, teamId, by, round), vetted: true,
     ...(profileRegistration() || majorRosterPolicy(s) ? { date: by, scope: roundOf(s, teamId, round) === 'ks' ? 'candidates' as const : 'registered' as const } : {}) });
 
-/** Apply the 2026 pre-series injury petition only where an eligible list cannot supply 26.
+function incompleteEntry(s: LeagueState, ids: PlayerId[]) {
+  const pitchers = ids.filter(id => isPitcher(s.players[id]!)).length;
+  return ids.length < ENTRY_MIN.players || pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters;
+}
+
+/** Apply the 2026 pre-series injury petition where eligible players cannot fill a playable entry.
  * The August 31 payroll observation establishes club ownership independently of later contracts. */
 function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult['round'], date: string) {
   const policy = majorRosterPolicy(s), cash = s.profileCash;
@@ -122,9 +127,10 @@ function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult[
     majorRegistrationAvailable(s, club, p.id, date) && (backOn(s, p.id) ?? '') <= date && payroll[p.id]?.segments.some(segment =>
       segment.from <= deadline && segment.through >= deadline && segment.assignment.teamId === club))
     .sort((a, b) => currentValue(b) - currentValue(a) || a.id.localeCompare(b.id));
-  for (let entry = chooseEntry(s, club, date, round); entry.length < policy.postseason.active; entry = chooseEntry(s, club, date, round)) {
+  for (let entry = chooseEntry(s, club, date, round); incompleteEntry(s, entry); entry = chooseEntry(s, club, date, round)) {
     const pitchers = entry.filter(id => isPitcher(s.players[id]!)).length;
-    const needPitcher = entry.length - pitchers >= policy.postseason.active - policy.postseason.pitchers && pitchers < policy.postseason.pitchers;
+    const needPitcher = pitchers < ENTRY_MIN.pitchers ||
+      entry.length - pitchers >= policy.postseason.active - policy.postseason.pitchers && pitchers < policy.postseason.pitchers;
     // This is the petition before a series starts. The same-role restriction
     // applies to replacements during a series, not this eligibility petition.
     const injury = injuries[0];
@@ -220,7 +226,7 @@ export function openEntries(s: LeagueState, series: { round: SeriesResult['round
       [x.low, x.high],
     ] as const) {
       if (!s.rosters[teamId] || stateOf(s).round?.[teamId] === x.round) continue;
-      if (x.date && majorRosterPolicy(s) && chooseEntry(s, teamId, x.date, x.round).length < ENTRY_MIN.players) {
+      if (x.date && majorRosterPolicy(s) && incompleteEntry(s, chooseEntry(s, teamId, x.date, x.round))) {
         fillMlbInjuryEntries(s, teamId, x.round, x.date);
       }
       if (teamId !== me) applyEntry(s, teamId, chooseEntry(s, teamId, x.date, x.round), x.round, x.date);

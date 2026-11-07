@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { AGENDA, inWindow } from '../src/content/board/agenda';
 import { MLB_PROFILE, mlbGameRules } from '../src/rules/profiles/mlb';
 import { NPB_PROFILE, npbGameRules } from '../src/rules/profiles/npb';
-import { applyProfileBoardGame, profileBoardCatalogue, profileBoardDefault, savedProfileBoardValue } from '../src/rules/profile-board';
+import { applyProfileBoardGame, profileBoardCatalogue, profileBoardDefault, profileHistoricalBoardChanges, savedProfileBoardValue } from '../src/rules/profile-board';
 import type { GameRuleContext } from '../src/rules/game';
 import { applyProfileBoardRules } from '../src/rules/profile-board-effects';
 import { KBO_PROFILE } from '../src/rules/profiles/kbo';
@@ -40,7 +40,21 @@ it('reads current profile values and independent historical defaults', () => {
   expect(value('mlb', 'games', 1957, true)).toBe(154);
   expect(value('mlb', 'reserveClause', 1957, true)).toBe(1);
   expect(value('mlb', 'amateurDraft', 1957, true)).toBe(0);
+  expect(value('mlb', 'alDH', 1957, true)).toBe(0);
   expect(value('npb', 'developmentRoster', 1965, true)).toBe(0);
+});
+
+it('freezes historical starting values without enabling later-era ballots or rewriting them as the calendar advances', () => {
+  const changes = profileHistoricalBoardChanges(MLB_PROFILE, 1957);
+  for (const [item, value] of [['reserveClause', 1], ['bonusBaby', 1], ['games', 154], ['postseason', 2], ['amateurDraft', 0], ['alDH', 0]] as const)
+    expect(savedProfileBoardValue(JSON.parse(JSON.stringify(changes)), item, 1976)).toBe(value);
+  const open = profileBoardCatalogue('mlb').filter(item => inWindow(item, 1957)).map(item => item.id);
+  for (const id of ['cbRounds', 'ppi', 'lottery', 'universalDH']) expect(open).not.toContain(id);
+  const npb = profileHistoricalBoardChanges(NPB_PROFILE, 1965);
+  expect(savedProfileBoardValue(npb, 'developmentRoster', 2027)).toBe(0);
+  for (const id of ['centralDH', 'developmentRoster', 'activeDraft'])
+    expect(inWindow(profileBoardCatalogue('npb').find(item => item.id === id)!, 1965)).toBe(false);
+  expect(profileHistoricalBoardChanges(KBO_PROFILE, 1982)).toEqual([]);
 });
 
 it('applies only effective changes and keeps untouched game rules by identity', () => {

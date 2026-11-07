@@ -471,7 +471,8 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ge
     return rotation.some(p => available(s, p.id)) && ready.filter(p => !isPitcher(p) || p.twoWay).length >= 9;
   };
   const active = s.rosters[teamId]!.active;
-  const minimum = s.profileCash && !s.profileHistory && s.phase === 'regular' ? majorRosterLimits(s, date)!.minimum : 0;
+  const registrationMinimum = majorRosterLimits(s, date)!.minimum;
+  const minimum = s.profileCash && !s.profileHistory && s.phase === 'regular' ? registrationMinimum : 0;
   if (active.length >= minimum && playable(active)) return;
   const ownership = getOwnership?.();
   if (!(s.user?.teamId === teamId && s.user.entry === 'manual')) {
@@ -481,13 +482,13 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ge
       // This local draft replaces only reserve registration. Player ownership is identical.
       const indexed = state === s ? ownership : ownership && state.players === ownership.players ? { ...ownership, state } : undefined;
       const ideal = chooseActive(state, teamId, { from: healthyIds, date, ownership: indexed });
-      if (!minimum || ideal.length >= minimum || !playable(ideal)) return ideal;
+      if (ideal.length >= registrationMinimum || !playable(ideal)) return ideal;
       // A day-to-day injury keeps its active registration. Fill the legal headcount
       // while keeping the healthy lineup and rotation selected above.
       const maximumPitchers = majorRosterLimits(state, date)!.pitchers;
       let pitchers = ideal.filter(id => isPitcher(state.players[id]!)).length;
       for (const id of chooseActive(state, teamId, { date, ownership: indexed })) {
-        if (ideal.length >= minimum) break;
+        if (ideal.length >= registrationMinimum) break;
         if (ideal.includes(id)) continue;
         const pitcher = isPitcher(state.players[id]!);
         if (pitcher && pitchers >= maximumPitchers) continue;

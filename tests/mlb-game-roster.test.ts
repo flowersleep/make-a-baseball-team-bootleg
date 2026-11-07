@@ -4,7 +4,7 @@ import { MLB_PROFILE } from '../src/rules/profiles/mlb';
 import { setEra } from '../src/league/era';
 import { buildMlbPerfFixture } from './fixtures/mlb-perf-fixture';
 import { playDay, playGame } from '../src/league/season';
-import { available, managerLean, rotationFor } from '../src/league/manager';
+import { available, chooseActive, managerLean, rotationFor } from '../src/league/manager';
 import { isPitcher } from '../src/league/players';
 import { majorActiveProblem, majorRosterProblemText } from '../src/league/profile-major-roster';
 import { movePlayer } from '../src/league/entry';
@@ -182,6 +182,32 @@ it('plays both dates when five DTD hitters leave only eight ready and five healt
   expect(majorActiveProblem(s, home, s.rosters[home]!.active, '2026-06-19', true)).toBeNull();
   expect(s.majorRoster).toEqual(reserve); expect(Object.keys(s.players)).toEqual(players);
   expect(Object.fromEntries(Object.values(s.players).map(p => [p.id, p.contract]))).toEqual(contracts);
+});
+
+it('keeps September registration at 28 during generated history while fielding only healthy hitters', () => {
+  const s = structuredClone(base), home = s.schedule[0]!.home, date = '2026-09-18';
+  s.profileHistory = { kind: 'simulated', throughYear: 2026 };
+  s.profileCalendar = { year: 2026, date, closedThrough: '2026-09-17', completed: [] };
+  s.schedule = s.schedule.slice(0, 2).map(g => ({ ...g, date }));
+  s.rosters[home]!.active = chooseActive(s, home, { date });
+  const bats = s.rosters[home]!.active.filter(id => !isPitcher(s.players[id]!));
+  expect(bats).toHaveLength(14);
+  const reserveBats = s.majorRoster!.reserve[home]!.filter(id => !isPitcher(s.players[id]!));
+  const hurt = [...bats.slice(0, 6), ...reserveBats.filter(id => !bats.includes(id)).slice(0, reserveBats.length - 19)];
+  for (const id of hurt) s.injuries[id] = { until: '2026-09-23', days: 5, part: 'test bruise', onList: false, dtd: true };
+  expect(reserveBats.filter(id => available(s, id))).toHaveLength(13);
+  const reserve = structuredClone(s.majorRoster), fielded: string[] = [];
+  const original = injuries.rollInjuries;
+  vi.spyOn(injuries, 'rollInjuries').mockImplementation((...args) => {
+    if (args[1].teamId === home) fielded.push(...args[1].batting.map(row => row.id));
+    original(...args);
+  });
+  playDay(s);
+  expect(s.scores).toHaveLength(2);
+  expect(s.rosters[home]!.active).toHaveLength(28);
+  expect(majorActiveProblem(s, home, s.rosters[home]!.active, date, true)).toBeNull();
+  expect(s.majorRoster).toEqual(reserve);
+  expect(fielded.some(id => hurt.includes(id))).toBe(false);
 });
 
 it('leaves a manual roster and game cursor unchanged until a legal user move, then resumes the same date', () => {
