@@ -8,6 +8,7 @@ export interface ProfileCashEstimateSnapshot {
 export type ProfileCashOpeningSource =
   | { kind: 'approved-standard-budget'; plan: 'standard'; evidenceRef: string }
   | { kind: 'owner-operating-capital'; plan: ProfileCashPlan; evidenceRef: string }
+  | { kind: 'restricted-minor-operations'; ownerClubId: string; evidenceRef: string }
   | { kind: 'F-est-carryover'; estimate: ProfileCashEstimateSnapshot; evidenceRef: string };
 export interface ProfileCashOpening {
   id: string; clubId: string; openedOn: string; amountCents: number; source: ProfileCashOpeningSource;
@@ -102,7 +103,11 @@ function openingCopy(input: ProfileCashOpening): ProfileCashOpening {
   text(input.id, 'opening ID'); text(input.clubId, 'club'); date(input.openedOn); integer(input.amountCents, 'opening amount');
   text(input.source.evidenceRef, 'opening evidence');
   let source: ProfileCashOpeningSource;
-  if (input.source.kind === 'F-est-carryover') {
+  if (input.source.kind === 'restricted-minor-operations') {
+    text(input.source.ownerClubId, 'operations owner');
+    if (input.amountCents !== 0 || input.source.ownerClubId === input.clubId) throw new Error('Restricted operations must open empty for another club');
+    source = { kind: input.source.kind, ownerClubId: input.source.ownerClubId, evidenceRef: input.source.evidenceRef };
+  } else if (input.source.kind === 'F-est-carryover') {
     const estimate = profileCashEstimateSnapshot(input.source.estimate);
     if (estimate.closingCashCents !== input.amountCents || estimate.throughYear >= Number(input.openedOn.slice(0, 4))) throw new Error('F-est carryover contradicts opening');
     source = { kind: 'F-est-carryover', estimate, evidenceRef: input.source.evidenceRef };
@@ -116,6 +121,10 @@ function openingCopy(input: ProfileCashOpening): ProfileCashOpening {
 export function openProfileCashAccount(book: ProfileCashBook, input: ProfileCashOpening): ProfileCashAccount {
   checkBook(book);
   const opening = openingCopy(input), old = Object.hasOwn(book.clubs, opening.clubId) ? book.clubs[opening.clubId] : undefined;
+  if (opening.source.kind === 'restricted-minor-operations') {
+    const owner = account(book, opening.source.ownerClubId);
+    if (owner.opening.source.kind === 'restricted-minor-operations' || opening.openedOn < owner.opening.openedOn) throw new Error('Invalid restricted operations owner');
+  }
   if (old) {
     if (JSON.stringify(old.opening) !== JSON.stringify(opening)) throw new Error('Conflicting cash opening');
     return structuredClone(old);

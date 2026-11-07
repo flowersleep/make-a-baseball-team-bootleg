@@ -45,7 +45,10 @@ function checkOpening(value: unknown, club: string): void {
   const o=shape(value,['id','clubId','openedOn','amountCents','source']); id(o.id); id(o.clubId); date(o.openedOn); integer(o.amountCents);
   if(o.clubId!==club) fail('opening club does not match account');
   const s=record(o.source); id(s.evidenceRef);
-  if(s.kind==='F-est-carryover') {
+  if(s.kind==='restricted-minor-operations') {
+    shape(s,['kind','ownerClubId','evidenceRef']); id(s.ownerClubId);
+    if(o.amountCents!==0 || s.ownerClubId===club) fail('restricted operations opening');
+  } else if(s.kind==='F-est-carryover') {
     shape(s,['kind','estimate','evidenceRef']); const e=shape(s.estimate,['basis','throughYear','closingCashCents','evidenceRef']);
     if(e.basis!=='F-est') fail('estimate basis'); year(e.throughYear); integer(e.closingCashCents,true); id(e.evidenceRef);
     if(e.closingCashCents!==o.amountCents || e.throughYear>=Number(o.openedOn.slice(0,4))) fail('estimate contradicts opening');
@@ -110,6 +113,10 @@ export function assertProfileCashBookSemantics(raw:unknown): asserts raw is Prof
     totals.set(club,{balance:BigInt(opening.amountCents),reserved:0n,unpaid:0n,last:opening.openedOn});
   }
   const book=raw as ProfileCashBook, chains=new Map<string,ReservationChain>();
+  for(const a of Object.values(book.clubs)) if(a.opening.source.kind==='restricted-minor-operations') {
+    const owner=book.clubs[a.opening.source.ownerClubId];
+    if(!owner || owner.opening.source.kind==='restricted-minor-operations' || a.opening.openedOn<owner.opening.openedOn) fail('restricted operations owner');
+  }
   const touch=(club:string,r:ProfileCashReceipt) => {
     const total=totals.get(club); if(!total) fail('request has an unknown party');
     if(r.request.date<book.clubs[club]!.opening.openedOn) fail('request precedes opening');
