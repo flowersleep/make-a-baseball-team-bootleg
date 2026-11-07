@@ -28,7 +28,9 @@ export function payProfilePayrollDay(cash: ProfileCashBook, payroll: ProfilePayr
   const operationIds: string[] = [];
   if (!profileCashDate(date).payday) return { cash, payroll, minor, changed:false, operationIds };
   const prepared = prepareProfilePayrollBatches(payroll,date);
-  const unpaid = Object.values(cash.operations).filter(row => row.status==='unpaid' && (row.request.category.startsWith('salary:') || row.request.category==='minor-budget-funding' || row.request.category==='minor-nonpayroll' || row.request.category==='fa-incentive'))
+  const otherPaydayCategories = ['minor-budget-funding', 'minor-nonpayroll', 'fa-incentive', 'draft-overage-fee'];
+  const unpaid = Object.values(cash.operations).filter(row => row.status === 'unpaid' &&
+    (row.request.category.startsWith('salary:') || otherPaydayCategories.includes(row.request.category)))
     .sort((a,b)=>Number(b.request.category==='minor-budget-funding')-Number(a.request.category==='minor-budget-funding')||a.request.date.localeCompare(b.request.date)||a.request.id.localeCompare(b.request.id));
   if (!prepared.batches.length && !unpaid.length) return { cash, payroll, minor, changed:false, operationIds };
   const nextCash: ProfileCashBook = { ...cash, clubs:{...cash.clubs}, operations:{...cash.operations}, reservations:{...cash.reservations} };

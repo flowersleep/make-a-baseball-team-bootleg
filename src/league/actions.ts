@@ -9,7 +9,7 @@ import type { StaffRole } from './state';
 import { k as __i18n_k } from '../i18n/index';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
 import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
-import { signDraftRight } from './profile-draft-rights';
+import { draftRightActionDate, signDraftRight } from './profile-draft-rights';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -424,7 +424,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'retryDraftRight': {
       const right = s.profileDraftRights?.[action.id];
-      if (s.user && right?.teamId === s.user.teamId) signDraftRight(s, right, profileCalendarDate(s));
+      if (s.user && right?.teamId === s.user.teamId) signDraftRight(s, right, draftRightActionDate(s));
       break;
     }
     case 'signPool':

@@ -2,7 +2,8 @@ import type { Action } from '../league/actions';
 import type { LeagueState } from '../league/state';
 import { profileCalendarDate } from '../league/profile-calendar';
 import { draftPolicy } from '../league/profile-draft';
-import { draftRightContractOpensOn, draftRightSigningProblem } from '../league/profile-draft-rights';
+import { draftRightActionDate, draftRightContractOpensOn, draftRightSigningProblem } from '../league/profile-draft-rights';
+import { profileAvailableAcquisitionCash } from '../league/profile-cash-state';
 import { profilePayrollBudget, profilePlannedPayroll, profileSigningRoom } from '../league/profile-organization';
 import { canClaimProfileWaiver, canWithdrawProfileWaiver, profileWaiverFee } from '../league/profile-waivers';
 import { shortName } from '../league/views';
@@ -39,7 +40,7 @@ export function ProfileWaivers({ league, onPlayer, onAct }: Props) {
 
 export function HeldRookieRights({ league, onPlayer, onAct }: Props) {
   if (!draftPolicy() || !league.user) return null;
-  const user = league.user, date = profileCalendarDate(league);
+  const user = league.user, date = draftRightActionDate(league);
   const rights = Object.values(league.profileDraftRights ?? {}).filter((right) => right.teamId === user.teamId && right.state === 'held')
     .sort((a, b) => a.draftYear - b.draftYear || a.overall - b.overall || a.id.localeCompare(b.id));
   if (!rights.length) return null;
@@ -49,7 +50,7 @@ export function HeldRookieRights({ league, onPlayer, onAct }: Props) {
     <p class="muted">{text('heldIntro')}</p>
     {[...new Set(rights.map((right) => right.draftYear))].map((year) => <p key={year} class="muted small">{text('rightsBudget', {
       year: year + 1, room: profileSigningRoom(league, user.teamId, year, true), payroll: money(profilePlannedPayroll(league, user.teamId, year + 1)),
-      budget: money(profilePayrollBudget(league, user.teamId)), fund: money(user.fund),
+      budget: money(profilePayrollBudget(league, user.teamId)), fund: money(profileAvailableAcquisitionCash(league, user.teamId) ?? user.fund),
     })}</p>)}
     <div class="table-wrap" tabIndex={0}><table class="record-table">
       <thead><tr>{(['player', 'contract', 'bonus', 'deadline', 'status'] as const).map((key) => <th key={key}>{text(key)}</th>)}<th aria-label={text('retry')} /></tr></thead>

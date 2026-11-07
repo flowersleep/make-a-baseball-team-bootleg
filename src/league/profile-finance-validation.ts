@@ -2,6 +2,8 @@ import type { LeagueProfile } from '../rules/profile';
 import type { ProfileFinanceEstimateBook } from './profile-finance-estimates';
 import { assessProfileCbt, settleProfileF1 } from './profile-major-finance';
 import { profileCashRuntimeProblem } from './profile-cash-runtime-validation';
+import { profileDraftCashProblem } from './profile-mlb-draft-cash';
+import type { MlbDraftLedger } from './profile-mlb-draft-ledger-types';
 
 const object = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -145,12 +147,20 @@ export function profileSavedFinanceProblem(raw: unknown, profile: LeagueProfile)
     const cashProblem=profileCashRuntimeProblem(raw.profileCash);
     if(cashProblem) return cashProblem;
     const actual=raw.profileCash as unknown as import('./profile-cash-runtime').ProfileCashRuntime;
+    if (raw.profileMlbDraftLedger !== undefined) {
+      const draftProblem = profileDraftCashProblem(raw.profileMlbDraftLedger as MlbDraftLedger, actual.cash);
+      if (draftProblem) return draftProblem;
+    } else if (Object.values(actual.cash.operations).some(({ request }) =>
+      request.category === 'draft-signing-bonus' || request.category === 'draft-overage-fee')) {
+      return 'Missing actual MLB draft ledger';
+    }
     if(actual.openedOn!==`${bounds.lastFastYear+1}-01-01`) return 'Actual cash origin differs from observed history';
     for(const id of ids) {
       const opening=actual.cash.clubs[id]?.opening,last=book.seasons.find(row=>row.year===bounds.lastFastYear&&row.clubId===id);
       if(!opening||!last||opening.source.kind!=='F-est-carryover'||opening.amountCents!==Math.round(last.closingCash*100_000)||opening.source.estimate.throughYear!==bounds.lastFastYear) return 'Actual cash carryover differs from its saved estimate';
     }
   }
+  else if (raw.profileMlbDraftLedger !== undefined) return 'Actual MLB draft requires its cash book';
   const last = Math.max(bounds.firstYear-1,...book.seasons.map(row=>row.year));
   if (!fast && last !== bounds.lastFastYear) return 'Recorded history has an incomplete F-est predecessor';
   if (fast && last !== (raw.year as number) && last !== (raw.year as number)-1) return 'Fast checkpoint has missing prior closures';

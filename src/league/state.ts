@@ -368,6 +368,7 @@ export interface ForeignPoolEntry {
 }
 
 export interface DraftSlot {
+  ledgerPickId?: string;
   slotValue?: number;
   scheduledOn?: string;
   round?: number;
@@ -694,6 +695,7 @@ export interface LeagueState {
   profileCash?: import('./profile-cash-runtime').ProfileCashRuntime;
   profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
   profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
+  profileMlbDraftLedger?: import('./profile-mlb-draft-ledger').MlbDraftLedger;
   profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;
   profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
   profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;

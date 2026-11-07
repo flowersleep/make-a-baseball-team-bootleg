@@ -723,8 +723,11 @@ export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pic
 }
 
 export function makePick(s: LeagueState, d: DraftState, p: Player) {
-  if (d.sequential) validateMlbPick(s, d, p);
   const slot = d.slots[d.next]!;
+  if (d.sequential) {
+    validateMlbPick(s, d, p);
+    recordDraftRight(s, d, p, slot, mlbDraftBonus(slot));
+  }
   if (d.profile) {
     if (!d.pool.includes(p.id)) throw new Error(draftMessage('invalidPick'));
     recordProfilePick(d, p);
@@ -743,12 +746,13 @@ export function makePick(s: LeagueState, d: DraftState, p: Player) {
   if (slot.via) p.origin.pickVia = slot.via;
   if (!d.profile && !d.sequential) schoolPick(s, p, slot.teamId);
   d.pool = d.pool.filter((id) => id !== p.id);
-  const clubs = new Set(d.slots.map((x) => x.teamId)).size;
-  // AI clubs pay the slot value; the user's club negotiates each bonus after the draft (rookieBonus).
-  // 2.0.67: one back from a club abroad takes no signing bonus (returnees.ts).
-  const bonus = d.sequential ? mlbDraftBonus(slot) : slot.development ? npbDraftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
-  if (d.profile || d.sequential) recordDraftRight(s, d, p, slot, bonus);
-  else sign(s, p, slot.teamId, rookieContract(slot.teamId, d.year + 1, bonus, !!slot.development));
+  if (!d.sequential) {
+    const clubs = new Set(d.slots.map((x) => x.teamId)).size;
+    // 2.0.67: one back from a club abroad takes no signing bonus (returnees.ts).
+    const bonus = slot.development ? npbDraftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
+    if (d.profile) recordDraftRight(s, d, p, slot, bonus);
+    else sign(s, p, slot.teamId, rookieContract(slot.teamId, d.year + 1, bonus, !!slot.development));
+  }
   d.next++;
 }
 

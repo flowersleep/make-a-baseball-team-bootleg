@@ -1,6 +1,7 @@
 import { draftMessage, draftPolicy, requireNpbDraftPolicy } from '../league/profile-draft';
 import { currentProfileDraft, profileYearDates } from '../league/profile-calendar';
 import { profileSigningRoom } from '../league/profile-organization';
+import { profileAvailableAcquisitionCash } from '../league/profile-cash-state';
 import { pendingProfileDevelopmentRights } from '../league/profile-development-rights';
 import { currency } from '../rules/profile';
 import { developmentReviewInput, developmentReviewChoices, profileAdminText as adminText } from './profile-admin';
@@ -1012,7 +1013,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
               ? __i18n_k("ui.decision.decision.58630b41")
               : __i18n_k("ui.decision.decision.7495be17"))}
           </p>
-          <p class="muted">{__i18n_t("ui.decision.decision.a486f472", { money: money(u.fund), money2: money(total) })}</p>
+          <p class="muted">{__i18n_t("ui.decision.decision.a486f472", { money: money(profileAvailableAcquisitionCash(league, u.teamId) ?? u.fund), money2: money(total) })}</p>
           <BulkBar
             options={[['ask', __i18n_k("ui.decision.decision.9b8ab74d")], ...(d.final ? [] : ([['slot', __i18n_k("ui.decision.decision.09ecaf03")]] as [string, string][])), ['none', __i18n_k("ui.decision.decision.d2459c50")]]}
             onApply={(v) => setChoices((prev) => ({ ...prev, ...Object.fromEntries(d.picks.filter((pk) => v !== 'slot' || pk.slot < pk.ask).map((pk) => [pk.id, v])) }))}

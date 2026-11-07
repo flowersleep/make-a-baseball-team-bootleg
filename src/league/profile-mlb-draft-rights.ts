@@ -3,6 +3,7 @@ import { k as message } from '../i18n';
 import type { Player } from '../model/types';
 import { leagueProfile } from '../rules/profile';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
+import { addCalendarDays } from './profile-calendar';
 import { usAmateurLastSigningDate } from '../leagues/us/amateur-deadlines';
 import { assessUSAcademicDraft } from '../leagues/us/academic-records';
 import type { DraftSlot, DraftState, LeagueState } from './state';
@@ -10,6 +11,10 @@ import { orgIds } from './state';
 import { projectProfileMajorPayroll } from './profile-major-payroll';
 import type { ProfileDraftRight } from './profile-draft-rights';
 import { createProfileMinorSigning } from './profile-service-contracts';
+import { selectMlbLedgerPick } from './profile-mlb-draft-ledger';
+import { recordProfileDraftSigning } from './profile-mlb-draft-cash';
+import { mlbRookieReplacement, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
+import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
 
 /** Selection is a negotiation right. It does not confer 40-man status, a salary or July activity. */
 export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
@@ -21,7 +26,12 @@ export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, sl
   const expiresOn = usAmateurLastSigningDate({ selected: true, collegeEligibilityExhausted: assessed.yearsRemaining === 0, ordinaryDeadline: mlbYearDates(d.year).draftDeadline, nextDraftDate: mlbYearDates(d.year + 1).draftOn, ineligibleFrom: null });
   const history = previous ? [...(previous.history ?? []), { teamId: previous.teamId, draftYear: previous.draftYear, selectedOn: previous.selectedOn, expiresOn: previous.expiresOn, state: previous.state, bonus: previous.bonus, ...(previous.refusedOn ? { refusedOn: previous.refusedOn } : {}) }] : undefined;
   const right: ProfileDraftRight = { system: 'mlb', id: p.id, teamId: slot.teamId, draftYear: d.year, selectedOn: slot.scheduledOn, overall: d.next + 1, round: slot.round,
-    kind: 'registered', pathway: 'ordinary', expiresOn, state: 'held', bonus, ...(history ? { history } : {}) };
+    kind: 'registered', pathway: 'ordinary', expiresOn, state: 'held', bonus, ...(history ? { history } : {}),
+    ...(slot.ledgerPickId ? { ledgerPickId: slot.ledgerPickId } : {}) };
+  if (slot.ledgerPickId && s.profileMlbDraftLedger) {
+    s.profileMlbDraftLedger = selectMlbLedgerPick(s.profileMlbDraftLedger, slot.ledgerPickId,
+      { playerId: p.id, selectedOn: right.selectedOn, expiresOn });
+  } else if (s.profileCash && !s.profileHistory) throw new Error('The live MLB selection has no draft ledger');
   (s.profileDraftRights ??= {})[p.id] = right;
   if (!row.priorSelectingClubs.includes(slot.teamId)) row.priorSelectingClubs.push(slot.teamId);
   p.origin.entryEligibility = assessed.eligibility;
@@ -29,38 +39,54 @@ export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, sl
 }
 
 /** M-budget keeps minor projections separate from major commitments, including non-guaranteed split pay. */
-export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string): string | null {
+export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string, replacement?: Player): string | null {
   if (right.system !== 'mlb' || right.state !== 'held' || date < right.selectedOn || date > right.expiresOn) return 'rights';
   const p = s.players[right.id], roster = s.rosters[right.teamId], major = leagueProfile().majorRoster;
   if (!p || !roster || p.teamId || p.contract || right.agreedBonus === undefined || !Number.isFinite(right.agreedBonus) || right.agreedBonus < 0 || right.refusedOn) return 'agreement';
+  if (s.profileCash && (Math.round(right.agreedBonus * 1_000) / 1_000 !== right.agreedBonus ||
+      date !== (s.profileCash.through ? addCalendarDays(s.profileCash.through, 1) : s.profileCash.openedOn))) return 'agreement';
   if (!major) throw new Error('MLB signing requires an organization policy');
-  if (orgIds(s, right.teamId).length >= major.organizationLimit) return 'roster';
+  const full = orgIds(s, right.teamId).length >= major.organizationLimit;
+  if (full && !replacement) return 'roster';
   const projection = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus);
   const minorBudget = leagueProfile().economy?.farm;
   if (minorBudget === undefined) throw new Error('MLB signing requires an explicit minor payroll budget');
   const year = Number(date.slice(0, 4));
   const payroll = projectProfileMajorPayroll(s, right.teamId, year);
   if (!payroll) throw new Error('MLB signing requires a service payroll policy');
-  const minorTotal = payroll.minor;
+  const minorTotal = payroll.minor - (replacement ? payroll.rows.find(row => row.id === replacement.id)?.minor ?? 0 : 0);
   if (minorTotal + projection.contract.salaries[0]!.amount > minorBudget) return 'payroll';
-  if (right.teamId === s.user?.teamId && s.user.fund < right.agreedBonus) return 'fund';
+  const available = profileAvailableAcquisitionCash(s, right.teamId) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
+  if (right.agreedBonus > available) return 'fund';
   return null;
 }
 
 /** Atomic admission: unsigned amateurs occupy no organization place; successful contracts occupy one lower-minor place. */
 export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date: string): boolean {
-  if (mlbDraftRightSigningProblem(s, right, date)) return false;
+  const major = leagueProfile().majorRoster!;
+  const year = Number(date.slice(0, 4));
+  const replacement = s.profileCash && right.teamId !== s.user?.teamId && orgIds(s, right.teamId).length === major.organizationLimit
+    ? mlbRookieReplacement(s, right, year) : undefined;
+  if (mlbDraftRightSigningProblem(s, right, date, replacement)) return false;
   const p = s.players[right.id]!, plan = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus!);
+  if (s.profileCash) {
+    if (!right.ledgerPickId) throw new Error('The live MLB signing has no draft selection ID');
+    const bonusUSD = Math.round(right.agreedBonus! * 1_000);
+    recordProfileDraftSigning(s, right.ledgerPickId, right.id, right.teamId, right.draftYear, date, bonusUSD);
+    syncProfileCashMirror(s);
+  }
+  if (replacement) releaseMlbRookieReplacement(s, replacement, date);
   p.teamId = right.teamId; p.status = 'active'; p.contract = plan.contract; p.profileMinorPayroll = plan.minorPayroll;
   p.proSince = Number(date.slice(0, 4));
   s.rosters[right.teamId]!.third.push(p.id);
   right.state = 'signed'; right.signedOn = date;
   if (right.teamId === s.user?.teamId) {
-    s.user.fund -= right.agreedBonus!;
+    if (!s.profileCash) s.user.fund -= right.agreedBonus!;
     s.user.ledger.push({ year: Number(date.slice(0, 4)), label: message('league.userclub.resolveAnnual.label.b640149f', { name: p.name }), amount: -right.agreedBonus! });
   }
   return true;
 }
+
 
 /** Original deterministic response and counter logic; no new refusal probability. A failed admission
  * leaves the accepted right pending for the existing daily retry, and never creates player ownership. */

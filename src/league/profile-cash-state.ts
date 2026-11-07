@@ -10,6 +10,7 @@ import { profileCashDate,type ProfileCashOperatingPlan } from './profile-cash-ca
 import { recordProfileBasePay } from './profile-service-contracts';
 import { MLB_FOUNDING_BUDGETS } from '../rules/profiles/mlb-founding';
 import { addCalendarDays } from './profile-calendar';
+import { syncProfileDraftFeePayments } from './profile-mlb-draft-cash';
 
 /** One explicit boundary, invoked before the first actual civil date. It cannot reconstruct
  * January ownership from a February roster or repair an already-progressed save. */
@@ -121,7 +122,10 @@ export function finishProfileCashDay(s:LeagueState,date:string):void {
   if(s.user) assertProfileCashMirror(s.profileCash.cash,s.user.teamId,s.user.fund);
   const calendar=createProfileMajorPayCalendar(profileCashDate(date).year);
   const changed=closeProfileCashDay(s.profileCash,date,observeProfilePayroll(s,date),profileCashOperatingPlans(s,date),()=>calendar,s.user?.teamId);
-  if(changed && profileCashDate(date).payday) syncPaidSalaryEvidence(s);
+  if (changed && profileCashDate(date).payday) {
+    syncPaidSalaryEvidence(s);
+    syncProfileDraftFeePayments(s);
+  }
   syncProfileCashMirror(s);
 }
 
@@ -149,7 +153,7 @@ export function profileActualClubReport(s:LeagueState,clubId:string,year:number)
   }
   const amount=(key:string)=>totals[key] ?? 0;
   const revenue={gate:amount('gate'),broadcast:amount('broadcast'),sponsors:amount('sponsors'),naming:0,merchandise:amount('merchandise'),concessions:amount('concessions'),postseason:amount('postseason')};
-  const expenses={players:amount('salary:major')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding'),marketing:0};
+  const expenses={players:amount('salary:major')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits')+amount('draft-overage-fee'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding')+amount('draft-signing-bonus'),marketing:0};
   const games=s.scores.filter(g=>g.date.startsWith(`${year}-`)&&g.home===clubId),fans=games.reduce((n,g)=>n+(g.att ?? 0),0);
   return {year,fans,homeGames:games.length,price:1,revenue,expenses,support:amount('support'),
     operating:Object.values(revenue).reduce((n,a)=>n+a,0)-Object.values(expenses).reduce((n,a)=>n+a,0)};

@@ -4,6 +4,7 @@ import { aiDraftChoice, makePick, openProfileCalendarDraft, renewControlledMlbCo
 import { mlbRookieBonusDecision, prepareMlbDraftPlan, runMlbDraft, updateMlbUnsignedAcademics } from './profile-mlb-draft';
 import { processMlbCpuDraftAgreements } from './profile-mlb-draft-rights';
 import { processAgreedDraftRights } from './profile-draft-rights';
+import { settleProfileDraftPools } from './profile-mlb-draft-cash';
 
 /** July interruption within the same common daily loop. History generates only an evidence-bearing
  * lottery plan; H1 players/contracts are retained. Live drafts preserve their two separate civil dates. */
@@ -23,6 +24,7 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
     return true;
   }
   updateMlbUnsignedAcademics(s, date);
+  settleProfileDraftPools(s, date);
   if (date >= dates.draftOn && !calendar.completed.includes(key)) {
     calendar.draft ??= openProfileCalendarDraft(s, s.year);
     const draft = calendar.draft;
@@ -37,5 +39,6 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
   }
   processMlbCpuDraftAgreements(s, date);
   processAgreedDraftRights(s, date);
+  settleProfileDraftPools(s, date);
   return true;
 }

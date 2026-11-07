@@ -4,12 +4,13 @@ import type { DraftDeadlinePathway } from '../rules/calendar';
 import { leagueProfile } from '../rules/profile';
 import { farmLevel } from './farm';
 import { rookieContract } from './contracts';
-import { draftRightDeadline, profileYearDates } from './profile-calendar';
+import { addCalendarDays, draftRightDeadline, profileCalendarDate, profileYearDates } from './profile-calendar';
 import { profilePlannedPayroll, profilePayrollBudget, profileSigningRoom } from './profile-organization';
 import type { DraftSlot, DraftState, LeagueState } from './state';
 
 export interface ProfileDraftRight {
   system?: 'mlb';
+  ledgerPickId?: string;
   response?: { on: string; offered: number; asked: number; result: 'signed' | 'counter' | 'refused'; counter?: number };
   history?: { teamId: TeamId; draftYear: number; selectedOn: string; expiresOn: string; state: 'held' | 'signed' | 'expired'; bonus: number; refusedOn?: string }[];
   id: PlayerId;
@@ -29,6 +30,11 @@ export interface ProfileDraftRight {
 }
 
 export const heldDraftRights = (s: LeagueState, teamId: TeamId, year: number) => Object.values(s.profileDraftRights ?? {}).filter((right) => right.teamId === teamId && right.draftYear === year && right.state === 'held').sort((a, b) => a.overall - b.overall || a.id.localeCompare(b.id));
+
+export function draftRightActionDate(s: LeagueState): string {
+  const date = profileCalendarDate(s), through = s.profileCash?.through;
+  return through && date <= through ? addCalendarDays(through, 1) : date;
+}
 
 /** Selection changes negotiation rights only: no contract, roster, salary or service credit. */
 export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
@@ -79,7 +85,12 @@ export function signDraftRight(s: LeagueState, right: ProfileDraftRight, date: s
 }
 
 export function expireDraftRights(s: LeagueState, date: string): void {
-  for (const right of Object.values(s.profileDraftRights ?? {})) if (right.state === 'held' && date > right.expiresOn) right.state = 'expired';
+  const expired = Object.values(s.profileDraftRights ?? {}).filter(right => right.state === 'held' && date > right.expiresOn);
+  if (expired.some(right => right.ledgerPickId)) {
+    if (!s.profileMlbDraftLedger) throw new Error('The expired MLB selection has no draft ledger');
+    s.profileMlbDraftLedger = expireMlbLedgerSelections(s.profileMlbDraftLedger, date);
+  }
+  for (const right of expired) right.state = 'expired';
 }
 
 export function signAgreedDraftRights(s: LeagueState, teamId: TeamId, year: number, date: string): void {
@@ -97,3 +108,4 @@ export function processAgreedDraftRights(s: LeagueState, date: string): void {
 }
 
 import { recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight } from './profile-mlb-draft-rights';
+import { expireMlbLedgerSelections } from './profile-mlb-draft-ledger';

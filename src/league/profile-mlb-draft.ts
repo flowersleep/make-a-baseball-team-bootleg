@@ -8,6 +8,7 @@ import { assessUSAcademicDraft, enrollUSUnsignedProspect, type USAcademicRecord 
 import { draftClass } from './players';
 import type { Decision, DraftSlot, DraftState, LeagueState } from './state';
 import { profileCalendarDate } from './profile-calendar';
+import { emptyMlbDraftLedger, passMlbLedgerPick, registerMlbLedgerPlan } from './profile-mlb-draft-ledger';
 
 export interface MlbSequentialDraftState {
   version: 1;
@@ -82,14 +83,33 @@ export function prepareMlbDraftPlan(s: LeagueState, year: number): MlbSavedDraft
 }
 
 export function mlbProfileDraftSlots(s: LeagueState, year: number): DraftSlot[] {
-  return prepareMlbDraftPlan(s, year).picks.map((pick) => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) }));
+  const plan = prepareMlbDraftPlan(s, year);
+  if (s.profileCash && !s.profileHistory) {
+    const ledger = s.profileMlbDraftLedger ?? emptyMlbDraftLedger();
+    const registeredOn = mlbYearDates(year).draftOn;
+    if (!ledger.years[year] && profileCalendarDate(s) !== registeredOn) throw new Error('The live MLB draft must open on its scheduled date');
+    if (!ledger.years[year] && s.teams.some(team => team.id === s.user?.teamId && team.founded < year) && !ledger.years[year - 1]) {
+      throw new Error('The prior live MLB draft ledger is missing');
+    }
+    const next = registerMlbLedgerPlan(ledger, {
+      basis: 'live', policyVersion: 'mlb-section-6-v1', registeredOn, year, lottery: plan.lottery,
+      baseOrder: plan.request.baseOrder, basePicks: plan.picks, priorYearBasis: ledger.years[year - 1] ? 'live' : 'history-only',
+    });
+    s.profileMlbDraftLedger = next;
+    const registered = next.years[year]!;
+    return registered.order.map(id => {
+      const pick = registered.picks[id]!;
+      return { teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: pick.scheduledOn, ledgerPickId: id };
+    });
+  }
+  return plan.picks.map((pick) => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) }));
 }
 
 /** Opening consumes the already-saved plan. A load or UI rerender cannot draw a new lottery. */
 export function openMlbDraftFromSlots(s: LeagueState, year: number, slots: DraftSlot[]): DraftState {
   const plan = prepareMlbDraftPlan(s, year), expected = mlbProfileDraftSlots(s, year);
   if (JSON.stringify(slots) !== JSON.stringify(expected)) throw new Error('MLB draft slots differ from the saved lottery plan');
-  return generateMlbDraft(s, year, plan.request, plan);
+  return generateMlbDraft(s, year, plan.request, plan, expected);
 }
 
 function requireSequential(): void {
@@ -119,7 +139,10 @@ function academicRecord(p: Player, year: number): USAcademicRecord | undefined {
 export function openMlbDraft(s: LeagueState, year: number, request: MlbDraftOrderRequest): DraftState {
   return generateMlbDraft(s, year, request, mlbDraftOrder(request));
 }
-function generateMlbDraft(s: LeagueState, year: number, request: MlbDraftOrderRequest, plan: { lottery: MlbDraftLottery; picks: MlbDraftPick[] }): DraftState {
+function generateMlbDraft(
+  s: LeagueState, year: number, request: MlbDraftOrderRequest, plan: { lottery: MlbDraftLottery; picks: MlbDraftPick[] },
+  slots = plan.picks.map((pick): DraftSlot => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) })),
+): DraftState {
   requireSequential();
   const dates = mlbYearDates(year);
   if (s.profileCalendar?.draft?.year === year) throw new Error('The MLB calendar draft is already open');
@@ -135,7 +158,7 @@ function generateMlbDraft(s: LeagueState, year: number, request: MlbDraftOrderRe
     row.academic = enrollUSUnsignedProspect(row.academic, dates.draftOn, true);
     if (assessUSAcademicDraft(row.academic, p.origin.entryEligibility, p.birthday, dates.draftOn).eligible) returning.push(id);
   }
-  const target = Math.ceil(plan.picks.length * 1.5);
+  const target = Math.ceil(slots.length * 1.5);
   let batches = 0;
   while (eligible.length < target) {
     if (batches >= 1000) throw new Error('Original prospect generator could not fill the MLB draft');
@@ -153,7 +176,6 @@ function generateMlbDraft(s: LeagueState, year: number, request: MlbDraftOrderRe
       generated.push(p);
     }
   }
-  const slots: DraftSlot[] = plan.picks.map((pick) => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) }));
   const result: DraftState = { year, slots, next: 0, pool: [...eligible, ...returning], developmentDone: true, userDevelopmentDone: true,
     sequential: { version: 1, phase: 'regular', lottery: plan.lottery, passed: [], supply: { batches, newTarget: target, newEligible: eligible.length, returning: returning.length, generated: generated.length } } };
   for (const p of generated) s.players[p.id] = p;
@@ -187,6 +209,9 @@ export function validateMlbPick(s: LeagueState, d: DraftState, p: Player): void 
 export function passMlbPick(s: LeagueState, d: DraftState): void {
   requireSequential();
   if (!d.sequential || d.sequential.phase !== 'regular' || !d.slots[d.next] || profileCalendarDate(s) !== d.slots[d.next]!.scheduledOn) throw new Error('Invalid MLB passed selection');
+  const pickId = d.slots[d.next]!.ledgerPickId;
+  if (pickId && s.profileMlbDraftLedger) s.profileMlbDraftLedger = passMlbLedgerPick(s.profileMlbDraftLedger, pickId, profileCalendarDate(s));
+  else if (s.profileCash && !s.profileHistory) throw new Error('The live passed selection has no ledger entry');
   d.sequential.passed.push(d.next + 1); d.next++;
 }
 

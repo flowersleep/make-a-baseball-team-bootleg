@@ -4,6 +4,11 @@ import { assertMlbLedger, emptyMlbDraftLedger, expireMlbLedgerSelections, mlbCom
   type MlbDraftCashReceiptReference, type MlbDraftLedger, type MlbLedgerPick, type MlbLedgerPlanRequest, type MlbLedgerSigningInput, type VerifiedMlbDraftPayment,
 } from '../src/league/profile-mlb-draft-ledger';
 import { assessMlbLedgerPool, recordMlbLedgerAssessmentPayment } from '../src/league/profile-mlb-draft-ledger-settlement';
+import { recordProfileDraftSigning, settleProfileDraftPools, syncProfileDraftFeePayments, profileDraftCashProblem } from '../src/league/profile-mlb-draft-cash';
+import { addCalendarDays } from '../src/league/profile-calendar';
+import { createProfileMajorPayCalendar } from '../src/league/profile-major-payroll';
+import { applyProfileRuntimePayment, closeProfileCashDay, createProfileCashRuntime, runtimeAcquisitionCash } from '../src/league/profile-cash-runtime';
+import type { LeagueState } from '../src/league/state';
 
 const POLICY = 'mlb-basic-20-rounds-v1';
 const clubIds = (count: number) => Array.from({ length: count }, (_, i) => `club-${i + 1}`);
@@ -50,6 +55,49 @@ function rejectsWithoutMutation(book: MlbDraftLedger, call: (frozen: MlbDraftLed
   freeze(book); const before = JSON.stringify(book);
   expect(() => call(book)).toThrow(message); expect(JSON.stringify(book)).toBe(before);
 }
+
+it('debits an actual rookie signing, carries an unpaid overage and uses both next-year entitlements', () => {
+  let book = opened();
+  const first = pick(book), second = pick(book, 1);
+  const bonus = first.slotUSD + 1_000_000;
+  const cash = createProfileCashRuntime('actual-draft-test', first.scheduledOn, [{
+    id: 'opening', clubId: first.teamId, openedOn: first.scheduledOn, amountCents: bonus * 100,
+    source: { kind: 'approved-standard-budget', plan: 'standard', evidenceRef: 'fixture' },
+  }]);
+  const state = { profileMlbDraftLedger: select(book, first, 'signed'), profileCash: cash } as LeagueState;
+  expect(() => recordProfileDraftSigning(state, first.pickId, 'wrong', first.teamId, 2026, first.scheduledOn, bonus)).toThrow('signing right');
+  expect(cash.cash.clubs[first.teamId]!.balanceCents).toBe(bonus * 100);
+  recordProfileDraftSigning(state, first.pickId, 'signed', first.teamId, 2026, first.scheduledOn, bonus);
+  expect(cash.cash.clubs[first.teamId]!.balanceCents).toBe(0);
+  book = select(state.profileMlbDraftLedger!, second, 'unsigned');
+  state.profileMlbDraftLedger = passRemaining(book);
+  const plans = { [first.teamId]: { plan: 'standard', phase: 'major' } } as const;
+  const calendar = createProfileMajorPayCalendar(2026);
+  for (let date = first.scheduledOn; date < '2026-07-28'; date = addCalendarDays(date, 1)) {
+    closeProfileCashDay(cash, date, [], plans, () => calendar);
+  }
+  state.profileMlbDraftLedger = expireMlbLedgerSelections(state.profileMlbDraftLedger, '2026-07-28');
+  settleProfileDraftPools(state, '2026-07-28');
+  const assessment = state.profileMlbDraftLedger!.years[2026]!.assessments[first.teamId]!;
+  expect(assessment.result).toMatchObject({ overageFeeCents: 75_000_000, nextDraftOrdinaryFirstRoundForfeitures: 1 });
+  expect(assessment.payment).toBeNull();
+  expect(runtimeAcquisitionCash(cash, first.teamId)).toBe(-75_000_000);
+  expect(profileDraftCashProblem(state.profileMlbDraftLedger!, cash.cash)).toBeNull();
+  applyProfileRuntimePayment(cash, { id: 'gate', kind: 'payment', basis: 'actual', date: '2026-07-29',
+    accountingYear: 2026, category: 'gate', evidenceRef: 'game', amountCents: 75_000_000, toClubId: first.teamId });
+  for (let date = '2026-07-28'; date <= '2026-07-31'; date = addCalendarDays(date, 1)) {
+    closeProfileCashDay(cash, date, [], plans, () => calendar);
+  }
+  syncProfileDraftFeePayments(state);
+  expect(state.profileMlbDraftLedger!.years[2026]!.assessments[first.teamId]!.payment?.paidOn).toBe('2026-07-31');
+  const saved = JSON.parse(JSON.stringify(state.profileMlbDraftLedger)) as MlbDraftLedger;
+  expect(profileDraftCashProblem(saved, cash.cash)).toBeNull();
+  const next = registerMlbLedgerPlan(saved, request(2027, 30, 'live')).years[2027]!;
+  expect(next.order.some(id => next.picks[id]!.round === 1 && next.picks[id]!.teamId === first.teamId)).toBe(false);
+  expect(next.order.filter(id => next.picks[id]!.round === 1).at(-1)).toBe(
+    next.order.find(id => next.picks[id]!.selectionKind === 'unsigned-compensation' && next.picks[id]!.teamId === second.teamId),
+  );
+});
 
 it.each([30, 32] as const)('registers the complete %i-team saved order without new lottery data or input writes', count => {
   const input = freeze(request(2026, count)), empty = freeze(emptyMlbDraftLedger()), before = JSON.stringify({ input, empty });

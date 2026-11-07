@@ -1,4 +1,5 @@
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
+import { profileAvailableAcquisitionCash } from './profile-cash-state';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -411,11 +412,13 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       const dd = d as Extract<Decision, { kind: 'rookieBonus' }>;
       const ids = dd.picks.map((x) => x.id);
       if (Object.keys(input.offers).some((id) => !ids.includes(id))) return __i18n_k("league.userclub.checkAnnual.98ce3a2b");
-      if (Object.values(input.offers).some((x) => !Number.isFinite(x) || x < 0)) return __i18n_k("league.userclub.checkAnnual.f8e21e1a");
+      if (Object.values(input.offers).some((x) => !Number.isFinite(x) || x < 0 ||
+          s.profileCash && Math.round(x * 1_000) / 1_000 !== x)) return __i18n_k("league.userclub.checkAnnual.f8e21e1a");
       const total = Object.values(input.offers).reduce((a, b) => a + b, 0);
       // V0.16: up to the slot a pick can always be paid, into the red if need be (the owner tops up an empty fund
       // after the season, at a cost in trust); only more than that needs the money.
-      if (leagueProfile().draftPolicy && total > Math.max(0, u.fund)) return draftMessage('budget');
+      const available = profileAvailableAcquisitionCash(s, u.teamId) ?? u.fund;
+      if (leagueProfile().draftPolicy && total > Math.max(0, available)) return draftMessage('budget');
       const slots = dd.picks.reduce((a, pk) => a + Math.min(input.offers[pk.id] ?? 0, pk.slot), 0);
       if (total > 0 && total > Math.max(0, u.fund) + slots) return __i18n_k("league.userclub.checkAnnual.610ce349", { value: Math.round(total / 1000) / 10 });
       return null;
@@ -953,7 +956,7 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
     }
     case 'rookieBonus': {
       const offers: Record<PlayerId, number> = {};
-      let left = u.fund;
+      let left = profileAvailableAcquisitionCash(s, u.teamId) ?? u.fund;
       for (const pick of d.picks) {
         // The slot even with an empty fund (V0.16): a club short of money no longer loses its whole draft class.
         const amount = leagueProfile().draftPolicy ? left >= pick.ask ? pick.ask : left >= pick.slot ? pick.slot : 0 : left >= pick.ask ? pick.ask : pick.slot;
