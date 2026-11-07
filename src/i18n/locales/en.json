@@ -11241,5 +11241,6 @@
   "port.mlb.return.decline": "Decline return",
   "port.mlb.return.offer": "{club} offers to return {name}. The return fee is {fee}.",
   "port.mlb.return.salary": "The existing contract remains in force. Salary is split between the original club and the returning club.",
-  "port.mlb.return.transfer": "This version does not support another transfer of a contract with shared return salary."
+  "port.mlb.return.transfer": "This version does not support another transfer of a contract with shared return salary.",
+  "port.mlb.market.guide": "Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality."
 }

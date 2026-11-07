@@ -11241,5 +11241,6 @@
   "port.mlb.return.decline": "返還を断る",
   "port.mlb.return.offer": "{club}から{name}選手の返還の申し出がありました。返還料は{fee}です。",
   "port.mlb.return.salary": "既存の契約を維持し、元の球団の給与負担額と返還元球団の差額を分けて支払います。",
-  "port.mlb.return.transfer": "返還給与を分担する契約の再移籍は、このバージョンでは対応していません。"
+  "port.mlb.return.transfer": "返還給与を分担する契約の再移籍は、このバージョンでは対応していません。",
+  "port.mlb.market.guide": "新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。"
 }

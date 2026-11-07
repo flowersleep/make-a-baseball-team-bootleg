@@ -757,3 +757,4 @@ mlb.return.decline	반환 거절	Decline return	返還を断る
 mlb.return.offer	{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.	{club} offers to return {name}. The return fee is {fee}.	{club}から{name}選手の返還の申し出がありました。返還料は{fee}です。
 mlb.return.salary	기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.	The existing contract remains in force. Salary is split between the original club and the returning club.	既存の契約を維持し、元の球団の給与負担額と返還元球団の差額を分けて支払います。
 mlb.return.transfer	반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다.	This version does not support another transfer of a contract with shared return salary.	返還給与を分担する契約の再移籍は、このバージョンでは対応していません。
+mlb.market.guide	신인 계약·국제계약·웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다.	Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality.	新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。

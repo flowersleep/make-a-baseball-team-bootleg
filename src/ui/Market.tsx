@@ -74,7 +74,9 @@ export function Market({
   /** 1.5.0: opened from the briefing at a view (and a position for the search). */
   intent?: { view: View; spot?: string };
 }) {
-  const [view, setView] = useState<View>(intent?.view ?? 'trade');
+  const mlb = league.league === 'mlb';
+  const initialView = mlb && intent?.view === 'foreign' ? 'release' : intent?.view ?? 'trade';
+  const [view, setView] = useState<View>(initialView);
   // A player picked in the search goes straight into a trade proposal with his club (0.10.1).
   const [target, setTarget] = useState<{ teamId: TeamId; id: PlayerId } | null>(null);
   const u = league.user!;
@@ -97,7 +99,7 @@ export function Market({
               ['foreign', __i18n_k("ui.market.market.c49c1d92")],
               ['news', __i18n_k("ui.market.market.fae81774")],
             ] as [View, string][]
-          ).map(([id, label]) => (
+          ).filter(([id]) => !mlb || id !== 'foreign').map(([id, label]) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
               {__i18n_display(label)}
             </button>
@@ -127,7 +129,7 @@ export function Market({
         />
       ))}
       {__i18n_display(view === 'release' && <Release league={league} onPlayer={onPlayer} onAct={onAct} />)}
-      {__i18n_display(view === 'foreign' && <Foreign league={league} onPlayer={onPlayer} onAct={onAct} />)}
+      {__i18n_display(!mlb && view === 'foreign' && <Foreign league={league} onPlayer={onPlayer} onAct={onAct} />)}
       {__i18n_display(view === 'news' && <News league={league} onPlayer={onPlayer} />)}
     </section>
   );
@@ -498,7 +500,8 @@ function TradeBlock({ league, onPlayer, onAct, closed }: { league: LeagueState; 
 
 function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (id: string) => void; onAct: (a: Action) => void }) {
   const u = league.user!;
-  const ours = orgPlayers(league, u.teamId).filter((p) => waiverPolicy() || !isForeign(p));
+  const mlb = league.league === 'mlb';
+  const ours = orgPlayers(league, u.teamId).filter((p) => mlb || waiverPolicy() || !isForeign(p));
   const profile = !!profileDevelopmentReentry();
   const pool = (league.pool ?? []).map((id) => league.players[id]!).filter(Boolean);
   const release = (p: Player) => {
@@ -511,11 +514,11 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
   };
   return (
     <>
-      {profile && <HeldRookieRights league={league} onPlayer={onPlayer} onAct={onAct} />}
-      {profile && <ProfileRule5Returns league={league} onPlayer={onPlayer} onAct={onAct} />}
-      {profile && <ProfileMlbDfaWaivers league={league} onPlayer={onPlayer} onAct={onAct} />}
-      {profile && <ProfileInternationalMarket league={league} onPlayer={onPlayer} onAct={onAct} />}
-      <p class="muted">{profile ? adminText('developmentGuide') : __i18n_t("ui.market.release.7d952a9b")}</p>
+      {(profile || mlb) && <HeldRookieRights league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileRule5Returns league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileMlbDfaWaivers league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileInternationalMarket league={league} onPlayer={onPlayer} onAct={onAct} />}
+      <p class="muted">{mlb ? __i18n_t('port.mlb.market.guide') : profile ? adminText('developmentGuide') : __i18n_t("ui.market.release.7d952a9b")}</p>
       {__i18n_display((league.waivers ?? []).length > 0 && (
         <>
           <h3>{__i18n_t("ui.market.release.c9d6954d")}</h3>
@@ -556,7 +559,7 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
         action={(p) =>
           // 2.0.48 (the user's request): in the winter, a move to a development contract (육성선수) any time.
           // 2.0.67: a development player is let go instead (방출).
-          !profile && league.phase === 'offseason' && p.contract?.kind !== 'development' ? (
+          !profile && !mlb && league.phase === 'offseason' && p.contract?.kind !== 'development' ? (
             <button
               type="button"
               disabled={!!canMakeDevelopment(league, p.id)}
