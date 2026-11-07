@@ -68,8 +68,8 @@ export function draftRightSigningProblem(s: LeagueState, right: ProfileDraftRigh
 }
 
 /** All checks precede mutation. A held right is never abandoned merely because there is no slot today. */
-export function signDraftRight(s: LeagueState, right: ProfileDraftRight, date: string): boolean {
-  if (right.system === 'mlb') return signMlbDraftRight(s, right, date);
+export function signDraftRight(s: LeagueState, right: ProfileDraftRight, date: string, forecasts?: MlbDraftPayrollCache): boolean {
+  if (right.system === 'mlb') return signMlbDraftRight(s, right, date, forecasts);
   if (draftRightSigningProblem(s, right, date)) return false;
   const p = s.players[right.id]!;
   p.status = 'active'; p.teamId = right.teamId;
@@ -104,8 +104,9 @@ export function processAgreedDraftRights(s: LeagueState, date: string): void {
   if (!leagueProfile().calendar || !leagueProfile().draftPolicy) return;
   const ready = Object.values(s.profileDraftRights ?? {}).filter((right) => right.state === 'held' && right.agreedBonus !== undefined && !right.refusedOn && date >= draftRightContractOpensOn(right) && date <= right.expiresOn)
     .sort((a, b) => a.draftYear - b.draftYear || a.teamId.localeCompare(b.teamId) || a.overall - b.overall || a.id.localeCompare(b.id));
-  for (const right of ready) signDraftRight(s, right, date);
+  const forecasts: MlbDraftPayrollCache | undefined = leagueProfile().serviceArbitration ? new Map() : undefined;
+  for (const right of ready) signDraftRight(s, right, date, forecasts);
 }
 
-import { recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight } from './profile-mlb-draft-rights';
+import { recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight, type MlbDraftPayrollCache } from './profile-mlb-draft-rights';
 import { expireMlbLedgerSelections } from './profile-mlb-draft-ledger';

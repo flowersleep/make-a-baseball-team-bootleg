@@ -14,6 +14,15 @@ import type { LeagueState } from '../src/league/state';
 import { attachSyntheticClosedMlbFinanceHistory } from './fixtures/mlb-finance-history';
 import * as injuries from '../src/league/injuries';
 import * as life from '../src/league/life';
+import { createProfileCashRuntime } from '../src/league/profile-cash-runtime';
+import { profileAvailableAcquisitionCash } from '../src/league/profile-cash-state';
+import { planProfileGameReserve, commitProfileGameReserve } from '../src/league/profile-mlb-game-roster';
+import { designateProfileMlbPlayers, mlbDfaCandidates, pendingMlbDfa, settleProfileMlbDfa } from '../src/league/profile-mlb-dfa';
+import { profileMlbCpuAcquisitionCash } from '../src/league/profile-mlb-roster-cash';
+import { setSalary } from '../src/league/offseason';
+import { mlbTenderDate } from '../src/rules/profiles/mlb-calendar';
+import { reviewProfileMlbTenders } from '../src/league/profile-mlb-tender';
+import { openMarket } from '../src/league/fa';
 
 let restore: () => void;
 let base: LeagueState;
@@ -52,6 +61,109 @@ function repairManually(s: LeagueState, teamId: string, hurt: string[]): void {
   movePlayer(s, hurt[0]!, 'futures');
   movePlayer(s, callup, 'active');
 }
+
+function fundClubs(s: LeagueState, date: string, amountCents: number): void {
+  s.profileCash = createProfileCashRuntime('roster-cash', date, s.teams.map(({ id }) => ({
+    id: `opening:${id}`, clubId: id, openedOn: date, amountCents,
+    source: { kind: 'approved-standard-budget', plan: 'standard', evidenceRef: 'test' },
+  })));
+}
+
+it('uses a funded minimum-salary emergency for just one June vacancy and records its reason', () => {
+  const s = structuredClone(base), date = '2026-06-18', club = 'mlb-chn';
+  delete s.profileHistory;
+  manual(s, 'mlb-col');
+  const active = s.rosters[club]!.active.slice(0, 24);
+  s.majorRoster!.reserve[club] = [...active];
+  setSalary(s.players[active[0]!]!, 2026, 130_000, s);
+  const ready = (id: string) => available(s, id);
+  fundClubs(s, date, 0);
+  expect(planProfileGameReserve(s, club, date, active, ready).additions).toEqual([]);
+  fundClubs(s, date, 1_000_000_000);
+  const plan = planProfileGameReserve(s, club, date, active, ready);
+  expect(plan.additions).toHaveLength(1);
+  expect(plan.additions[0]!.overBudget).toBe(true);
+  expect(plan.additions[0]!.promoted.contract!.major!.term!.salaries[0]!.amount).toBe(780);
+  commitProfileGameReserve(s, club, date, plan);
+  expect(s.majorRoster!.reserve[club]).toHaveLength(25);
+  expect(s.profileMlbMinimumPromotions).toEqual([{ date, teamId: club, playerId: plan.additions[0]!.player.id, reason: 'active-roster-minimum' }]);
+});
+
+it('keeps the original guarantee while an eligible reserve player clears outright waivers', () => {
+  const s = structuredClone(base), date = '2026-06-18', club = 'mlb-chn';
+  manual(s, 'mlb-col');
+  s.twelve = { teamId: 'mlb-pit', cityId: 'fixture', founded: 2025, firstTeam: 2026, format: 'two', gm: 'balanced', manager: 'balanced' };
+  fundClubs(s, date, 0);
+  const p = mlbDfaCandidates(s, club, date, true).find(row => s.rosters[club]!.active.includes(row.id))!;
+  const id = p.id;
+  p.contract!.major!.majorSalaryGuaranteed = true;
+  const contract = structuredClone(p.contract);
+  designateProfileMlbPlayers(s, club, date, [p]);
+  const row = s.profileMlbDfa![0]!;
+  expect(row.guaranteed).toBe(true);
+  expect(s.majorRoster!.reserve[club]).not.toContain(id);
+  expect(s.rosters[club]!.active).not.toContain(id);
+  expect(pendingMlbDfa(s, id)).toBe(true);
+  settleProfileMlbDfa(s, date);
+  expect(row.status).toBe('pending');
+  settleProfileMlbDfa(s, row.bulletin.claimsCloseOn);
+  expect(row.status).toBe('outrighted');
+  expect(pendingMlbDfa(s, id)).toBe(false);
+  expect(p.teamId).toBe(club);
+  expect(p.contract).toEqual(contract);
+});
+
+it('protects payroll capacity in a CPU offer without posting any movement to actual cash', () => {
+  const s = structuredClone(base), date = '2026-06-18', club = 'mlb-chn';
+  delete s.profileHistory;
+  manual(s, 'mlb-col');
+  fundClubs(s, date, 4_000_000_000);
+  setSalary(s.players[s.rosters[club]!.active[0]!]!, 2026, 130_000, s);
+  const before = structuredClone(s.profileCash);
+  expect(profileAvailableAcquisitionCash(s, club)).toBe(40_000);
+  expect(profileMlbCpuAcquisitionCash(s, club, date)).toBeLessThan(40_000);
+  expect(profileMlbCpuAcquisitionCash(s, club, date, 2026, 1_000)).toBeLessThan(profileMlbCpuAcquisitionCash(s, club, date)!);
+  expect(profileMlbCpuAcquisitionCash(s, 'mlb-col', date)).toBe(40_000);
+  expect(s.profileCash).toEqual(before);
+});
+
+it('non-tenders only unsigned controllable contracts at the deadline and adds them to the open FA market', () => {
+  const s = structuredClone(base), date = mlbTenderDate(2026), club = 'mlb-chn';
+  expect(date).toBe('2026-11-20');
+  delete s.profileHistory;
+  manual(s, 'mlb-col');
+  fundClubs(s, date, 4_000_000_000);
+  s.phase = 'offseason';
+  s.profileCalendar!.date = date;
+  s.offseason = { year: 2026, step: 0, draft: null, released: [], done: [] };
+  const reserve = s.majorRoster!.reserve[club]!;
+  for (const id of reserve) {
+    const p = s.players[id]!;
+    p.service.creditedSeasons = 3;
+    p.service.carriedDays = 0;
+    p.scouting.current = 72;
+    setSalary(p, 2026, 24_000, s);
+  }
+  const guaranteed = s.players[reserve[0]!]!;
+  guaranteed.contract!.major!.majorSalaryGuaranteed = true;
+  const unchanged = structuredClone(guaranteed.contract);
+  s.offseason.fa = openMarket(s, 2027);
+  reviewProfileMlbTenders(s, '2026-11-19');
+  expect(s.profileMlbNonTenders).toBeUndefined();
+  reviewProfileMlbTenders(s, date);
+  const rows = s.profileMlbNonTenders![2026]!.filter(row => row.teamId === club);
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row).toMatchObject({ date, reason: 'mandatory-roster-cash' });
+    expect(s.players[row.playerId]).toMatchObject({ status: 'freeAgent', teamId: null });
+    expect(s.offseason.fa.talks[row.playerId]).toMatchObject({ free: true, from: club });
+  }
+  expect(guaranteed.teamId).toBe(club);
+  expect(guaranteed.contract).toEqual(unchanged);
+  const count = s.offseason.fa.order.length;
+  reviewProfileMlbTenders(s, date);
+  expect(s.offseason.fa.order).toHaveLength(count);
+});
 
 it('plays both dates when five DTD hitters leave only eight ready and five healthy reserve hitters exist', () => {
   const s = structuredClone(base), home = s.schedule[0]!.home;

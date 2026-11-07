@@ -4,6 +4,7 @@ import { expireDraftRights } from './profile-draft-rights';
 import { processWaivers } from './trade';
 import { runProfileCalendarEvents } from './profile-calendar-events';
 import { finishProfileCashDay } from './profile-cash-state';
+import { settleProfileMlbDfa } from './profile-mlb-dfa';
 
 /** Advance idle dates before the next game, keeping each day's roster until its deadline closes.
  * The callback plays that civil day's farm games/credits before waiver ownership can change.
@@ -36,5 +37,6 @@ export function finishProfileGameDay(s: LeagueState, date: string): void {
   if (date !== calendar.date) throw new Error('A game calendar day must begin before it closes');
   finishProfileCashDay(s, date);
   processWaivers(s, date);
+  if (s.profileMlbDfa?.length) settleProfileMlbDfa(s, date);
   calendar.closedThrough = date;
 }

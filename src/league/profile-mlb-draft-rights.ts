@@ -1,6 +1,6 @@
 import { draftContracts } from '../draftroom';
 import { k as message } from '../i18n';
-import type { Player } from '../model/types';
+import type { Player, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
 import { addCalendarDays } from './profile-calendar';
@@ -14,7 +14,8 @@ import { createProfileMinorSigning } from './profile-service-contracts';
 import { selectMlbLedgerPick } from './profile-mlb-draft-ledger';
 import { recordProfileDraftSigning } from './profile-mlb-draft-cash';
 import { mlbRookieReplacement, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
-import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
+import { syncProfileCashMirror } from './profile-cash-state';
+import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 
 /** Selection is a negotiation right. It does not confer 40-man status, a salary or July activity. */
 export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
@@ -38,8 +39,12 @@ export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, sl
   p.origin.draftYear = d.year;
 }
 
+type DraftPayroll = NonNullable<ReturnType<typeof projectProfileMajorPayroll>>;
+/** One synchronous batch on one civil date. Any completed signing invalidates that club. */
+export type MlbDraftPayrollCache = Map<TeamId, DraftPayroll>;
+
 /** M-budget keeps minor projections separate from major commitments, including non-guaranteed split pay. */
-export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string, replacement?: Player): string | null {
+export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string, replacement?: Player, forecasts?: MlbDraftPayrollCache): string | null {
   if (right.system !== 'mlb' || right.state !== 'held' || date < right.selectedOn || date > right.expiresOn) return 'rights';
   const p = s.players[right.id], roster = s.rosters[right.teamId], major = leagueProfile().majorRoster;
   if (!p || !roster || p.teamId || p.contract || right.agreedBonus === undefined || !Number.isFinite(right.agreedBonus) || right.agreedBonus < 0 || right.refusedOn) return 'agreement';
@@ -52,22 +57,26 @@ export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftR
   const minorBudget = leagueProfile().economy?.farm;
   if (minorBudget === undefined) throw new Error('MLB signing requires an explicit minor payroll budget');
   const year = Number(date.slice(0, 4));
-  const payroll = projectProfileMajorPayroll(s, right.teamId, year);
+  const cached = forecasts?.get(right.teamId);
+  const payroll = cached ?? projectProfileMajorPayroll(s, right.teamId, year, { signedTermsOnly: true });
   if (!payroll) throw new Error('MLB signing requires a service payroll policy');
+  if (!cached) forecasts?.set(right.teamId, payroll);
   const minorTotal = payroll.minor - (replacement ? payroll.rows.find(row => row.id === replacement.id)?.minor ?? 0 : 0);
   if (minorTotal + projection.contract.salaries[0]!.amount > minorBudget) return 'payroll';
-  const available = profileAvailableAcquisitionCash(s, right.teamId) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
+  const available = profileMlbCpuAcquisitionCash(s, right.teamId, date) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
   if (right.agreedBonus > available) return 'fund';
   return null;
 }
 
 /** Atomic admission: unsigned amateurs occupy no organization place; successful contracts occupy one lower-minor place. */
-export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date: string): boolean {
+export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date: string, forecasts?: MlbDraftPayrollCache): boolean {
   const major = leagueProfile().majorRoster!;
   const year = Number(date.slice(0, 4));
+  if (s.profileCash && right.teamId !== s.user?.teamId && right.agreedBonus !== undefined &&
+      right.agreedBonus > profileMlbCpuAcquisitionCash(s, right.teamId, date)!) return false;
   const replacement = s.profileCash && right.teamId !== s.user?.teamId && orgIds(s, right.teamId).length === major.organizationLimit
     ? mlbRookieReplacement(s, right.teamId, s.players[right.id], year) : undefined;
-  if (mlbDraftRightSigningProblem(s, right, date, replacement)) return false;
+  if (mlbDraftRightSigningProblem(s, right, date, replacement, forecasts)) return false;
   const p = s.players[right.id]!, plan = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus!);
   if (s.profileCash) {
     if (!right.ledgerPickId) throw new Error('The live MLB signing has no draft selection ID');
@@ -79,6 +88,7 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
   p.teamId = right.teamId; p.status = 'active'; p.contract = plan.contract; p.profileMinorPayroll = plan.minorPayroll;
   p.proSince = Number(date.slice(0, 4));
   s.rosters[right.teamId]!.third.push(p.id);
+  forecasts?.delete(right.teamId);
   right.state = 'signed'; right.signedOn = date;
   if (right.teamId === s.user?.teamId) {
     if (!s.profileCash) s.user.fund -= right.agreedBonus!;
@@ -92,6 +102,7 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
  * leaves the accepted right pending for the existing daily retry, and never creates player ownership. */
 export function processMlbCpuDraftAgreements(s: LeagueState, date: string): void {
   if (leagueProfile().draftPolicy?.firstRound !== 'weighted-order-lottery') return;
+  const forecasts: MlbDraftPayrollCache = new Map();
   for (const right of Object.values(s.profileDraftRights ?? {}).filter((right) => right.system === 'mlb' && right.state === 'held' && right.teamId !== s.user?.teamId && right.agreedBonus === undefined && !right.refusedOn && right.selectedOn <= date && date <= right.expiresOn)
     .sort((a, b) => a.draftYear - b.draftYear || a.overall - b.overall || a.id.localeCompare(b.id))) {
     const p = s.players[right.id];
@@ -102,6 +113,6 @@ export function processMlbCpuDraftAgreements(s: LeagueState, date: string): void
     right.response = { on: date, offered: right.bonus, asked: right.bonus, result: response.result, ...(response.counter === undefined ? {} : { counter: Math.round(response.counter * unit * 1000) / 1000 }) };
     if (response.result === 'refused') { right.refusedOn = date; continue; }
     right.agreedBonus = response.result === 'counter' ? right.response.counter! : right.bonus;
-    signMlbDraftRight(s, right, date);
+    signMlbDraftRight(s, right, date, forecasts);
   }
 }

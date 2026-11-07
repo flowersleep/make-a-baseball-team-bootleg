@@ -7,10 +7,12 @@ import { sixManAllowed } from './manager';
 import { setFavorite } from './favorites';
 import type { StaffRole } from './state';
 import { k as __i18n_k } from '../i18n/index';
-import { calendarPolicy, profileCalendarDate } from './profile-calendar';
+import { calendarPolicy, profileAcquisitionDate, profileCalendarDate } from './profile-calendar';
 import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
 import { draftRightActionDate, signDraftRight } from './profile-draft-rights';
-import { profileInternationalDate, signProfileInternational } from './profile-mlb-international';
+import { signProfileInternational } from './profile-mlb-international';
+import { claimProfileMlbDfa } from './profile-mlb-dfa';
+import { validateUSWaiverCalendar, type USWaiverCalendar } from '../leagues/us/waiver-calendar';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -124,6 +126,7 @@ export type Action =
   | { kind: 'signPool'; id: PlayerId }
   | { kind: 'waiverClaim'; id: PlayerId }
   | { kind: 'waiverWithdraw'; id: PlayerId }
+  | { kind: 'profileWaiverCalendar'; calendar: USWaiverCalendar }
   /** Retry an existing agreement only; refused/unsigned offers never gain a new response. */
   | { kind: 'retryDraftRight'; id: PlayerId }
   | { kind: 'internationalSign'; id: PlayerId }
@@ -419,10 +422,19 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       makeDevelopment(s, action.id);
       break;
     case 'waiverClaim':
-      if (s.user) claimProfileWaiver(s, action.id, s.user.teamId, profileCalendarDate(s));
+      if (s.user) {
+        if (s.profileMlbDfa?.some(row => row.id === action.id)) claimProfileMlbDfa(s, action.id, s.user.teamId, profileAcquisitionDate(s));
+        else claimProfileWaiver(s, action.id, s.user.teamId, profileCalendarDate(s));
+      }
       break;
     case 'waiverWithdraw':
       if (s.user) withdrawProfileWaiver(s, action.id, profileCalendarDate(s));
+      break;
+    case 'profileWaiverCalendar':
+      if (s.league === 'mlb' && s.user) {
+        validateUSWaiverCalendar(action.calendar);
+        s.profileMlbWaiverCalendar = { ...action.calendar, holidays: [...action.calendar.holidays] };
+      }
       break;
     case 'retryDraftRight': {
       const right = s.profileDraftRights?.[action.id];
@@ -430,7 +442,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     }
     case 'internationalSign': {
-      const date = profileInternationalDate(s), market = s.profileMlbInternational?.[Number(date.slice(0, 4))];
+      const date = profileAcquisitionDate(s), market = s.profileMlbInternational?.[Number(date.slice(0, 4))];
       if (s.user && market) signProfileInternational(s, market, s.user.teamId, action.id, date);
       break;
     }

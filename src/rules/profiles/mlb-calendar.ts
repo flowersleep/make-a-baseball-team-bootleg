@@ -26,6 +26,9 @@ export function mlbYearDates(year: number, policy: SequentialCalendarPolicy = ML
   };
 }
 
+/** 2022–26 CBA tender deadline: the Friday before U.S. Thanksgiving. */
+export const mlbTenderDate = (year: number) => shiftPolicyDate(policyWeekdayDate(year, { month: 11, weekday: 4, occurrence: 4 }), -6);
+
 export function mlbDraftRoundDate(year: number, round: number, policy: SequentialCalendarPolicy = MLB_CALENDAR): string {
   if (!Number.isInteger(round) || round < 1 || round > 20) throw new Error('Invalid MLB draft round');
   const dates = mlbYearDates(year, policy);

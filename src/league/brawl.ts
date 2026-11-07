@@ -19,6 +19,9 @@ import { addNews } from './news';
 import { isPitcher } from './players';
 import { temperFactor } from './traits';
 import type { LeagueState } from './state';
+import { profileNativeToCashCents } from './profile-cash-book';
+import { applyProfileRuntimePayment } from './profile-cash-runtime';
+import { syncProfileCashMirror } from './profile-cash-state';
 
 export const BRAWL = {
   /** A single hit batter brings the benches out this often (a star hit: this much more). 2.0.27: about half as often
@@ -135,8 +138,17 @@ function settle(s: LeagueState, b: Brawl, who: { victim: Player; thrower?: Playe
   }
   const mine = !!s.user && clubs.includes(s.user.teamId);
   if (s.user && b.level !== 'standoff' && clubs.includes(s.user.teamId)) {
-    s.user.fund -= BRAWL.clubFine;
-    s.user.ledger.push({ year: s.year, label: __i18n_k("league.brawl.text.2ab9515a"), amount: -BRAWL.clubFine });
+    if (s.profileCash) {
+      applyProfileRuntimePayment(s.profileCash, {
+        id: `club-discipline:${b.gameId}`, kind: 'payment', basis: 'actual', date: b.date,
+        accountingYear: s.year, category: 'club-discipline', evidenceRef: b.gameId,
+        fromClubId: s.user.teamId, amountCents: profileNativeToCashCents(BRAWL.clubFine), admission: 'obligation',
+      });
+      syncProfileCashMirror(s);
+    } else {
+      s.user.fund -= BRAWL.clubFine;
+      s.user.ledger.push({ year: s.year, label: __i18n_k("league.brawl.text.2ab9515a"), amount: -BRAWL.clubFine });
+    }
   }
   const pair = clubs.map((id) => short(s, id)).join('·');
   const title =

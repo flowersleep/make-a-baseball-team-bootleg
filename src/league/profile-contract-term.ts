@@ -12,7 +12,14 @@ export interface ProfileContractTerm {
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const amount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const season = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 1000 && value <= 9999;
-const date = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const validatedDates = new Set<string>();
+function date(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (validatedDates.has(value)) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) return false;
+  if (validatedDates.size < 16_384) validatedDates.add(value);
+  return true;
+}
 
 function termProblem(value: unknown): string | null {
   if (!object(value) || value.schema !== 1) return 'Missing explicit profile contract term';
@@ -56,8 +63,13 @@ export function profileContractTermProblem(contract: unknown): string | null {
   if (terms.signedOn !== term.signedOn) return 'Contract signature differs from its explicit term';
   if (!Array.isArray(contract.salaries)) return 'Missing contract salary history';
   for (const expected of term.salaries) {
-    const rows: unknown[] = contract.salaries.filter((row: unknown) => object(row) && row.season === expected.season);
-    if (!rows.length || rows.some(row => !object(row) || row.amount !== expected.amount)) return 'Contract salary history contradicts its explicit term';
+    let found = false;
+    for (const row of contract.salaries as unknown[]) {
+      if (!object(row) || row.season !== expected.season) continue;
+      if (row.amount !== expected.amount) return 'Contract salary history contradicts its explicit term';
+      found = true;
+    }
+    if (!found) return 'Contract salary history contradicts its explicit term';
   }
   return null;
 }
@@ -72,7 +84,8 @@ export function requireProfileContractTerm(contract: unknown): ProfileContractTe
 /** Undefined means outside a known term, not missing evidence. */
 export function profileContractAnnual(contract: unknown, year: number): number | undefined {
   if (!season(year)) throw new Error('Invalid profile contract season');
-  return requireProfileContractTerm(contract).salaries.find(row => row.season === year)?.amount;
+  const term = requireProfileContractTerm(contract);
+  return term.salaries[year - term.firstSeason]?.amount;
 }
 
 /** AAV is an assessment, not cash paid. Known years outside the agreement return zero;

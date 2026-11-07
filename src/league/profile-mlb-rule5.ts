@@ -4,10 +4,11 @@ import type { Player, TeamId } from '../model/types';
 import { addMajorReserve, majorRosterPolicy } from './profile-major-roster';
 import { keepValue, isPitcher } from './players';
 import { profileCalendarDate } from './profile-calendar';
-import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
+import { syncProfileCashMirror } from './profile-cash-state';
 import { applyProfileRuntimePayment } from './profile-cash-runtime';
 import { createProfileMajorPayCalendar, projectProfileMajorPayroll } from './profile-major-payroll';
 import { profilePayrollBudget } from './profile-organization';
+import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { noteMove } from './moves';
 import { renewSalary } from './contracts';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
@@ -82,11 +83,11 @@ export function fileProfileRule5(s: LeagueState, year: number, teamId: TeamId, i
 function signingPool(s: LeagueState, session: USRule5Session, club: TeamId): Player[] {
   const major = session.stage === 'major', policy = majorRosterPolicy(s)!;
   const phase = major ? 'major' : 'minor';
-  if (session.protections[club]![phase].length >= (major ? policy.reserveLimit : 38) ||
-      orgPlayers(s, club).length >= policy.organizationLimit ||
-      (profileAvailableAcquisitionCash(s, club) ?? 0) < US_RULE5_PRICES[phase] / 1_000) return [];
   const next = session.year + 1;
   const minimum = major ? 780 : 0;
+  if (session.protections[club]![phase].length >= (major ? policy.reserveLimit : 38) ||
+      orgPlayers(s, club).length >= policy.organizationLimit ||
+      (profileMlbCpuAcquisitionCash(s, club, session.date, next, minimum) ?? 0) < US_RULE5_PRICES[phase] / 1_000) return [];
   if (major && (projectProfileMajorPayroll(s, club, next, { quoteAnnual: p => renewSalary(p, next, s) })?.major ?? Infinity) + minimum >
       profilePayrollBudget(s, club)) return [];
   return availableUSRule5Candidates(session, club).map(row => s.players[row.id]!)

@@ -699,7 +699,10 @@ export interface LeagueState {
   profileMlbRule5?: Record<number, import('../leagues/us/rule5-session').USRule5Session>;
   profileMlbRule5Holds?: Record<PlayerId, import('./profile-mlb-rule5-roster').ProfileMlbRule5Hold>;
   profileMlbInternational?: Record<number, import('./profile-mlb-international').ProfileMlbInternational>;
-  profileMlbMinimumPromotions?: { date: string; teamId: TeamId; playerId: PlayerId }[];
+  profileMlbMinimumPromotions?: { date: string; teamId: TeamId; playerId: PlayerId; reason?: 'active-roster-minimum' }[];
+  profileMlbDfa?: import('./profile-mlb-dfa').ProfileMlbDfa[];
+  profileMlbWaiverCalendar?: import('../leagues/us/waiver-calendar').USWaiverCalendar;
+  profileMlbNonTenders?: Record<number, import('./profile-mlb-tender').ProfileMlbNonTender[]>;
   profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;
   profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
   profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;
@@ -906,7 +909,11 @@ export const emptyPit = (): PitTotals => ({ g: 0, gs: 0, outs: 0, bf: 0, h: 0, h
 
 export function addInto<T extends object>(into: T, from: Partial<T>): T {
   const acc = into as Record<string, number>;
-  for (const [k, v] of Object.entries(from)) if (typeof v === 'number' && k in into) acc[k] = (acc[k] ?? 0) + v;
+  const source = from as Record<string, unknown>;
+  for (const key of Object.keys(source)) {
+    const value = source[key];
+    if (typeof value === 'number' && key in acc) acc[key] = (acc[key] ?? 0) + value;
+  }
   return into;
 }
 

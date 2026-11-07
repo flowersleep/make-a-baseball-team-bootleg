@@ -186,11 +186,13 @@ export function assign(value: number[][]): number[] {
     v = new Array<number>(m + 1).fill(0),
     p = new Array<number>(m + 1).fill(0),
     way = new Array<number>(m + 1).fill(0);
+  const minv = new Array<number>(m + 1);
+  const used = new Array<boolean>(m + 1);
   for (let i = 1; i <= n; i++) {
     p[0] = i;
     let j0 = 0;
-    const minv = new Array<number>(m + 1).fill(INF);
-    const used = new Array<boolean>(m + 1).fill(false);
+    minv.fill(INF);
+    used.fill(false);
     do {
       used[j0] = true;
       const i0 = p[j0]!;
@@ -688,18 +690,29 @@ function withForm(s: LeagueState, date: string, team: TeamIn): TeamIn {
   return team;
 }
 
-export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away: SquadSpec, phase?: GameRuleContext['phase']): { home: TeamIn | null; away: TeamIn | null } {
+/** Across one MLB idle-date batch, first-team batting/fielding stats do not change. The
+ * caller still supplies each day's healthy squad and computes pitcher rest and form afresh. */
+export interface IdleFarmInputs {
+  batting: Map<string, { lineup: BatterIn[]; bench: BenchIn[] }>;
+  rotations: Map<string, Player[]>;
+}
+
+export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away: SquadSpec, phase?: GameRuleContext['phase'],
+  idleFarm?: IdleFarmInputs): { home: TeamIn | null; away: TeamIn | null } {
   const plan = (x: SquadSpec) => {
     const registered = x.ids ?? s.rosters[x.teamId]!.active;
     const ids = !x.ids && farmLevel().emergencyRegisteredPitcher ? registered.filter((id) => !pitchedProfileFarmToday(s, id, date)) : registered;
     const { style, prefer } = managerLean(s, x.teamId, x.prefer);
     const card = cardFor(s, x);
-    const rotation = rotationFor(s, ids, prefer, card?.rotation);
+    const squad = idleFarm && x.ids ? JSON.stringify([x.teamId, style, ids]) : undefined;
+    const savedRotation = squad === undefined ? undefined : idleFarm!.rotations.get(squad);
+    const rotation = savedRotation ?? rotationFor(s, ids, prefer, card?.rotation);
+    if (squad !== undefined && !savedRotation) idleFarm!.rotations.set(squad, rotation);
     const pp = postPlanFor(s, x, ids);
     const hook = (style === 'quickHook' ? ENGINE.hook.quickHook : style === 'patient' ? ENGINE.hook.patient : 0) + (pp?.allOut ? ENGINE.hook.allOut : 0);
     const rest = (p: Player) => (s.arms[p.id] ? daysBetween(s.arms[p.id]!.lastDate, date) : 99);
     const sp = pp?.chosen ? { p: pp.chosen, limit: starterLimit(pp.chosen, date, rest(pp.chosen), hook, eraUsage(s.year)) } : starterFor(s, x.rotationKey ?? x.teamId, date, rotation, hook);
-    return { x, ids, prefer, rotation, style, card, sp, allOut: !!pp?.allOut, rest };
+    return { x, ids, prefer, rotation, style, card, sp, allOut: !!pp?.allOut, rest, squad };
   };
   const designatedHitter = gameRules(profileGameContext(s, { year: s.year, homeId: home.teamId, awayId: away.teamId, phase: phase ?? (home.ids || away.ids ? 'farm' : s.phase === 'postseason' ? 'postseason' : 'regular') })).designatedHitter;
   const h = plan(home),
@@ -722,14 +735,20 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
       const catchers = ranked.filter((id) => s.players[id]!.position === 'C').slice(0, 2);
       gameIds = filterProfileRoster(s, me.x.teamId, [me.sp.p.id, ...catchers, ...fixed, ...ranked.filter((id) => !rotation.has(id)), ...ranked], 'game', date, true);
     }
-    const lineup = lineupFor(s, gameIds, me.prefer, futures, vs, {
+    const key = me.squad !== undefined && designatedHitter ? `${me.squad}:${vs ?? ''}` : undefined;
+    const cached = key === undefined ? undefined : idleFarm!.batting.get(key);
+    const lineup = cached ? cached.lineup.map(player => ({ ...player })) : lineupFor(s, gameIds, me.prefer, futures, vs, {
       date: !futures && s.phase === 'regular' ? date : undefined,
       style: me.style,
       ...(!designatedHitter ? { pitcher: me.sp.p } : {}),
       ...(me.card ? { card: me.card[vs ?? 'R'], places: me.card.places?.[vs ?? 'R'], cardRest: me.card.rest } : {}),
     });
     if (lineup.length < 9) return null;
-    const bench = benchFor(s, gameIds, lineup);
+    const bench = cached ? cached.bench.map(player => ({ ...player, defenseAt: { ...player.defenseAt } })) : benchFor(s, gameIds, lineup);
+    if (key !== undefined && !cached) idleFarm!.batting.set(key, {
+      lineup: lineup.map(player => ({ ...player })),
+      bench: bench.map(player => ({ ...player, defenseAt: { ...player.defenseAt } })),
+    });
     // All out: only today's starter and the starters who pitched in the last two days stay out of the bullpen.
     // 1.9.8: so too in the eras when starters relieved between starts (eraUsage), the first team only.
     const era = eraUsage(s.year);

@@ -189,12 +189,18 @@ export function mlbDraftEligible(s: LeagueState, d: DraftState, teamId = d.slots
   if (!d.sequential || !teamId) return [];
   const date = d.slots[d.next]?.scheduledOn;
   if (!date) throw new Error('Sequential pick needs an actual draft date');
-  return d.pool.filter((id) => {
-    const p = s.players[id], row = s.profileAmateurs?.prospects[id];
-    if (!p || p.status !== 'amateur' || p.teamId || p.contract || !row?.academic || !p.origin.entryEligibility) return false;
-    if (row.priorSelectingClubs.includes(teamId) && !row.consentedClubs.includes(teamId)) return false;
-    return assessUSAcademicDraft(row.academic, p.origin.entryEligibility, p.birthday, date).eligible;
-  });
+  return d.pool.filter(id => mlbProspectEligible(s, id, teamId, date));
+}
+
+function mlbProspectEligible(s: LeagueState, id: PlayerId, teamId: string, date: string, academicToday?: Map<PlayerId, boolean>): boolean {
+  const p = s.players[id], row = s.profileAmateurs?.prospects[id];
+  if (!p || p.status !== 'amateur' || p.teamId || p.contract || !row?.academic || !p.origin.entryEligibility) return false;
+  if (row.priorSelectingClubs.includes(teamId) && !row.consentedClubs.includes(teamId)) return false;
+  const cached = academicToday?.get(id);
+  if (cached !== undefined) return cached;
+  const eligible = assessUSAcademicDraft(row.academic, p.origin.entryEligibility, p.birthday, date).eligible;
+  academicToday?.set(id, eligible);
+  return eligible;
 }
 
 export function mlbDraftBonus(slot: DraftSlot): number {
@@ -203,8 +209,10 @@ export function mlbDraftBonus(slot: DraftSlot): number {
 }
 
 export function validateMlbPick(s: LeagueState, d: DraftState, p: Player): void {
-  if (!d.sequential || d.sequential.phase !== 'regular' || !mlbDraftEligible(s, d).includes(p.id)) throw new Error('Invalid MLB draft choice');
-  if (profileCalendarDate(s) !== d.slots[d.next]!.scheduledOn) throw new Error('MLB pick cannot be recorded on a different civil date');
+  const slot = d.slots[d.next];
+  if (!d.sequential || d.sequential.phase !== 'regular' || !slot?.scheduledOn || !d.pool.includes(p.id) ||
+      !mlbProspectEligible(s, p.id, slot.teamId, slot.scheduledOn)) throw new Error('Invalid MLB draft choice');
+  if (profileCalendarDate(s) !== slot.scheduledOn) throw new Error('MLB pick cannot be recorded on a different civil date');
 }
 
 export function passMlbPick(s: LeagueState, d: DraftState): void {
@@ -235,12 +243,13 @@ export function runMlbDraft(s: LeagueState, d: DraftState, handlers: MlbDraftHan
   requireSequential();
   if (!d.sequential) throw new Error('Missing sequential draft state');
   const date = profileCalendarDate(s);
+  const academicToday = new Map<PlayerId, boolean>();
   while (d.next < d.slots.length) {
     const slot = d.slots[d.next]!;
     if (!slot.scheduledOn) throw new Error('Missing sequential pick date');
     if (slot.scheduledOn > date) return 'later';
     if (slot.scheduledOn < date) throw new Error('Unprocessed MLB draft selection was overtaken by the calendar');
-    const eligible = mlbDraftEligible(s, d);
+    const eligible = d.pool.filter(id => mlbProspectEligible(s, id, slot.teamId, date, academicToday));
     if (slot.teamId === s.user?.teamId) {
       s.pending = { kind: 'draftPick', overall: d.next + 1, label: slot.label, eligible, canPass: true };
       return 'wait';

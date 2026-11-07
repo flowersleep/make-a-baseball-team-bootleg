@@ -1,13 +1,15 @@
 import type { Action } from '../league/actions';
 import { t } from '../i18n';
 import type { LeagueState } from '../league/state';
-import { profileCalendarDate } from '../league/profile-calendar';
+import { profileAcquisitionDate, profileCalendarDate } from '../league/profile-calendar';
 import { draftPolicy } from '../league/profile-draft';
 import { draftRightActionDate, draftRightContractOpensOn, draftRightSigningProblem } from '../league/profile-draft-rights';
 import { profileAvailableAcquisitionCash } from '../league/profile-cash-state';
-import { canSignProfileInternational, profileInternationalDate, profileInternationalRemaining } from '../league/profile-mlb-international';
+import { canSignProfileInternational, profileInternationalRemaining } from '../league/profile-mlb-international';
 import { profilePayrollBudget, profilePlannedPayroll, profileSigningRoom } from '../league/profile-organization';
 import { canClaimProfileWaiver, canWithdrawProfileWaiver, profileWaiverFee } from '../league/profile-waivers';
+import { canClaimProfileMlbDfa } from '../league/profile-mlb-dfa';
+import { USWaiverCalendarSettings } from '../leagues/us/ui/WaiverCalendar';
 import { shortName } from '../league/views';
 import { money } from './format';
 import { profileAdminText as text } from './profile-admin';
@@ -38,6 +40,27 @@ export function ProfileWaivers({ league, onPlayer, onAct }: Props) {
       })}
     </ul>
   </>;
+}
+
+export function ProfileMlbDfaWaivers({ league, onPlayer, onAct }: Props) {
+  const club = league.user?.teamId;
+  const rows = league.profileMlbDfa?.filter(row => row.status === 'pending' && row.from !== club);
+  if (!club || league.league !== 'mlb') return null;
+  const date = profileAcquisitionDate(league);
+  return <section aria-labelledby="profile-mlb-dfa">
+    <h3 id="profile-mlb-dfa">{t('port.us.winterEvents.waivers')}</h3>
+    {rows?.length ? <ul class="club-log">{rows.map(row => {
+      const claimed = row.claims.includes(club);
+      return <li key={row.id}>
+        <button type="button" class="link" onClick={() => onPlayer(row.playerId)}>{league.players[row.playerId]?.name ?? row.playerId}</button>{' '}
+        <span class="muted">{shortName(league, row.from)} · {t('port.us.winterEvents.waiverDeadline')} {row.bulletin.claimsCloseOn}</span>{' '}
+        <button type="button" disabled={claimed || !canClaimProfileMlbDfa(league, row, club, date)} onClick={() => onAct({ kind: 'waiverClaim', id: row.id })}>
+          {text(claimed ? 'claimed' : 'claim')}
+        </button>
+      </li>;
+    })}</ul> : null}
+    <USWaiverCalendarSettings value={league.profileMlbWaiverCalendar} busy={false} onSave={calendar => onAct({ kind: 'profileWaiverCalendar', calendar })} />
+  </section>;
 }
 
 export function HeldRookieRights({ league, onPlayer, onAct }: Props) {
@@ -72,7 +95,7 @@ export function HeldRookieRights({ league, onPlayer, onAct }: Props) {
 
 export function ProfileInternationalMarket({ league, onPlayer, onAct }: Props) {
   if (!league.user || !league.profileMlbInternational) return null;
-  const club = league.user.teamId, date = profileInternationalDate(league);
+  const club = league.user.teamId, date = profileAcquisitionDate(league);
   const market = league.profileMlbInternational[Number(date.slice(0, 4))];
   if (!market || market.closedOn || !market.pools[club]) return null;
   const rows = Object.entries(market.prospects).filter(([id]) => league.players[id]?.status === 'amateur' &&

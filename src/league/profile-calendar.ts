@@ -144,4 +144,9 @@ export function profileCalendarDate(s: LeagueState): string {
   return `${s.year}-11-01`;
 }
 
+export function profileAcquisitionDate(s: LeagueState): string {
+  const date = profileCalendarDate(s), through = s.profileCash?.through;
+  return through && date <= through ? addCalendarDays(through, 1) : date;
+}
+
 export const currentProfileDraft = (s: LeagueState) => s.offseason?.draft ?? s.profileCalendar?.draft;

@@ -8,8 +8,8 @@ import { usInitialCompetitiveBalanceRound } from '../leagues/us/club-classificat
 import { generateUSProspectSupply } from '../leagues/us/prospect-supply';
 import { prepareUSRecruitmentProspects } from '../leagues/us/recruitment-factory';
 import { createProfileMinorSigning } from './profile-service-contracts';
-import { addCalendarDays, profileCalendarDate } from './profile-calendar';
-import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
+import { syncProfileCashMirror } from './profile-cash-state';
+import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { applyProfileRuntimePayment } from './profile-cash-runtime';
 import type { ProfileCashBook } from './profile-cash-book';
 import { mlbRookieReplacement, mlbWeakestReplaceableMinor, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
@@ -46,11 +46,6 @@ function openInternational(s: LeagueState, year: number, date: string): ProfileM
   return market;
 }
 
-export function profileInternationalDate(s: LeagueState): string {
-  const date = profileCalendarDate(s), through = s.profileCash?.through;
-  return through && date <= through ? addCalendarDays(through, 1) : date;
-}
-
 export function profileInternationalRemaining(market: ProfileMlbInternational, teamId: TeamId): number {
   const pool = market.pools[teamId];
   return pool ? remainingUSInternationalPool(pool) : 0;
@@ -62,7 +57,7 @@ function internationalPlan(s: LeagueState, market: ProfileMlbInternational, club
   if (!candidate || !runtime || !limit || !pool || market.closedOn || market.signings[id] || market.refused[clubId]?.includes(id) ||
       date < market.openedOn || !usInternationalWindow(date, candidate.registration) ||
       !player || player.status !== 'amateur' || player.teamId || player.contract) return undefined;
-  if ((profileAvailableAcquisitionCash(s, clubId) ?? 0) < candidate.askUSD / 1_000 ||
+  if ((profileMlbCpuAcquisitionCash(s, clubId, date) ?? 0) < candidate.askUSD / 1_000 ||
       candidate.askUSD > 10_000 && candidate.askUSD > remainingUSInternationalPool(pool)) return undefined;
   const owned = orgIds(s, clubId).length;
   const replacement = owned === limit ? mlbRookieReplacement(s, clubId, player, market.year) : undefined;
@@ -123,7 +118,7 @@ export function runProfileInternational(s: LeagueState, date: string): void {
   const prospects = Object.entries(market.prospects);
   for (const club of s.teams) {
     if (club.id === s.user.teamId) continue;
-    const cash = (profileAvailableAcquisitionCash(s, club.id) ?? 0) * 1_000, left = profileInternationalRemaining(market, club.id);
+    const cash = (profileMlbCpuAcquisitionCash(s, club.id, date) ?? 0) * 1_000, left = profileInternationalRemaining(market, club.id);
     const owned = orgIds(s, club.id).length;
     const replacement = owned === limit ? mlbWeakestReplaceableMinor(s, club.id, year) : undefined;
     if (owned > limit || owned === limit && !replacement) continue;

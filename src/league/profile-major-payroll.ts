@@ -185,6 +185,7 @@ export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year:
   without?: readonly PlayerId[];
   calendar?: ProfileMajorPayCalendar;
   quoteAnnual?: (player: Player) => number;
+  signedTermsOnly?: boolean;
 } = {}) {
   if (!profileOf(s.league ?? 'kbo').serviceArbitration) return undefined;
   const calendar = options.calendar ?? profileFixedMajorPayCalendar(year);
@@ -195,9 +196,11 @@ export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year:
     if (p.teamId !== teamId || p.status !== 'active' || excluded.has(p.id)) continue;
     const terms = p.contract?.major, metadata = p.profileMinorPayroll;
     if (!terms || !metadata) throw new Error('Payroll forecast requires explicit major/minor contract and paid-calendar metadata');
+    const recorded = terms.kind === 'major' || options.signedTermsOnly ? profileContractAnnual(p.contract, year) : undefined;
+    if (options.signedTermsOnly && recorded === undefined) continue;
     let major = 0, minor = 0;
     if (terms.kind === 'major') {
-      const annual = profileContractAnnual(p.contract, year) ?? options.quoteAnnual?.(p);
+      const annual = recorded ?? options.quoteAnnual?.(p);
       if (annual === undefined || !Number.isFinite(annual) || annual < 0) throw new Error('Missing major contract annual rate');
       major = annual;
       if (!terms.majorSalaryGuaranteed && !active.has(p.id)) {

@@ -6,7 +6,7 @@ import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calend
 import { profileActivityBlocked } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileStandings } from './profile-standings';
-import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText, majorReserveIds } from './profile-major-roster';
+import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText, majorReserveIds, majorRegistrationAvailable } from './profile-major-roster';
 import { commitProfileGameReserve, planProfileGameReserve } from './profile-mlb-game-roster';
 import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
 import { gameRules } from '../rules/game';
@@ -34,7 +34,7 @@ import { gameMoments, milestone } from './milestones';
 import { gameNews, milestoneNews, monthNews } from './news';
 import { parkFactor } from './clubs';
 import { assignSquads, futuresPreference, futuresSquad, makeFuturesLeague } from './futures';
-import { available, cardFor, chooseActive, firstTeamSize, managerLean, matchInputs, pinnedIds, rotationFor } from './manager';
+import { available, cardFor, chooseActive, firstTeamSize, managerLean, matchInputs, pinnedIds, rotationFor, type IdleFarmInputs } from './manager';
 import { eunneun } from './josa';
 import { noteEligibility } from './postentry';
 import { assignUnifiedLeagues } from './unified';
@@ -172,7 +172,7 @@ export function startSeason(s: LeagueState) {
 
 // ── Futures league ──────────────────────────────────────────────────────────────────────────────
 
-export function playFuturesDay(s: LeagueState, date: string) {
+export function playFuturesDay(s: LeagueState, date: string, idleFarm?: IdleFarmInputs) {
   const level = farmLevel();
   const f = s[farmLevel().seasonKey];
   if (!f) return;
@@ -190,6 +190,7 @@ export function playFuturesDay(s: LeagueState, date: string) {
       g.date,
       { teamId: g.home, ids: futuresSquad(s, g.home, g.date), rotationKey: `${g.home}:${level.rotationSuffix}`, prefer },
       { teamId: g.away, ids: futuresSquad(s, g.away, g.date), rotationKey: `${g.away}:${level.rotationSuffix}`, prefer },
+      undefined, idleFarm,
     );
     if (!home || !away) {
       if (level.emergencyRegisteredPitcher) throw new Error(`Farm game ${g.id} on ${g.date} has no legal lineup for ${!home ? g.home : g.away}`);
@@ -210,9 +211,12 @@ export function playFuturesDay(s: LeagueState, date: string) {
 
 /** Rest dates still have farm games and registration credit before their waiver deadline closes. */
 export function beginProfileSeasonDay(s: LeagueState, date: string): boolean {
+  const closed = s.profileCalendar?.closedThrough;
+  const idleFarm: IdleFarmInputs | undefined = s.league === 'mlb' && closed && addDays(closed, 2) < date
+    ? { batting: new Map(), rotations: new Map() } : undefined;
   return beginProfileGameDay(s, date, (idleDate) => {
     if (s.phase === 'regular' && s.schedule[0] && idleDate >= s.schedule[0].date) countDays(s, idleDate);
-    playFuturesDay(s, idleDate);
+    playFuturesDay(s, idleDate, idleFarm);
   });
 }
 
@@ -314,8 +318,9 @@ function countDays(s: LeagueState, date: string) {
   const days = daysBetween(from, date);
   if (days <= 0) return;
   // 2.0.64 (gamelog.ts): the days go to his club's part too once he has played for two.
-  const counted = profileRegistration() || majorRosterPolicy(s) ? new Set<PlayerId>() : undefined;
-  const add = (id: PlayerId, teamId: TeamId) => {
+  const registration = profileRegistration();
+  const counted = registration || majorRosterPolicy(s) ? new Set<PlayerId>() : undefined;
+  const add = (id: PlayerId, teamId: TeamId, active = false) => {
     if (profileActivityBlocked(s, id)) return;
     if (counted?.has(id)) return;
     counted?.add(id);
@@ -323,19 +328,20 @@ function countDays(s: LeagueState, date: string) {
     // The earlier club's part is his line so far: begun before today's days are added.
     const part = partFor(line, teamId);
     line.days += days;
-    if ((profileRegistration() || majorRosterPolicy(s)) && s.rosters[teamId]?.active.includes(id)) {
+    if (counted && (active || s.rosters[teamId]?.active.includes(id))) {
       line.registeredDays = (line.registeredDays ?? 0) + days;
       if (part) part.registeredDays = (part.registeredDays ?? 0) + days;
     }
     if (part) part.days += days;
   };
-  for (const teamId of firstTeamIds(s)) for (const id of s.rosters[teamId]!.active) add(id, teamId);
-  for (const [id, inj] of Object.entries(s.injuries)) if (inj.onList && s.players[id]?.teamId && (!profileRegistration() || rules().injuredList?.countsAsRegistered)) add(id, s.players[id]!.teamId!);
+  const clubs = firstTeamIds(s);
+  for (const teamId of clubs) for (const id of s.rosters[teamId]!.active) add(id, teamId, true);
+  for (const [id, inj] of Object.entries(s.injuries)) if (inj.onList && s.players[id]?.teamId && (!registration || rules().injuredList?.countsAsRegistered)) add(id, s.players[id]!.teamId!);
   for (const id of Object.keys(s.away)) if (s.players[id]?.teamId) add(id, s.players[id]!.teamId!);
   const credit = leagueProfile().contracts?.fa.injuryCredit;
   if (credit) for (const [id, injury] of Object.entries(s.injuries)) {
     const p = s.players[id];
-    if (!p?.teamId || s.rosters[p.teamId]?.active.includes(id) || !firstTeamIds(s).includes(p.teamId) || profileActivityBlocked(s, id)) continue;
+    if (!p?.teamId || s.rosters[p.teamId]?.active.includes(id) || !clubs.includes(p.teamId) || profileActivityBlocked(s, id)) continue;
     const previous = p.career.filter((row) => row.year === s.year - 1 && !row.level).reduce((sum, row) => sum + (row.registeredDays ?? row.days), 0);
     if (previous < credit.previousYearDays) continue;
     const start = [addDays(from, 1), addDays(injury.until, -injury.days), `${s.year}-${credit.start}`].sort().at(-1)!;
@@ -457,29 +463,50 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ow
     const rotation = rotationFor(s, gameIds, managerLean(s, teamId).prefer, cardFor(s, { teamId })?.rotation);
     return rotation.some(p => available(s, p.id)) && ready.filter(p => !isPitcher(p) || p.twoWay).length >= 9;
   };
-  if (playable(s.rosters[teamId]!.active)) return;
+  const active = s.rosters[teamId]!.active;
+  const minimum = s.profileCash && !s.profileHistory && s.phase === 'regular' ? majorRosterLimits(s, date)!.minimum : 0;
+  if (active.length >= minimum && playable(active)) return;
   if (!(s.user?.teamId === teamId && s.user.entry === 'manual')) {
-    const healthy = majorReserveIds(s, teamId)!.filter(readyToday);
-    const ideal = chooseActive(s, teamId, { from: healthy, date, ownership });
+    const eligibleToday = (id: PlayerId) => readyToday(id) && majorRegistrationAvailable(s, teamId, id, date);
+    const healthy = majorReserveIds(s, teamId)!.filter(eligibleToday);
+    const pickRoster = (state: LeagueState, healthyIds: PlayerId[]) => {
+      const indexed = state === s ? ownership : undefined;
+      const ideal = chooseActive(state, teamId, { from: healthyIds, date, ownership: indexed });
+      if (!minimum || ideal.length >= minimum || !playable(ideal)) return ideal;
+      // A day-to-day injury keeps its active registration. Fill the legal headcount
+      // while keeping the healthy lineup and rotation selected above.
+      const maximumPitchers = majorRosterLimits(state, date)!.pitchers;
+      let pitchers = ideal.filter(id => isPitcher(state.players[id]!)).length;
+      for (const id of chooseActive(state, teamId, { date, ownership: indexed })) {
+        if (ideal.length >= minimum) break;
+        if (ideal.includes(id)) continue;
+        const pitcher = isPitcher(state.players[id]!);
+        if (pitcher && pitchers >= maximumPitchers) continue;
+        ideal.push(id);
+        if (pitcher) pitchers++;
+      }
+      return ideal;
+    };
+    const ideal = pickRoster(s, healthy);
     if (!majorActiveProblem(s, teamId, ideal, date, true, ownership) && playable(ideal)) {
       setActive(s, teamId, ideal, date, ownership);
       return;
     }
-    const additions = planProfileGameReserve(s, teamId, date, healthy, readyToday);
-    if (additions.length) {
-      const extra = additions.map(({ player }) => player.id);
+    const plan = planProfileGameReserve(s, teamId, date, healthy, eligibleToday);
+    if (plan.additions.length) {
+      const extra = plan.additions.map(({ player }) => player.id), designated = new Set(plan.designations.map(p => p.id));
       const draft = { ...s, majorRoster: { ...s.majorRoster!, reserve: {
-        ...s.majorRoster!.reserve, [teamId]: [...majorReserveIds(s, teamId)!, ...extra],
+        ...s.majorRoster!.reserve, [teamId]: [...majorReserveIds(s, teamId)!.filter(id => !designated.has(id)), ...extra],
       } } };
-      const next = chooseActive(draft, teamId, { from: [...healthy, ...extra], date });
+      const next = pickRoster(draft, [...healthy.filter(id => !designated.has(id)), ...extra]);
       if (!majorActiveProblem(draft, teamId, next, date, true) && playable(next)) {
-        commitProfileGameReserve(s, teamId, date, additions);
+        commitProfileGameReserve(s, teamId, date, plan);
         setActive(s, teamId, next, date, ownership);
         return;
       }
     }
   }
-  throw new Error(majorRosterProblemText({ kind: 'unavailable' }));
+  throw Object.assign(new Error(majorRosterProblemText({ kind: 'unavailable' })), { teamId, date });
 }
 
 function gameRng(s: LeagueState, id: string) {

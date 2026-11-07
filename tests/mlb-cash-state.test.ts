@@ -12,6 +12,10 @@ import { developmentClass } from '../src/leagues/us/player-supply';
 import { createProfileMinorSigning,initializeProfileServiceEstimate } from '../src/league/profile-service-contracts';
 import { finishRecordedProfileHistoryWinter } from '../src/league/profile-major-history';
 import { recordProfilePostseasonGameCash } from '../src/league/profile-postseason-cash';
+import { faContract, payIncentives } from '../src/league/fa';
+import { emptyBat } from '../src/league/state';
+import { projectProfileMajorPayroll } from '../src/league/profile-major-payroll';
+import { createProfileContractTerm } from '../src/league/profile-contract-term';
 let restore:()=>void;
 beforeEach(()=>{restore=registerProfileForTest(MLB_PROFILE);setEra({league:'mlb'});});
 afterEach(()=>{setEra(null);restore();});
@@ -41,6 +45,35 @@ it('records completed-game cash once and keeps settlement, opening and advance s
   openBooks(s);advanceSupport(s,2026);settleFinances(s,2026);
   expect(s.profileCash).toEqual(before);
   expect(parentSupport(s,club,99_999_999)).toBe(0);
+});
+it('records the rounded MLB performance bonus once in exact cents', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  const p = developmentClass('incentive-cents', 2026, 0).find(player => player.position)!;
+  p.teamId = club;
+  p.contract = faContract(club, 2026, { years: 1, annual: 780, bonus: 0, options: 0.102 }, p);
+  p.career.push({ year: 2026, teamId: club, age: 22, days: 160, bat: { ...emptyBat(), g: 160 }, pit: null, war: 0 });
+  s.players[p.id] = p;
+  payIncentives(s, 2026);
+  payIncentives(s, 2026);
+  expect(s.profileCash!.cash.operations[`fa-incentive:${p.id}:2026`]).toMatchObject({ paidCents: 10_200 });
+  expect(p.contract!.fa!.paid).toEqual([{ season: 2026, amount: 0.102 }]);
+});
+it('excludes a next-season major contract from the current draft signing budget', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  const p = developmentClass('future-signed-contract', 2026, 0)[0]!;
+  const signed = createProfileMinorSigning(s, p, club, '2026-01-15', 0);
+  p.teamId = club;
+  p.status = 'active';
+  p.profileMinorPayroll = signed.minorPayroll;
+  p.contract = {
+    ...signed.contract,
+    salaries: [...signed.contract.salaries, { season: 2027, amount: 780 }],
+    major: { ...signed.contract.major!, kind: 'major', signedOn: '2026-11-04',
+      term: createProfileContractTerm({ signedOn: '2026-11-04', salaries: [{ season: 2027, amount: 780 }], signingBonus: 0 }) },
+  };
+  s.players[p.id] = p;
+  expect(projectProfileMajorPayroll(s, club, 2026, { signedTermsOnly: true })?.rows).toEqual([]);
+  expect(projectProfileMajorPayroll(s, club, 2027, { signedTermsOnly: true })?.major).toBe(780);
 });
 it('splits postseason gates on game day and reimburses travel only for the first two wildcard games', () => {
   const s = fixture(), home = s.teams[0]!.id, away = s.teams[1]!.id;

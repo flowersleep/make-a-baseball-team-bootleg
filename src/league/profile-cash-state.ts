@@ -79,7 +79,7 @@ export function observeProfilePayroll(s:LeagueState,date:string):ProfilePayrollO
     if(!p.teamId || p.status!=='active') continue;
     const terms=p.contract?.major,metadata=p.profileMinorPayroll;
     if(!terms || !metadata) throw new Error('Owned player has no actual payroll facts');
-    const term=requireProfileContractTerm(p.contract),annual=term.salaries.find(row=>row.season===year)?.amount;
+    const term=requireProfileContractTerm(p.contract),annual=term.salaries[year-term.firstSeason]?.amount;
     if(annual===undefined) continue; // Expired/free-agent or future agreement, with no current salary obligation.
     const firstSignedOn=metadata.firstSignedOn>terms.signedOn?metadata.firstSignedOn:terms.signedOn;
     const inMajors=active.has(p.id) || !!s.injuries[p.id]?.onList;
