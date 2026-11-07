@@ -5,9 +5,10 @@ import { orgIds } from './state';
 import { addCalendarDays, profileAcquisitionDate } from './profile-calendar';
 import { profileContractAnnual, requireProfileContractTerm } from './profile-contract-term';
 import { profileFixedMajorPayCalendar, projectProfileMajorPayroll } from './profile-major-payroll';
-import { majorRegistrationAvailable, majorRosterPolicy, selectMajorActive } from './profile-major-roster';
+import { majorRegistrationAvailable, majorRosterPolicy, rankMajorActive, filterMajorActive } from './profile-major-roster';
+import { createMajorOwnershipIndex, type MajorOwnershipIndex } from './profile-major-ownership';
 import { designateProfileMlbPlayers, invalidateProfileMlbDfa, pendingMlbDfa } from './profile-mlb-dfa';
-import { profileRule5RequiresActive, type ProfileMlbRule5Hold } from './profile-mlb-rule5-roster';
+import { profileRule5ActiveIds, profileRule5RequiresActive, type ProfileMlbRule5Hold } from './profile-mlb-rule5-roster';
 import { mlbRookieReplacement, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
 import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
 import { applyProfileRuntimePayment } from './profile-cash-runtime';
@@ -15,6 +16,7 @@ import { assertProfileCashMirror } from './profile-cash-book';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { profilePayrollBudget } from './profile-organization';
 import { removeFromRoster } from './offseason';
+import { renewSalary } from './contracts';
 import { noteMove } from './moves';
 import { copyProfileRule5SalaryShare, type ProfileRule5SalaryShare } from './profile-rule5-payroll';
 import type { USRule5SalaryBaseline } from '../leagues/us/rule5-return-salary';
@@ -104,10 +106,12 @@ function returnPlan(s: LeagueState, id: PlayerId, date: string) {
   const baseline = returnBaseline(s, id, hold);
   if (!baseline) return undefined;
   const year = Number(date.slice(0, 4));
-  const annual = p.contract.major.majorSalaryGuaranteed ? profileContractAnnual(p.contract, year) ?? 0 : 0;
+  const budgetYear = Math.max(year, s.offseason ? s.offseason.year + 1 : s.year);
+  const annual = p.contract.major.majorSalaryGuaranteed ? profileContractAnnual(p.contract, budgetYear) ?? 0 : 0;
   if ((profileAvailableAcquisitionCash(s, hold.from) ?? -Infinity) < 50 ||
-      (profileMlbCpuAcquisitionCash(s, hold.from, date, year, annual) ?? -Infinity) < 50 ||
-      hold.from !== s.user?.teamId && (projectProfileMajorPayroll(s, hold.from, year)?.major ?? 0) + annual > profilePayrollBudget(s, hold.from)) return undefined;
+      (profileMlbCpuAcquisitionCash(s, hold.from, date, budgetYear, annual) ?? -Infinity) < 50 ||
+      hold.from !== s.user?.teamId && (projectProfileMajorPayroll(s, hold.from, budgetYear,
+        { quoteAnnual: player => renewSalary(player, budgetYear, s) })?.major ?? 0) + annual > profilePayrollBudget(s, hold.from)) return undefined;
   const term = requireProfileContractTerm(p.contract);
   if (term.lastSeason < year) return undefined;
   const salaryShare: ProfileRule5SalaryShare = {
@@ -164,14 +168,28 @@ export function processProfileRule5Returns(s: LeagueState, date: string): boolea
     if (hold.from === s.user?.teamId) { s.pending = { kind: 'rule5Return', id }; return false; }
     answerProfileRule5Return(s, id, canAcceptProfileRule5Return(s, id, date), date);
   }
+  // Responses above can transfer ownership. The recommendation loop below only
+  // designates players, so one fresh ownership index serves this synchronous batch.
+  let ownership: MajorOwnershipIndex | undefined;
+  const rankings = new Map<string, PlayerId[]>();
   for (const [id, hold] of Object.entries(s.profileMlbRule5Holds ?? {})) {
     if (hold.to === s.user?.teamId || profileRule5ReturnProblem(s, id, date)) continue;
     // Game assumption: the same public-grade roster recommendation, with this hold removed,
     // decides whether the CPU still has a major role. There is no new ability or random draw.
+    let ranked = rankings.get(hold.to);
+    if (!ranked) { ranked = rankMajorActive(s, hold.to, date); if (ranked) rankings.set(hold.to, ranked); }
+    // If every mandatory player is already in the desired roster, removing this
+    // player's hold cannot displace him. No return or ownership validation is needed.
+    if (ranked?.includes(id) && profileRule5ActiveIds(s, hold.to, date).every(other => ranked!.includes(other))) continue;
     const holds = { ...s.profileMlbRule5Holds }; delete holds[id];
     const view = { ...s, profileMlbRule5Holds: holds };
-    const wanted = selectMajorActive(view, hold.to, date);
-    if (wanted && !wanted.includes(id)) requestProfileRule5Return(s, id, date);
+    ownership ??= createMajorOwnershipIndex(s);
+    const wanted = ranked && filterMajorActive(view, hold.to, ranked, date, ownership && { ...ownership, state: view });
+    if (wanted && !wanted.includes(id)) {
+      requestProfileRule5Return(s, id, date);
+      // DFA changes the available reserve list, so the next player sees a new ranking.
+      rankings.delete(hold.to);
+    }
   }
   return true;
 }

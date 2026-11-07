@@ -1,7 +1,7 @@
 import { copyProfileRule5SalaryShare, profileRule5SalaryAllocations, sameProfileRule5SalaryShare, type ProfileRule5SalaryShare, type ProfileSalaryAllocation } from './profile-rule5-payroll';
 import { addCalendarDays } from './profile-calendar';
 import { profileCashDate } from './profile-cash-calendar';
-import { profileMajorDailyPay, profileMajorPayDayContext, type ProfileMajorPayCalendar, type ProfilePayrollAssignment } from './profile-major-payroll';
+import { observedProfileMajorDailyPay, profileMajorPayDayContext, type ProfileMajorPayCalendar, type ProfilePayrollAssignment } from './profile-major-payroll';
 
 export type ProfilePayrollCost = 'major' | 'minor';
 export interface ProfilePayrollObservation extends ProfilePayrollAssignment { playerId: string; contractRef: string; rule5Share?: ProfileRule5SalaryShare }
@@ -66,7 +66,7 @@ export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook,
     if (!calendar) { calendar = calendarFor(row.teamId); calendars.set(row.teamId, calendar); }
     let context = dayContext.get(calendar);
     if (!context) { context = profileMajorPayDayContext(date, calendar); dayContext.set(calendar, context); }
-    const dailyNative = profileMajorDailyPay(row, date, calendar, context);
+    const dailyNative = observedProfileMajorDailyPay(row, date, calendar, context);
     if (!Number.isFinite(dailyNative) || dailyNative < 0) throw new Error('Invalid daily pay');
     if (!dailyNative) continue;
     const cost: ProfilePayrollCost = row.contractKind === 'major' && (row.majorSalaryGuaranteed || row.level === 'major') ? 'major' : 'minor';

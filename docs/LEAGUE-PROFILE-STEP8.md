@@ -610,3 +610,74 @@ KBO 고정 코호트와 창단 이후 MLB 2027년 저장에서 같은 공개 `ap
 - 타입 검사 성공, 집중 14개 및 필수 빠른 **804개 통과/성능 전용 1개 건너뜀**(117파일,343.03초), 번역 critical·major 0. KBO/NPB golden·SIM_VERSION·기존 미국 상세판·Draft Room·KBO 이사회 변경 없음.
 - 증거: `../audits/league-profile-step8-20261107/continuation-15-{tsc,required,i18n}.log`. 전체 검사는 단계 종료 때 수행한다. 이전 5시즌 저장은 이번 연간 세금 연결 전 증거이며, 새 경력 생성부터 실제 완주를 다시 검증한다.
 - 다음 작업은 새 경력→창단→두 시즌/장기 완주와 성능, 이어서 이사회 B1~B6이다. 이 커밋은 중단 지점이 아니다.
+
+## 새 경력부터 실제 시즌 연결과 진행 오류 보완 (2026-11-08)
+
+- 기존 한국형 버튼과 자동 결정으로 창단·신인 계약·확장 35명·연간 계약·정규/AAA·포스트시즌·다음 겨울을 이어가는 검사를 추가했다. 즉시 참가와 준비 1년 경로를 모두 검사하며 반복 실행 결과도 비교한다. 별도 관리 화면은 추가하지 않았다.
+- 실제 플레이에서 드러난 세 경계를 수정했다: 겨울 영입의 다음 연도 계약 급여 조회, 이미 보장된 메이저 계약의 부상 대체 재등록, 다음 해 현역 투수 한도를 넘는 CPU 룰 5 영입. 원계약과 보장급여는 유지한다. 연간 세금 평가의 소수 오차는 계산 사본에서만 정규화한다.
+- 시리즈 전 부상 대체 자격 심사와 도중 교체를 구분했다. 승인된 출전 자격은 다음 라운드에도 유지한다. 감독의 문책 결정은 그대로 둔다. [2026 공식 안내](https://www.mlb.com/news/mlb-postseason-roster-rules-explained), [공식 용어집](https://www.mlb.com/glossary/transactions/postseason-roster-rules-eligibility).
+- 초기 경력 MLB v3 독립 golden을 기록했다: `0cb8afe55adcc7292ced7aa920f7a61698e95ee26bb9616c502c4fb44cb932c8`. KBO/NPB 기준 golden을 대체하지 않는다. 초기 생성 해시와 실플레이 최종 상태 해시는 별개다.
+- 실제 완주 중 발견한 실패와 수정 후 전체 재실행 원자료는 `shared-port-verified*`, 원래 실패 날짜부터 잇는 보조 검사는 `shared-port-resume*`다. 보조 검사만으로 전체 완주를 주장하지 않는다.
+
+### 실제 창단 저장 CPU 계측
+
+`node --cpu-prof`로 같은 실제 KBO/MLB 창단 저장의 공개 하루 진행 호출을 측정했다. 아래 비율은 각 시즌 함수 아래의 self sample 점유율이다. 프로파일링 시간은 합격용 비계측 시간과 구분한다.
+
+#### 소유권 재사용 전
+
+| 순위 | KBO 함수 | 비율 | MLB 함수 | 비율 |
+|---:|---|---:|---|---:|
+| 1 | `closePA` (game.ts) | 5.83% | `majorOrganizationIds` (profile-major-roster.ts) | 44.53% |
+| 2 | `anonymous` (strategy.ts) | 5.35% | `observeProfilePayroll` (profile-cash-state.ts) | 3.73% |
+| 3 | `halfInning` (game.ts) | 5.00% | `majorReserveProblem` (profile-major-roster.ts) | 3.13% |
+| 4 | `anonymous` (manager.ts) | 3.97% | `selectMajorActive` (profile-major-roster.ts) | 2.27% |
+| 5 | `capTotal` (cap.ts) | 3.69% | `prepareProfilePayrollAccrualDay` (profile-payroll-accrual.ts) | 2.06% |
+| 6 | `hash` (prospects.js) | 2.75% | `anonymous` (profile-major-roster.ts) | 2.03% |
+| 7 | `record3` (season.ts) | 2.32% | `createMajorOwnershipIndex` (profile-major-ownership.ts) | 1.90% |
+| 8 | `simulateGame` (game.ts) | 2.29% | `certifiedTerm` (profile-contract-term.ts) | 1.72% |
+| 9 | `addInto` (state.ts) | 1.90% | `closePA` (game.ts) | 1.71% |
+| 10 | `anonymous` (numbers.ts) | 1.88% | `halfInning` (game.ts) | 1.35% |
+| 11 | `round` (prospects.js) | 1.84% | `anonymous` (manager.ts) | 1.23% |
+| 12 | `coreAt` (strategy.ts) | 1.73% | `projectProfileMajorPayroll` (profile-major-payroll.ts) | 1.18% |
+| 13 | `logGame` (gamelog.ts) | 1.57% | `playDay` (season.ts) | 0.87% |
+| 14 | `playDay` (season.ts) | 1.57% | `anonymous` (numbers.ts) | 0.87% |
+| 15 | `teamNumbers` (numbers.ts) | 1.56% | `filterMajorActive` (profile-major-roster.ts) | 0.84% |
+
+- KBO: 경기 엔진 내부 18.45%, 외부 81.55%.
+- MLB: 경기 엔진 내부 4.35%, 외부 95.65%.
+
+#### 룰 5 소유권 재사용 후
+
+| 순위 | KBO 함수 | 비율 | MLB 함수 | 비율 |
+|---:|---|---:|---|---:|
+| 1 | `closePA` (game.ts) | 5.51% | `observeProfilePayroll` (profile-cash-state.ts) | 7.03% |
+| 2 | `anonymous` (strategy.ts) | 5.51% | `createMajorOwnershipIndex` (profile-major-ownership.ts) | 6.03% |
+| 3 | `anonymous` (manager.ts) | 5.47% | `prepareProfilePayrollAccrualDay` (profile-payroll-accrual.ts) | 4.51% |
+| 4 | `halfInning` (game.ts) | 5.32% | `certifiedTerm` (profile-contract-term.ts) | 4.14% |
+| 5 | `capTotal` (cap.ts) | 3.55% | `closePA` (game.ts) | 3.66% |
+| 6 | `hash` (prospects.js) | 3.14% | `halfInning` (game.ts) | 2.64% |
+| 7 | `anonymous` (scandals.ts) | 2.60% | `projectProfileMajorPayroll` (profile-major-payroll.ts) | 2.47% |
+| 8 | `coreAt` (strategy.ts) | 2.27% | `anonymous` (manager.ts) | 2.19% |
+| 9 | `logGame` (gamelog.ts) | 1.89% | `playDay` (season.ts) | 1.96% |
+| 10 | `record3` (season.ts) | 1.86% | `anonymous` (numbers.ts) | 1.91% |
+| 11 | `addInto` (state.ts) | 1.81% | `returnFromService` (season.ts) | 1.64% |
+| 12 | `teamNumbers` (numbers.ts) | 1.81% | `hash` (prospects.js) | 1.50% |
+| 13 | `simulateGame` (game.ts) | 1.76% | `finishProfileCashDay` (profile-cash-state.ts) | 1.47% |
+| 14 | `anonymous` (numbers.ts) | 1.55% | `hitterScore` (players.ts) | 1.23% |
+| 15 | `futuresSquad` (futures.ts) | 1.51% | `closeProfileCashDay` (profile-cash-runtime.ts) | 1.22% |
+
+- KBO: 경기 엔진 내부 17.79%, 외부 82.21%.
+- MLB: 경기 엔진 내부 8.88%, 외부 91.12%.
+
+소유권 재사용만 적용한 전후 전체 상태 SHA-256은 `65d30dcbc9491df48a3199ca52aeb31d41a3b0e983dc0c678d71f718f8b1c4a6`로 같았다. 이후 동일 구단 평가 재사용과 병역 제도가 없는 프로필의 전역 조회 생략까지 별도로 확인한다. 서명·현금·등록 규칙 또는 저장 형식을 바꿔 속도를 맞추지 않는다.
+
+단독 비계측 3회 중앙값과 최신 빠른 검사 결과는 이 단위 마감 시 아래에 추가한다. 현재 표는 성능 합격 판정이 아니다.
+
+### 이번 단위 검증 결과
+
+- 새 경력부터 2027~2031년 정규·AAA·포스트시즌·겨울을 완주했다. 매년 메이저 2,592·AAA 2,400경기, CPU 가용액 음수 구단/일수 모두 0, 최종 재정 대조 오류 0이다(`shared-port-verified-report.json`).
+- 즉시 참가 두 시즌 반복 및 준비 1년 후 두 시즌 검사를 통과했다. 타입 검사와 필수 빠른 **828개 통과/성능 전용 1개 건너뜀**(122파일,662.61초). 이사회 연결 전 순수 규정 초안 검사 5개도 포함한다. 원자료: `continuation-26-{tsc,required}.log`, `shared-play-civil-*.json`.
+- 실제 저장 대조 3회 중앙값은 KBO 3,139.17ms / MLB 17,423.84ms, 경기당 1.693배로 미달이었다(`shared-port-perf-final-summary.json`). 날짜별 하루 진행과 불변 평가/급여 기간/동일 소유권 계산 재사용 후 최신 단일 진단은 1.533배·하루 최대157.43ms다(`shared-port-perf-observation-1.json`). 최종 3회 합격 확인은 아직 남았다.
+- 하루 진행 전후 모든 경기 결과·통계·계약·현금·선수 이동은 같고, 등번호와 등번호 소속 표식 23개 값만 달랐다(`shared-port-civil-diff.json`). 전체 저장 해시는 이전 `65d30dcbc9491df48a3199ca52aeb31d41a3b0e983dc0c678d71f718f8b1c4a6`, 이후 `8a2e2fb19031049957e9498e99b2211993f35c8963b6c76dcd8112d015963106`이다. 이후 최적화는 변경 후 해시를 유지했다.
+- 급여 관찰은 변경된 계약·등록·급여 사실과 저장 입출력에서 검증한다. 변하지 않은 일별 관찰에서 과거 계약 전체를 반복 검사하지 않는다. 경기/급여일을 생략하거나 저장 구조를 바꾸지 않았다.
+- KBO/NPB golden, SIM_VERSION, 기존 미국 상세판, Draft Room, KBO 이사회가 그대로다. 8단계 전체 검사 및 성능 최종 합격은 아직 완료 전이며 이사회 연결과 후속 단계를 이어간다.

@@ -418,7 +418,7 @@ function recoverInjuries(s: LeagueState, date: string): Set<TeamId> {
 }
 
 /** Injured players leave the first team; recovered ones come back when they are better than the weakest. */
-function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
+function maintainRosters(s: LeagueState, date: string, reshuffle: boolean, stableOwnership?: MajorOwnershipIndex) {
   // A first-team player back from the injured list or the national team is recalled at once.
   const back = recoverInjuries(s, date);
   for (const [id, until] of Object.entries(s.away))
@@ -429,7 +429,8 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
     }
   const manual = s.user?.entry === 'manual' ? s.user.teamId : null;
   // Called after any end-of-day waiver transfers. This batch changes registration, not ownership.
-  const ownership = createMajorOwnershipIndex(s);
+  let ownership = stableOwnership;
+  const getOwnership = () => ownership ??= createMajorOwnershipIndex(s);
   for (const teamId of firstTeamIds(s)) {
     const r = s.rosters[teamId]!;
     const major = majorRosterLimits(s, date);
@@ -439,13 +440,17 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
       // The general manager's roster stands; only players who cannot play are replaced — and (2.0.41) a first team
       // left short by a 문책성 2군행 (discipline.ts) is filled back to the minimum.
       if (hurt || r.active.length < (major?.minimum ?? Math.min(firstTeamSize(s, teamId), MIN_FIRST_TEAM))) {
+        getOwnership();
         const ideal = chooseActive(s, teamId, ownership ? { ownership } : undefined);
         manualReplacements(s, (candidates) => ideal.find((id) => candidates.includes(id)) ?? candidates[0], ownership);
       }
       continue;
     }
     if (reshuffle) convertDevelopment(s, teamId, date);
-    if (hurt || reshuffle || resize) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() || major ? { date, ...(ownership ? { ownership } : {}) } : undefined), date, ownership);
+    if (hurt || reshuffle || resize) {
+      getOwnership();
+      setActive(s, teamId, chooseActive(s, teamId, profileRegistration() || major ? { date, ...(ownership ? { ownership } : {}) } : undefined), date, ownership);
+    }
   }
   if (reshuffle) for (const t of s.teams) if (s.rosters[t.id] && t.id !== manual) assignSquads(s, t.id);
 }
@@ -453,7 +458,7 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
 /** A day-to-day knock can leave an otherwise legal active roster without nine available hitters.
  * CPU clubs may recall only healthy players already on their reserve list; manual lists stand.
  * Reject an impossible selection before committing roster, calendar or match cursors. */
-function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ownership?: MajorOwnershipIndex): void {
+function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, getOwnership?: () => MajorOwnershipIndex | undefined): void {
   if (!majorRosterPolicy(s)) return;
   const readyToday = (id: PlayerId) => available(s, id) && (!farmLevel().emergencyRegisteredPitcher || !pitchedProfileFarmToday(s, id, date));
   const playable = (ids: PlayerId[]) => {
@@ -466,6 +471,7 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ow
   const active = s.rosters[teamId]!.active;
   const minimum = s.profileCash && !s.profileHistory && s.phase === 'regular' ? majorRosterLimits(s, date)!.minimum : 0;
   if (active.length >= minimum && playable(active)) return;
+  const ownership = getOwnership?.();
   if (!(s.user?.teamId === teamId && s.user.entry === 'manual')) {
     const eligibleToday = (id: PlayerId) => readyToday(id) && majorRegistrationAvailable(s, teamId, id, date);
     const healthy = majorReserveIds(s, teamId)!.filter(eligibleToday);
@@ -552,7 +558,32 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
   return { ...simulateGame({ ...fresh(), stopAfter: { inning: ruling.inning, top: ruling.top } }, gameRng(s, id), log), called: ruling };
 }
 
-/** Plays every game on the next date. Returns false when the regular season is over. */
+/** The next civil date for the one-day MLB action; other profiles keep their game-day flow. */
+export function nextProfilePlayDate(s: LeagueState): string | null {
+  const target = exhibitionDate(s) ?? s.schedule[s.next]?.date ?? null;
+  const calendar = s.profileCalendar;
+  if (s.league !== 'mlb' || s.phase !== 'regular' || !calendar || !target) return target;
+  const date = calendar.closedThrough && calendar.closedThrough >= calendar.date ? addDays(calendar.closedThrough, 1) : calendar.date;
+  return date < target ? date : target;
+}
+
+/** Plays one civil date without batching rest days into the next MLB game date. */
+export function playCalendarDay(s: LeagueState): boolean {
+  if (s.league !== 'mlb' || s.phase !== 'regular' || s.pending || s.next >= s.schedule.length) return playDay(s);
+  const target = exhibitionDate(s) ?? s.schedule[s.next]!.date, calendar = s.profileCalendar;
+  if (!calendar) return playDay(s);
+  const date = nextProfilePlayDate(s)!;
+  if (date >= target) return playDay(s);
+  // The one-day UI action advances one civil day, including AAA-only/rest dates.
+  // This is exactly the idle-day callback in beginProfileSeasonDay, followed by
+  // the same financial/waiver close. Whole-season runners may still batch it.
+  if (!beginProfileGameDay(s, date)) return false;
+  if (s.schedule[0] && date >= s.schedule[0].date) countDays(s, date);
+  playFuturesDay(s, date);
+  finishProfileGameDay(s, date);
+  return true;
+}
+
 export function playDay(s: LeagueState): boolean {
   if (s.phase !== 'regular' || s.next >= s.schedule.length) return false;
   // The game waits while the user has something to decide (an in-season decision, V0.12).
@@ -570,11 +601,13 @@ export function playDay(s: LeagueState): boolean {
   const date = s.schedule[s.next]!.date;
   if (!beginProfileSeasonDay(s, date)) return false;
   const majorDay = !!majorRosterPolicy(s);
-  const preflightOwnership = createMajorOwnershipIndex(s); // Previous idle-day transfers have already finished.
+  // Healthy unchanged rosters do not need an ownership scan. Build once if a repair is needed.
+  let preflightIndex: MajorOwnershipIndex | undefined;
+  const preflightOwnership = () => preflightIndex ??= createMajorOwnershipIndex(s);
   if (majorDay) for (const teamId of recoverInjuries(s, date)) {
     // Preserve the existing CPU recall on recovery; the user's manual list still stands.
     if (!(s.user?.teamId === teamId && s.user.entry === 'manual') && firstTeamIds(s).includes(teamId)) {
-      setActive(s, teamId, chooseActive(s, teamId, { date, ownership: preflightOwnership }), date, preflightOwnership);
+      setActive(s, teamId, chooseActive(s, teamId, { date, ownership: preflightOwnership() }), date, preflightOwnership());
     }
   }
   // Check every club still playing today before daily events; a manual correction can retry
@@ -637,7 +670,8 @@ export function playDay(s: LeagueState): boolean {
     if (majorDay) s.profileCalendar!.completed.push(preparedKey);
   }
   // Daily events may trade, sign or release players; never reuse the preflight ownership here.
-  const gameOwnership = createMajorOwnershipIndex(s);
+  let gameIndex: MajorOwnershipIndex | undefined;
+  const gameOwnership = () => gameIndex ??= createMajorOwnershipIndex(s);
   while (s.next < s.schedule.length && s.schedule[s.next]!.date === date) {
     const g = s.schedule[s.next]!;
     if (majorDay) {
@@ -710,9 +744,9 @@ export function playDay(s: LeagueState): boolean {
   // 2.0.36: rival players (rivals.ts).
   rivalDay(s, date);
   playFuturesDay(s, date);
-  finishProfileGameDay(s, date, gameOwnership);
+  const closedOwnership = finishProfileGameDay(s, date, gameOwnership());
   // Every ten game days the manager looks at the whole roster again; otherwise only injuries force moves.
-  maintainRosters(s, date, day > 0 && Math.floor(s.next / (firstTeamIds(s).length / 2)) % 10 === 0);
+  maintainRosters(s, date, day > 0 && Math.floor(s.next / (firstTeamIds(s).length / 2)) % 10 === 0, closedOwnership);
   // 1.9.0: who may play in the postseason, once the registration deadlines have passed (postentry.ts).
   noteEligibility(s);
   // 1.9.5: a tie for first or for the last postseason place is played off the next day (tiebreak.ts).
@@ -743,6 +777,7 @@ function nationalTeamAway(s: LeagueState, date: string) {
 
 /** Soldiers discharged during the season rejoin their club's futures roster. */
 function returnFromService(s: LeagueState, date: string) {
+  if (!rules().military) return;
   for (const p of Object.values(s.players)) {
     if (p.status === 'military' && p.service.returnsOn && p.service.returnsOn <= date) {
       p.status = 'active';

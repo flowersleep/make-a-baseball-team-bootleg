@@ -22,7 +22,7 @@ import type { Position } from '../model/position';
 import { LATER_STOPS, STOP_KINDS, watchStops, type StopKind } from './stops';
 import { closeSeason, advanceOffseason, beginOffseason } from './offseason';
 import { playPostseason, postseasonDay, postseasonRound, startPostseason } from './postseason';
-import { keepPinnedUp, playDay, setFuturesOnly, startSeason } from './season';
+import { keepPinnedUp, playDay, playCalendarDay, nextProfilePlayDate, setFuturesOnly, startSeason } from './season';
 import type { PlayerId, TeamId } from '../model/types';
 import { makeDevelopment, makeTrade, releasePlayer, replaceForeign, signFromPool } from './trade';
 import { setTempKeep, signTemp } from './tempforeign';
@@ -246,7 +246,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
   switch (action.kind) {
     case 'days': {
       const stop = action.stops ? watchStops(s) : null;
-      for (let i = 0; i < action.days && playDay(s); i++) if (stop?.()) break;
+      for (let i = 0; i < action.days && playCalendarDay(s); i++) if (stop?.()) break;
       break;
     }
     case 'regularEnd': {
@@ -673,3 +673,4 @@ export function apply(s: LeagueState, action: Action): LeagueState {
 /** The date of the next game day, or null once the regular season is done. */
 /** 2.0.30: a spring game's date first, while there are any (exhibition.ts). */
 export const nextDate = (s: LeagueState) => exhibitionDate(s) ?? s.schedule[s.next]?.date ?? null;
+export const nextProgressDate = nextProfilePlayDate;

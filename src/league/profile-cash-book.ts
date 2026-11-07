@@ -1,3 +1,4 @@
+import { validProfileCivilDate } from './profile-civil-date';
 /** Input-only USD-cent cash book. Prices, due dates, actual payroll and F-est calculations belong
  * to callers. No league/profile import, random draw, implied financing or LeagueState clone. */
 export const PROFILE_CASH_CENTS_PER_NATIVE = 100_000;
@@ -104,7 +105,7 @@ function integer(value: number, name: string, signed = false): number {
 function sum(a: number, b: number): number { return integer(a + b, 'sum', true); }
 function date(value: string): void {
   year(Number(value.slice(0, 4)));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) throw new Error('Invalid cash date');
+  if (!validProfileCivilDate(value)) throw new Error('Invalid cash date');
 }
 function year(value: number): void { if (!Number.isSafeInteger(value) || value < 1 || value > 9999) throw new Error('Invalid cash year'); }
 function checkBook(book: ProfileCashBook): void {

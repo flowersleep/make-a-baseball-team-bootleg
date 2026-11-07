@@ -11,6 +11,7 @@
    against a fielder of average range — outs above average (OAA) — together with his arm, a catcher's throwing out
    runners and his game-calling, are his fielding runs; WAR takes them in beside the position adjustment. */
 import { hashUnit } from '../draftroom';
+import { leagueId } from './era';
 import type { FieldPos } from './engine/types';
 import type { Player } from '../model/types';
 
@@ -54,7 +55,17 @@ export function addField(into: FieldTotals, f: Partial<FieldTotals>) {
 
 const clamp = (x: number) => Math.max(20, Math.min(80, Math.round(x)));
 /** A rough normal draw, the same every time for the same key. */
-const normalOf = (key: string) => (hashUnit(`${key}|a`) + hashUnit(`${key}|b`) + hashUnit(`${key}|c`) - 1.5) * 2;
+const fixedMlbOffsets = new Map<string, number>();
+const normalOf = (key: string) => {
+  const cached = leagueId() === 'mlb' ? fixedMlbOffsets.get(key) : undefined;
+  if (cached !== undefined) return cached;
+  const value = (hashUnit(`${key}|a`) + hashUnit(`${key}|b`) + hashUnit(`${key}|c`) - 1.5) * 2;
+  if (leagueId() === 'mlb') {
+    if (fixedMlbOffsets.size >= 32_768) fixedMlbOffsets.clear();
+    fixedMlbOffsets.set(key, value);
+  }
+  return value;
+};
 
 /** His fielding in parts from a 수비 grade and a 주력 grade (hidden or scouted: the same offsets either way). */
 export function fieldingFrom(id: string, defense: number, speed: number, catcher: boolean, set?: Partial<Record<keyof FieldingRatings, number>>): FieldingRatings {

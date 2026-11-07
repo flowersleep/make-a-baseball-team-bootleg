@@ -74,10 +74,15 @@ export function profileAnnualCbtRows(s: LeagueState, year: number): ProfileCbtAs
       // on the same paid-day fraction as wages, without a separate negotiation flow.
       annual = term.salaries[0]!.amount * firstDays / days(first.majorOpening, first.majorClosing) + term.signingBonus;
     } else {
+      // Shared contract arithmetic can retain binary floating-point dust. Use the
+      // annual consumer's cent rounding without rewriting the negotiated contract.
+      const money = (amount: number) => profileNativeToCashCents(Math.round(amount * 100_000) / 100_000) / 100_000;
+      const valuedTerm = { ...term, salaries: term.salaries.map(row => ({ ...row, amount: money(row.amount) })),
+        signingBonus: money(term.signingBonus) };
       const value = valueMlbCbtAgreement({ basis: 'explicit-agreement', salaryKind: 'guaranteed-major', agreementId: ref,
-        playerId: entry.playerId, clubId: segments[0]?.assignment.teamId ?? release!.clubId, term,
+        playerId: entry.playerId, clubId: segments[0]?.assignment.teamId ?? release!.clubId, term: valuedTerm,
         ...(extra ? { option: { id: `${ref}:option`, holder: extra.holder, buyout: 0 as const, buyoutBasis: 'shared-extra-no-buyout' as const,
-          salaries: Array.from({ length: extra.years }, (_, i) => ({ season: term.lastSeason + 1 + i, amount: extra.annual })) } } : {}) },
+          salaries: Array.from({ length: extra.years }, (_, i) => ({ season: term.lastSeason + 1 + i, amount: money(extra.annual) })) } } : {}) },
       { calendarId: `profile:${term.firstSeason}`, opening: first.majorOpening, closing: first.majorClosing,
         coverage: late ? { kind: 'paid-days', basis: 'actual', paidBaseDays: firstDays, evidenceId: `contract-pay-calendar:${ref}` } : { kind: 'full-season' } });
       const charge = value.years.find(row => row.season === year)!;

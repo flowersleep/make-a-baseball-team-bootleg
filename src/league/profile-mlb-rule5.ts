@@ -11,6 +11,7 @@ import { profilePayrollBudget } from './profile-organization';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { noteMove } from './moves';
 import { renewSalary } from './contracts';
+import { profileRule5ActiveIds } from './profile-mlb-rule5-roster';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
 import { usRule5Eligibility, US_RULE5_PRICES, validateUSRule5Protection } from '../leagues/us/rule5-rules';
 import { availableUSRule5Candidates, beginUSRule5Selection, createUSRule5Session, nextUSRule5Club, passUSRule5, recordUSRule5Pick, type USRule5Candidate, type USRule5Session } from '../leagues/us/rule5-session';
@@ -85,12 +86,19 @@ function signingPool(s: LeagueState, session: USRule5Session, club: TeamId): Pla
   const phase = major ? 'major' : 'minor';
   const next = session.year + 1;
   const minimum = major ? 780 : 0;
+  // Each selection must fit beside every already-retained Rule 5 player next
+  // season. Winter selections are not in roster.active yet, so counting only
+  // that list could buy fourteen mandatory pitchers for thirteen legal places.
+  const held = major ? profileRule5ActiveIds(s, club, `${next}-01-01`) : [];
+  const heldPitchers = held.filter(id => isPitcher(s.players[id]!)).length;
+  if (major && held.length >= policy.regular.active) return [];
   if (session.protections[club]![phase].length >= (major ? policy.reserveLimit : 38) ||
       orgPlayers(s, club).length >= policy.organizationLimit ||
       (profileMlbCpuAcquisitionCash(s, club, session.date, next, minimum) ?? 0) < US_RULE5_PRICES[phase] / 1_000) return [];
   if (major && (projectProfileMajorPayroll(s, club, next, { quoteAnnual: p => renewSalary(p, next, s) })?.major ?? Infinity) + minimum >
       profilePayrollBudget(s, club)) return [];
   return availableUSRule5Candidates(session, club).map(row => s.players[row.id]!)
+    .filter(p => !major || !p || !isPitcher(p) || heldPitchers < policy.regular.pitchers)
     .filter(p => p && !(s.profileMlbRule5Holds?.[p.id]?.salaryShare && s.profileMlbRule5Holds[p.id]!.salaryShare!.through >= session.date))
     .filter(p => p?.contract?.major?.kind === 'minor' && p.status === 'active' && p.teamId === session.candidates[p.id]?.clubId)
     .sort((a, b) => keepValue(b, next) - keepValue(a, next) || a.id.localeCompare(b.id));

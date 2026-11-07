@@ -104,8 +104,9 @@ export function filterMajorActive(s: LeagueState, teamId: TeamId, ranked: readon
 }
 
 function publicOrder(s: LeagueState, ids: readonly PlayerId[]): Player[] {
-  const value = (p: Player) => currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2;
-  return [...new Set(ids)].map(id => s.players[id]!).filter(Boolean).sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id));
+  const players = [...new Set(ids)].map(id => s.players[id]!).filter(Boolean);
+  const values = new Map(players.map(p => [p, currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2]));
+  return players.sort((a, b) => values.get(b)! - values.get(a)! || a.id.localeCompare(b.id));
 }
 
 /** Original public current/keep weights, five starters and two catchers. No nationality bonus. */
@@ -121,10 +122,15 @@ function selectFromPool(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[]
 }
 
 /** Selection never promotes an unreserved player or replaces existing 40-man rights implicitly. */
-export function selectMajorActive(s: LeagueState, teamId: TeamId, date: string): PlayerId[] | undefined {
+export function rankMajorActive(s: LeagueState, teamId: TeamId, date: string): PlayerId[] | undefined {
   if (!majorRosterPolicy(s)) return undefined;
   if (!s.majorRoster?.reserve[teamId]) throw new Error(majorRosterProblemText({ kind: 'missingReserve' }));
-  return filterMajorActive(s, teamId, selectFromPool(s, teamId, s.majorRoster.reserve[teamId], date), date);
+  return selectFromPool(s, teamId, s.majorRoster.reserve[teamId], date);
+}
+
+export function selectMajorActive(s: LeagueState, teamId: TeamId, date: string, ownership?: MajorOwnershipIndex): PlayerId[] | undefined {
+  const ranked = rankMajorActive(s, teamId, date);
+  return ranked && filterMajorActive(s, teamId, ranked, date, ownership);
 }
 
 /** Initial history construction only. Repeated calls preserve the existing reserve list exactly.

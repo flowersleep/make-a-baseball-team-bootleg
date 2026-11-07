@@ -84,6 +84,13 @@ it('charges a midseason one-year pool contract once on its actual paid fraction'
   expect(profileAnnualCbtRows(s, 2026)[0]!.amount).toBeCloseTo(actual, 8);
 });
 
+it('accepts ordinary shared-contract floating point amounts at the same cash cents boundary', () => {
+  const { s, p, calendar } = fixture(1406.8000000000002); finish(s, calendar.majorClosing);
+  const contract = JSON.stringify(p.contract);
+  expect(profileAnnualCbtRows(s, 2026)[0]!.amount).toBeCloseTo(1406.8, 8);
+  expect(JSON.stringify(p.contract)).toBe(contract);
+});
+
 it('detects a changed tax or lost payment obligation and leaves the other leagues untouched', () => {
   const { s, home, calendar } = fixture(); finish(s, calendar.majorClosing); settleProfileAnnualCbt(s);
   const saved = JSON.stringify(s), tax = s.profileAnnualCbt![2026]!.receipts.find(row => row.clubId === home)!;

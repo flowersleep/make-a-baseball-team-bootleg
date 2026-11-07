@@ -59,10 +59,17 @@ export function createProfileMajorPayCalendar(year: number, actual?: ProfilePayB
 }
 
 const fixedPayCalendars = new Map<number, ProfileMajorPayCalendar>();
+const immutablePayCalendars = new WeakSet<ProfileMajorPayCalendar>();
+function freezeCalendar(value: object): void {
+  for (const child of Object.values(value)) if (child && typeof child === 'object') freezeCalendar(child);
+  Object.freeze(value);
+}
 export function profileFixedMajorPayCalendar(year: number): ProfileMajorPayCalendar {
   let calendar = fixedPayCalendars.get(year);
   if (!calendar) {
     calendar = createProfileMajorPayCalendar(year);
+    freezeCalendar(calendar);
+    immutablePayCalendars.add(calendar);
     fixedPayCalendars.set(year, calendar);
   }
   return calendar;
@@ -127,6 +134,23 @@ export function profileMajorPayDayContext(date: string, calendar: ProfileMajorPa
       return valid;
     },
   };
+}
+
+const stableDailyPay = new WeakMap<ProfilePayrollAssignment, {
+  calendar: ProfileMajorPayCalendar; period?: MinorPayPeriod; majorPeriod: boolean; minorSeason?: boolean; signed: boolean; amount: number;
+}>();
+/** Frozen observations and the immutable fixed calendar can reuse the same period's daily
+ * amount. Calendar/signing boundaries and all mutable/custom inputs use the ordinary calculator. */
+export function observedProfileMajorDailyPay(row: ProfilePayrollAssignment, date: string, calendar: ProfileMajorPayCalendar,
+  context: ReturnType<typeof profileMajorPayDayContext>): number {
+  if (!immutablePayCalendars.has(calendar) || !Object.isFrozen(row)) return profileMajorDailyPay(row, date, calendar, context);
+  const minor = context.minor.get(row.level as ProfileMinorLevel), signed = date >= row.firstSignedOn;
+  const saved = stableDailyPay.get(row);
+  if (saved && saved.calendar === calendar && context.calendar === calendar && context.date === date &&
+      saved.period === minor?.period && saved.majorPeriod === context.majorPeriod && saved.minorSeason === minor?.inSeason && saved.signed === signed) return saved.amount;
+  const amount = profileMajorDailyPay(row, date, calendar, context);
+  stableDailyPay.set(row, { calendar, period: minor?.period, majorPeriod: context.majorPeriod, minorSeason: minor?.inSeason, signed, amount });
+  return amount;
 }
 
 /** P-pay/T0 pure daily amount. Both salary denominators come from paid calendars, never 172 service days.

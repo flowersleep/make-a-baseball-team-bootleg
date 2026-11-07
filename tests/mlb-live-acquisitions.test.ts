@@ -80,3 +80,29 @@ it('keeps the international pool separate from cash and verifies the signed cont
     expect(profileInternationalCashProblem({ 2026: market }, state.profileCash!.cash)).toContain('reconcile');
   } finally { setEra(null); restore(); }
 });
+
+it('cannot buy a fourteenth pitcher whose Rule 5 rights require all fourteen to stay active', () => {
+  const restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' });
+  try {
+    const date = '2026-12-09', { state, player } = fixture(date);
+    player.role = 'SP'; player.position = null; player.twoWay = false;
+    const plan = createProfileMinorSigning(state, player, 'sell', '2026-01-15', 0);
+    player.status = 'active'; player.teamId = 'sell'; player.contract = plan.contract; player.profileMinorPayroll = plan.minorPayroll;
+    state.rosters.sell!.third.push(player.id); state.profileMlbRule5Holds = {};
+    for (let i = 0; i < 13; i++) {
+      const p = structuredClone(player); p.id = `held-${i}`; p.teamId = 'buy'; p.contract!.teamId = 'buy';
+      state.players[p.id] = p; state.rosters.buy!.futures.push(p.id); state.majorRoster!.reserve.buy!.push(p.id);
+      state.profileMlbRule5Holds[p.id] = { from: 'sell', to: 'buy', selectedOn: date };
+    }
+    const session = createUSRule5Session(2026, ['buy', 'sell'], {
+      buy: { major: [...state.majorRoster!.reserve.buy!], minor: [] }, sell: { major: [], minor: [] },
+    }, Object.values(state.players).map(p => ({ id: p.id, clubId: p.teamId!, eligible: true, reason: 'fixture' })));
+    session.filed = [...session.order]; beginUSRule5Selection(session);
+    const before = JSON.stringify({ state, session });
+    expect(() => pickProfileRule5(state, session, 'buy', player.id)).toThrow('unavailable');
+    expect(JSON.stringify({ state, session })).toBe(before);
+    state.profileMlbRule5Holds['held-0']!.restrictionEndedOn = date;
+    pickProfileRule5(state, session, 'buy', player.id);
+    expect(player.teamId).toBe('buy');
+  } finally { setEra(null); restore(); }
+});

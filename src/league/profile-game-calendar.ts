@@ -32,14 +32,16 @@ export function beginProfileGameDay(s: LeagueState, date: string, onIdleDay?: (d
 
 /** Resolve claims after all games of the deadline day, using standings through that day.
  * The next civil day is the first day the receiving club can use the player. */
-export function finishProfileGameDay(s: LeagueState, date: string, ownership?: MajorOwnershipIndex): void {
+export function finishProfileGameDay(s: LeagueState, date: string, ownership?: MajorOwnershipIndex): MajorOwnershipIndex | undefined {
   if (!calendarPolicy()) return;
   const calendar = s.profileCalendar ??= { year: s.year, date, completed: [] };
   if (calendar.closedThrough && date <= calendar.closedThrough) return;
   if (date !== calendar.date) throw new Error('A game calendar day must begin before it closes');
   finishProfileCashDay(s, date, ownership);
   observeProfileRule5Trials(s, date);
+  const mayTransfer = !!s.waivers?.length || !!s.profileMlbDfa?.some(row => row.status === 'pending' && row.bulletin.claimsCloseOn === date);
   processWaivers(s, date);
   if (s.profileMlbDfa?.length) settleProfileMlbDfa(s, date);
   calendar.closedThrough = date;
+  return mayTransfer ? undefined : ownership;
 }

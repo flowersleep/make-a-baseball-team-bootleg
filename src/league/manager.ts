@@ -74,7 +74,14 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   // chooses from the players eligible for it (`from`, postentry.ts).
   const perf = (p: Player) => performanceNudge(s, p);
   // 2.0.66: into April, the spring camp's groups for our club (development.ts campLean).
-  const val = (p: Player) => currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2 + perf(p) + (!major && isForeign(p) ? 30 : 0) + campLean(s, p);
+  const values = major ? new Map<Player, number>() : undefined;
+  const val = (p: Player) => {
+    const prior = values?.get(p);
+    if (prior !== undefined) return prior;
+    const value = currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2 + perf(p) + (!major && isForeign(p) ? 30 : 0) + campLean(s, p);
+    values?.set(p, value);
+    return value;
+  };
   // 1.9.6: at most so many overseas Korean players on the first team (kyopo.ts), the best of them.
   const limit = kyopoLimit(s.year);
   const kyopo = new Set(

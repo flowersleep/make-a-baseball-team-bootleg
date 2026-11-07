@@ -5,11 +5,17 @@ import { profileNativeToCashCents } from './profile-cash-book';
 import { addCalendarDays } from './profile-calendar';
 
 /** User-approved C-month/P15, not a claim about any real club's banking calendar. */
+const cashDates = new Map<string, Readonly<{ year: number; month: number; monthEnd: string; payday: boolean }>>();
 export function profileCashDate(date: string) {
+  const saved = cashDates.get(date);
+  if (saved) return saved;
   addCalendarDays(date, 0);
   const year = Number(date.slice(0, 4)), month = Number(date.slice(5, 7));
   const last = addCalendarDays(month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`, -1);
-  return { year, month, monthEnd: last, payday: date.slice(8) === '15' || date === last };
+  const value = Object.freeze({ year, month, monthEnd: last, payday: date.slice(8) === '15' || date === last });
+  if (cashDates.size >= 16_384) cashDates.clear();
+  cashDates.set(date, value);
+  return value;
 }
 
 /** Cumulative rounding makes twelve installments equal the approved annual cents exactly. */

@@ -1,10 +1,25 @@
 import { expect, it } from 'vitest';
 import { addCalendarDays } from '../src/league/profile-calendar';
-import { createProfileMajorPayCalendar } from '../src/league/profile-major-payroll';
+import { createProfileMajorPayCalendar, profileFixedMajorPayCalendar } from '../src/league/profile-major-payroll';
 import { accrueProfilePayrollDay, createProfilePayrollAccrualBook, prepareProfilePayrollBatches, profileUnbatchedPayroll, type ProfilePayrollObservation } from '../src/league/profile-payroll-accrual';
 const calendar = createProfileMajorPayCalendar(2026);
 const row: ProfilePayrollObservation = { playerId:'p', contractRef:'signed:2025-11-18', teamId:'club', level:'major', firstSignedOn:'2025-11-18',
   contractKind:'major', majorAnnual:780, minorAnnual:63.6, minorWeekly:0, majorSalaryGuaranteed:true, employment:'active' };
+it('keeps complete-year salary and signing boundaries identical with immutable period reuse', () => {
+  const fixed = profileFixedMajorPayCalendar(2026);
+  const rows: ProfilePayrollObservation[] = [row, ...(['AAA', 'AA', 'High-A', 'A', 'Rookie'] as const).flatMap((level) =>
+    ['2025-11-18', '2026-07-15'].map(firstSignedOn => ({ ...row, playerId: `${level}:${firstSignedOn}`, level,
+      firstSignedOn, contractKind: 'minor' as const, majorAnnual: 0, minorAnnual: 0, majorSalaryGuaranteed: false, employment: 'training' as const })))];
+  const frozen = rows.map(r => Object.freeze({ ...r }));
+  let ordinary = createProfilePayrollAccrualBook('2026-01-01'), optimized = structuredClone(ordinary);
+  for (let date = ordinary.openedOn; date <= '2026-12-31'; date = addCalendarDays(date, 1)) {
+    accrueProfilePayrollDay(ordinary, date, rows, () => calendar);
+    accrueProfilePayrollDay(optimized, date, frozen, () => fixed);
+    ordinary = prepareProfilePayrollBatches(ordinary, date).book;
+    optimized = prepareProfilePayrollBatches(optimized, date).book;
+  }
+  expect(JSON.stringify(optimized)).toBe(JSON.stringify(ordinary));
+});
 it('accrues exact annual salary across P15 batches with compact observed intervals', () => {
   let book = createProfilePayrollAccrualBook('2026-03-26');
   for (let date = book.openedOn; date <= '2026-09-30'; date = addCalendarDays(date,1)) {

@@ -13,6 +13,7 @@ import { profileServiceDays } from './profile-service-contracts';
 import { majorRegistrationAvailable, majorRosterLimits, majorRosterPolicy } from './profile-major-roster';
 import { profileRule5RequiresActive } from './profile-mlb-rule5-roster';
 import { profilePayrollBudget } from './profile-organization';
+import { renewSalary } from './contracts';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { keepValue, isPitcher } from './players';
 import { orgIds, type LeagueState } from './state';
@@ -98,16 +99,24 @@ export function canClaimProfileMlbDfa(s: LeagueState, row: ProfileMlbDfa, teamId
   if (!policy || row.status !== 'pending' || date < row.bulletin.receivedOn || date > row.bulletin.claimsCloseOn ||
       teamId === row.from || !p?.contract || p.teamId !== row.from || !reserve || !roster ||
       reserve.length >= policy.reserveLimit || orgIds(s, teamId).length >= policy.organizationLimit) return false;
-  const year = Number(date.slice(0, 4)), amount = profileContractAnnual(p.contract, year);
-  if (amount === undefined || (projectProfileMajorPayroll(s, teamId, year)?.major ?? Infinity) + amount > profilePayrollBudget(s, teamId) ||
-      (profileMlbCpuAcquisitionCash(s, teamId, date, year, amount) ?? 0) < 0) return false;
-  // W-legal uses a direct major placement. No assumed options, consent, or second DFA.
+  // A role that cannot enter the active list needs no whole-organization payroll forecast.
+  // These are read-only admission checks; their order does not change bids or random draws.
   const limit = majorRosterLimits(s, date)!;
   const valid = reserve.filter(id => majorRegistrationAvailable(s, teamId, id, date));
   const pitchers = valid.filter(id => isPitcher(s.players[id]!)).length;
   const hitters = valid.length - pitchers;
-  return isPitcher(p) ? pitchers < limit.pitchers && hitters + pitchers < limit.active :
+  const fits = isPitcher(p) ? pitchers < limit.pitchers && hitters + pitchers < limit.active :
     hitters < limit.active - Math.min(limit.pitchers, pitchers);
+  if (!fits) return false;
+  // Winter claims join the coming roster. Its newly signed contracts need not have
+  // a salary for the calendar year that just ended; use the same budget year and
+  // renewal quote as the common FA and Rule 5 markets.
+  const year = Math.max(Number(date.slice(0, 4)), s.offseason ? s.offseason.year + 1 : s.year);
+  const amount = profileContractAnnual(p.contract, year);
+  if (amount === undefined || (projectProfileMajorPayroll(s, teamId, year, { quoteAnnual: player => renewSalary(player, year, s) })?.major ?? Infinity) + amount > profilePayrollBudget(s, teamId) ||
+      (profileMlbCpuAcquisitionCash(s, teamId, date, year, amount) ?? 0) < 0) return false;
+  // W-legal uses a direct major placement. No assumed options, consent, or second DFA.
+  return true;
 }
 
 export function claimProfileMlbDfa(s: LeagueState, id: string, teamId: TeamId, date: string): boolean {

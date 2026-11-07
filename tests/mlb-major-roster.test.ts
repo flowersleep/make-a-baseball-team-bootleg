@@ -8,7 +8,8 @@ import { isPitcher } from '../src/league/players';
 import { createMajorOwnershipIndex } from '../src/league/profile-major-ownership';
 import { chooseActive, firstTeamSize } from '../src/league/manager';
 import { canMove } from '../src/league/entry';
-import { checkEntry, chooseEntry } from '../src/league/postentry';
+import { checkEntry, chooseEntry, entryCandidates, openEntries } from '../src/league/postentry';
+import { createProfileContractTerm } from '../src/league/profile-contract-term';
 import { loadSave } from './helpers';
 import type { LeagueState } from '../src/league/state';
 import { registeredIds } from '../src/league/state';
@@ -76,6 +77,46 @@ it('selects 26/13 and September 28/14, then restores postseason limits without n
   s.phase = 'postseason';
   expect(majorRosterLimits(s, '2026-10-03')).toMatchObject({ active: 26, pitchers: 13 });
   expect(majorActiveProblem(s, home, september, '2026-10-03')?.kind).toBe('active');
+});
+
+it.each([false, true])('registers a pre-series injury replacement without rewriting its contract (cross-role: %s)', crossRole => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  const entry = selectMajorActive(s, home, '2026-08-31')!;
+  s.majorRoster!.reserve[home] = [...entry]; s.rosters[home]!.active = [...entry];
+  s.phase = 'postseason'; s.user = { ...loadSave('2.0.76').user!, teamId: s.teams[1]!.id };
+  const hurt = entry.find(id => isPitcher(s.players[id]!) === crossRole)!;
+  if (crossRole) {
+    // A manager's disciplinary decision still stands. A different eligible
+    // pitcher fills the injured pitcher's place, so the petition needs a bat.
+    const extraArm = Object.values(s.players).find(p => !entry.includes(p.id) && isPitcher(p))!.id;
+    entry.push(extraArm); s.majorRoster!.reserve[home]!.push(extraArm);
+    const absentBat = entry.find(id => !isPitcher(s.players[id]!))!;
+    s.discipline = { [absentBat]: { since: '2026-09-26', until: '2026-10-06', why: 'slump' } };
+  }
+  s.injuries[hurt] = { until: '2026-11-01', days: 50, onList: true, part: 'test' };
+  s.postEntry = { year: 2026, domestic: { [home]: [...entry] }, foreign: { [home]: [...entry] } };
+  const replacement = Object.values(s.players).find(p => !entry.includes(p.id) && !isPitcher(p))!;
+  replacement.contract!.major = { kind: 'major', signedOn: '2026-01-01', majorSalaryGuaranteed: true,
+    minorAnnualMinimum: 127.1, minorWeekly: 0, basis: 'C1-T1-C2', term: createProfileContractTerm({
+      signedOn: '2026-01-01', salaries: replacement.contract!.salaries, signingBonus: 0 }) };
+  const contract = structuredClone(replacement.contract);
+  // This entry-only fixture supplies recorded ownership; it does not exercise cash settlement.
+  s.profileCash = { through: '2026-09-27', payroll: { 2026: { players: { [replacement.id]: { segments: [
+    { from: '2026-01-01', through: '2026-09-27', assignment: { teamId: home } },
+  ] } } } } } as unknown as NonNullable<LeagueState['profileCash']>;
+  expect(chooseEntry(s, home, '2026-09-30', 'wildcard')).toHaveLength(25);
+  openEntries(s, [{ round: 'wildcard', high: home, low: 'absent-fixture-club', date: '2026-09-30' }], false);
+  expect(s.rosters[home]!.active).toHaveLength(26);
+  expect(s.rosters[home]!.active).toContain(replacement.id);
+  expect(replacement.contract).toEqual(contract);
+  expect(s.postEntry.injuryReplacements![home]).toEqual([{ round: 'wildcard', playerId: replacement.id, injuredId: hurt, approvedOn: '2026-09-28' }]);
+  // Approval grants postseason eligibility, not just a single series slot.
+  delete s.injuries[hurt];
+  expect(entryCandidates(s, home, '2026-10-04', 'semipo')).toContain(replacement.id);
+  openEntries(s, [{ round: 'semipo', high: home, low: 'absent-fixture-club', date: '2026-10-04' }], false);
+  expect(s.rosters[home]!.active).toHaveLength(26);
+  expect(s.postEntry.injuryReplacements![home]).toHaveLength(1);
 });
 
 it('does not infer two-way qualification, promote non-reserve players, or ignore an actual training absence', () => {
@@ -224,12 +265,14 @@ it('shares only ownership in a roster batch while injuries and reserve choices s
   const before = JSON.stringify(s), ownership = createMajorOwnershipIndex(s)!;
   expect(JSON.stringify(s)).toBe(before);
   const active = chooseActive(s, home, { date: '2026-04-01' });
+  expect(selectMajorActive(s, home, '2026-04-01', ownership)).toEqual(selectMajorActive(s, home, '2026-04-01'));
   expect(chooseActive(s, home, { date: '2026-04-01', ownership })).toEqual(active);
   expect(majorActiveProblem(s, home, active, '2026-04-01', true, ownership)).toBeNull();
   s.injuries[active[0]!] = { until: '2026-04-10', days: 9, part: 'test bruise', onList: true };
   expect(majorActiveProblem(s, home, active, '2026-04-01', true, ownership)).toEqual(majorActiveProblem(s, home, active, '2026-04-01', true));
   expect(chooseActive(s, home, { date: '2026-04-01', ownership })).toEqual(chooseActive(s, home, { date: '2026-04-01' }));
   expect(chooseActive(s, home, { date: '2026-04-01', ownership })).not.toContain(active[0]);
+  expect(selectMajorActive(s, home, '2026-04-01', ownership)).toEqual(selectMajorActive(s, home, '2026-04-01'));
   s.majorRoster!.reserve[home] = s.majorRoster!.reserve[home]!.filter(id => id !== active[1]);
   expect(majorActiveProblem(s, home, [active[1]!], '2026-04-01', false, ownership)?.kind).toBe('notReserved');
 });

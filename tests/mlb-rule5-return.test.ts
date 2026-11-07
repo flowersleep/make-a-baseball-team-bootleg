@@ -161,6 +161,24 @@ it('declining leaves the player and salary with the returning club and ends only
   expect(() => answerProfileRule5Return(s, id, true)).toThrow();
 });
 
+it('uses the coming season for a winter return budget after a club has signed next-year contracts', () => {
+  const s = offered();
+  s.user!.teamId = selecting; syncProfileCashMirror(s);
+  const next = structuredClone(s.players[id]!);
+  next.id = 'next-year-signing'; next.teamId = original;
+  next.contract!.teamId = original;
+  next.contract!.major!.signedOn = '2027-12-01';
+  next.contract!.salaries = [{ season: 2028, amount: 780 }];
+  next.contract!.major!.term = createProfileContractTerm({ signedOn: '2027-12-01', salaries: next.contract!.salaries, signingBonus: 0 });
+  s.players[next.id] = next; s.rosters[original]!.active.push(next.id); s.majorRoster!.reserve[original]!.push(next.id);
+  s.offseason = { year: 2027, step: 8 } as NonNullable<LeagueState['offseason']>;
+  s.profileCalendar!.date = '2027-12-15';
+  s.profileMlbRule5Holds![id]!.returnNotice!.offeredOn = '2027-12-15';
+  const before = JSON.stringify(s);
+  expect(canAcceptProfileRule5Return(s, id)).toBe(true);
+  expect(JSON.stringify(s)).toBe(before);
+});
+
 it('rejects an unaffordable acceptance without changing players, records or either cash account', () => {
   const s = offered();
   s.profileCash!.cash.clubs[original]!.unpaidCents = s.profileCash!.cash.clubs[original]!.balanceCents;

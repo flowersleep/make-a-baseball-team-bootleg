@@ -163,4 +163,9 @@ it('shares ordered ownership with payroll while observing new injury and contrac
   expect(prior.level).toBe('Rookie');
   expect(observeProfilePayroll(structuredClone(s), '2026-04-02')).toEqual([revised]);
   expect(() => observeProfilePayroll({ ...s }, '2026-04-01', index)).toThrow('another state');
+  p.contract!.major!.minorWeekly = -1;
+  expect(() => observeProfilePayroll(s, '2026-04-03', index)).toThrow('metadata');
+  p.contract!.major!.minorWeekly = 1.25;
+  p.contract!.major!.term!.salaries[0]!.amount++;
+  expect(() => observeProfilePayroll(s, '2026-04-03', index)).toThrow('contradicts');
 });

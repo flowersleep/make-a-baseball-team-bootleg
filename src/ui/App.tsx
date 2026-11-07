@@ -9,7 +9,7 @@ import { GENERATIVE_STORY_ENABLED } from '../core/distribution';
 import { fictionalLeagueView, fictionalText } from '../presentation/fictional-labels';
 import { DRAFT_ROOM_DRAFT_DATE } from '../draftroom';
 import { draftClass } from '../league/players';
-import { allowedWhileWaiting, nextDate, regularOver, type Action } from '../league/actions';
+import { allowedWhileWaiting, nextProgressDate as nextDate, regularOver, type Action } from '../league/actions';
 import type { ExpansionSettings, LeagueState } from '../league/state';
 import { prospectPitches, shortName } from '../league/views';
 import { exhibitionDate } from '../league/exhibition';

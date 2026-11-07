@@ -12,7 +12,7 @@ import { createProfileContractTerm, profileContractTermProblem } from '../src/le
 import { addCalendarDays } from '../src/league/profile-calendar';
 import { canSignFromPool, signFromPool, releasePlayer } from '../src/league/trade';
 import { finishProfileMlbRelease, profileMlbReleaseBookProblem, profileMlbReleasePayments } from '../src/league/profile-mlb-release';
-import { settleProfileMlbDfa } from '../src/league/profile-mlb-dfa';
+import { canClaimProfileMlbDfa, designateProfileMlbPlayers, settleProfileMlbDfa } from '../src/league/profile-mlb-dfa';
 import { profileCashRuntimeProblem } from '../src/league/profile-cash-runtime-validation';
 
 let restore: () => void;
@@ -68,6 +68,29 @@ it('rejects insufficient budget or reserve capacity without changing the player 
     expect(() => signFromPool(s, p.id)).toThrow();
     expect(JSON.stringify(s)).toBe(before);
   }
+});
+
+it('evaluates winter waiver claims against the coming roster including newly signed FA contracts', () => {
+  const { s, p, home } = fixture(); signFromPool(s, p.id);
+  const other = s.teams[1]!.id;
+  const player = structuredClone(p); player.id = 'winter-waiver'; player.teamId = other; player.contract!.teamId = other;
+  for (const candidate of [p, player]) {
+    const salaries = [{ season: 2027, amount: 780 }], signedOn = '2026-12-01';
+    candidate.contract!.salaries = salaries;
+    candidate.contract!.major!.signedOn = signedOn;
+    candidate.contract!.major!.term = createProfileContractTerm({ signedOn, salaries, signingBonus: 0 });
+  }
+  s.players[player.id] = player;
+  s.rosters[other] = { active: [], futures: [player.id], third: [] };
+  s.majorRoster!.reserve[other] = [player.id];
+  s.phase = 'offseason'; s.offseason = { year: 2026 } as NonNullable<typeof s.offseason>;
+  s.profileCalendar!.date = '2026-12-15';
+  designateProfileMlbPlayers(s, other, '2026-12-15', [player]);
+  const row = s.profileMlbDfa![0]!, before = JSON.stringify(s);
+  expect(canClaimProfileMlbDfa(s, row, home, row.bulletin.receivedOn)).toBe(true);
+  expect(JSON.stringify(s)).toBe(before);
+  s.user!.payrollBudget = 1_000;
+  expect(canClaimProfileMlbDfa(s, row, home, row.bulletin.receivedOn)).toBe(false);
 });
 
 it('places a 40-man release on release waivers before removing its contract', () => {

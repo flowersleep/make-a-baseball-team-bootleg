@@ -1,5 +1,5 @@
 import { farmLevel } from './farm';
-import { majorRosterPolicy, majorReserveIds, majorActiveProblem, majorRosterProblemText, filterMajorActive } from './profile-major-roster';
+import { majorRosterPolicy, majorReserveIds, majorActiveProblem, majorRosterProblemText, filterMajorActive, majorRegistrationAvailable } from './profile-major-roster';
 import { k as __i18n_k } from '../i18n/index';
 /* The postseason entry (1.9.0, from the 1.9 plan): before each series a club hands in thirty players (KBO since 2017:
    30 registered, 28 in uniform each game; the game lets all thirty play, as the regular season lets the whole first
@@ -81,7 +81,7 @@ export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: 
   const e = s.postEntry?.year === s.year ? s.postEntry : undefined;
   const list = (isForeign(p) ? e?.foreign : e?.domestic)?.[teamId];
   const replacement = majorRosterPolicy(s) && e?.injuryReplacements?.[teamId]?.some(row =>
-    row.playerId === id && row.round === roundOf(s, teamId, round));
+    row.playerId === id && (!by || row.approvedOn <= by));
   if (list && !list.includes(id) && !replacement) return 'late';
   if (p.status !== 'active') return 'out';
   const back = backOn(s, id);
@@ -109,7 +109,7 @@ function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult[
   if (!payroll) return;
   const listed = new Set([...(eligible.domestic?.[club] ?? []), ...(eligible.foreign?.[club] ?? [])]);
   const prior = (eligible.injuryReplacements ??= {})[club] ??= [];
-  const used = new Set(prior.filter(row => row.round === round).map(row => row.injuredId));
+  const used = new Set(prior.map(row => row.injuredId));
   const approvedOn = addDays(cash.through, 1);
   const injuries = [...listed].filter(id => {
     const p = s.players[id], row = s.injuries[id];
@@ -118,23 +118,28 @@ function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult[
     return addDays(row.until, minimum - row.days) <= date;
   });
   const available = orgPlayers(s, club).filter(p =>
-    p.status === 'active' && !!p.contract && !listed.has(p.id) && !prior.some(row => row.round === round && row.playerId === p.id) &&
-    (backOn(s, p.id) ?? '') <= date && payroll[p.id]?.segments.some(segment =>
+    p.status === 'active' && !!p.contract && !listed.has(p.id) && !prior.some(row => row.playerId === p.id) &&
+    majorRegistrationAvailable(s, club, p.id, date) && (backOn(s, p.id) ?? '') <= date && payroll[p.id]?.segments.some(segment =>
       segment.from <= deadline && segment.through >= deadline && segment.assignment.teamId === club))
     .sort((a, b) => currentValue(b) - currentValue(a) || a.id.localeCompare(b.id));
   for (let entry = chooseEntry(s, club, date, round); entry.length < policy.postseason.active; entry = chooseEntry(s, club, date, round)) {
     const pitchers = entry.filter(id => isPitcher(s.players[id]!)).length;
     const needPitcher = entry.length - pitchers >= policy.postseason.active - policy.postseason.pitchers && pitchers < policy.postseason.pitchers;
-    const injury = injuries.find(id => isPitcher(s.players[id]!) === needPitcher);
+    // This is the petition before a series starts. The same-role restriction
+    // applies to replacements during a series, not this eligibility petition.
+    const injury = injuries[0];
     const candidate = available.find(p => isPitcher(p) === needPitcher && (reserve.includes(p.id) || reserve.length < policy.reserveLimit));
     if (!injury || !candidate) break;
     if (!reserve.includes(candidate.id)) {
-      if (candidate.contract!.major?.kind !== 'minor') break;
-      const promotion = createProfileMajorPromotion(s, candidate, s.year, approvedOn);
-      recordProfileContract(s, candidate, promotion.contract, s.year, approvedOn, promotion.quote, {
-        guarantee: promotion.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: promotion.contract.major!.term!,
-      });
-      candidate.contract = promotion.contract;
+      if (candidate.contract!.major?.kind === 'minor') {
+        const promotion = createProfileMajorPromotion(s, candidate, s.year, approvedOn);
+        recordProfileContract(s, candidate, promotion.contract, s.year, approvedOn, promotion.quote, {
+          guarantee: promotion.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: promotion.contract.major!.term!,
+        });
+        candidate.contract = promotion.contract;
+      } else if (candidate.contract!.major?.kind !== 'major') break;
+      // An outrighted major contract already supplies its salary and guarantee.
+      // Re-register it without replacing the contract or blocking lower candidates.
       reserve.push(candidate.id);
     }
     prior.push({ round, playerId: candidate.id, injuredId: injury, approvedOn });
