@@ -1,6 +1,7 @@
 import type { PlayerId, TeamId } from '../model/types';
 import { profileOf } from '../rules/profile';
 import type { LeagueState } from './state';
+import { scopedMajorOwnership, rememberMajorOwnership } from './profile-ownership-scope';
 
 /** Transient ownership snapshot for a synchronous roster batch. Never attach this to LeagueState.
  * Rebuild after calendar events, trades, waivers, signings, releases or a players-map replacement.
@@ -14,6 +15,8 @@ export interface MajorOwnershipIndex {
 
 export function createMajorOwnershipIndex(s: LeagueState): MajorOwnershipIndex | undefined {
   if (!profileOf(s.league ?? 'kbo').majorRoster) return undefined;
+  const cached = scopedMajorOwnership(s);
+  if (cached) return cached;
   const byTeam = new Map<TeamId, Set<PlayerId>>(), ordered: PlayerId[] = [];
   for (const id of Object.keys(s.players)) {
     const p = s.players[id]!;
@@ -23,7 +26,9 @@ export function createMajorOwnershipIndex(s: LeagueState): MajorOwnershipIndex |
     ids.add(p.id);
     ordered.push(id);
   }
-  return { state: s, players: s.players, byTeam, ordered };
+  const index = { state: s, players: s.players, byTeam, ordered };
+  rememberMajorOwnership(s, index);
+  return index;
 }
 
 export function indexedMajorOwnership(s: LeagueState, teamId: TeamId, index: MajorOwnershipIndex): ReadonlySet<PlayerId> {

@@ -1,4 +1,10 @@
 import { createMajorOwnershipIndex } from '../src/league/profile-major-ownership';
+import { loadSave } from './helpers';
+import { staffOf } from '../src/league/staff';
+import { resolveAnnual } from '../src/league/userclub';
+import { signingBonus } from '../src/league/staffdeals';
+import { spend, checkSpend, costOf } from '../src/league/spending';
+import { confirmProfileCashObligations } from '../src/league/profile-cash-obligations';
 import { afterEach,beforeEach,expect,it } from 'vitest';
 import { setEra } from '../src/league/era';
 import { createHistoryState } from '../src/league/history';
@@ -27,6 +33,44 @@ function fixture() {
   s.profileCash=createProfileCashRuntime('explicit-test-cash','2026-01-01',s.teams.map(t=>({id:`opening:${t.id}`,clubId:t.id,openedOn:'2026-01-01',amountCents:7_000_000_000,source:{kind:'approved-standard-budget',plan:'standard',evidenceRef:'test-only'} as const})));
   return s;
 }
+it('uses actual cash for the common club purchase and refuses spending reserved liabilities without effects', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  s.user = { ...loadSave('2.0.76').user!, teamId: club, fund: 70_000, ledger: [], spending: {} };
+  s.phase = 'offseason';
+  const price = costOf('charter', 0, s);
+  expect(checkSpend(s, 'charter')).toBeNull();
+  spend(s, 'charter');
+  expect(s.user.fund).toBe(70_000 - price);
+  expect(s.profileCash!.cash.clubs[club]!.balanceCents).toBe(Math.round(s.user.fund * 100_000));
+  expect(profileActualClubReport(s, club, 2026)?.expenses.frontOffice).toBe(price);
+  const remaining = s.profileCash!.cash.clubs[club]!.balanceCents;
+  confirmProfileCashObligations(s.profileCash!, '2026-01-01', [{id:'test-liability',kind:'payment',basis:'actual',
+    date:'2026-02-01',accountingYear:2026,category:'test',evidenceRef:'test',fromClubId:club,amountCents:remaining,admission:'obligation'}]);
+  expect(checkSpend(s, 'fanDay')).not.toBeNull();
+  const before = JSON.stringify(s);
+  spend(s, 'fanDay');
+  expect(JSON.stringify(s)).toBe(before);
+  expect(profileCashRuntimeProblem(s.profileCash)).toBeNull();
+});
+it.each(['hire', 'renew'] as const)('records the common manager %s bonus before another calendar event reads cash', mode => {
+  const s = fixture(), club = s.teams[0]!.id;
+  s.user = { ...loadSave('2.0.76').user!, teamId: club, fund: 70_000, ledger: [] };
+  s.phase = 'offseason'; s.offseason = { year: 2026, step: 0, draft: null, released: [], done: [] };
+  const staff = staffOf(s, club), manager = staff.manager;
+  manager.until = 2026; manager.salary = 1_000;
+  const candidate = { ...manager, id: 'new-manager', name: 'Test', salary: 1_200 };
+  resolveAnnual(s, { kind: 'staff', rows: [{ role: 'manager', current: manager, expiring: true, buyout: 0, candidates: [candidate] }] },
+    { kind: 'staff', hires: mode === 'hire' ? { manager: candidate.id } : {}, terms: { manager: 2 } });
+  const bonus = signingBonus('manager', staff.manager.salary, 2);
+  expect(bonus).toBeGreaterThan(0);
+  expect(s.user.fund).toBe(70_000 - bonus);
+  expect(s.profileCash!.cash.clubs[club]!.balanceCents).toBe(Math.round(s.user.fund * 100_000));
+  expect(profileActualClubReport(s, club, 2026)?.expenses.staff).toBe(bonus);
+  expect(s.user.ledger.at(-1)?.amount).toBe(-bonus);
+  expect(() => finishProfileGameDay(s, '2026-01-01')).not.toThrow();
+  expect(profileCashRuntimeProblem(s.profileCash)).toBeNull();
+});
+
 it('uses common idle-day progression for all 30 clubs and does not replay a completed payday',()=>{
   const s=fixture();
   expect(beginProfileGameDay(s,'2026-02-01')).toBe(true);

@@ -1,3 +1,4 @@
+import { payProfileUserExpense } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* An old promise comes back (V0.12, an easter egg for clubs without a parent company). Very rarely, a winter brings
@@ -53,12 +54,12 @@ export function disputeDecision(s: LeagueState, year: number): Decision | null {
 export function resolveDispute(s: LeagueState, d: Extract<Decision, { kind: 'dispute' }>, answer: 'settle' | 'fight', year: number) {
   const u = s.user!;
   if (answer === 'settle') {
-    u.fund -= d.settle;
+    if (!payProfileUserExpense(s, d.settle, 'club-operations', 'dispute-settlement', 'obligation')) u.fund -= d.settle;
     u.ledger.push({ year, label: __i18n_k("league.dispute.resolveDispute.label.db4676fb", { investor: d.investor }), amount: -d.settle });
     u.trust = Math.max(0, (u.trust ?? 60) - D.trust.settle);
     u.dispute = { ...u.dispute!, settled: year };
   } else {
-    u.fund -= d.legal;
+    if (!payProfileUserExpense(s, d.legal, 'club-operations', 'legal-fee', 'obligation')) u.fund -= d.legal;
     u.ledger.push({ year, label: __i18n_k("league.dispute.resolveDispute.label.37965d52", { investor: d.investor }), amount: -d.legal });
     u.dispute = { ...u.dispute!, verdictIn: year + 1 };
   }
@@ -88,7 +89,7 @@ function verdict(s: LeagueState, year: number) {
   delete d.verdictIn;
   if (won) u.trust = Math.min(100, (u.trust ?? 60) + D.trust.win);
   else {
-    u.fund -= loss;
+    if (!payProfileUserExpense(s, loss, 'club-operations', 'dispute-verdict', 'obligation')) u.fund -= loss;
     u.ledger.push({ year, label: __i18n_k("league.dispute.verdict.label.079d9123", { investor: d.investor }), amount: -loss });
     u.trust = Math.max(0, (u.trust ?? 60) - D.trust.loss);
     clubState(s, u.teamId).interest -= D.fans;

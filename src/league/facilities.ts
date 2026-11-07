@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Facilities (V0.10): what the user's club can build besides more seats and new fences (ballpark.ts). Ballpark
@@ -214,7 +215,7 @@ export function facilityOptions(s: LeagueState): FacilityOption[] {
       ? __i18n_k("league.facilities.facilityOptions.blocked.a7a8d6a5")
       : s.phase !== 'offseason'
         ? __i18n_k("league.facilities.facilityOptions.blocked.df97ea07")
-        : L.cost > u.fund
+        : L.cost > profileUserSpendingCash(s)
           ? __i18n_k("league.facilities.facilityOptions.blocked.2ffbf119")
           : null;
     return [{ kind, level, cost: L.cost, opens: next + L.build - 1, blocked }];
@@ -230,7 +231,7 @@ export function startFacility(s: LeagueState, kind: FacilityKind) {
   if (o.blocked) throw new Error(o.blocked);
   const year = s.offseason?.year ?? s.year;
   const spec = facilitySpec(kind);
-  u.fund -= o.cost;
+  if (!payProfileUserExpense(s, o.cost, 'construction', 'facility', 'elective')) u.fund -= o.cost;
   u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -o.cost, capital: true });
   (u.facilityWorks ??= []).push({ kind, level: o.level, opens: o.opens, cost: o.cost });
   (u.log ??= []).push({ year, text: __i18n_k("league.facilities.startFacility.text.cabda71e", { label: spec.label, level: o.level, value: Math.round(o.cost / 10000), opens: o.opens }) });

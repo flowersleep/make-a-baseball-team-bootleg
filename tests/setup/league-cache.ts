@@ -59,7 +59,9 @@ function hashSources(): string {
           const lease = tryProfileCacheLock(lock);
           if (lease.kind !== 'acquired') {
             if (lease.kind === 'blocked') throw new Error(`Profile cache lock requires inspection: ${lock}: ${lease.reason}`);
-            if (Date.now() - started > 300_000) throw new Error(`Profile cache lock timed out: ${lock} (${lease.reason})`);
+            // A cold MLB history takes roughly eight minutes during a full parallel run.
+            // Match its existing 10-minute setup budget without taking a live owner's lock.
+            if (Date.now() - started > 600_000) throw new Error(`Profile cache lock timed out: ${lock} (${lease.reason})`);
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
             continue;
           }

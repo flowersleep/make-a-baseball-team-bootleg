@@ -1,4 +1,5 @@
 import { closeProfileBoardProspects } from './profile-board-prospects';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
 import { hasProfileBoard, holdProfileBoardMeeting } from './profile-board-meeting';
 import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
@@ -379,6 +380,7 @@ export function rescout(p: Player, season: number, yearIndex: number, r: () => n
 // ── Leaving the league ───────────────────────────────────────────────────────────────────────────
 
 function removeFromRoster(s: LeagueState, p: Player) {
+  invalidateMajorOwnership(s);
   if (!p.teamId) return;
   revokeProfilePostEligibility(s, p.id, p.teamId);
   if (s.majorRoster?.reserve[p.teamId]) s.majorRoster.reserve[p.teamId] = s.majorRoster.reserve[p.teamId]!.filter(id => id !== p.id);

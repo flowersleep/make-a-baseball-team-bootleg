@@ -1,5 +1,6 @@
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
 import { profileAvailableAcquisitionCash } from './profile-cash-state';
+import { payProfileUserExpense } from './profile-user-payment';
 import { fileProfileRule5, pickProfileRule5 } from './profile-mlb-rule5';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
@@ -722,7 +723,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
         const hire = id ? row.candidates.find((c) => c.id === id) : undefined;
         if (hire) {
           if (row.buyout) {
-            u.fund -= row.buyout;
+            if (!payProfileUserExpense(s, row.buyout, 'staff-contract', `staff-buyout:${row.current.id}`, 'obligation')) u.fund -= row.buyout;
             u.ledger.push({ year, label: __i18n_k("league.userclub.resolveAnnual.label.2903e874", { value: STAFF_LABELS[row.role], name: row.current.name }), amount: -row.buyout });
             legendFired(s, u.teamId, row.current, `${year}-11-20`);
           }
@@ -734,7 +735,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           const bonus = signingBonus(row.role, chosen.salary, years);
           club.staff![row.role] = { ...chosen, id: `st-${u.teamId}-${row.role}-${year}`, until: year + years, since: year + 1, years, bonus, interim: undefined };
           if (bonus) {
-            u.fund -= bonus;
+            if (!payProfileUserExpense(s, bonus, 'staff-contract', `staff-sign:${chosen.id}`, 'obligation')) u.fund -= bonus;
             u.ledger.push({ year, label: __i18n_k("league.userclub.text.e19c3799", { role: STAFF_LABELS[row.role], name: hire.name }), amount: -bonus });
           }
           note(u, year, __i18n_k("league.userclub.resolveAnnual.4b2b440d", { value: STAFF_LABELS[row.role], name: hire.name, rating: hire.rating, money: money(hire.salary) }));
@@ -750,7 +751,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           // An interim kept on loses the tag (대행 꼬리표를 뗀다).
           delete m.interim;
           if (m.bonus) {
-            u.fund -= m.bonus;
+            if (!payProfileUserExpense(s, m.bonus, 'staff-contract', `staff-renew:${m.id}`, 'obligation')) u.fund -= m.bonus;
             u.ledger.push({ year, label: __i18n_k("league.userclub.text.5aaee79b", { role: STAFF_LABELS[row.role], name: m.name }), amount: -m.bonus });
           }
           note(u, year, __i18n_k("league.userclub.resolveAnnual.15d746b1", { value: STAFF_LABELS[row.role], name: m.name, money: money(m.salary) }));

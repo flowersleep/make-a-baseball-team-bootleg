@@ -183,7 +183,7 @@ export function profileActualClubReport(s:LeagueState,clubId:string,year:number)
   }
   const amount=(key:string)=>totals[key] ?? 0;
   const revenue={gate:amount('gate'),broadcast:amount('broadcast'),sponsors:amount('sponsors'),naming:0,merchandise:amount('merchandise'),concessions:amount('concessions'),postseason:amount('postseason')};
-  const expenses={players:amount('salary:major')+amount('release-salary')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits')+amount('draft-overage-fee')+amount('competitive-balance-tax'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding')+amount('draft-signing-bonus')+amount('international-signing-bonus'),marketing:0};
+  const expenses={players:amount('salary:major')+amount('release-salary')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff')+amount('staff-contract'),frontOffice:amount('benefits')+amount('draft-overage-fee')+amount('competitive-balance-tax')+amount('club-operations')+amount('club-discipline'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding')+amount('draft-signing-bonus')+amount('international-signing-bonus')+amount('training'),marketing:amount('marketing')};
   const games=s.scores.filter(g=>g.date.startsWith(`${year}-`)&&g.home===clubId),fans=games.reduce((n,g)=>n+(g.att ?? 0),0);
   return {year,fans,homeGames:games.length,price:1,revenue,expenses,support:amount('support'),
     operating:Object.values(revenue).reduce((n,a)=>n+a,0)-Object.values(expenses).reduce((n,a)=>n+a,0)};

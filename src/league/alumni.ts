@@ -1,3 +1,4 @@
+import { payProfileUserExpense } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 /* Former players on the bench and in the front office (1.4.0, from the 1.3 feedback). When a club hires a manager, a
    coach, its scouting director or its head of analytics, the hire may be one of the league's retired players
@@ -414,7 +415,7 @@ export function alumniDay(s: LeagueState, date: string) {
   if (!cp) return;
   if (coach.role === 'manager' && traitsOf(cp).controversy >= A.protest.controversy && r() < 0.35) {
     if (!game || !once(`protest-${s.year}`)) return;
-    u.fund -= A.protest.fine;
+    if (!payProfileUserExpense(s, A.protest.fine, 'club-discipline', 'alumni-protest', 'obligation')) u.fund -= A.protest.fine;
     u.ledger.push({ year: s.year, label: __i18n_k("league.alumni.alumniDay.label.cd81573e", { name: coach.name }), amount: -A.protest.fine });
     addNews(s, {
       id: `alumni-protest-${date}`,

@@ -1,3 +1,4 @@
+import { payProfileUserExpense } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* 살려야 한다 (1.6.0, scenario 7): a runaway "genius GM" AI runs the club from the founding through its fifth season.
@@ -92,7 +93,7 @@ function rogueWinter(s: LeagueState, year: number): string[] {
   const club = clubState(s, me);
   club.price = FANS.priceMax;
   club.marketing = FANS.marketing.min;
-  u.fund -= ROGUE.projects;
+  if (!payProfileUserExpense(s, ROGUE.projects, 'construction', 'rogue-project', 'obligation')) u.fund -= ROGUE.projects;
   u.ledger.push({ year, label: __i18n_k("league.rogue.rogueWinter.label.fb955a09"), amount: -ROGUE.projects });
   done.push(__i18n_k("league.rogue.rogueWinter.e9e9e6f7", { value: Math.round(ROGUE.projects / 10_000) }));
   return done;

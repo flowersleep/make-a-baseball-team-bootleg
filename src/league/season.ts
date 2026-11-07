@@ -1,5 +1,6 @@
 import { leagueProfile, rules } from '../rules/profile';
 import { createMajorOwnershipIndex, type MajorOwnershipIndex } from './profile-major-ownership';
+import { withMajorOwnershipScope } from './profile-ownership-scope';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
 import { profileSigningRoom } from './profile-organization';
 import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calendar';
@@ -572,6 +573,10 @@ export function nextProfilePlayDate(s: LeagueState): string | null {
 
 /** Plays one civil date without batching rest days into the next MLB game date. */
 export function playCalendarDay(s: LeagueState): boolean {
+  return withMajorOwnershipScope(s, () => playCalendarDayInScope(s));
+}
+
+function playCalendarDayInScope(s: LeagueState): boolean {
   if (s.league !== 'mlb' || s.phase !== 'regular' || s.pending || s.next >= s.schedule.length) return playDay(s);
   const target = exhibitionDate(s) ?? s.schedule[s.next]!.date, calendar = s.profileCalendar;
   if (!calendar) return playDay(s);
@@ -588,6 +593,10 @@ export function playCalendarDay(s: LeagueState): boolean {
 }
 
 export function playDay(s: LeagueState): boolean {
+  return withMajorOwnershipScope(s, () => playDayInScope(s));
+}
+
+function playDayInScope(s: LeagueState): boolean {
   if (s.phase !== 'regular' || s.next >= s.schedule.length) return false;
   // The game waits while the user has something to decide (an in-season decision, V0.12).
   if (s.pending) return false;

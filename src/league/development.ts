@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { farmLevel, squadKeys } from './farm';
 import { profileActivityBlocked } from './profile-registration';
@@ -111,7 +112,7 @@ export function checkDev(s: LeagueState, kind: 'fall' | 'abl', ids: PlayerId[]):
   const ok = new Set(devCandidates(s, kind).map((p) => p.id));
   if (ids.some((id) => !ok.has(id))) return __i18n_k("league.development.text.caafd3f8");
   const cost = ids.length * developmentCost(kind);
-  if (u.fund < cost) return __i18n_k("league.development.text.428500a2");
+  if (profileUserSpendingCash(s) < cost) return __i18n_k("league.development.text.428500a2");
   return null;
 }
 
@@ -167,7 +168,7 @@ export function sendDev(s: LeagueState, kind: 'fall' | 'abl', ids: PlayerId[]) {
   const year = devYear(s);
   const D = kind === 'fall' ? DEV.fall : DEV.abl;
   const cost = ids.length * developmentCost(kind);
-  u.fund -= cost;
+  if (!payProfileUserExpense(s, cost, 'training', 'development', 'elective')) u.fund -= cost;
   u.ledger.push({ year, label: kind === 'fall' ? __i18n_k("league.development.text.50b31bae") : __i18n_k("league.development.text.1f84460a"), amount: -cost });
   (u.dev ??= {})[kind] = year;
   const lines: string[] = [];
@@ -207,7 +208,7 @@ export function checkCamp(s: LeagueState, site: CampSite): string | null {
   if (u.dev?.camp?.year === devYear(s)) return __i18n_k("league.development.text.6738bf92");
   const closed = campClosed(site, devYear(s));
   if (closed) return closed;
-  if (u.fund < campSite(site).cost) return __i18n_k("league.development.text.428500a2");
+  if (profileUserSpendingCash(s) < campSite(site).cost) return __i18n_k("league.development.text.428500a2");
   return null;
 }
 
@@ -228,7 +229,7 @@ export function holdCamp(s: LeagueState, site: CampSite) {
   const u = s.user!;
   const year = devYear(s);
   const C = campSite(site);
-  u.fund -= C.cost;
+  if (!payProfileUserExpense(s, C.cost, 'training', 'wrap-camp', 'elective')) u.fund -= C.cost;
   if (C.cost) u.ledger.push({ year, label: __i18n_k("league.development.text.752375ba", { place: C.name() }), amount: -C.cost });
   const base = DEV.camp.gain * (site === 'home' ? 0.5 : 1);
   const ids = squadKeys().flatMap((k) => (s.rosters[u.teamId] as unknown as Record<string, PlayerId[]>)[k] ?? []);
@@ -281,7 +282,7 @@ export function devDecision(s: LeagueState, after?: DevStage): Decision | null {
     const kind = stage === 'devFall' ? 'fall' : 'abl';
     if ((kind === 'fall' ? u.dev?.fall : u.dev?.abl) === year || featureClosed(kind === 'fall' ? 'fallLeague' : 'abl', year)) continue;
     const candidates = devCandidates(s, kind);
-    if (candidates.length && u.fund >= developmentCost(kind)) return { kind: stage as 'devFall' | 'devAbl', candidates: candidates.map((p) => p.id), max: DEV[kind].max, cost: developmentCost(kind) };
+    if (candidates.length && profileUserSpendingCash(s) >= developmentCost(kind)) return { kind: stage as 'devFall' | 'devAbl', candidates: candidates.map((p) => p.id), max: DEV[kind].max, cost: developmentCost(kind) };
   }
   return null;
 }

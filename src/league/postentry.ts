@@ -119,8 +119,10 @@ function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult[
   const injuries = [...listed].filter(id => {
     const p = s.players[id], row = s.injuries[id];
     if (!p || p.teamId !== club || !row?.onList || row.dtd || row.until <= date || used.has(id)) return false;
-    const minimum = isPitcher(p) ? 15 : 10;
-    return addDays(row.until, minimum - row.days) <= date;
+    // MLR 41(a)(2)(i) expressly allows replacement of a short injured-list
+    // player before a series starts even before that list's minimum expires.
+    // This game records the ordinary short list, not a separate 60-day list.
+    return true;
   });
   const available = orgPlayers(s, club).filter(p =>
     p.status === 'active' && !!p.contract && !listed.has(p.id) && !prior.some(row => row.playerId === p.id) &&
@@ -169,7 +171,12 @@ export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string, roun
     out = out.filter((id) => id !== drop);
   }
   for (const id of pick) if (out.length < size && !out.includes(id)) out.push(id);
-  if (majorRosterPolicy(s)) return filterMajorActive(s, teamId, [...out, ...pick], by ?? registrationDate(s));
+  if (majorRosterPolicy(s)) {
+    const suggested = filterMajorActive(s, teamId, [...out, ...pick], by ?? registrationDate(s));
+    // Preserving the regular roster must not crowd the required pitchers/bats
+    // out of an otherwise playable manager recommendation.
+    return incompleteEntry(s, suggested) && !incompleteEntry(s, pick) ? pick : suggested;
+  }
   return profileRegistration() ? filterProfileRoster(s, teamId, [...out, ...pick], resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size) : out;
 }
 

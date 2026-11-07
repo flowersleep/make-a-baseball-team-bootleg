@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.39 (the user's request: 지역 연고 고등학교 후원): the club sponsors up to three high schools of its region (the
    draft region its city lies in, territorial.ts) — equipment, a coach's visits, a summer camp. Each costs a sum a
@@ -51,7 +52,7 @@ export function checkSponsor(s: LeagueState, name: string, on: boolean): string 
   if (name in now) return __i18n_k("league.schools.text.adc3ad91");
   if (!regionSchools(s).includes(name)) return __i18n_k("league.schools.text.cd295560");
   if (Object.keys(now).length >= SCHOOLS.max) return __i18n_k("league.schools.text.1cc654dd", { n: SCHOOLS.max });
-  if (u.fund < SCHOOLS.cost) return __i18n_k("league.schools.text.28f75cea");
+  if (profileUserSpendingCash(s) < SCHOOLS.cost) return __i18n_k("league.schools.text.28f75cea");
   return null;
 }
 
@@ -66,7 +67,7 @@ export function sponsorSchool(s: LeagueState, name: string, on: boolean) {
   }
   // From the coming season when the year's draft is behind us.
   schools[name] = s.phase === 'offseason' ? s.year + 1 : s.year;
-  u.fund -= SCHOOLS.cost;
+  if (!payProfileUserExpense(s, SCHOOLS.cost, 'club-operations', 'school-sponsorship', 'elective')) u.fund -= SCHOOLS.cost;
   u.ledger.push({ year: s.year, label: __i18n_k("league.schools.text.e1cd0603", { name }), amount: -SCHOOLS.cost });
 }
 
@@ -76,7 +77,7 @@ export function schoolsWinter(s: LeagueState, year: number) {
   const names = Object.keys(u?.schools ?? {});
   if (!u || !names.length) return;
   const cost = SCHOOLS.cost * names.length;
-  u.fund -= cost;
+  if (!payProfileUserExpense(s, cost, 'club-operations', 'school-camp', 'obligation')) u.fund -= cost;
   u.ledger.push({ year, label: __i18n_k("league.schools.text.87c2836b", { n: names.length, next: year + 1 }), amount: -cost });
   const c = clubState(s, u.teamId);
   c.interest += SCHOOLS.interest * names.length;

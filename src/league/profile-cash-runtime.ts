@@ -31,7 +31,7 @@ export function createProfileCashRuntime(id:string,openedOn:string,openings:read
 export function runtimeAcquisitionCash(book:ProfileCashRuntime,clubId:string) {
   const confirmed = Object.values(book.confirmedObligations ?? {}).reduce((sum, row) =>
     sum + (row.payment.fromClubId === clubId ? row.payment.amountCents : 0), 0);
-  return profileAcquisitionCash(book.cash,Object.values(book.payroll),clubId,confirmed,Object.values(book.minor));
+  return profileAcquisitionCash(book.cash,Object.values(book.payroll),clubId,confirmed,book.minor);
 }
 const cashClubExists = (book: ProfileCashRuntime, id: string) => Object.hasOwn(book.cash.clubs, id);
 function monthRow(book:ProfileCashRuntime,clubId:string,date:string,balance:number) {
@@ -149,11 +149,12 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     next.cash = closed.cash;
   }
   const oldSolvency=book.solvency[year],solvency:ProfileCashSolvencyYear=oldSolvency?{...oldSolvency,clubs:{...oldSolvency.clubs}}:{year,clubs:{}};
-  recordProfileCashSolvency(solvency,date,Object.fromEntries(clubs.filter(id=>id!==userClubId).map(id=>[id,runtimeAcquisitionCash(next,id)])));
+  const available = Object.fromEntries(clubs.map(id => [id, runtimeAcquisitionCash(next, id)]));
+  recordProfileCashSolvency(solvency,date,Object.fromEntries(clubs.filter(id=>id!==userClubId).map(id=>[id,available[id]!])));
   next.solvency[year]=solvency;
   for(const id of clubs) {
     const row=monthRow(next,id,date,next.cash.clubs[id]!.balanceCents);
-    row.through=date;row.closingCents=next.cash.clubs[id]!.balanceCents;row.availableCents=runtimeAcquisitionCash(next,id);
+    row.through=date;row.closingCents=next.cash.clubs[id]!.balanceCents;row.availableCents=available[id]!;
     if(row.closingCents!==row.openingCents+row.inflowCents-row.outflowCents) throw new Error('Monthly cash flow does not reconcile');
   }
   if (newlyPaid) for (const id of paid.operationIds) {

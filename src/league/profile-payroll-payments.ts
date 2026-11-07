@@ -9,10 +9,13 @@ export function profilePayrollPayment(batch: ProfilePayrollBatch, fromClubId = b
 }
 /** Complete mandatory liability, regardless of cash sufficiency. Not-yet-due salary remains in
  * the accrual book; due unpaid salary lives in cash.unpaidCents. Neither can fund new acquisitions. */
-export function profileAcquisitionCash(cash: ProfileCashBook, payroll: readonly ProfilePayrollAccrualBook[], clubId: string, otherConfirmedCents = 0, minor: readonly ProfileMinorOperatingBook[] = []): number {
+export function profileAcquisitionCash(cash: ProfileCashBook, payroll: readonly ProfilePayrollAccrualBook[], clubId: string, otherConfirmedCents = 0,
+  minor: readonly ProfileMinorOperatingBook[] | Readonly<Record<number, ProfileMinorOperatingBook>> = []): number {
   if (!Number.isSafeInteger(otherConfirmedCents) || otherConfirmedCents < 0) throw new Error('Invalid confirmed obligations');
   const available = profileCashAvailable(cash,clubId) - otherConfirmedCents - payroll.reduce((sum,book)=>{
-    const operating=minor.find(m=>m.year===book.year),batched=operating?.clubs[clubId]?.salaryCents ?? 0;
+    const operating = Array.isArray(minor) ? minor.find(m => m.year === book.year) :
+      (minor as Readonly<Record<number, ProfileMinorOperatingBook>>)[book.year];
+    const batched=operating?.clubs[clubId]?.salaryCents ?? 0;
     const pendingMinor=Math.max(0,(book.clubs[clubId]?.minorCents ?? 0)-batched);
     const included=operating ? Math.min(pendingMinor,minorOperatingCredit(operating,clubId)) : 0;
     return sum+profileUnbatchedPayroll(book,clubId)-included;

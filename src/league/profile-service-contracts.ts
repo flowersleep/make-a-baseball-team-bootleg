@@ -1,4 +1,5 @@
 import { validProfileCivilDate as validDate } from './profile-civil-date';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
 import type { Contract, Player, TeamId } from '../model/types';
 import { leagueProfile, profileOf } from '../rules/profile';
 import type { LeagueServiceArbitrationPolicy, ServiceContractQuote } from '../rules/profiles/mlb-contracts';
@@ -182,6 +183,7 @@ export function createProfileMajorPromotion(s: LeagueState, p: ServicePlayer, ye
 export function recordProfileContract(s: LeagueState, p: ServicePlayer, contract: MajorContract, year: number, date: string, quote: ServiceContractQuote, options: { guarantee: boolean; basis: ProfileMajorContractTerms['basis']; term: ProfileContractTerm }): void {
   const policy = policyFor(s);
   if (!policy) return;
+  invalidateMajorOwnership(s);
   const isMajor = quote.minorAnnualMinimum !== null;
   const terms: ProfileMajorContractTerms = { kind: isMajor ? 'major' : 'minor', signedOn: options.term?.signedOn,
     majorSalaryGuaranteed: isMajor && options.guarantee, minorAnnualMinimum: quote.minorAnnualMinimum ?? 0,

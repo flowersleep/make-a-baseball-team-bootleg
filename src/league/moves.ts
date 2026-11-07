@@ -1,4 +1,5 @@
 import { profileDraftLabel } from './profile-draft-label';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.28 (the user's request): a player's moves, from the draft on — the second draft, free-agent deals (and the
    ones who stayed), compensation picks, releases and waiver claims, unattached signings, trades, foreign signings,
@@ -88,6 +89,7 @@ const short = (s: LeagueState, id: TeamId | null, year?: number) =>
 /** Notes a move on the player. */
 export function noteMove(s: LeagueState, p: Player | undefined, kind: MoveKind, from: TeamId | null, to: TeamId | null, note?: string, date = dateOf(s), ids: PlayerId[] = []) {
   if (!p) return;
+  if (from !== to) invalidateMajorOwnership(s);
   const list = (p.moves ??= []);
   list.push({ date, kind, from, to, ...(note ? { note } : {}), ...(ids.length ? { ids } : {}) });
   if (list.length > KEEP) list.splice(0, list.length - KEEP);

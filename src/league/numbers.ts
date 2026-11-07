@@ -45,7 +45,6 @@ interface StableNumbers {
   year: number;
   retired: ReadonlySet<number>;
   players: Map<string, NumberInputs>;
-  random: { seed: string; drew: boolean }[];
 }
 
 const stableMlbNumbers = new WeakMap<LeagueState, Map<TeamId, StableNumbers>>();
@@ -73,13 +72,10 @@ function teamNumbers(s: LeagueState, teamId: TeamId) {
   }
   const prior = stable?.get(teamId);
   if (prior && sameNumberInputs(s, prior, retired, players)) {
-    for (const { seed, drew } of prior.random) {
-      const roll = rng(seed);
-      if (drew) roll();
-    }
+    // Each number has its own seed-local generator; it cannot advance another
+    // stream. Replaying discarded draws on a proved no-op changes no state.
     return;
   }
-  const random: StableNumbers['random'] = [];
   let changed = false;
   const taken = new Set<number>();
   // Within this call taken only grows, so an exhausted standard range cannot become available again.
@@ -99,7 +95,6 @@ function teamNumbers(s: LeagueState, teamId: TeamId) {
     const r = rng(seed);
     const own = p.number;
     const takesOwn = own != null && fits(p, own) && !taken.has(own) && !retired.has(own);
-    if (stable) random.push({ seed, drew: !takesOwn });
     let n: number | undefined;
     if (takesOwn) n = own;
     else {
@@ -134,7 +129,7 @@ function teamNumbers(s: LeagueState, teamId: TeamId) {
   }
   if (stable) {
     if (changed) stable.delete(teamId);
-    else stable.set(teamId, { seed: s.seed, year: s.year, retired, random, players: new Map(players.map(p => [p.id, {
+    else stable.set(teamId, { seed: s.seed, year: s.year, retired, players: new Map(players.map(p => [p.id, {
       proSince: p.proSince, number: p.number, numberTeam: p.numberTeam,
       development: isDevelopment(p), pitcher: isPitcher(p), foreign: isForeign(p),
     }])) });

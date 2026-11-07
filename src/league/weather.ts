@@ -1,3 +1,4 @@
+import { payProfileUserExpense } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import type { Climate } from '../rules/clubs';
 import { KBO_WEATHER_CHANCES, KBO_TYPHOON, KBO_RAIN_IN_GAME, KBO_DOUBLEHEADER } from '../rules/profiles/kbo-weather';
@@ -273,7 +274,7 @@ export function typhoonDay(s: LeagueState, date: string) {
     } else {
       const [lo, hi] = TYPHOON.repair;
       const cost = Math.round((lo + r() * (hi - lo)) / TYPHOON.repairStep) * TYPHOON.repairStep;
-      u.fund -= cost;
+      if (!payProfileUserExpense(s, cost, 'club-operations', 'storm-repair', 'obligation')) u.fund -= cost;
       u.ledger.push({ year: s.year, label: __i18n_k("league.weather.text.2a3db7ab"), amount: -cost });
       lines.push(policy.repairNotice === 'legacy-krw'
         ? __i18n_k("league.weather.text.f3f62f86", { eok: Math.round(cost / 1000) / 10 })

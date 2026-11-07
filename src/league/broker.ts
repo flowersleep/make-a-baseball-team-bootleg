@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.41 (the user's request: 브로커가 접근해서 병역 서류 조작이나 약물 코디네이터 같은 하이리스크 하이리턴 구단 이벤트): now and
    then, in the season, a broker comes to the general manager with an offer the club should refuse.
@@ -114,7 +115,7 @@ export function brokerDay(s: LeagueState, date: string): boolean {
 /** Why the club cannot answer so, or null. */
 export function checkBroker(s: LeagueState, d: Extract<Decision, { kind: 'broker' }>, answer: string): string | null {
   if (answer !== 'accept' && answer !== 'refuse') return __i18n_k("league.broker.text.20384fde");
-  if (answer === 'accept' && s.user!.fund < d.cost) return __i18n_k("league.broker.text.28f75cea");
+  if (answer === 'accept' && profileUserSpendingCash(s) < d.cost) return __i18n_k("league.broker.text.28f75cea");
   return null;
 }
 
@@ -128,7 +129,7 @@ export function resolveBroker(s: LeagueState, d: Extract<Decision, { kind: 'brok
     log(d.offer === 'military' ? __i18n_k("league.broker.text.7a05b0e6") : __i18n_k("league.broker.text.fdf15b56"));
     return;
   }
-  u.fund -= d.cost;
+  if (!payProfileUserExpense(s, d.cost, 'club-operations', 'broker', 'elective')) u.fund -= d.cost;
   // On the books it is a consultant's fee.
   u.ledger.push({ year, label: __i18n_k("league.broker.text.ef18ebb8"), amount: -d.cost });
   const b = (u.broker ??= { deals: [] });
@@ -197,7 +198,7 @@ export function brokerTested(s: LeagueState, p: Player, date: string) {
 function clubPenalty(s: LeagueState, offer: BrokerOffer, date: string) {
   const u = s.user!;
   const year = Number(date.slice(0, 4));
-  u.fund -= BROKER.caught.fine;
+  if (!payProfileUserExpense(s, BROKER.caught.fine, 'club-discipline', 'broker-fine', 'obligation')) u.fund -= BROKER.caught.fine;
   u.ledger.push({ year, label: offer === 'military' ? __i18n_k("league.broker.text.cc6a15d4") : __i18n_k("league.broker.text.b4d3dade"), amount: -BROKER.caught.fine });
   u.trust = Math.max(0, (u.trust ?? PARENT.startTrust) - BROKER.caught.trust);
   clubState(s, u.teamId).interest -= BROKER.caught.interest;

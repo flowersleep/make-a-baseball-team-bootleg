@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The All-Star game (1.2.0, from the 1.0 feedback), the KBO's way (RULES.md §9, game assumptions on the dates).
@@ -559,7 +560,7 @@ export function checkCampaign(s: LeagueState): string | null {
   if (!a || a.elected) return __i18n_k("league.allstar.checkCampaign.0f1d621d");
   if (a.campaign) return __i18n_k("league.allstar.checkCampaign.d0875f36");
   if (!a.candidates.some((c) => c.teamId === u.teamId)) return __i18n_k("league.allstar.checkCampaign.c66e1ae2");
-  if (u.fund < campaignCost()) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
+  if (profileUserSpendingCash(s) < campaignCost()) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
   return null;
 }
 
@@ -568,10 +569,10 @@ export function runCampaign(s: LeagueState, date: string) {
   if (checkCampaign(s)) return;
   const u = s.user!;
   const a = s.allStar!;
+  if (!payProfileUserExpense(s, campaignCost(), 'marketing', 'allstar-campaign', 'elective')) u.fund -= campaignCost();
   // The ballots so far were cast without it.
   count(s, a, date);
   a.campaign = true;
-  u.fund -= campaignCost();
   u.ledger.push({ year: s.year, label: __i18n_k("league.allstar.runCampaign.label.f8654907"), amount: -campaignCost() });
   (u.log ??= []).push({ year: s.year, text: __i18n_k("league.allstar.runCampaign.text.f8654907") });
 }

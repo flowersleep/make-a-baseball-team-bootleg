@@ -1,4 +1,5 @@
 import { draftContracts } from '../draftroom';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
 import { k as message } from '../i18n';
 import type { Player, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
@@ -139,6 +140,7 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
     syncProfileCashMirror(s);
   }
   if (replacement) releaseMlbRookieReplacement(s, replacement, date);
+  invalidateMajorOwnership(s);
   p.teamId = right.teamId; p.status = 'active'; p.contract = plan.contract; p.profileMinorPayroll = plan.minorPayroll;
   p.proSince = Number(date.slice(0, 4));
   s.rosters[right.teamId]!.third.push(p.id);

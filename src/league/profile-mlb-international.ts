@@ -1,4 +1,5 @@
 import { draftContracts } from '../draftroom';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
 import type { PlayerId, TeamId } from '../model/types';
 import { MLB_CLUBS } from '../rules/profiles/mlb-clubs';
 import { mlbInternationalDates, mlbYearDates } from '../rules/profiles/mlb-calendar';
@@ -87,6 +88,7 @@ export function signProfileInternational(s: LeagueState, market: ProfileMlbInter
     evidenceRef: payment, fromClubId: clubId, admission: 'elective', amountCents: candidate.askUSD * 100,
   });
   if (replacement) releaseMlbRookieReplacement(s, replacement, date);
+  invalidateMajorOwnership(s);
   player.status = 'active';
   player.teamId = clubId;
   player.proSince = market.year;

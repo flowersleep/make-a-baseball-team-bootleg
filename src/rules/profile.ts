@@ -152,6 +152,11 @@ export function baseProfileOf(id: LeagueId = 'kbo'): LeagueProfile {
 let boardView: { base: LeagueProfile; revision: number; view: LeagueProfile } | undefined;
 /** Reuse a transient rule view for an action/era; no per-pitch allocation. */
 export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
+  // Profile modules are trusted rule definitions. Reuse their checked view
+  // within the same action/era, and invalidate on context or registration change.
+  // Keep the legacy KBO reader exactly on its existing path.
+  if (id !== 'kbo' && id === leagueId() && boardView?.revision === profileBoardRevision() &&
+      boardView.base === builtProfile(id)) return boardView.view;
   const base = baseProfileOf(id);
   if (id === 'kbo' || id !== leagueId() || !base.board?.agenda) return base;
   const revision = profileBoardRevision();
