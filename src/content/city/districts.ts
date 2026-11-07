@@ -13,6 +13,7 @@
    as one more investment for the fade (spending.cityCount), and its fan-base gain fades the same way, so the map adds
    choices, not a second stack of the same effect. Its other effects (footfall for the shops, sponsors, the road) are
    new. The simulation reads `cityEffects()` (C4). */
+import { k } from '../../i18n/index';
 
 export type DistrictKind = 'ballpark' | 'commercial' | 'transit' | 'residential' | 'tourism' | 'business' | 'park';
 
@@ -40,16 +41,16 @@ export interface CityProject {
 }
 
 export const CITY_PROJECTS: readonly CityProject[] = [
-  { id: 'plaza', district: 'commercial', label: '구장 앞 광장·푸드 스트리트', cost: 60_000, goodwill: 30, build: 1, effects: { footfall: 1500, concessionRevenue: 0.03 } },
-  { id: 'mall', district: 'commercial', label: '복합 쇼핑몰 개발', cost: 400_000, goodwill: 55, build: 3, effects: { footfall: 4000, merchRevenue: 0.05, sponsorRevenue: 0.02 } },
-  { id: 'station', district: 'transit', label: '지하철역 신설 요청', cost: 150_000, goodwill: 70, build: 4, effects: { popularity: 0.04 }, request: true },
-  { id: 'shuttle', district: 'transit', label: '경기일 셔틀·환승 주차장', cost: 20_000, goodwill: 10, build: 1, effects: { popularity: 0.01 } },
-  { id: 'housing', district: 'residential', label: '선수단·직원 주거단지', cost: 250_000, goodwill: 40, build: 2, effects: { 'fatigue.road': -0.02, goodwill: 3 } },
-  { id: 'youthTown', district: 'residential', label: '생활체육 야구 타운', cost: 80_000, goodwill: 20, build: 2, effects: { goodwill: 8 } },
-  { id: 'hotel', district: 'tourism', label: '관광호텔·원정 팬 패키지', cost: 350_000, goodwill: 45, build: 3, effects: { footfall: 1200, concessionRevenue: 0.02 } },
-  { id: 'festival', district: 'tourism', label: '야구 축제 거리(개막 주간)', cost: 15_000, goodwill: 15, build: 1, effects: { goodwill: 4 } },
-  { id: 'office', district: 'business', label: '스폰서 기업 입주 빌딩', cost: 500_000, goodwill: 60, build: 3, effects: { sponsorRevenue: 0.06 } },
-  { id: 'river', district: 'park', label: '수변 공원·야외 상영 광장', cost: 70_000, goodwill: 25, build: 2, effects: { goodwill: 6, footfall: 800 } },
+  { id: 'plaza', district: 'commercial', label: k('port.content.city.plaza'), cost: 60_000, goodwill: 30, build: 1, effects: { footfall: 1500, concessionRevenue: 0.03 } },
+  { id: 'mall', district: 'commercial', label: k('port.content.city.mall'), cost: 400_000, goodwill: 55, build: 3, effects: { footfall: 4000, merchRevenue: 0.05, sponsorRevenue: 0.02 } },
+  { id: 'station', district: 'transit', label: k('port.content.city.station'), cost: 150_000, goodwill: 70, build: 4, effects: { popularity: 0.04 }, request: true },
+  { id: 'shuttle', district: 'transit', label: k('port.content.city.shuttle'), cost: 20_000, goodwill: 10, build: 1, effects: { popularity: 0.01 } },
+  { id: 'housing', district: 'residential', label: k('port.content.city.housing'), cost: 250_000, goodwill: 40, build: 2, effects: { 'fatigue.road': -0.02, goodwill: 3 } },
+  { id: 'youthTown', district: 'residential', label: k('port.content.city.youthTown'), cost: 80_000, goodwill: 20, build: 2, effects: { goodwill: 8 } },
+  { id: 'hotel', district: 'tourism', label: k('port.content.city.hotel'), cost: 350_000, goodwill: 45, build: 3, effects: { footfall: 1200, concessionRevenue: 0.02 } },
+  { id: 'festival', district: 'tourism', label: k('port.content.city.festival'), cost: 15_000, goodwill: 15, build: 1, effects: { goodwill: 4 } },
+  { id: 'office', district: 'business', label: k('port.content.city.office'), cost: 500_000, goodwill: 60, build: 3, effects: { sponsorRevenue: 0.06 } },
+  { id: 'river', district: 'park', label: k('port.content.city.river'), cost: 70_000, goodwill: 25, build: 2, effects: { goodwill: 6, footfall: 800 } },
 ];
 
 /** The eight blocks around the park, by the city's id (the same city always looks the same). */

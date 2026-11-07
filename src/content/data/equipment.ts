@@ -14,6 +14,7 @@
    offers a device only from its year (`from`).
 
    Names are generic (the project's fictional-name policy); the comment says which real kind of device each stands for. */
+import { k } from '../../i18n/index';
 
 export type Scope = 'own' | 'homeGames' | 'league' | 'amateur' | 'overseas';
 
@@ -35,17 +36,27 @@ export interface Equipment {
   effects?: Partial<Record<'newPitch.success' | 'injury.warning' | 'drill.hitting' | 'scouting.amateur' | 'scouting.foreign' | 'defense.positioning', number>>;
 }
 
-export const EQUIPMENT: readonly Equipment[] = [
-  { id: 'portableTracker', from: 2014, label: '휴대형 투구 추적기', realKind: 'portable pitch tracker (Rapsodo-type)', tier: 1, needs: [], cost: 30_000, upkeep: 3_000, staff: 0, scope: 'own' },
-  { id: 'batSensor', from: 2014, label: '배트 스윙 센서', realKind: 'bat-mounted swing sensor (Blast-type)', tier: 1, needs: [], cost: 10_000, upkeep: 1_000, staff: 0, effects: { 'drill.hitting': 1 } },
-  { id: 'parkRadar', from: 2010, label: '구장 도플러 레이더', realKind: 'stadium radar (TrackMan-type)', tier: 2, needs: ['portableTracker'], cost: 150_000, upkeep: 15_000, staff: 1, scope: 'homeGames' },
-  { id: 'highSpeedCam', from: 2015, label: '초고속 카메라', realKind: 'high-speed camera (Edgertronic-type)', tier: 2, needs: ['portableTracker'], cost: 40_000, upkeep: 4_000, staff: 1, effects: { 'newPitch.success': 8 } },
-  { id: 'showcaseKit', from: 2016, label: '이동식 쇼케이스 장비', realKind: 'portable radar crew for amateur showcases', tier: 2, needs: ['portableTracker'], cost: 50_000, upkeep: 8_000, staff: 1, scope: 'amateur', effects: { 'scouting.amateur': 0.15 } },
-  { id: 'opticalTracking', from: 2020, label: '광학 추적 시스템', realKind: 'optical player tracking (Hawk-Eye-type)', tier: 3, needs: ['parkRadar'], cost: 400_000, upkeep: 40_000, staff: 2, scope: 'league', effects: { 'defense.positioning': 0.03 } },
-  { id: 'motionCapture', from: 2018, label: '마커리스 동작 분석', realKind: 'markerless biomechanics (KinaTrax-type)', tier: 3, needs: ['highSpeedCam'], cost: 250_000, upkeep: 25_000, staff: 2, effects: { 'injury.warning': 1 } },
-  { id: 'globalFeed', from: 2017, label: '해외 리그 데이터 계약', realKind: 'licensed overseas tracking feed', tier: 3, needs: ['parkRadar'], cost: 60_000, upkeep: 30_000, staff: 1, scope: 'overseas', effects: { 'scouting.foreign': 0.2 } },
-  { id: 'platform', from: 2020, label: '자체 데이터 플랫폼', realKind: 'in-house data warehouse and models', tier: 4, needs: ['opticalTracking', 'motionCapture'], cost: 300_000, upkeep: 60_000, staff: 3 },
+/** A tier opens as a whole: every device of a tier needs the same devices of the tier below (the core ones; the
+    showcase kit is a scouting branch and opens nothing) and the same history year, so devices of one tier always
+    unlock together (optical tracking and markerless motion capture both open with the radar and the camera). */
+export const TIER_NEEDS: Record<Equipment['tier'], string[]> = { 1: [], 2: ['portableTracker'], 3: ['parkRadar', 'highSpeedCam'], 4: ['opticalTracking', 'motionCapture'] };
+/** A history game offers a tier from this season (game assumption: when such devices spread in pro clubs). */
+export const TIER_FROM: Record<Equipment['tier'], number> = { 1: 2010, 2: 2013, 3: 2018, 4: 2020 };
+
+type Row = Omit<Equipment, 'needs' | 'from'>;
+const rows: Row[] = [
+  { id: 'portableTracker', label: k('port.content.equipment.portableTracker'), realKind: 'portable pitch tracker (Rapsodo-type)', tier: 1, cost: 30_000, upkeep: 3_000, staff: 0, scope: 'own' },
+  { id: 'batSensor', label: k('port.content.equipment.batSensor'), realKind: 'bat-mounted swing sensor (Blast-type)', tier: 1, cost: 10_000, upkeep: 1_000, staff: 0, effects: { 'drill.hitting': 1 } },
+  { id: 'parkRadar', label: k('port.content.equipment.parkRadar'), realKind: 'stadium radar (TrackMan-type)', tier: 2, cost: 150_000, upkeep: 15_000, staff: 1, scope: 'homeGames' },
+  { id: 'highSpeedCam', label: k('port.content.equipment.highSpeedCam'), realKind: 'high-speed camera (Edgertronic-type)', tier: 2, cost: 40_000, upkeep: 4_000, staff: 1, effects: { 'newPitch.success': 8 } },
+  { id: 'showcaseKit', label: k('port.content.equipment.showcaseKit'), realKind: 'portable radar crew for amateur showcases', tier: 2, cost: 50_000, upkeep: 8_000, staff: 1, scope: 'amateur', effects: { 'scouting.amateur': 0.15 } },
+  { id: 'opticalTracking', label: k('port.content.equipment.opticalTracking'), realKind: 'optical player tracking (Hawk-Eye-type)', tier: 3, cost: 400_000, upkeep: 40_000, staff: 1, scope: 'league', effects: { 'defense.positioning': 0.03 } },
+  { id: 'motionCapture', label: k('port.content.equipment.motionCapture'), realKind: 'markerless biomechanics (KinaTrax-type)', tier: 3, cost: 250_000, upkeep: 25_000, staff: 1, effects: { 'injury.warning': 1 } },
+  { id: 'globalFeed', label: k('port.content.equipment.globalFeed'), realKind: 'licensed overseas tracking feed', tier: 3, cost: 60_000, upkeep: 30_000, staff: 1, scope: 'overseas', effects: { 'scouting.foreign': 0.2 } },
+  { id: 'platform', label: k('port.content.equipment.platform'), realKind: 'in-house data warehouse and models', tier: 4, cost: 300_000, upkeep: 60_000, staff: 2 },
 ];
+
+export const EQUIPMENT: readonly Equipment[] = rows.map((r) => ({ ...r, needs: TIER_NEEDS[r.tier], from: TIER_FROM[r.tier] }));
 
 export const equipmentDef = (id: string) => {
   const e = EQUIPMENT.find((x) => x.id === id);
@@ -64,9 +75,13 @@ export function installProblem(owned: readonly string[], id: string, analysts: n
   return null;
 }
 
-/** Analysts available: the data centre's level (the game's analytics facility, 0–2) and the head of analytics. */
+/** Analysts available: the front office's three, the data centre's level (the game's analytics facility, 0–2: +3, +5)
+    and the head of analytics (60+: +1, 70+: +2). Tiers 1–2 fit the front office alone, all of tier 3 fits a data
+    centre at level 1, and the platform a data centre at level 2 (or level 1 and a strong head of analytics):
+    tests/club-content.test.ts holds these together. */
+export const ANALYSTS_BASE = 3;
 export const analystsFor = (dataCenterLevel: number, analyticsRating: number) =>
-  [0, 2, 4][Math.min(2, Math.max(0, dataCenterLevel))]! + (analyticsRating >= 70 ? 2 : analyticsRating >= 60 ? 1 : 0);
+  ANALYSTS_BASE + [0, 3, 5][Math.min(2, Math.max(0, dataCenterLevel))]! + (analyticsRating >= 70 ? 2 : analyticsRating >= 60 ? 1 : 0);
 
 /** The widest set of scopes the owned equipment gives ('own' always). */
 export function scopesOf(owned: readonly string[]): Set<Scope> {

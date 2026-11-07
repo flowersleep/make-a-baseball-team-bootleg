@@ -1,8 +1,9 @@
-# 구단 운영 콘텐츠 확장 인계서 (C0 ~ C8)
+# 구단 운영 콘텐츠 확장 인계서 (C0 ~ C9)
 
 작성: 2026-11-07 · 브랜치 `club-content` (작업 폴더 `C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-content`)
 기준: `league-profile`의 `d2a9b4b`(리그 프로필 6단계 중간 커밋)에서 갈라짐
-목업: https://claude.ai/artifact/CkVQpjQLcTTudGyFAMy8XJ (사용자 확인용, 2차)
+목업: https://claude.ai/artifact/CkVQpjQLcTTudGyFAMy8XJ (사용자 확인용, 4차)
+스페인어 계획: `docs/SPANISH-LOCALE-PLAN.md` (C9)
 
 이 문서를 끝까지 읽고 시작하세요. 사용자가 확정한 방향을 그대로 옮긴 것입니다.
 
@@ -21,6 +22,8 @@
 | 단장 | **개인 생활은 제외합니다.** 이사회 신뢰, 팬 지지, 업계 인맥 세 가지만 두고 이직 제안이 오는 정도로 축소합니다 |
 | 운영 시스템 | 시즌 정책 카드, 이사회 사건 카드, 구단 박물관 도감, 트레이드 마감일, 시즌 명장면, 선수 관계도. **게임 진행에 부하가 없는 선에서** 넣습니다 |
 | 3D 중계 | 보이는 개선안을 만들고, 부드럽게 돌아가도록 최적화합니다 |
+| 건물 구분 | 3D 지도에서 **이름표 없이도 건물을 구분**할 수 있어야 합니다. 건물마다 고유한 벽 색, 지붕, 특징 디테일, 그림 아이콘이 있습니다 |
+| 언어 | 추가한 모든 문구는 **한국어·영어·일본어**로 제공합니다. **스페인어**는 네 번째 언어로 추가합니다(C9) |
 
 제외: 단장의 개인 자산, 일정, 스트레스, 가족, 특기, 단장 계보, 도시의 실시간 교통 시뮬레이션.
 
@@ -39,19 +42,21 @@
 | `src/content/campus/legacy.ts` | 세이브의 시설 목록과 공사를 효과 변화 없이 지도로 옮기는 `fromFacilities` |
 | `src/content/campus/layout.ts` | 부지, 배치 검사(공사는 한 번에 하나: `busy`, 역사 모드 연도, 독립 구단 조건), 배치, 단계 올리기(`upgrade`), 완공(`openWorks`), 이웃 효과, 공사 방해(새 시설만), 효과 합계와 상한, 유지비 |
 | `src/content/iso/iso.ts` | 등각 투영, 네 방향 회전, 선택(`pick`) |
-| `src/content/iso/scene.ts` | 자세한 3D 지도 그리기(Canvas 2D): 하늘·구름·별·산·스카이라인·들판 배경(캐시), 지형(잔디, 도로와 차선·횡단보도, 강, 광장, 주차장과 차, 철길, 매물 팻말), 건물(벽, 창문, 밤의 불빛, 박공·유리·캐노피 지붕, 옥상 설비, 그림자), 구장(필드, 내야, 관중석 2층, 내야석, 외야석, 조명탑, 전광판, 프리미엄석, 리모델링 지붕), 나무, 가로등, 공사 비계와 크레인, 이름표(겹치면 생략). 낮·저녁·밤. `createSceneCanvas`는 바뀔 때만 그림 |
-| `src/content/iso/worlds.ts` | 캠퍼스(부지 + 주변 도로·강·주차장·주택가, 2군은 밭과 철길)와 도시(3×3 구역, 구역 종류별 건물, 강, 사업 랜드마크)를 장면으로 만듦 |
+| `src/content/iso/signatures.ts` | 건물 34종의 모양: 벽 색, 지붕(평지붕·박공·유리·아치·톱니·그물·개방), 특징 디테일(박물관 열주와 박공, 미디어센터 위성 안테나와 전광판, 메디컬센터 헬기장과 적십자, 실내연습장 아치 지붕, 타격 랩 그물 터널, 불펜동 마운드와 차양, 데이터센터 LED와 냉각기, 동작 분석실 카메라 링, 호텔 옥상 수영장, 팬 체험관 대형 야구공, 버스 차고의 버스, 아카데미 시계탑 등), 그림 아이콘(34종 모두 다름). 같은 구역 안에서 벽 색·지붕 조합이 겹치지 않음(테스트) |
+| `src/content/iso/scene.ts` | 자세한 3D 지도 그리기(Canvas 2D): 하늘·구름·별·산·스카이라인·들판 배경(캐시), 지형(잔디, 도로와 차선·횡단보도, 강, 광장, 주차장과 차, 철길, 매물 팻말), 건물(벽, 창문, 밤의 불빛, 박공·유리·캐노피 지붕, 옥상 설비, 그림자), 구장(필드, 내야, 관중석 2층, 내야석, 외야석, 조명탑, 전광판, 프리미엄석, 리모델링 지붕), 나무, 가로등, 공사 비계와 크레인, 이름표(겹치면 생략). 캠퍼스 건물은 `signatures.ts`대로 그리고 지붕 위에 아이콘 배지를 띄움(이름표는 배지 위). 연습장 3종(수비·유소년·사회인)은 모양이 각각 다름. 낮·저녁·밤. `createSceneCanvas`는 바뀔 때만 그림. 아이콘 그리기 `glyph`는 범례에도 씀 |
+| `src/content/iso/worlds.ts` | 캠퍼스(부지 + 주변 도로·강·주차장·주택가, 2군은 밭과 철길)와 도시(3×3 구역, 구역 종류별 건물, 강, 사업 랜드마크)를 장면으로 만듦. 이름표는 `text`(화면에서는 i18n `displayText`)로 표시 언어로 바꿈 |
 | `src/content/iso/browser.ts` | 목업용 묶음 진입점(`npx esbuild ... --global-name=ClubMaps`) |
 | `src/content/city/districts.ts` | 도시 구역, 개발 사업 10종, 도시 호감도. 구단 독립 시 열림(`cityOpen`), 연고지 투자와 겨울 기회·감쇠 공유(`startProject`), 효과 합계 |
-| `src/content/data/equipment.ts` | 장비 9종(4단계 트리, 분석원 필요 수), 스카우트 범위, 설치 조건, 장비 효과 |
+| `src/content/data/equipment.ts` | 장비 9종(4단계), 스카우트 범위, 설치 조건, 장비 효과. **같은 단계의 장비는 함께 열림**(`TIER_NEEDS`: 같은 선행 장비, `TIER_FROM`: 같은 역사 연도). 3단계 광학 추적·마커리스 동작 분석·해외 데이터는 레이더와 초고속 카메라를 모두 가지면 한꺼번에 열림. 분석원(`analystsFor`) = 프런트 3 + 데이터센터 단계(+3, +5) + 분석 코치(60+ +1, 70+ +2): 1~2단계는 프런트만으로, 3단계 전부는 데이터센터 1단계로, 4단계 플랫폼은 데이터센터 2단계로 운영 가능(테스트) |
 | `src/content/savant/views.ts` | 서번트 화면 34종. 각각 `base`(지금 제공) / `free`(엔진 데이터로 새로 그림) / `equipment`(측정 데이터, 장비 필요), 읽는 엔진 데이터(`source`)와 새로 기록해야 할 데이터(`needs`) |
 | `src/content/finance/investments.ts` | 투자처 24종과 배당 계산. 구단 지분 투자 없음(구단 독립이 그 역할), 전용기는 전세기 대체 |
 | `src/content/front/offers.ts` | 평판 세 가지(이사회 신뢰는 게임의 `user.trust`, 독립 구단은 없음), 수요 계산, 겨울 이직 제안(막힌 경우 난수 없이 0건), 답변에 따른 변화 |
 | `src/content/systems/systems.ts` | 운영 시스템 6종의 자료형, 목록, 순수 함수 |
-| `tests/club-content.test.ts` | 위 기틀의 테스트 10개. 게임 시설 수치 일치, 세이브 이전 시 효과 불변, 공사 한 번에 하나, 효과 상한, 독립·연고지 투자 연동, 장비 화면은 새 데이터만, 그리기 연산 예산 포함 |
+| `src/i18n/content-messages.tsv` | 클럽 콘텐츠 문구 165개의 ko·en·ja(`port.content.*` 키). 기틀 코드의 이름은 모두 `k('port.content…')`로 바뀌었고, 게임 시설 11종의 이름은 게임의 `league.facilities.*` 키를 그대로 씀. `scripts/sync-port-messages.mjs`가 `port-messages.tsv`와 이 파일을 함께 읽음 |
+| `tests/club-content.test.ts` | 위 기틀의 테스트 12개. 게임 시설 수치 일치, 세이브 이전 시 효과 불변, 공사 한 번에 하나, 효과 상한, 독립·연고지 투자 연동, 장비 화면은 새 데이터만, 장비 단계가 함께 열림, 건물 아이콘·모양이 겹치지 않음, 그리기 연산 예산(건물 전부 배치 포함) |
 | `src/match/vendor/stadium.js` | 3D 중계 최적화 2건(4장 C7). `VENDOR_NOTES.txt`에 기록했습니다 |
 
-검증: `npx tsc --noEmit` 통과. `tests/club-content.test.ts`(10), `tests/match-port.test.ts`, `tests/match-trace.test.ts`, `tests/league-golden.test.ts` 통과. 그리기 시간은 브라우저에서 900×560 한 장에 캠퍼스 약 4~6ms, 도시 약 6ms(첫 장은 배경 캐시 포함 약 14~17ms)였습니다. 전체 테스트는 아직 돌리지 않았습니다(C0에서 기준선을 다시 잡습니다).
+검증: `npx tsc --noEmit` 통과, `npm run i18n:guard` 통과(critical·major 0), `tests/club-content.test.ts`(12) 통과, 전체 테스트 결과는 커밋 메시지와 `docs/CLUB-CONTENT-STEP0.md`(C0)에 남깁니다. 그리기 시간은 브라우저에서 900×560 한 장에 캠퍼스 약 4~6ms, 도시 약 6ms(첫 장은 배경 캐시 포함 약 14~17ms), 건물 34종을 모두 놓은 1400×900 캠퍼스는 약 5ms였습니다.
 
 ---
 
@@ -65,7 +70,12 @@
 4. **리그 프로필 대응.** 금액은 KBO 저장 단위(만 원)로 적혀 있습니다. NPB·MLB에서는 프로필의 통화와 금액 배율로 바꿔 씁니다. 다른 리그에서 KBO 숫자를 그대로 쓰지 않습니다. 리그마다 막을 시설(예: 해외 아카데미는 MLB 전용, 상무 관련은 KBO 전용)은 프로필의 기능 플래그로 정합니다.
 5. **`src/draftroom/*.js` 수정 금지.** 원본 Draft Room 코드는 지금처럼 그대로 둡니다.
 6. **원본 렌더러(`src/match/vendor/`)를 고치면 `VENDOR_NOTES.txt`에 기록합니다.** 기록에 없는 움직임(태그 위치, 송구 경로)은 만들어 내지 않습니다. 외부 배포 빌드에 넣지 않는다는 결정(리그 프로필 로드맵 D7)도 그대로입니다.
-7. **3개 언어.** 화면 문구는 ko/en/ja를 모두 채웁니다. 기틀의 `label`은 작업용 한국어입니다. 화면에 연결할 때 i18n 키로 바꿉니다(`npm run i18n:sync`, `npm run i18n:guard`).
+7. **언어.** 화면 문구는 ko/en/ja를 모두 채웁니다(C9 뒤에는 es까지).
+   - 클럽 콘텐츠의 새 문구는 `src/i18n/content-messages.tsv`에 한 줄(key, ko, en, ja)로 넣고 `npm run i18n:sync`를 돌린 뒤, 코드에서는 `k('port.content.…')`로 씁니다(시뮬레이션·세이브는 한국어 원문). 화면은 `t()` 또는 `displayText(label)`로 보여줍니다. 지도는 `campusWorld({ …, text: displayText })`.
+   - 게임 시설 11종의 이름은 게임의 `league.facilities.*` 키를 그대로 씁니다. 다른 리그에서는 `facilitySpec(kind).label`(프로필 용어)을 보여줍니다.
+   - 같은 한국어 문구는 같은 번역이어야 합니다(sync 스크립트가 검사). 이미 게임에 있는 문구는 그 번역을 따릅니다.
+   - 커밋 전 `npm run i18n:guard`(critical·major 0). `npm run build`가 이 검사를 먼저 돌립니다.
+   - 병합할 때 `src/i18n/locales/*.json`, `ko-types.ts`, `desktop/messages.json`이 충돌하면 어느 쪽이든 받은 뒤 `npm run i18n:sync`로 다시 만듭니다(원본은 TSV와 코드).
 8. **가상 명칭.** 장비, 구단, 인물은 실제 제품명이나 실명을 쓰지 않습니다(`realKind`는 문서용 주석).
 9. **줄바꿈 보존.** CRLF 파일과 LF 파일이 섞여 있습니다. 스크립트로 고칠 때는 바이트로 읽고, 원래 줄바꿈으로 씁니다.
 10. **성능 예산.** 이 작업으로 늘어나는 시즌 진행 시간은 5% 이내여야 합니다(`scripts/perf.ts`로 전후 비교). 투구마다 실행되는 코드는 C2b의 측정 데이터 기록만 허용하며, 그것도 난수 없이 이미 있는 값에서 계산합니다.
@@ -104,7 +114,7 @@
 
 ### C0: 기준 맞추기
 
-- 리그 프로필 작업이 11단계까지 끝나고 `main`에 병합되면, `club-content`를 `main` 위로 옮깁니다(rebase 또는 merge, 사용자 결정). 충돌은 `src/match/vendor/stadium.js`, `VENDOR_NOTES.txt`뿐이어야 합니다.
+- 리그 프로필 작업이 11단계까지 끝나고 `main`에 병합되면, `club-content`를 `main` 위로 옮깁니다(rebase 또는 merge, 사용자 결정). 충돌은 `src/match/vendor/stadium.js`, `VENDOR_NOTES.txt`와 생성 파일(`src/i18n/locales/*.json`, `ko-types.ts`, `desktop/messages.json`: 3장 7번처럼 다시 만듦)뿐이어야 합니다.
 - 옮긴 뒤 전체 테스트를 돌려 새 기준선을 기록합니다(`docs/CLUB-CONTENT-STEP0.md`).
 - 리그 프로필 작업이 끝나기 전이면 C2a와 C7(표시만 바뀌는 단계)만 먼저 진행해도 됩니다.
 
@@ -117,13 +127,14 @@
 | 지금 `league/facilities.ts`의 효과 읽는 곳을 `campusEffects()` 합계로 바꿈. 이전 직후 결과가 같으면 이 단계는 결과를 바꾸지 않음 | `facilities.ts`, `fans.ts`, `finance.ts`, `development.ts`, `injuries.ts` |
 | 새 시설과 이웃 효과 적용(결과 변경, 기능 플래그) | 위와 같음 |
 | 건설: 겨울 결산에서 비용 지불, `readyIn` 도달 시 완공, 부지 매입과 시유지 임대(도시 호감도 필요) | `league/offseason.ts`, `league/ballpark.ts` |
-| 화면: 사무실 화면의 시설 칸을 3D 지도로. `createSceneCanvas` + `campusWorld` 래퍼 Preact 컴포넌트(마운트 시 생성, 언마운트 시 `destroy`), 회전·확대(화면 맞춤 기준)·선택, 낮·저녁·밤(경기 시간대와 맞춤), 시설 목록, 구장 개선 칸, 정보 칸. 목업의 동작을 따름 | `src/ui/Office.tsx`, 새 `src/ui/CampusMap.tsx` |
+| 화면: 사무실 화면의 시설 칸을 3D 지도로. `createSceneCanvas` + `campusWorld` 래퍼 Preact 컴포넌트(마운트 시 생성, 언마운트 시 `destroy`), 회전·확대(화면 맞춤 기준)·선택, 낮·저녁·밤(경기 시간대와 맞춤), 시설 목록, 구장 개선 칸, 정보 칸, **아이콘 범례**(`glyph`, `badgeColor`로 그림, 시설 목록 버튼에도 같은 아이콘), 이름표는 `text: displayText`. 표시 언어가 바뀌면 다시 그림(`onLocale`). 목업의 동작을 따름 | `src/ui/Office.tsx`, 새 `src/ui/CampusMap.tsx` |
 | AI 구단: 지금처럼 시설을 가진 것으로 봄(지도 없음) | — |
 
 **완료 조건**
 - 이전 테스트: 모든 호환 세이브에서 이전 전후 효과 합계가 같습니다.
 - 지도 그리기는 1280 폭 데스크톱에서 1회 8ms 이하, 390 폭 모바일 에뮬레이션에서 16ms 이하입니다(배경 캐시 후, `performance.now`로 측정).
 - 3개 언어 화면에서 넘침이 없습니다.
+- 건물 아이콘과 모양이 겹치지 않는다는 테스트(`signatures.ts`)를 새 건물을 넣을 때도 지킵니다. 새 건물은 고유한 아이콘과, 같은 구역에서 겹치지 않는 벽 색·지붕을 받습니다.
 
 ### C2a: 서번트 무료 신규 화면 (결과 변화 없음)
 
@@ -136,7 +147,8 @@
 
 | 할 일 | 내용 |
 |---|---|
-| 세이브 칸 `equipment?: string[]` | 설치한 장비. 분석원 수는 데이터센터 단계(캠퍼스)에서 옴 |
+| 세이브 칸 `equipment?: string[]` | 설치한 장비. 분석원 수는 `analystsFor(데이터센터 단계, 분석 코치 능력)` |
+| 단계 규칙 | 같은 단계의 장비는 같은 선행 장비와 같은 역사 연도로 **함께 열림**(`TIER_NEEDS`, `TIER_FROM`). 장비 화면에서는 단계 칸 전체가 함께 밝아지고, 잠긴 단계에는 "레이더와 초고속 카메라가 필요"처럼 단계 조건을 한 줄로 보여줌. 분석원이 모자라 설치할 수 없을 때는 데이터센터 단계를 올리라는 안내 |
 | 측정 데이터 기록 | `views.ts`의 `needs` 항목(타구 속도·발사각 개별 기록, 투구 간격, 홈→1루, 추가 진루, 잡을 확률, 경로 효율, 배트 스피드, 스윙 길이, 정타, 어택 앵글, 팔 각도 변동)을 엔진이 기록. **새 난수 없이** 이미 있는 값(타구 결과, 능력치, 선수 id 해시)에서 결정적으로 계산. 경기 기록 크기 증가는 경기당 5% 이내 |
 | 스카우트 범위 | `canRead(owned, scope)`로 다른 구단 선수, 아마추어, 해외 선수의 측정 데이터 표시를 가림. 기록 자체는 모든 경기에서 남김(나중에 장비를 사면 과거 기록도 보임) |
 | 화면 | 장비 트리(사무실 화면 또는 서번트의 "분석 장비" 탭), 잠긴 화면은 흐리게 보이고 필요한 장비를 표시 |
@@ -218,7 +230,7 @@
 
 ### C8: 마무리
 
-- 3개 언어 전부, `i18n:guard`(critical·major 0)
+- 3개 언어 전부, `i18n:guard`(critical·major 0). 클럽 콘텐츠 문구는 모두 `content-messages.tsv`에 있어야 함
 - 밸런스: 10시즌 자동 진행(KBO·NPB·MLB 각 시드 3개)에서 다음을 확인합니다.
   - 구단 자금이 계속 쌓이기만 하거나 바닥나지 않는지
   - 캠퍼스 효과의 합이 한도(성장 +25%, 부상 −30%, 관중 +20%) 안인지
@@ -227,6 +239,15 @@
 - 전체 테스트, 브라우저 smoke, 데스크톱 패키징
 - `SIM_VERSION` 올림, golden 다시 쓰기, 호환 세이브 픽스처 추가
 - 최종 보고: `docs/CLUB-CONTENT-FINAL.md`
+
+### C9: 스페인어
+
+`docs/SPANISH-LOCALE-PLAN.md`를 따릅니다(ES0~ES6). 요약:
+- 중남미 중립 스페인어(es-419 기준), tú, 중남미 야구 중계 용어(용어집 초안이 계획서 4장에 있음). 빠진 문구는 es → en → ko 순으로 대체.
+- 리그 프로필과 C0~C8이 끝나 키가 더 늘지 않을 때 시작합니다. ES0(구조: `Locale`에 es, 언어 파일 동적 import, TSV 5열 허용, 검사 언어 목록)과 ES1(용어집·문체 안내)은 결과와 키를 바꾸지 않으므로 먼저 해도 됩니다.
+- 동결된 미국 모듈과 세이브 형식은 바꾸지 않습니다(미국 세이브의 팀 이름은 es 화면에서 en을 씀).
+- 완료 조건: es 키가 ko와 같고 `i18n:guard`(es 포함) critical·major 0, 원어민 검수 기록, es 화면 점검(1440px·390px) 통과, golden 그대로, 첫 화면 번들 크기가 ES0 전보다 크지 않음, 데스크톱 메뉴와 Steam 소개문 es.
+- 보고: `docs/CLUB-CONTENT-STEP9.md`(또는 단계별 `ES<n>`)
 
 ---
 
@@ -246,7 +267,8 @@
 ```
 작업 폴더: C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-content (브랜치 club-content)
 docs/CLUB-CONTENT-HANDOFF.md를 끝까지 읽고, 규칙을 지키며 진행해 주세요.
-리그 프로필 작업이 main에 병합되기 전이면 C2a와 C7만 진행하고, 병합된 뒤에는 C0부터 C8까지 순서대로 진행해 주세요.
+리그 프로필 작업이 main에 병합되기 전이면 C2a와 C7(그리고 스페인어 계획의 ES0·ES1)만 진행하고, 병합된 뒤에는 C0부터 C9까지 순서대로 진행해 주세요. C9는 docs/SPANISH-LOCALE-PLAN.md를 따릅니다.
+- 새 문구는 src/i18n/content-messages.tsv에 ko/en/ja로 넣고(C9 뒤에는 es까지) npm run i18n:guard를 통과시키세요.
 - 결과가 바뀌는 단계(C1·C2b·C3~C6)는 기능 플래그로 꺼 둔 채 개발하고, C8에서 SIM_VERSION을 한 번에 올리세요.
 - 단계마다 커밋, 단계 끝 전체 테스트, docs/CLUB-CONTENT-STEP<n>.md 보고서를 쓰고 다음 단계로 넘어가세요.
 - 5장의 경우에만 멈추고 물어보세요.

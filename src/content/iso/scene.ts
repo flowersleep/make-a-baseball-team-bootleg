@@ -11,6 +11,7 @@
    Coordinates are the map's cells (x east, y south); everything is turned with iso.ts `turn` before projection, so the
    four views work for every shape. */
 import { pick as pickCell, project, turn, type IsoView } from './iso';
+import type { Glyph, Signature } from './signatures';
 
 export type Time = 'day' | 'dusk' | 'night';
 export type Terrain = 'grass' | 'lot' | 'sale' | 'city' | 'road' | 'walk' | 'water' | 'plaza' | 'parking' | 'rail' | 'sand' | 'void';
@@ -33,6 +34,8 @@ export interface Item {
   parts?: Record<string, number>;
   facing?: number;
   small?: boolean;
+  /** A campus building's own look (signatures.ts): walls, roof, details and a pictogram badge. */
+  sig?: Signature;
 }
 
 export interface World {
@@ -263,12 +266,18 @@ function car(pen: Pen, x: number, y: number, h: number) {
 
 // ---------- shapes ----------
 
-interface BoxOpts { windows?: boolean; roof?: 'flat' | 'gable' | 'glass' | 'canopy'; floors?: number; edge?: string; lineless?: boolean; sign?: string; accent?: string; lit?: number; units?: boolean }
+interface BoxOpts { windows?: boolean | 'band' | 'tall'; roof?: 'flat' | 'gable' | 'glass' | 'canopy'; roofColor?: string; floors?: number; edge?: string; lineless?: boolean; sign?: string; accent?: string; lit?: number; units?: boolean }
+
+type Rect = { x: number; y: number; w: number; d: number };
 
 /** A box on world rectangle (x, y, w, d) from z0 to z0+h, with windows and a roof. */
 function box(pen: Pen, x: number, y: number, w: number, d: number, h: number, color: string, o: BoxOpts = {}, z0 = 0) {
+  boxR(pen, pen.rect(x, y, w, d), h, color, o, z0);
+}
+
+/** The same on a turned rectangle (signature details place boxes in turned coordinates). */
+function boxR(pen: Pen, r: Rect, h: number, color: string, o: BoxOpts = {}, z0 = 0) {
   const { g, pal } = pen;
-  const r = pen.rect(x, y, w, d);
   const z1 = z0 + h;
   const S = (a: number, b: number, z: number) => pen.s(a, b, z);
   const edge = o.lineless ? undefined : o.edge ?? pal.line;
@@ -281,7 +290,25 @@ function box(pen: Pen, x: number, y: number, w: number, d: number, h: number, co
   const left: Pt[] = [S(r.x, r.y + r.d, z0), S(r.x + r.w, r.y + r.d, z0), S(r.x + r.w, r.y + r.d, z1), S(r.x, r.y + r.d, z1)];
   fill(g, right, tone(color, 0.74, pal), edge);
   fill(g, left, tone(color, 0.9, pal), edge);
-  if (o.windows !== false && h >= 0.45) {
+  if (o.windows === 'band' && h >= 0.3) {
+    // One glass band per floor along both faces.
+    const floors = o.floors ?? Math.max(1, Math.round(h / 0.36));
+    const fh = h / floors;
+    for (let f = 0; f < floors; f++) {
+      const za = z0 + f * fh + fh * 0.32, zb = z0 + f * fh + fh * 0.72;
+      const lit = hash(f, Math.round(r.x * 7 + r.y * 3), pen.world.seed) < (o.lit ?? pal.lit) * 1.4;
+      fill(g, [S(r.x + 0.04, r.y + r.d, za), S(r.x + r.w - 0.04, r.y + r.d, za), S(r.x + r.w - 0.04, r.y + r.d, zb), S(r.x + 0.04, r.y + r.d, zb)], lit ? pal.lamp : tone(pal.window, 1, pal));
+      fill(g, [S(r.x + r.w, r.y + 0.04, za), S(r.x + r.w, r.y + r.d - 0.04, za), S(r.x + r.w, r.y + r.d - 0.04, zb), S(r.x + r.w, r.y + 0.04, zb)], lit ? pal.lamp : tone(pal.window, 0.85, pal));
+    }
+  } else if (o.windows === 'tall' && h >= 0.3) {
+    // Shop-front glass on the front face, floor to near the top.
+    const lit = pen.world.time !== 'day';
+    const cols = Math.max(2, Math.round(r.w / 0.2));
+    for (let c = 0; c < cols; c++) {
+      const a = r.x + (c + 0.1) * (r.w / cols), b = r.x + (c + 0.9) * (r.w / cols);
+      fill(g, [S(a, r.y + r.d, z0 + 0.03), S(b, r.y + r.d, z0 + 0.03), S(b, r.y + r.d, z0 + h * 0.8), S(a, r.y + r.d, z0 + h * 0.8)], lit ? pal.lamp : tone('#9CC3D9', 1, pal));
+    }
+  } else if (o.windows !== false && h >= 0.45) {
     const floors = o.floors ?? Math.max(1, Math.round(h / 0.32));
     const fh = h / floors;
     const winFace = (u0: number, u1: number, fixed: number, alongX: boolean, salt: number) => {
@@ -307,25 +334,26 @@ function box(pen: Pen, x: number, y: number, w: number, d: number, h: number, co
   const top: Pt[] = [S(r.x, r.y, z1), S(r.x + r.w, r.y, z1), S(r.x + r.w, r.y + r.d, z1), S(r.x, r.y + r.d, z1)];
   if (o.roof === 'gable') {
     const rh = Math.min(0.5, Math.max(r.w, r.d) * 0.28);
-    const roof = tone('#9C5A3C', 1, pal);
+    const rc = o.roofColor ?? '#9C5A3C';
+    const roof = tone(rc, 1, pal);
     if (r.w >= r.d) {
       const m = r.y + r.d / 2;
-      fill(g, [S(r.x, r.y, z1), S(r.x + r.w, r.y, z1), S(r.x + r.w, m, z1 + rh), S(r.x, m, z1 + rh)], tone('#9C5A3C', 0.8, pal), edge);
+      fill(g, [S(r.x, r.y, z1), S(r.x + r.w, r.y, z1), S(r.x + r.w, m, z1 + rh), S(r.x, m, z1 + rh)], tone(rc, 0.8, pal), edge);
       fill(g, [S(r.x + r.w, r.y, z1), S(r.x + r.w, r.y + r.d, z1), S(r.x + r.w, m, z1 + rh)], tone(color, 0.74, pal), edge);
       fill(g, [S(r.x, r.y + r.d, z1), S(r.x + r.w, r.y + r.d, z1), S(r.x + r.w, m, z1 + rh), S(r.x, m, z1 + rh)], roof, edge);
     } else {
       const m = r.x + r.w / 2;
-      fill(g, [S(r.x, r.y, z1), S(r.x, r.y + r.d, z1), S(m, r.y + r.d, z1 + rh), S(m, r.y, z1 + rh)], tone('#9C5A3C', 0.85, pal), edge);
+      fill(g, [S(r.x, r.y, z1), S(r.x, r.y + r.d, z1), S(m, r.y + r.d, z1 + rh), S(m, r.y, z1 + rh)], tone(rc, 0.85, pal), edge);
       fill(g, [S(r.x, r.y + r.d, z1), S(r.x + r.w, r.y + r.d, z1), S(m, r.y + r.d, z1 + rh)], tone(color, 0.9, pal), edge);
-      fill(g, [S(r.x + r.w, r.y, z1), S(r.x + r.w, r.y + r.d, z1), S(m, r.y + r.d, z1 + rh), S(m, r.y, z1 + rh)], tone('#9C5A3C', 0.72, pal), edge);
+      fill(g, [S(r.x + r.w, r.y, z1), S(r.x + r.w, r.y + r.d, z1), S(m, r.y + r.d, z1 + rh), S(m, r.y, z1 + rh)], tone(rc, 0.72, pal), edge);
     }
     return;
   }
-  fill(g, top, o.roof === 'glass' ? tone('#A9D3E6', 1, pal) : tone(color, 1.06, pal), edge);
+  fill(g, top, o.roof === 'glass' ? tone('#A9D3E6', 1, pal) : tone(o.roofColor ?? color, 1.06, pal), edge);
   if (o.roof === 'glass') { g.strokeStyle = 'rgba(255,255,255,.5)'; for (let k = 1; k < 4; k++) { const a = S(r.x + (r.w * k) / 4, r.y, z1), b = S(r.x + (r.w * k) / 4, r.y + r.d, z1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
   if (o.units && r.w * r.d >= 0.8) {
     // Rooftop plant and a parapet line.
-    box(pen, x + w * 0.2, y + d * 0.25, Math.min(0.35, w * 0.3), Math.min(0.3, d * 0.3), 0.12, '#B8BCC0', { windows: false, lineless: false }, z1);
+    boxR(pen, { x: r.x + r.w * 0.2, y: r.y + r.d * 0.25, w: Math.min(0.35, r.w * 0.3), d: Math.min(0.3, r.d * 0.3) }, 0.12, '#B8BCC0', { windows: false, lineless: false }, z1);
   }
   if (o.roof === 'canopy') fill(g, [S(r.x - 0.1, r.y - 0.1, z1 + 0.05), S(r.x + r.w + 0.1, r.y - 0.1, z1 + 0.05), S(r.x + r.w + 0.1, r.y + r.d + 0.1, z1 + 0.05), S(r.x - 0.1, r.y + r.d + 0.1, z1 + 0.05)], tone('#E9E4D8', 1, pal), edge);
 }
@@ -512,8 +540,451 @@ function scaffold(pen: Pen, it: Item) {
   g.restore();
 }
 
+// ---------- building signatures (signatures.ts) ----------
+
+/** A line between two screen points. */
+function seg(g: CanvasRenderingContext2D, a: Pt, b: Pt) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+
+/** A flat circle (a polygon) on the plane z of the turned map. */
+function disc(pen: Pen, cx: number, cy: number, rad: number, z: number, color: string, n = 12, stroke?: string) {
+  fill(pen.g, Array.from({ length: n }, (_, i) => pen.s(cx + Math.cos((i / n) * Math.PI * 2) * rad, cy + Math.sin((i / n) * Math.PI * 2) * rad, z)), color, stroke);
+}
+
+/** A building drawn by its signature: body and roof, then the details that say what it is. */
+function building(pen: Pen, it: Item, sig: Signature) {
+  const { g, pal } = pen;
+  const night = pen.world.time !== 'day';
+  const full = pen.rect(it.x, it.y, it.w, it.d);
+  const inset = 0.07;
+  let r: Rect = { x: full.x + inset, y: full.y + inset, w: full.w - inset * 2, d: full.d - inset * 2 };
+  const S = (a: number, b: number, z: number) => pen.s(a, b, z);
+  const acc = tone(sig.accent, 1, pal);
+  const h = Math.max(0.3, it.h);
+
+  if (sig.field) return field(pen, it, sig);
+  if (it.look === 'track') return track(pen, it);
+
+  // Some keep a strip in front of the body: the practice strip, the bus bays, the open decks.
+  if (sig.deco.includes('field') || sig.deco.includes('buses')) {
+    const front: Rect = { x: r.x, y: r.y + r.d * 0.58, w: r.w, d: r.d * 0.42 };
+    if (sig.deco.includes('field')) {
+      fill(g, [S(front.x, front.y, 0), S(front.x + front.w, front.y, 0), S(front.x + front.w, front.y + front.d, 0), S(front.x, front.y + front.d, 0)], tone('#5FA34E', 1, pal), pal.line);
+      g.strokeStyle = 'rgba(255,255,255,.75)';
+      for (let k = 1; k < 4; k++) seg(g, S(front.x + (front.w * k) / 4, front.y + 0.05, 0), S(front.x + (front.w * k) / 4, front.y + front.d - 0.05, 0));
+    } else {
+      fill(g, [S(front.x, front.y, 0), S(front.x + front.w, front.y, 0), S(front.x + front.w, front.y + front.d, 0), S(front.x, front.y + front.d, 0)], tone('#6A7078', 1, pal));
+      const n = Math.max(1, Math.floor(front.w / 0.7));
+      for (let k = 0; k < n; k++) {
+        const bx = front.x + 0.08 + k * (front.w / n);
+        boxR(pen, { x: bx, y: front.y + 0.08, w: front.w / n - 0.18, d: 0.2 }, 0.2, sig.accent, { windows: false });
+        // The window band along the bus.
+        fill(g, [S(bx + 0.03, front.y + 0.28, 0.1), S(bx + front.w / n - 0.21, front.y + 0.28, 0.1), S(bx + front.w / n - 0.21, front.y + 0.28, 0.16), S(bx + 0.03, front.y + 0.28, 0.16)], night ? pal.lamp : 'rgba(230,240,250,.9)');
+      }
+    }
+    r = { x: r.x, y: r.y, w: r.w, d: r.d * 0.56 };
+  }
+
+  // Open decks and sheds: a floor, maybe posts and a half roof, and what stands on it.
+  if (sig.roof === 'open') {
+    fill(g, [S(r.x, r.y, 0.06), S(r.x + r.w, r.y, 0.06), S(r.x + r.w, r.y + r.d, 0.06), S(r.x, r.y + r.d, 0.06)], tone(sig.body, 1, pal), pal.line);
+    if (sig.deco.includes('umbrellas')) {
+      g.strokeStyle = 'rgba(0,0,0,.18)';
+      for (let k = 1; k < 8; k++) seg(g, S(r.x + (r.w * k) / 8, r.y, 0.06), S(r.x + (r.w * k) / 8, r.y + r.d, 0.06));
+      const cols = ['#E8553F', '#F4F1EA', '#2E86C1', '#F4D03F'];
+      const n = Math.max(2, Math.round(r.w / 0.55));
+      for (let k = 0; k < n; k++) {
+        const cx = r.x + ((k + 0.5) * r.w) / n, cy = r.y + r.d * (k % 2 ? 0.35 : 0.62);
+        g.strokeStyle = tone('#5D6D7E', 1, pal); seg(g, S(cx, cy, 0.06), S(cx, cy, 0.42));
+        disc(pen, cx, cy, 0.17, 0.42, tone(cols[k % cols.length]!, 1, pal), 8, pal.line);
+      }
+      // The grill and its smoke.
+      boxR(pen, { x: r.x + r.w - 0.22, y: r.y + 0.05, w: 0.16, d: 0.1 }, 0.14, '#2C2C2C', { windows: false }, 0.06);
+      smoke(pen, r.x + r.w - 0.14, r.y + 0.1, 0.25);
+    }
+    if (sig.deco.includes('mounds')) {
+      const n = Math.max(2, Math.round(r.w / 0.34));
+      for (let k = 0; k < n; k++) {
+        const cx = r.x + ((k + 0.5) * r.w) / n, cy = r.y + r.d * 0.6;
+        disc(pen, cx, cy, 0.11, 0.07, tone('#B98552', 1, pal), 10);
+        fill(g, [S(cx - 0.03, cy - 0.01, 0.08), S(cx + 0.03, cy - 0.01, 0.08), S(cx + 0.03, cy + 0.01, 0.08), S(cx - 0.03, cy + 0.01, 0.08)], '#FFFFFF');
+      }
+      // Posts and a lean-to roof over the back half.
+      g.strokeStyle = tone('#5D6D7E', 1, pal); g.lineWidth = Math.max(1.2, pen.v.tile * 0.04);
+      for (const [a, b] of [[r.x, r.y + r.d * 0.5], [r.x + r.w, r.y + r.d * 0.5], [r.x + r.w, r.y]] as Pt[]) seg(g, S(a, b, 0.06), S(a, b, h));
+      g.lineWidth = 1;
+      fill(g, [S(r.x, r.y, h + 0.08), S(r.x + r.w, r.y, h + 0.08), S(r.x + r.w, r.y + r.d * 0.52, h), S(r.x, r.y + r.d * 0.52, h)], tone(sig.roofColor ?? sig.accent, 1, pal), pal.line);
+    }
+    return;
+  }
+
+  // The body.
+  const bodyH = sig.roof === 'vault' ? h * 0.55 : sig.roof === 'net' ? h * 0.35 : sig.roof === 'sawtooth' ? h * 0.75 : h;
+  const winOpt: BoxOpts['windows'] = sig.windows === 'none' ? false : sig.windows === 'band' ? 'band' : sig.windows === 'tall' ? 'tall' : true;
+  boxR(pen, r, bodyH, sig.body, { windows: winOpt, roof: sig.roof === 'gable' ? 'gable' : sig.roof === 'glass' ? 'glass' : 'flat', roofColor: sig.roofColor, units: sig.roof === 'flat' && h > 1.3 && !sig.deco.includes('helipad') && !sig.deco.includes('roofPool') });
+  const z1 = bodyH;
+  const Y = r.y + r.d + 0.002, X = r.x + r.w + 0.002;
+
+  // Roofs other than the box's own.
+  if (sig.roof === 'vault') {
+    const rh = Math.min(0.6, Math.min(r.w, r.d) * 0.45), n = 8;
+    const rc = sig.roofColor ?? sig.body;
+    const along = r.w >= r.d;
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n, z0 = z1 + rh * Math.sin(Math.PI * t0), za = z1 + rh * Math.sin(Math.PI * t1);
+      const k = 1.08 - 0.32 * t1;
+      const q: Pt[] = along
+        ? [S(r.x, r.y + r.d * t0, z0), S(r.x + r.w, r.y + r.d * t0, z0), S(r.x + r.w, r.y + r.d * t1, za), S(r.x, r.y + r.d * t1, za)]
+        : [S(r.x + r.w * t0, r.y, z0), S(r.x + r.w * t0, r.y + r.d, z0), S(r.x + r.w * t1, r.y + r.d, za), S(r.x + r.w * t1, r.y, za)];
+      fill(g, q, tone(rc, k, pal), pal.line);
+    }
+    const cap: Pt[] = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, z = z1 + rh * Math.sin(Math.PI * t); return along ? S(r.x + r.w, r.y + r.d * t, z) : S(r.x + r.w * t, r.y + r.d, z); });
+    fill(g, cap, tone(rc, 0.8, pal), pal.line);
+    // Ribs.
+    g.strokeStyle = 'rgba(0,0,0,.12)';
+    for (let k = 1; k < 5; k++) {
+      const u = k / 5;
+      const pts = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, z = z1 + rh * Math.sin(Math.PI * t); return along ? S(r.x + r.w * u, r.y + r.d * t, z) : S(r.x + r.w * t, r.y + r.d * u, z); });
+      g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
+    }
+  } else if (sig.roof === 'sawtooth') {
+    const n = Math.max(2, Math.round(r.w / 0.4)), rt = Math.min(0.3, h * 0.3);
+    for (let i = 0; i < n; i++) {
+      const xa = r.x + (r.w * i) / n, xb = r.x + (r.w * (i + 1)) / n;
+      fill(g, [S(xa, r.y, z1), S(xb, r.y, z1 + rt), S(xb, r.y + r.d, z1 + rt), S(xa, r.y + r.d, z1)], tone(sig.roofColor ?? sig.body, 1, pal), pal.line);
+      fill(g, [S(xa, Y, z1), S(xb, Y, z1), S(xb, Y, z1 + rt)], tone(sig.roofColor ?? sig.body, 0.85, pal), pal.line);
+      fill(g, [S(xb, r.y, z1), S(xb, r.y + r.d, z1), S(xb, r.y + r.d, z1 + rt), S(xb, r.y, z1 + rt)], night ? pal.lamp : tone('#A9D3E6', 1, pal), pal.line);
+    }
+  } else if (sig.roof === 'net') {
+    // Batting tunnels: a netted frame over low walls, one tunnel per half cell.
+    const top = h;
+    const faceR: Pt[] = [S(X, r.y, z1), S(X, r.y + r.d, z1), S(X, r.y + r.d, top), S(X, r.y, top)];
+    const faceL: Pt[] = [S(r.x, Y, z1), S(r.x + r.w, Y, z1), S(r.x + r.w, Y, top), S(r.x, Y, top)];
+    const net = tone(sig.roofColor ?? '#3C6E47', 1, pal);
+    fill(g, [S(r.x, r.y, top), S(r.x + r.w, r.y, top), S(r.x + r.w, r.y + r.d, top), S(r.x, r.y + r.d, top)], 'rgba(60,110,71,.35)');
+    fill(g, faceR, 'rgba(60,110,71,.28)'); fill(g, faceL, 'rgba(60,110,71,.22)');
+    g.strokeStyle = net;
+    for (let k = 0; k <= 8; k++) { const u = r.x + (r.w * k) / 8; seg(g, S(u, Y, z1), S(u, Y, top)); seg(g, S(u, r.y, top), S(u, r.y + r.d, top)); }
+    for (let k = 0; k <= 4; k++) { const zz = z1 + ((top - z1) * k) / 4; seg(g, S(r.x, Y, zz), S(r.x + r.w, Y, zz)); seg(g, S(X, r.y, zz), S(X, r.y + r.d, zz)); }
+    // Tunnel lanes and a yellow pitching machine at each.
+    const lanes = Math.max(2, Math.round(r.d / 0.3));
+    for (let k = 0; k < lanes; k++) { const yy = r.y + ((k + 0.5) * r.d) / lanes; boxR(pen, { x: r.x + 0.05, y: yy - 0.04, w: 0.08, d: 0.08 }, 0.08, sig.accent, { windows: false, lineless: true }, z1); }
+  }
+
+  // Front details.
+  if (sig.deco.includes('columns')) {
+    const n = Math.max(4, Math.round(r.w / 0.22));
+    const stone = tone('#FAF6EC', 1, pal);
+    fill(g, [S(r.x - 0.03, Y, 0), S(r.x + r.w + 0.03, Y, 0), S(r.x + r.w + 0.03, Y + 0.12, 0), S(r.x - 0.03, Y + 0.12, 0)], tone('#D8CCB0', 1, pal), pal.line);
+    for (let i = 0; i < n; i++) {
+      const u = r.x + ((i + 0.5) * r.w) / n;
+      fill(g, [S(u - 0.035, Y + 0.06, 0), S(u + 0.035, Y + 0.06, 0), S(u + 0.035, Y + 0.06, z1 * 0.86), S(u - 0.035, Y + 0.06, z1 * 0.86)], stone, pal.line);
+    }
+    fill(g, [S(r.x - 0.03, Y + 0.06, z1 * 0.86), S(r.x + r.w + 0.03, Y + 0.06, z1 * 0.86), S(r.x + r.w + 0.03, Y + 0.06, z1), S(r.x - 0.03, Y + 0.06, z1)], stone, pal.line);
+    fill(g, [S(r.x - 0.03, Y + 0.06, z1), S(r.x + r.w + 0.03, Y + 0.06, z1), S(r.x + r.w / 2, Y + 0.06, z1 + 0.32)], tone('#F3ECDB', 1, pal), pal.line);
+    { const c = S(r.x + r.w / 2, Y + 0.06, z1 + 0.12); g.fillStyle = acc; g.beginPath(); g.arc(c[0], c[1], Math.max(2, pen.v.tile * 0.06), 0, Math.PI * 2); g.fill(); }
+  }
+  if (sig.deco.includes('cross')) {
+    const c = r.x + r.w / 2, zc = z1 * 0.62, s = Math.min(0.14, r.w * 0.15);
+    fill(g, [S(c - s, Y, zc - s), S(c + s, Y, zc - s), S(c + s, Y, zc + s), S(c - s, Y, zc + s)], '#FFFFFF', pal.line);
+    const t = s * 0.32;
+    fill(g, [S(c - t, Y, zc - s * 0.8), S(c + t, Y, zc - s * 0.8), S(c + t, Y, zc + s * 0.8), S(c - t, Y, zc + s * 0.8)], acc);
+    fill(g, [S(c - s * 0.8, Y, zc - t), S(c + s * 0.8, Y, zc - t), S(c + s * 0.8, Y, zc + t), S(c - s * 0.8, Y, zc + t)], acc);
+  }
+  if (sig.deco.includes('awning')) {
+    const za = Math.min(z1 * 0.5, 0.36), n = Math.max(4, Math.round(r.w / 0.09));
+    for (let i = 0; i < n; i++) {
+      const u0 = r.x + (r.w * i) / n, u1 = r.x + (r.w * (i + 1)) / n;
+      fill(g, [S(u0, Y, za), S(u1, Y, za), S(u1, Y + 0.17, za - 0.1), S(u0, Y + 0.17, za - 0.1)], i % 2 ? '#FFFFFF' : acc);
+    }
+  }
+  if (sig.deco.includes('screen')) {
+    const za = z1 * 0.3, zb = z1 * 0.88, u0 = r.x + r.w * 0.12, u1 = r.x + r.w * 0.88;
+    fill(g, [S(u0, Y, za), S(u1, Y, za), S(u1, Y, zb), S(u0, Y, zb)], '#1B1F24', pal.line);
+    const lit = night ? 1 : 0.85;
+    fill(g, [S(u0 + 0.03, Y, za + 0.03), S(u1 - 0.03, Y, za + 0.03), S(u1 - 0.03, Y, zb - 0.03), S(u0 + 0.03, Y, zb - 0.03)], tone(sig.accent, lit, night ? undefined : pal));
+    // A little chart on the screen.
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    for (let k = 0; k < 4; k++) { const u = u0 + 0.06 + k * ((u1 - u0 - 0.12) / 4), hh = (zb - za) * (0.2 + 0.15 * ((k * 7) % 4)); fill(g, [S(u, Y, za + 0.05), S(u + 0.04, Y, za + 0.05), S(u + 0.04, Y, za + 0.05 + hh), S(u, Y, za + 0.05 + hh)], 'rgba(255,255,255,.75)'); }
+  }
+  if (sig.deco.includes('bigWindows')) {
+    const n = Math.max(2, Math.round(r.w / 0.26));
+    for (let i = 0; i < n; i++) {
+      const u0 = r.x + ((i + 0.12) * r.w) / n, u1 = r.x + ((i + 0.88) * r.w) / n;
+      fill(g, [S(u0, Y, 0.08), S(u1, Y, 0.08), S(u1, Y, z1 * 0.82), S(u0, Y, z1 * 0.82)], night ? pal.lamp : tone('#8FB8D0', 1, pal));
+    }
+    fill(g, [S(r.x, Y, z1 * 0.86), S(r.x + r.w, Y, z1 * 0.86), S(r.x + r.w, Y, z1 * 0.96), S(r.x, Y, z1 * 0.96)], acc);
+  }
+  if (sig.deco.includes('stripes')) {
+    for (const [za, zb] of [[z1 * 0.08, z1 * 0.16], [z1 * 0.86, z1 * 0.96]]) {
+      fill(g, [S(r.x, Y, za!), S(r.x + r.w, Y, za!), S(r.x + r.w, Y, zb!), S(r.x, Y, zb!)], acc);
+      fill(g, [S(X, r.y, za!), S(X, r.y + r.d, za!), S(X, r.y + r.d, zb!), S(X, r.y, zb!)], tone(sig.accent, 0.8, pal));
+    }
+  }
+  if (sig.deco.includes('glowBand')) {
+    const za = z1 * 0.38, zb = z1 * 0.62;
+    fill(g, [S(r.x + 0.03, Y, za), S(r.x + r.w - 0.03, Y, za), S(r.x + r.w - 0.03, Y, zb), S(r.x + 0.03, Y, zb)], tone(sig.accent, night ? 1.25 : 1, night ? undefined : pal));
+    fill(g, [S(X, r.y + 0.03, za), S(X, r.y + r.d - 0.03, za), S(X, r.y + r.d - 0.03, zb), S(X, r.y + 0.03, zb)], tone(sig.accent, night ? 1.05 : 0.8, night ? undefined : pal));
+  }
+  if (sig.deco.includes('leds')) {
+    g.save(); g.lineWidth = Math.max(1.5, pen.v.tile * 0.05); g.strokeStyle = night ? sig.accent : tone(sig.accent, 0.95, pal);
+    for (const f of [0.3, 0.6, 0.9]) { seg(g, S(r.x + 0.04, Y, z1 * f), S(r.x + r.w - 0.04, Y, z1 * f)); seg(g, S(X, r.y + 0.04, z1 * f), S(X, r.y + r.d - 0.04, z1 * f)); }
+    g.restore();
+    const n = Math.max(2, Math.round(r.w / 0.3));
+    for (let k = 0; k < n; k++) {
+      const ux = r.x + 0.06 + (k * (r.w - 0.12)) / n;
+      boxR(pen, { x: ux, y: r.y + r.d * 0.3, w: (r.w - 0.12) / n - 0.05, d: r.d * 0.4 }, 0.1, '#AEB6BF', { windows: false }, z1);
+      disc(pen, ux + ((r.w - 0.12) / n - 0.05) / 2, r.y + r.d * 0.5, Math.min(0.06, r.d * 0.12), z1 + 0.101, '#4D5656', 8);
+    }
+  }
+  if (sig.deco.includes('balconies')) {
+    const floors = Math.max(2, Math.round(z1 / 0.32));
+    g.strokeStyle = tone(sig.accent, 1, pal);
+    for (let f = 1; f < floors; f++) {
+      const zz = (z1 * f) / floors;
+      seg(g, S(r.x, Y + 0.04, zz), S(r.x + r.w, Y + 0.04, zz));
+      seg(g, S(X + 0.04, r.y, zz), S(X + 0.04, r.y + r.d, zz));
+    }
+  }
+  if (sig.deco.includes('emblem')) {
+    const c = S(r.x + r.w / 2, Y, z1 * 0.85), rad = Math.max(3, pen.v.tile * 0.13);
+    g.fillStyle = acc; g.beginPath(); g.arc(c[0], c[1], rad, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.2; g.beginPath(); g.arc(c[0], c[1], rad * 0.65, 0, Math.PI * 2); g.stroke(); g.lineWidth = 1;
+  }
+  if (sig.deco.includes('flags')) {
+    const cols = [sig.accent, '#C0392B', '#F4D03F', '#2E86C1'];
+    const n = Math.min(4, Math.max(2, Math.round(r.w / 0.3)));
+    for (let k = 0; k < n; k++) {
+      const u = r.x + ((k + 0.5) * r.w) / n, yy = Y + 0.16;
+      g.strokeStyle = tone('#B3B6B7', 1, pal); seg(g, S(u, yy, 0), S(u, yy, 0.85));
+      fill(g, [S(u, yy, 0.85), S(u + 0.16, yy, 0.82), S(u + 0.16, yy, 0.7), S(u, yy, 0.72)], tone(cols[k % cols.length]!, 1, pal));
+    }
+  }
+
+  // Roof details.
+  const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
+  const roofZ = sig.roof === 'gable' ? z1 + Math.min(0.5, Math.max(r.w, r.d) * 0.28) : z1;
+  if (sig.deco.includes('dish') || sig.deco.includes('radar')) {
+    const small = sig.deco.includes('radar');
+    const bx = r.x + r.w * 0.32, by = r.y + r.d * 0.4, mh = small ? 0.16 : 0.32;
+    g.strokeStyle = tone('#7B8088', 1, pal); g.lineWidth = 1.5; seg(g, S(bx, by, z1), S(bx, by, z1 + mh)); g.lineWidth = 1;
+    const top = S(bx, by, z1 + mh), rad = pen.v.tile * (small ? 0.12 : 0.2);
+    g.fillStyle = tone('#F4F6F7', 1, pal); g.beginPath(); g.ellipse(top[0], top[1], rad, rad * 0.55, -0.6, 0, Math.PI * 2); g.fill(); g.strokeStyle = pal.line; g.stroke();
+    g.fillStyle = acc; g.beginPath(); g.arc(top[0] - rad * 0.2, top[1] - rad * 0.15, Math.max(1.5, rad * 0.16), 0, Math.PI * 2); g.fill();
+    if (!small) { g.strokeStyle = tone('#7B8088', 1, pal); const m = r.x + r.w * 0.75; seg(g, S(m, cy, z1), S(m, cy, z1 + 0.6)); g.fillStyle = '#E74C3C'; const tip = S(m, cy, z1 + 0.6); g.fillRect(tip[0] - 1.5, tip[1] - 1.5, 3, 3); }
+  }
+  if (sig.deco.includes('antenna')) {
+    g.strokeStyle = tone('#7B8088', 1, pal); g.lineWidth = 1.4; const m = r.x + r.w * 0.7; seg(g, S(m, cy, z1), S(m, cy, z1 + 0.75)); g.lineWidth = 1;
+    const tip = S(m, cy, z1 + 0.75); g.fillStyle = '#E74C3C'; g.fillRect(tip[0] - 1.5, tip[1] - 1.5, 3, 3);
+    for (const zz of [0.3, 0.5]) seg(g, S(m - 0.08, cy, z1 + zz), S(m + 0.08, cy, z1 + zz));
+  }
+  if (sig.deco.includes('helipad')) {
+    const rad = Math.min(r.w, r.d) * 0.36;
+    disc(pen, cx, cy, rad, z1 + 0.003, tone('#5D6D7E', 1, pal), 16);
+    g.save(); g.strokeStyle = '#FFFFFF'; g.lineWidth = Math.max(1.2, pen.v.tile * 0.04);
+    const a = rad * 0.45;
+    seg(g, S(cx - a, cy - a, z1), S(cx - a, cy + a, z1)); seg(g, S(cx + a, cy - a, z1), S(cx + a, cy + a, z1)); seg(g, S(cx - a, cy, z1), S(cx + a, cy, z1));
+    g.restore();
+  }
+  if (sig.deco.includes('poolTop') || sig.deco.includes('roofPool')) {
+    const pr: Rect = sig.deco.includes('roofPool') ? { x: r.x + r.w * 0.15, y: r.y + r.d * 0.15, w: r.w * 0.5, d: r.d * 0.45 } : { x: r.x + 0.06, y: r.y + 0.06, w: r.w - 0.12, d: r.d - 0.12 };
+    fill(g, [S(pr.x, pr.y, z1 + 0.002), S(pr.x + pr.w, pr.y, z1 + 0.002), S(pr.x + pr.w, pr.y + pr.d, z1 + 0.002), S(pr.x, pr.y + pr.d, z1 + 0.002)], tone('#48A9E6', 1, pal));
+    g.strokeStyle = 'rgba(255,255,255,.7)';
+    for (let k = 1; k < 4; k++) seg(g, S(pr.x + 0.03, pr.y + (pr.d * k) / 4, z1), S(pr.x + pr.w - 0.03, pr.y + (pr.d * k) / 4, z1));
+    if (sig.deco.includes('roofPool')) {
+      // A sign board on the roof's front edge.
+      const u0 = r.x + r.w * 0.25, u1 = r.x + r.w * 0.75;
+      fill(g, [S(u0, Y - 0.05, z1), S(u1, Y - 0.05, z1), S(u1, Y - 0.05, z1 + 0.32), S(u0, Y - 0.05, z1 + 0.32)], acc, pal.line);
+    }
+  }
+  if (sig.deco.includes('cameras')) {
+    const pts: Pt[] = [[r.x, r.y], [cx, r.y], [r.x + r.w, r.y], [r.x + r.w, cy], [r.x + r.w, r.y + r.d], [cx, r.y + r.d], [r.x, r.y + r.d], [r.x, cy]];
+    g.strokeStyle = tone('#95A5A6', 1, pal);
+    for (const [a, b] of pts) { const p0 = S(a, b, z1), p1 = S(a, b, z1 + 0.16); seg(g, p0, p1); g.fillStyle = sig.accent; g.fillRect(p1[0] - 2, p1[1] - 2, 4, 3); }
+  }
+  if (sig.deco.includes('clock')) {
+    const tw = Math.min(0.32, r.w * 0.3);
+    const tr: Rect = { x: cx - tw / 2, y: r.y + r.d - tw - 0.02, w: tw, d: tw };
+    boxR(pen, tr, 0.5, sig.body, { windows: false }, z1);
+    fill(g, [S(tr.x, tr.y, z1 + 0.5), S(tr.x + tr.w, tr.y, z1 + 0.5), S(tr.x + tr.w / 2, tr.y + tr.d / 2, z1 + 0.78)], tone('#7B241C', 0.8, pal), pal.line);
+    fill(g, [S(tr.x + tr.w, tr.y, z1 + 0.5), S(tr.x + tr.w, tr.y + tr.d, z1 + 0.5), S(tr.x + tr.w / 2, tr.y + tr.d / 2, z1 + 0.78)], tone('#7B241C', 0.7, pal), pal.line);
+    fill(g, [S(tr.x, tr.y + tr.d, z1 + 0.5), S(tr.x + tr.w, tr.y + tr.d, z1 + 0.5), S(tr.x + tr.w / 2, tr.y + tr.d / 2, z1 + 0.78)], tone('#7B241C', 1, pal), pal.line);
+    const c = S(tr.x + tr.w / 2, tr.y + tr.d + 0.002, z1 + 0.3), rad = Math.max(2.5, pen.v.tile * 0.08);
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(c[0], c[1], rad, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#333'; g.stroke();
+    seg(g, c, [c[0], c[1] - rad * 0.7]); seg(g, c, [c[0] + rad * 0.5, c[1]]);
+  }
+  if (sig.deco.includes('bell')) {
+    const b = S(cx, cy, roofZ + 0.02), w = Math.max(3, pen.v.tile * 0.08);
+    g.fillStyle = tone('#FDFEFE', 1, pal); g.fillRect(b[0] - w, b[1] - w * 2.6, w * 2, w * 2.6); g.strokeStyle = pal.line; g.strokeRect(b[0] - w, b[1] - w * 2.6, w * 2, w * 2.6);
+    g.fillStyle = '#C9A227'; g.beginPath(); g.arc(b[0], b[1] - w * 1.2, w * 0.6, 0, Math.PI * 2); g.fill();
+  }
+  if (sig.deco.includes('chimney')) {
+    boxR(pen, { x: r.x + r.w * 0.65, y: r.y + r.d * 0.2, w: 0.12, d: 0.12 }, 0.32, '#8E4B3A', { windows: false }, roofZ);
+    smoke(pen, r.x + r.w * 0.71, r.y + r.d * 0.26, roofZ + 0.36);
+  }
+  if (sig.deco.includes('giantBall')) {
+    const c = S(cx, cy, z1 + 0.3), rad = Math.max(5, pen.v.tile * Math.min(0.45, Math.min(r.w, r.d) * 0.42));
+    const sh = S(cx, cy, z1); g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(sh[0], sh[1], rad * 0.9, rad * 0.35, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = tone('#FBFBF8', 1.02, pal); g.beginPath(); g.arc(c[0], c[1] - rad * 0.6, rad, 0, Math.PI * 2); g.fill(); g.strokeStyle = pal.line; g.stroke();
+    g.strokeStyle = '#C0392B'; g.lineWidth = Math.max(1, rad * 0.1);
+    g.beginPath(); g.arc(c[0] - rad * 1.25, c[1] - rad * 0.6, rad * 0.95, -0.7, 0.7); g.stroke();
+    g.beginPath(); g.arc(c[0] + rad * 1.25, c[1] - rad * 0.6, rad * 0.95, Math.PI - 0.7, Math.PI + 0.7); g.stroke();
+    g.lineWidth = 1;
+  }
+}
+
+/** Kids zone gets its own small set instead of a building (drawn after the ground). */
+function playground(pen: Pen, it: Item, sig: Signature) {
+  const { g, pal } = pen;
+  const r = pen.rect(it.x, it.y, it.w, it.d);
+  const S = (a: number, b: number, z: number) => pen.s(a, b, z);
+  fill(g, [S(r.x + 0.04, r.y + 0.04, 0.01), S(r.x + r.w - 0.04, r.y + 0.04, 0.01), S(r.x + r.w - 0.04, r.y + r.d - 0.04, 0.01), S(r.x + 0.04, r.y + r.d - 0.04, 0.01)], tone('#4DB6AC', 1, pal), pal.line);
+  // A blue dome climber.
+  const dc = S(r.x + r.w * 0.72, r.y + r.d * 0.3, 0), rad = pen.v.tile * Math.min(0.22, r.w * 0.22);
+  g.fillStyle = tone('#3E87C8', 1, pal); g.beginPath(); g.ellipse(dc[0], dc[1], rad, rad * 0.95, 0, Math.PI, 0); g.fill(); g.strokeStyle = pal.line; g.stroke();
+  // The tower and slide.
+  const tr: Rect = { x: r.x + r.w * 0.18, y: r.y + r.d * 0.18, w: r.w * 0.26, d: r.d * 0.26 };
+  boxR(pen, tr, 0.42, sig.accent, { windows: false });
+  fill(g, [S(tr.x + tr.w * 0.2, tr.y + tr.d, 0.36), S(tr.x + tr.w * 0.8, tr.y + tr.d, 0.36), S(tr.x + tr.w * 0.8, r.y + r.d - 0.08, 0.02), S(tr.x + tr.w * 0.2, r.y + r.d - 0.08, 0.02)], tone('#F2C94C', 1, pal), pal.line);
+  fill(g, [S(tr.x - 0.03, tr.y - 0.03, 0.42), S(tr.x + tr.w + 0.03, tr.y - 0.03, 0.42), S(tr.x + tr.w / 2, tr.y + tr.d / 2, 0.62)], tone('#F2C94C', 0.85, pal), pal.line);
+  fill(g, [S(tr.x + tr.w + 0.03, tr.y - 0.03, 0.42), S(tr.x + tr.w + 0.03, tr.y + tr.d + 0.03, 0.42), S(tr.x + tr.w / 2, tr.y + tr.d / 2, 0.62)], tone('#F2C94C', 0.7, pal), pal.line);
+  fill(g, [S(tr.x - 0.03, tr.y + tr.d + 0.03, 0.42), S(tr.x + tr.w + 0.03, tr.y + tr.d + 0.03, 0.42), S(tr.x + tr.w / 2, tr.y + tr.d / 2, 0.62)], tone('#F2C94C', 1, pal), pal.line);
+  // A swing frame.
+  g.strokeStyle = tone('#5D6D7E', 1, pal); g.lineWidth = 1.4;
+  const a = r.x + r.w * 0.55, b = r.x + r.w * 0.9, yy = r.y + r.d * 0.75;
+  seg(g, S(a, yy, 0), S(a, yy, 0.38)); seg(g, S(b, yy, 0), S(b, yy, 0.38)); seg(g, S(a, yy, 0.38), S(b, yy, 0.38));
+  g.lineWidth = 1;
+  for (const u of [0.66, 0.8]) { const x = r.x + r.w * u; seg(g, S(x, yy, 0.38), S(x, yy, 0.12)); }
+}
+
+function smoke(pen: Pen, x: number, y: number, z: number) {
+  const { g } = pen;
+  g.fillStyle = pen.world.time === 'night' ? 'rgba(200,200,210,.25)' : 'rgba(255,255,255,.6)';
+  for (let k = 0; k < 3; k++) { const p = pen.s(x + k * 0.05, y - k * 0.03, z + 0.1 + k * 0.14); g.beginPath(); g.arc(p[0], p[1], Math.max(2, pen.v.tile * (0.06 + k * 0.025)), 0, Math.PI * 2); g.fill(); }
+}
+
+/** Practice and community fields, each with its own look: the defence field's half infield and fungo screens, the
+    youth field's small diamond and coloured fence, the amateur field's lights and dugouts. */
+function field(pen: Pen, it: Item, sig: Signature) {
+  const { g, pal } = pen;
+  const r = pen.rect(it.x, it.y, it.w, it.d);
+  const S = (a: number, b: number, z: number) => pen.s(a, b, z);
+  const grass = tone(sig.field === 'youth' ? '#7DBB5E' : '#6FAE58', 1, pal), dirt = tone('#B98552', 1, pal);
+  fill(g, [S(r.x, r.y, 0), S(r.x + r.w, r.y, 0), S(r.x + r.w, r.y + r.d, 0), S(r.x, r.y + r.d, 0)], grass, pal.line);
+  // Home at the back corner (turned), the infield toward the front.
+  const hx = r.x + 0.15, hy = r.y + 0.15, k = sig.field === 'youth' ? 0.55 : 0.75;
+  const L = (a: number, b: number) => S(hx + a * (r.w - 0.3), hy + b * (r.d - 0.3), 0);
+  if (sig.field === 'defense') {
+    fill(g, [L(0, 0), L(0.62, 0), L(0.62, 0.62), L(0, 0.62)], dirt);
+    fill(g, [L(0.12, 0.12), L(0.5, 0.12), L(0.5, 0.5), L(0.12, 0.5)], grass);
+    // Fungo screens and cones.
+    g.strokeStyle = 'rgba(255,255,255,.9)';
+    for (const [a, b] of [[0.8, 0.25], [0.25, 0.8], [0.85, 0.85]] as Pt[]) { const p = L(a, b), q = S(hx + a * (r.w - 0.3), hy + b * (r.d - 0.3), 0.28); seg(g, p, q); fill(g, [q, [q[0] + 7, q[1] - 3], [q[0] + 7, q[1] + 6], [p[0], p[1]]], 'rgba(240,240,240,.55)'); }
+    g.fillStyle = '#E67E22';
+    for (let i = 0; i < 5; i++) { const p = L(0.7 + (i % 2) * 0.1, 0.1 + i * 0.14); g.beginPath(); g.moveTo(p[0], p[1] - 4); g.lineTo(p[0] + 2.5, p[1]); g.lineTo(p[0] - 2.5, p[1]); g.closePath(); g.fill(); }
+  } else {
+    fill(g, [L(0, 0), L(k * 0.6, 0), L(k * 0.75, k * 0.75), L(0, k * 0.6)], dirt);
+    fill(g, [L(k * 0.1, k * 0.1), L(k * 0.45, k * 0.1), L(k * 0.5, k * 0.5), L(k * 0.1, k * 0.45)], grass);
+    // Outfield fence.
+    const n = 10;
+    for (let i = 0; i < n; i++) {
+      const t0 = (i / n) * (Math.PI / 2), t1 = ((i + 1) / n) * (Math.PI / 2), R = 0.95;
+      const a = [hx + Math.cos(t0) * R * (r.w - 0.3), hy + Math.sin(t0) * R * (r.d - 0.3)] as Pt, b = [hx + Math.cos(t1) * R * (r.w - 0.3), hy + Math.sin(t1) * R * (r.d - 0.3)] as Pt;
+      const col = sig.field === 'youth' ? ['#E74C3C', '#F1C40F', '#3498DB', '#2ECC71'][i % 4]! : '#2E4053';
+      fill(g, [S(a[0], a[1], 0), S(b[0], b[1], 0), S(b[0], b[1], 0.12), S(a[0], a[1], 0.12)], tone(col, 1, pal));
+    }
+  }
+  // Backstop and benches.
+  g.strokeStyle = tone('#95A5A6', 1, pal);
+  for (let i = 0; i <= 4; i++) { const p = S(r.x + 0.05 + i * 0.06, r.y + 0.05, 0); seg(g, p, [p[0], p[1] - pen.v.tile * 0.35]); }
+  boxR(pen, { x: r.x + r.w * 0.55, y: r.y + 0.05, w: 0.35, d: 0.12 }, 0.14, sig.accent, { windows: false });
+  boxR(pen, { x: r.x + 0.05, y: r.y + r.d * 0.55, w: 0.12, d: 0.35 }, 0.14, sig.accent, { windows: false });
+  if (sig.field === 'amateur') for (const [a, b] of [[it.x + it.w - 0.12, it.y + 0.12], [it.x + 0.12, it.y + it.d - 0.12]] as Pt[]) lamp(pen, a, b, 1.1);
+}
+
+/** The badge's colour: the accent, or the wall colour where the accent is white. */
+export const badgeColor = (sig: Signature) => sig.badge ?? (sig.accent === '#FFFFFF' || sig.accent === '#F5F5F5' ? sig.body : sig.accent);
+
+/** Where a building's badge sits on screen: above its roof and whatever stands on it. */
+function badgeAt(pen: Pen, it: Item, sig: Signature) {
+  const r = pen.rect(it.x, it.y, it.w, it.d);
+  const lift = sig.field || it.look === 'track' ? 0.5 : sig.deco.includes('giantBall') ? Math.max(0.3, it.h) + 0.9 : sig.deco.includes('clock') ? it.h + 0.95 : Math.max(0.3, it.h) + (sig.roof === 'vault' ? 0.55 : sig.roof === 'gable' ? 0.5 : 0.3);
+  const [x, y] = pen.s(r.x + r.w / 2, r.y + r.d / 2, lift);
+  return { x, y, rad: Math.max(7, Math.min(11, pen.v.tile * 0.28)) };
+}
+
+/** A pictogram badge over a building (always shown, so the user can tell buildings apart without labels). */
+function badge(pen: Pen, it: Item, sig: Signature) {
+  if (!sig.icon) return;
+  const { g } = pen;
+  const r = pen.rect(it.x, it.y, it.w, it.d);
+  const { x, y, rad } = badgeAt(pen, it, sig);
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(x + 1, y + 1.5, rad, 0, Math.PI * 2); g.fill();
+  const bg = badgeColor(sig);
+  g.fillStyle = bg;
+  g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5; g.stroke();
+  glyph(g, sig.icon, x, y, rad * 0.62, bg);
+  g.restore();
+}
+
+/** White pictograms on a badge, drawn in a box of half-size s around (x, y). */
+export function glyph(g: CanvasRenderingContext2D, kind: Glyph, x: number, y: number, s: number, bg = '#333') {
+  g.save();
+  g.strokeStyle = '#FFFFFF'; g.fillStyle = '#FFFFFF';
+  g.lineWidth = Math.max(1.2, s * 0.22); g.lineCap = 'round'; g.lineJoin = 'round';
+  const P = (a: number, b: number): Pt => [x + a * s, y + b * s];
+  const line = (...pts: [number, number][]) => { g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(x + a * s, y + b * s) : g.moveTo(x + a * s, y + b * s))); g.stroke(); };
+  const circ = (a: number, b: number, rr: number, filled = false) => { g.beginPath(); g.arc(x + a * s, y + b * s, rr * s, 0, Math.PI * 2); filled ? g.fill() : g.stroke(); };
+  const rect = (a: number, b: number, w: number, h: number, filled = false) => { filled ? g.fillRect(x + a * s, y + b * s, w * s, h * s) : g.strokeRect(x + a * s, y + b * s, w * s, h * s); };
+  switch (kind) {
+    case 'net': for (const k of [-0.6, 0, 0.6]) { line([k, -0.8], [k, 0.8]); line([-0.8, k], [0.8, k]); } break;
+    case 'bat': g.lineWidth = s * 0.34; line([-0.7, 0.7], [0.6, -0.6]); g.lineWidth = s * 0.18; line([-0.85, 0.85], [-0.6, 0.6]); break;
+    case 'zone': rect(-0.6, -0.75, 1.2, 1.5); line([-0.2, -0.75], [-0.2, 0.75]); line([0.2, -0.75], [0.2, 0.75]); line([-0.6, -0.25], [0.6, -0.25]); line([-0.6, 0.25], [0.6, 0.25]); break;
+    case 'mound': g.beginPath(); g.ellipse(x, y + s * 0.3, s * 0.9, s * 0.4, 0, Math.PI, 0); g.fill(); rect(-0.25, -0.35, 0.5, 0.18, true); break;
+    case 'runner': line([-0.9, -0.6], [-0.3, 0], [-0.9, 0.6]); line([-0.1, -0.6], [0.5, 0], [-0.1, 0.6]); break;
+    case 'glove': g.beginPath(); g.moveTo(x - s * 0.7, y + s * 0.8); g.lineTo(x - s * 0.8, y - s * 0.2); g.quadraticCurveTo(x - s * 0.6, y - s * 0.9, x, y - s * 0.85); g.quadraticCurveTo(x + s * 0.8, y - s * 0.8, x + s * 0.75, y); g.lineTo(x + s * 0.4, y + s * 0.8); g.closePath(); g.fill(); break;
+    case 'people': circ(-0.4, -0.35, 0.28, true); circ(0.4, -0.35, 0.28, true); g.beginPath(); g.ellipse(x - s * 0.4, y + s * 0.55, s * 0.4, s * 0.35, 0, Math.PI, 0); g.fill(); g.beginPath(); g.ellipse(x + s * 0.4, y + s * 0.55, s * 0.4, s * 0.35, 0, Math.PI, 0); g.fill(); break;
+    case 'ball': circ(0, 0, 0.8); g.beginPath(); g.arc(x - s * 1.05, y, s * 0.75, -0.75, 0.75); g.stroke(); g.beginPath(); g.arc(x + s * 1.05, y, s * 0.75, Math.PI - 0.75, Math.PI + 0.75); g.stroke(); break;
+    case 'kid': circ(0, 0, 0.8); circ(-0.3, -0.15, 0.1, true); circ(0.3, -0.15, 0.1, true); g.beginPath(); g.arc(x, y + s * 0.1, s * 0.4, 0.3, Math.PI - 0.3); g.stroke(); break;
+    case 'trophy': g.beginPath(); g.moveTo(x - s * 0.55, y - s * 0.8); g.lineTo(x + s * 0.55, y - s * 0.8); g.quadraticCurveTo(x + s * 0.55, y + s * 0.15, x, y + s * 0.2); g.quadraticCurveTo(x - s * 0.55, y + s * 0.15, x - s * 0.55, y - s * 0.8); g.fill(); line([0, 0.2], [0, 0.6]); line([-0.45, 0.75], [0.45, 0.75]); break;
+    case 'heart': g.beginPath(); g.moveTo(x, y + s * 0.8); g.bezierCurveTo(x - s * 1.2, y - s * 0.1, x - s * 0.5, y - s * 1, x, y - s * 0.35); g.bezierCurveTo(x + s * 0.5, y - s * 1, x + s * 1.2, y - s * 0.1, x, y + s * 0.8); g.fill(); break;
+    case 'mic': rect(-0.28, -0.85, 0.56, 1.0, true); g.beginPath(); g.arc(x, y - s * 0.1, s * 0.5, 0, Math.PI); g.stroke(); line([0, 0.4], [0, 0.8]); line([-0.35, 0.8], [0.35, 0.8]); break;
+    case 'bag': rect(-0.65, -0.3, 1.3, 1.1, true); g.beginPath(); g.arc(x, y - s * 0.3, s * 0.35, Math.PI, 0); g.stroke(); break;
+    case 'flame': g.beginPath(); g.moveTo(x, y - s * 0.9); g.quadraticCurveTo(x + s * 0.8, y, x + s * 0.4, y + s * 0.8); g.lineTo(x - s * 0.4, y + s * 0.8); g.quadraticCurveTo(x - s * 0.8, y, x, y - s * 0.9); g.fill(); break;
+    case 'cup': rect(-0.6, -0.3, 0.9, 0.9, true); g.beginPath(); g.arc(x + s * 0.35, y + s * 0.12, s * 0.28, -Math.PI / 2, Math.PI / 2); g.stroke(); line([-0.35, -0.55], [-0.35, -0.85]); line([0.05, -0.55], [0.05, -0.85]); break;
+    case 'key': circ(-0.4, -0.3, 0.35); line([-0.15, -0.05], [0.75, 0.8]); line([0.45, 0.5], [0.7, 0.3]); break;
+    case 'cross': g.fillRect(x - s * 0.25, y - s * 0.8, s * 0.5, s * 1.6); g.fillRect(x - s * 0.8, y - s * 0.25, s * 1.6, s * 0.5); break;
+    case 'bandage': g.save(); g.translate(x, y); g.rotate(-Math.PI / 4); g.fillRect(-s * 0.95, -s * 0.35, s * 1.9, s * 0.7); g.restore(); circ(0, 0, 0.12); break;
+    case 'wave': for (const b of [-0.35, 0.25]) { g.beginPath(); g.moveTo(x - s * 0.85, y + b * s); g.quadraticCurveTo(x - s * 0.42, y + (b - 0.35) * s, x, y + b * s); g.quadraticCurveTo(x + s * 0.42, y + (b + 0.35) * s, x + s * 0.85, y + b * s); g.stroke(); } break;
+    case 'moon': circ(0, 0, 0.8, true); g.fillStyle = bg; circ(0.42, -0.25, 0.62, true); break;
+    case 'fork': line([-0.4, -0.85], [-0.4, 0.85]); line([-0.65, -0.85], [-0.65, -0.3], [-0.15, -0.3], [-0.15, -0.85]); g.beginPath(); g.ellipse(x + s * 0.45, y - s * 0.4, s * 0.22, s * 0.45, 0, 0, Math.PI * 2); g.fill(); line([0.45, 0], [0.45, 0.85]); break;
+    case 'dumbbell': line([-0.55, 0], [0.55, 0]); rect(-0.85, -0.5, 0.3, 1, true); rect(0.55, -0.5, 0.3, 1, true); break;
+    case 'figure': circ(0.15, -0.7, 0.2, true); line([0.1, -0.45], [-0.1, 0.2], [-0.5, 0.85]); line([-0.1, 0.2], [0.4, 0.85]); line([-0.6, -0.35], [0.05, -0.25], [0.75, -0.6]); break;
+    case 'eye': g.beginPath(); g.moveTo(x - s * 0.9, y); g.quadraticCurveTo(x, y - s * 0.8, x + s * 0.9, y); g.quadraticCurveTo(x, y + s * 0.8, x - s * 0.9, y); g.stroke(); circ(0, 0, 0.28, true); break;
+    case 'server': for (const b of [-0.8, -0.2, 0.4]) { rect(-0.7, b, 1.4, 0.45); circ(0.4, b + 0.22, 0.07, true); } break;
+    case 'magnifier': circ(-0.15, -0.15, 0.5); g.lineWidth = s * 0.3; line([0.22, 0.22], [0.75, 0.75]); break;
+    case 'whistle': circ(-0.25, 0.15, 0.5, true); rect(-0.1, -0.35, 0.95, 0.4, true); line([-0.6, -0.35], [-0.85, -0.75]); break;
+    case 'book': g.beginPath(); g.moveTo(x, y - s * 0.55); g.lineTo(x - s * 0.85, y - s * 0.75); g.lineTo(x - s * 0.85, y + s * 0.6); g.lineTo(x, y + s * 0.8); g.lineTo(x + s * 0.85, y + s * 0.6); g.lineTo(x + s * 0.85, y - s * 0.75); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; line([0, -0.55], [0, 0.8]); break;
+    case 'chat': g.beginPath(); g.ellipse(x, y - s * 0.1, s * 0.85, s * 0.6, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(x - s * 0.4, y + s * 0.35); g.lineTo(x - s * 0.65, y + s * 0.9); g.lineTo(x, y + s * 0.45); g.fill(); break;
+    case 'globe': circ(0, 0, 0.8); g.beginPath(); g.ellipse(x, y, s * 0.35, s * 0.8, 0, 0, Math.PI * 2); g.stroke(); line([-0.8, 0], [0.8, 0]); break;
+    case 'briefcase': rect(-0.85, -0.35, 1.7, 1.1, true); rect(-0.3, -0.7, 0.6, 0.35); break;
+    case 'bus': rect(-0.85, -0.65, 1.7, 1.1, true); g.fillStyle = 'rgba(0,0,0,.35)'; rect(-0.65, -0.45, 1.3, 0.4, true); g.fillStyle = '#FFFFFF'; circ(-0.45, 0.6, 0.18, true); circ(0.45, 0.6, 0.18, true); break;
+    case 'bed': rect(-0.85, 0, 1.7, 0.45, true); rect(-0.85, -0.35, 0.5, 0.35, true); line([-0.85, -0.6], [-0.85, 0.8]); line([0.85, 0], [0.85, 0.8]); break;
+    case 'clipboard': rect(-0.6, -0.65, 1.2, 1.5); rect(-0.25, -0.85, 0.5, 0.3, true); line([-0.35, -0.2], [0.35, -0.2]); line([-0.35, 0.15], [0.35, 0.15]); line([-0.35, 0.5], [0.15, 0.5]); break;
+  }
+  g.restore();
+}
+
 function drawItem(pen: Pen, it: Item) {
   const c = it.color ?? '#C9C4BA';
+  if (it.sig && it.look !== 'ballpark' && it.look !== 'part') {
+    if (it.sig.deco.includes('playground')) playground(pen, it, it.sig);
+    else building(pen, it, it.sig);
+    if (it.mark === 'building') scaffold(pen, it);
+    if (it.mark === 'selected' || it.mark === 'synergy') outline(pen, it);
+    return;
+  }
   switch (it.look) {
     case 'ballpark': return ballpark(pen, it);
     case 'diamond': case 'field': diamond(pen, it); break;
@@ -549,8 +1020,10 @@ function tag(pen: Pen, it: Item, taken: { x: number; y: number; w: number }[]) {
   if (!it.label) return;
   const { g, pal } = pen;
   const r = pen.rect(it.x, it.y, it.w, it.d);
-  const [x, y] = pen.s(r.x + r.w / 2, r.y + r.d / 2, Math.max(0.3, it.h) + (it.look === 'ballpark' ? 1.2 : 0.35));
-  g.font = `600 ${Math.max(10, Math.min(13, pen.v.tile * 0.34))}px "IBM Plex Sans KR", system-ui, sans-serif`;
+  let [x, y] = pen.s(r.x + r.w / 2, r.y + r.d / 2, Math.max(0.3, it.h) + (it.look === 'ballpark' ? 1.2 : 0.35));
+  // A building with a badge carries its label just above the badge.
+  if (it.sig?.icon) { const b = badgeAt(pen, it, it.sig); x = b.x; y = b.y - b.rad - 2; }
+  g.font = `600 ${Math.max(10, Math.min(13, pen.v.tile * 0.34))}px "IBM Plex Sans KR", "Noto Sans KR", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif`;
   const w = g.measureText(it.label).width + 10;
   // Skip a label that would cover one already drawn (the selected building's goes first).
   if (taken.some((t) => Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - y) < 18)) return;
@@ -566,7 +1039,7 @@ function tag(pen: Pen, it: Item, taken: { x: number; y: number; w: number }[]) {
 }
 
 /** Draws the whole scene: background, ground, items back to front, then labels (selected and, zoomed in, all). */
-export function drawScene(g: CanvasRenderingContext2D, world: World, view: IsoView, size: { w: number; h: number }, labels: 'selected' | 'all' = 'selected') {
+export function drawScene(g: CanvasRenderingContext2D, world: World, view: IsoView, size: { w: number; h: number }, labels: 'selected' | 'all' = 'selected', icons = true) {
   const pal = PAL[world.time];
   background(g, size.w, size.h, world, pal);
   const pen = new Pen(g, world, view, pal);
@@ -575,6 +1048,8 @@ export function drawScene(g: CanvasRenderingContext2D, world: World, view: IsoVi
     .map((it) => { const r = pen.rect(it.x, it.y, it.w || 0.3, it.d || 0.3); return { it, k: r.x + r.w + r.y + r.d, x: r.x }; })
     .sort((a, b) => a.k - b.k || a.x - b.x);
   for (const { it } of order) drawItem(pen, it);
+  // Pictogram badges over every building with a signature, on top of everything (so a tall one never hides them).
+  if (icons) for (const { it } of order) if (it.sig) badge(pen, it, it.sig);
   const taken: { x: number; y: number; w: number }[] = [];
   for (const { it } of order) if (it.mark === 'selected') tag(pen, it, taken);
   if (labels === 'all') for (const { it } of [...order].reverse()) if (it.mark !== 'selected' && it.label && it.look !== 'tree' && it.look !== 'lamp') tag(pen, it, taken);

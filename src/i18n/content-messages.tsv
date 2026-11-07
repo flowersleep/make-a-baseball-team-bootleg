@@ -1,0 +1,166 @@
+key	ko	en	ja
+content.building.ballpark	홈구장	Home Ballpark	本拠地球場
+content.building.partyDeck	외야 파티석·바비큐존	Outfield Party Deck & BBQ Zone	外野パーティー席・バーベキューゾーン
+content.building.kidsZone	키즈 존	Kids Zone	キッズゾーン
+content.building.store	플래그십 스토어	Flagship Store	旗艦ストア
+content.building.museum	구단 박물관·명예의 전당	Club Museum & Hall of Fame	球団博物館・殿堂
+content.building.mediaCenter	미디어센터·중계 스튜디오	Media Center & Broadcast Studio	メディアセンター・中継スタジオ
+content.building.pitchLab	피칭 랩	Pitching Lab	ピッチングラボ
+content.building.hitLab	타격 랩(배팅 터널)	Hitting Lab (Batting Tunnels)	打撃ラボ（バッティングトンネル）
+content.building.bullpenHall	불펜동(마운드 6면)	Bullpen Building (Six Mounds)	ブルペン棟（マウンド6面）
+content.building.defenseField	수비 훈련장(인필드 반면)	Fielding Practice Area (Half Infield)	守備練習場（内野半面）
+content.building.runTrack	주루 트랙	Baserunning Track	走塁トラック
+content.building.motionLab	동작 분석실	Motion Analysis Lab	動作解析室
+content.building.aquaRehab	수중 재활풀	Aquatic Rehab Pool	水中リハビリプール
+content.building.recovery	수면·회복센터	Sleep & Recovery Center	睡眠・回復センター
+content.building.kitchen	영양 센터(선수 식당)	Nutrition Center (Players’ Dining Hall)	栄養センター（選手食堂）
+content.building.visionLab	시력·인지 훈련실(VR 타격)	Vision & Cognition Lab (VR Hitting)	視覚・認知トレーニング室（VR打撃）
+content.building.rehabSquad	3군·재활군 훈련장	Third Team & Rehab Group Grounds	三軍・リハビリ組練習場
+content.building.academy	유소년 아카데미	Youth Academy	ユースアカデミー
+content.building.intlAcademy	해외 아카데미	International Academy	海外アカデミー
+content.building.scoutCenter	스카우트 센터(영상 분석)	Scouting Center (Video Analysis)	スカウトセンター（映像分析）
+content.building.coachAcademy	코치 아카데미	Coaching Academy	コーチアカデミー
+content.building.school	교육관(어학·멘탈)	Education Hall (Language & Mental Skills)	教育館（語学・メンタル）
+content.building.office	구단 사무동	Club Offices	球団事務棟
+content.building.medical	메디컬센터	Medical Center	メディカルセンター
+content.building.busDepot	구단 버스 차고	Team Bus Depot	球団バス車庫
+content.building.hotel	구단 호텔	Club Hotel	球団ホテル
+content.building.fanHall	팬 체험관	Fan Experience Hall	ファン体験館
+content.building.cafe	야구 테마 카페	Baseball Theme Cafe	野球テーマカフェ
+content.building.youthField	유소년 야구장	Youth Baseball Field	少年野球場
+content.building.amateurField	사회인 야구장(대관)	Amateur League Field (Rentals)	草野球場（貸し出し）
+content.city.plaza	구장 앞 광장·푸드 스트리트	Ballpark Plaza & Food Street	球場前広場・フードストリート
+content.city.mall	복합 쇼핑몰 개발	Shopping Mall Development	複合ショッピングモール開発
+content.city.station	지하철역 신설 요청	Request for a New Subway Station	地下鉄新駅の設置要望
+content.city.shuttle	경기일 셔틀·환승 주차장	Game-Day Shuttle & Park-and-Ride	試合日シャトル・パークアンドライド
+content.city.housing	선수단·직원 주거단지	Team & Staff Housing	選手・職員住宅団地
+content.city.youthTown	생활체육 야구 타운	Community Baseball Town	生涯スポーツ野球タウン
+content.city.hotel	관광호텔·원정 팬 패키지	Tourist Hotel & Visiting-Fan Packages	観光ホテル・ビジターファンパッケージ
+content.city.festival	야구 축제 거리(개막 주간)	Baseball Festival Street (Opening Week)	野球フェスティバル通り（開幕週）
+content.city.office	스폰서 기업 입주 빌딩	Sponsor Office Tower	スポンサー企業入居ビル
+content.city.river	수변 공원·야외 상영 광장	Riverside Park & Outdoor Screen Plaza	水辺公園・野外上映広場
+content.map.station	역	Station	駅
+content.map.plaza	광장	Plaza	広場
+content.map.mall	쇼핑몰	Mall	モール
+content.map.newStation	새 역	New Station	新駅
+content.map.housing	선수단 주거	Team Housing	選手住宅
+content.map.youthTown	야구 타운	Baseball Town	野球タウン
+content.map.hotel	관광호텔	Tourist Hotel	観光ホテル
+content.map.festival	축제 거리	Festival Street	フェス通り
+content.map.office	스폰서 빌딩	Sponsor Tower	スポンサービル
+content.map.river	수변 공원	Riverside Park	水辺公園
+content.equipment.portableTracker	휴대형 투구 추적기	Portable Pitch Tracker	携帯型投球トラッカー
+content.equipment.batSensor	배트 스윙 센서	Bat Swing Sensor	バットスイングセンサー
+content.equipment.parkRadar	구장 도플러 레이더	Ballpark Doppler Radar	球場ドップラーレーダー
+content.equipment.highSpeedCam	초고속 카메라	High-Speed Camera	超高速カメラ
+content.equipment.showcaseKit	이동식 쇼케이스 장비	Mobile Showcase Kit	移動式ショーケース機材
+content.equipment.opticalTracking	광학 추적 시스템	Optical Tracking System	光学トラッキングシステム
+content.equipment.motionCapture	마커리스 동작 분석	Markerless Motion Capture	マーカーレス動作解析
+content.equipment.globalFeed	해외 리그 데이터 계약	Overseas League Data Contract	海外リーグデータ契約
+content.equipment.platform	자체 데이터 플랫폼	In-House Data Platform	自社データプラットフォーム
+content.investment.clubJet	구단 전용기	Club Jet	球団専用機
+content.investment.clubBuses	구단 버스 3대(1·2군)	Three Team Buses (First Team & Futures)	球団バス3台（一軍・二軍）
+content.investment.solarRoof	구장 태양광·LED 조명 교체	Ballpark Solar Panels & LED Lighting	球場の太陽光発電・LED照明更新
+content.investment.trainingSite	전지훈련장 장기 임대(따뜻한 지역)	Long-Term Spring Camp Lease (Warm Region)	キャンプ地の長期賃借（温暖地）
+content.investment.overseasReports	해외 리그 스카우팅 리포트	Overseas League Scouting Reports	海外リーグのスカウティングレポート
+content.investment.agencyNetwork	에이전시 네트워크 계약	Agency Network Contract	エージェント網との契約
+content.investment.medicalPartner	스포츠 의학 전문병원 제휴	Sports Medicine Hospital Partnership	スポーツ医学専門病院との提携
+content.investment.amateurLeague	아마추어 대회 영상 플랫폼	Amateur Tournament Video Platform	アマチュア大会映像プラットフォーム
+content.investment.injuryCover	장기계약 선수 부상 보험	Injury Insurance for Long-Term Contracts	長期契約選手の故障保険
+content.investment.rainCover	우천 취소 흥행 보험	Rainout Gate Insurance	雨天中止興行保険
+content.investment.propertyCover	구장 시설물 종합 보험	Ballpark Property Insurance	球場施設総合保険
+content.investment.plazaStake	구장 앞 상권 지분 20%	20% Stake in the Ballpark Retail District	球場前商業エリアの持分20%
+content.investment.indieClub	독립리그 구단 지분(육성 제휴)	Independent League Club Stake (Development Tie-Up)	独立リーグ球団の持分（育成提携）
+content.investment.sisterClub	해외 자매 구단 지분	Overseas Sister Club Stake	海外姉妹球団の持分
+content.investment.mediaStudio	구단 콘텐츠 스튜디오(영상 채널)	Club Content Studio (Video Channel)	球団コンテンツスタジオ（動画チャンネル）
+content.investment.jerseyDrop	한정판 유니폼 발매	Limited-Edition Jersey Drop	限定ユニフォーム発売
+content.investment.concert	비시즌 구장 콘서트 대관	Offseason Ballpark Concert Rental	オフシーズンの球場コンサート貸し出し
+content.investment.seasonPackage	시즌권 할부·가족 패키지	Season Ticket Installments & Family Packages	シーズンチケット分割払い・ファミリーパッケージ
+content.investment.onlineStore	온라인 스토어·해외 배송	Online Store & International Shipping	オンラインストア・海外配送
+content.investment.esportsTeam	야구 게임 e스포츠 팀 운영	Baseball Video Game Esports Team	野球ゲームのeスポーツチーム運営
+content.investment.patchSponsor	유니폼 패치 스폰서 경매	Jersey Patch Sponsor Auction	ユニフォームパッチスポンサーの入札
+content.investment.youthField	유소년 야구장 기부(시 소유)	Youth Field Donation (City-Owned)	少年野球場の寄贈（市所有）
+content.investment.schoolProgram	초·중학교 야구 교실	Elementary & Middle School Baseball Clinics	小中学校の野球教室
+content.investment.stadiumTour	구장 투어·견학 프로그램	Ballpark Tours	球場ツアー・見学プログラム
+content.savant.percentiles	백분위 순위	Percentile Rankings	パーセンタイル順位
+content.savant.spray	타구 분포(스프레이 차트)	Batted Ball Distribution (Spray Chart)	打球分布（スプレーチャート）
+content.savant.mix	구종 비율·구속 추이	Pitch Mix & Velocity Trend	球種割合・球速推移
+content.savant.runValues	득점 가치(구종·타격·주루·수비)	Run Value (Pitches, Hitting, Running, Fielding)	得点価値（球種・打撃・走塁・守備）
+content.savant.zones	존별 타격·피안타	Zone Hitting & Hits Allowed	ゾーン別打撃・被安打
+content.savant.headToHead	상대 전적	Head-to-head	対戦成績
+content.savant.arsenal	구종별 구속·회전·무브먼트	Velocity, Spin & Movement by Pitch	球種別の球速・回転・変化量
+content.savant.movementChart	구종 무브먼트 차트(수평·수직, 리그 평균 대비)	Pitch Movement Chart (Horizontal & Vertical, vs. League Average)	球種変化量チャート（横・縦、リーグ平均比）
+content.savant.releasePoint	릴리스 포인트·팔 각도	Release Point & Arm Angle	リリースポイント・腕の角度
+content.savant.veloDistribution	구속 분포(구종별)	Velocity Distribution (by Pitch)	球速分布（球種別）
+content.savant.battedBallProfile	타구 유형(땅볼·라인드라이브·뜬공·팝업, 당겨침·밀어침)	Batted Ball Profile (GB, LD, FB, PU; Pull & Oppo)	打球タイプ（ゴロ・ライナー・フライ・ポップ、引っ張り・流し打ち）
+content.savant.expectedVsActual	기대 성적 대 실제(xwOBA–wOBA, 시즌·월별)	Expected vs. Actual (xwOBA–wOBA, by Season & Month)	期待値と実績（xwOBA–wOBA、シーズン・月別）
+content.savant.rollingWoba	최근 50타석 이동 xwOBA	Rolling xwOBA (Last 50 PA)	直近50打席の移動xwOBA
+content.savant.countSplits	볼카운트별 결과	Results by Count	カウント別成績
+content.savant.pitchRunValueByCount	구종×카운트 득점 가치	Run Value by Pitch & Count	球種×カウント別得点価値
+content.savant.leaderboards	리그 리더보드(지표 선택, 정렬)	League Leaderboards (Pick a Metric, Sort)	リーグリーダーボード（指標選択・並べ替え）
+content.savant.spinRate	액티브 스핀·회전 효율(관측)	Active Spin & Spin Efficiency (Measured)	アクティブスピン・回転効率（実測）
+content.savant.spinAxis	회전축 시계(관측 대 회전 기반 무브먼트)	Spin Axis Clock (Observed vs. Spin-Based Movement)	回転軸クロック（実測と回転由来の変化量）
+content.savant.evLaScatter	타구 속도×발사각 산점도(배럴 영역)	Exit Velocity × Launch Angle Scatter (Barrel Zone)	打球速度×打球角度の散布図（バレルゾーン）
+content.savant.extension	익스텐션·체감 구속	Extension & Perceived Velocity	エクステンション・体感球速
+content.savant.pitchTempo	투구 간격(주자 유무)	Pitch Tempo (Bases Empty & Runners On)	投球間隔（走者なし・あり）
+content.savant.gripVideo	그립·릴리스 영상 카드	Grip & Release Video Cards	握り・リリース映像カード
+content.savant.sprintSpeed	홈→1루 시간·최고 속도 구간(세부)	Home-to-First Time & Top Speed Window (Detail)	本塁から一塁までのタイム・最高速度区間（詳細）
+content.savant.baserunningValue	주루 득점 가치(추가 진루·도루)	Baserunning Run Value (Extra Bases & Steals)	走塁得点価値（追加進塁・盗塁）
+content.savant.oaaMap	OAA 방향별 지도(세부)	OAA Directional Map (Detail)	OAA方向別マップ（詳細）
+content.savant.jumps	외야수 첫발·경로 효율	Outfielder Jumps & Route Efficiency	外野手の一歩目・経路効率
+content.savant.armStrength	송구 속도(포지션별)	Arm Strength (by Position)	送球速度（ポジション別）
+content.savant.popTime	포수 팝타임	Catcher Pop Time	捕手のポップタイム
+content.savant.batSpeed	배트 스피드·스윙 길이	Bat Speed & Swing Length	バットスピード・スイング長
+content.savant.squaredUp	정타 비율·블라스트	Squared-Up Rate & Blasts	芯でとらえた割合・ブラスト
+content.savant.attackAngle	어택 앵글·스윙 경로	Attack Angle & Swing Path	アタックアングル・スイング軌道
+content.savant.mechanics	투구 동작 일관성·부상 위험 신호	Delivery Consistency & Injury Warning Signs	投球動作の一貫性・故障リスクの兆候
+content.savant.amateurBoard	아마추어 측정 기록(컴바인 밖·이전 학년)	Amateur Measurements (Outside the Combine, Earlier Grades)	アマチュア計測記録（コンバイン外・前学年）
+content.savant.overseasBoard	해외 리그 선수 추적 기록	Overseas League Tracking Data	海外リーグ選手のトラッキング記録
+content.policy.dataBall	데이터 야구	Data-Driven Baseball	データ野球
+content.policy.dataBall.plus1	수비 위치 +3%	Defensive positioning +3%	守備位置 +3%
+content.policy.veteranMood	베테랑 불만	Veterans unhappy	ベテランの不満
+content.policy.youthFirst	유망주 우선	Prospects First	有望株優先
+content.policy.youthFirst.plus1	24세 이하 성장 +5%	Growth for ages 24 and under +5%	24歳以下の成長+5%
+content.policy.fanExpect10	팬 기대 −10	Fan expectations −10	ファンの期待 −10
+content.policy.boardPressure	이사회 압박	Board pressure	取締役会の圧力
+content.policy.hometown	지역 밀착	Hometown Focus	地域密着
+content.policy.hometown.plus1	연고 출신 인기 두 배	Double popularity for local-born players	地元出身選手の人気が2倍
+content.policy.attendance3	관중 +3%	Attendance +3%	観客 +3%
+content.policy.hometown.minus1	외국인 후보 −1	One fewer foreign candidate	外国人候補 −1
+content.policy.winNow	윈 나우	Win Now	ウィンナウ
+content.policy.winNow.plus1	AI가 우리 유망주를 5% 높게 평가	Other clubs value our prospects 5% higher	他球団がわが球団の有望株を5%高く評価
+content.policy.winNow.minus1	24세 이하 성장 −3%	Growth for ages 24 and under −3%	24歳以下の成長−3%
+content.policy.austerity	긴축 운영	Austerity	緊縮経営
+content.policy.austerity.plus1	시설·투자 유지비 −10%	Facility and investment upkeep −10%	施設・投資の維持費 −10%
+content.policy.fanExpect5	팬 기대 −5	Fan expectations −5	ファンの期待 −5
+content.policy.fanFirst	팬 우선	Fans First	ファン優先
+content.policy.fanFirst.plus1	입장권 가격 동결로 관중 +3%	Ticket price freeze: attendance +3%	チケット価格据え置きで観客 +3%
+content.policy.fanFirst.minus1	입장 수입 단가 −4%	Revenue per ticket −4%	入場収入単価 −4%
+content.board.groupEvent	그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청	The group asks you to hold 300 seats at the next home game for a company event	グループ行事のため、次の本拠地試合で300席を空けてほしいという要請
+content.board.groupEvent.a	받아들인다	Agree	受け入れる
+content.board.groupEvent.b	정중히 거절한다	Politely decline	丁重に断る
+content.board.managerHeat	연패가 길어지자 감독 경질을 검토하라는 지시	With the losing streak dragging on, the owner tells you to consider firing the manager	連敗が続き、監督の解任を検討せよという指示
+content.board.managerHeat.a	감독을 믿는다	Back the manager	監督を信じる
+content.board.managerHeat.b	코치진 일부를 바꾼다	Change part of the coaching staff	コーチ陣の一部を入れ替える
+content.board.sponsorNight	계열사 신제품 홍보를 위해 홈경기 하나를 테마 데이로 바꾸자는 요청	A group company wants one home game turned into a theme day for its new product	系列会社の新製品宣伝のため、本拠地試合を1試合テーマデーにしたいという要請
+content.board.sponsorNight.a	테마 데이로 연다	Hold the theme day	テーマデーとして開催する
+content.board.sponsorNight.b	팬 행사와 겹친다며 미룬다	Postpone it, citing a clash with a fan event	ファンイベントと重なるとして見送る
+content.board.fanPetition	팬들이 프랜차이즈 스타와의 연장 계약을 요구하는 서명을 전달	Fans deliver a petition demanding an extension for the franchise star	ファンが看板選手との契約延長を求める署名を提出
+content.board.fanPetition.a	협상을 약속한다	Promise to negotiate	交渉を約束する
+content.board.fanPetition.b	구단 원칙대로 간다	Stick to club policy	球団の方針を貫く
+content.board.ticketPrice	매진이 이어지니 입장권 가격을 올리자는 의견	With sellouts piling up, the owner suggests raising ticket prices	満員が続くのでチケット価格を上げようという意見
+content.board.ticketPrice.a	10% 인상	Raise 10%	10%値上げ
+content.board.ticketPrice.b	동결	Freeze	現状維持
+content.board.cityAsk	시청이 지역 축제에 선수단 참석을 요청	City hall asks the team to appear at a local festival	市役所が地域の祭りへの選手団の参加を要請
+content.board.cityAsk.a	참석한다	Attend	参加する
+content.board.cityAsk.b	훈련 일정상 사양	Decline because of the training schedule	練習日程のため辞退する
+content.exhibit.firstTitle	첫 우승 유니폼	First Championship Jersey	初優勝のユニフォーム
+content.exhibit.noHitBall	노히터 마지막 공	Last Ball of the No-Hitter	ノーヒッターの最後のボール
+content.exhibit.perfectGlove	퍼펙트게임 글러브	Perfect Game Glove	完全試合のグラブ
+content.exhibit.cycleBat	사이클링 히트 배트	Cycle Bat	サイクルヒットのバット
+content.exhibit.walkOffHelmet	끝내기 헬멧	Walk-Off Helmet	サヨナラのヘルメット
+content.exhibit.hr300	통산 300홈런 공	300th Career Home Run Ball	通算300本塁打のボール
+content.exhibit.hits2000	통산 2,000안타 배트	2,000th Career Hit Bat	通算2000安打のバット
+content.exhibit.wins100	통산 100승 모자	100th Career Win Cap	通算100勝の帽子
+content.exhibit.mvpTrophy	MVP 트로피 복제품	MVP Trophy Replica	MVPトロフィーのレプリカ
+content.exhibit.retired	영구결번 액자	Retired Number Frame	永久欠番の額

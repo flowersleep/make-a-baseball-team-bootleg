@@ -114,12 +114,32 @@ describe('data never hides what the game shows', () => {
     expect(SAVANT_VIEWS.filter((v) => v.gate.kind !== 'equipment').every((v) => viewOpen(v, []))).toBe(true);
     expect(installProblem([], 'parkRadar', 4)).toBe('needs');
     expect(installProblem(['portableTracker'], 'parkRadar', 0)).toBe('staff');
-    expect(installProblem(['portableTracker'], 'parkRadar', 1, { season: 2005 })).toBe('era');
+    expect(installProblem(['portableTracker'], 'parkRadar', 1, { season: 2012 })).toBe('era');
     expect(installProblem(['portableTracker'], 'parkRadar', 1)).toBeNull();
-    expect(analystsFor(2, 72)).toBe(6);
-    const all = EQUIPMENT.reduce((t, e) => t + e.staff, 0);
-    expect(EQUIPMENT.find((e) => e.id === 'platform')!.staff).toBeLessThanOrEqual(analystsFor(2, 80));
-    expect(all).toBeGreaterThan(analystsFor(2, 80)); // a full tree is a choice
+    expect(analystsFor(2, 72)).toBe(10);
+    // A tier opens as a whole: the same prerequisites and the same history year for every device of a tier, so the
+    // optical tracking and the markerless motion capture always unlock together.
+    for (const t of [1, 2, 3, 4] as const) {
+      const tier = EQUIPMENT.filter((e) => e.tier === t);
+      expect(new Set(tier.map((e) => e.needs.join())).size, `tier ${t}`).toBe(1);
+      expect(new Set(tier.map((e) => e.from)).size, `tier ${t}`).toBe(1);
+    }
+    const upTo = (t: number) => EQUIPMENT.filter((e) => e.tier <= t);
+    const staffOf = (t: number) => upTo(t).reduce((n, e) => n + e.staff, 0);
+    // The front office runs tiers 1–2, a level-1 data centre all of tier 3, a level-2 one the platform too.
+    expect(staffOf(2)).toBeLessThanOrEqual(analystsFor(0, 0));
+    expect(staffOf(3)).toBeLessThanOrEqual(analystsFor(1, 0));
+    expect(staffOf(4)).toBeLessThanOrEqual(analystsFor(2, 0));
+    // Owning all of tier 2, both tier-3 devices can be installed one after the other with a level-1 data centre.
+    const tier2 = upTo(2).map((e) => e.id);
+    const a1 = analystsFor(1, 0);
+    expect(installProblem(tier2, 'opticalTracking', a1)).toBeNull();
+    expect(installProblem(tier2, 'motionCapture', a1)).toBeNull();
+    expect(installProblem([...tier2, 'opticalTracking'], 'motionCapture', a1)).toBeNull();
+    expect(installProblem([...tier2, 'opticalTracking', 'motionCapture'], 'globalFeed', a1)).toBeNull();
+    expect(installProblem(['portableTracker', 'parkRadar'], 'opticalTracking', a1)).toBe('needs');
+    expect(installProblem(tier2, 'motionCapture', a1, { season: 2017 })).toBe('era');
+    expect(installProblem(tier2, 'opticalTracking', a1, { season: 2018 })).toBeNull();
     expect([...scopesOf(['portableTracker', 'parkRadar', 'opticalTracking'])].sort()).toEqual(['homeGames', 'league', 'own']);
     expect(canRead([], 'amateur')).toBe(false);
   });
@@ -188,6 +208,45 @@ describe('the detailed map stays light', () => {
       ops = 0;
       drawScene(g, cityWorld({ districts: cityLayout('seoul'), built: new Set(['mall', 'hotel', 'station']), investments: 2, open: true, time, seed: 11 }), { rot, tile: 22, cx: 300, cy: 200 }, { w: 600, h: 400 }, 'all');
       expect(ops).toBeLessThan(40_000);
+    }
+  });
+  it('gives every building its own look and pictogram', async () => {
+    const { SIGNATURES } = await import('../src/content/iso/signatures');
+    const plots = BUILDINGS.filter((b) => !b.attach && b.look !== 'ballpark');
+    for (const b of plots) expect(SIGNATURES[b.id], b.id).toBeDefined();
+    const icons = plots.map((b) => SIGNATURES[b.id]!.icon);
+    expect(new Set(icons).size).toBe(icons.length);
+    for (const zone of ['stadium', 'training', 'development', 'operations', 'community'] as const) {
+      const looks = plots.filter((b) => b.zone === zone && !SIGNATURES[b.id]!.field).map((b) => `${SIGNATURES[b.id]!.body}|${SIGNATURES[b.id]!.roof}`);
+      expect(new Set(looks).size, zone).toBe(looks.length);
+    }
+    // White pictograms need a dark enough badge (contrast with white at least 3:1).
+    const { badgeColor } = await import('../src/content/iso/scene');
+    const lum = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      const ch = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+    };
+    for (const b of plots) expect(1.05 / (lum(badgeColor(SIGNATURES[b.id]!)) + 0.05), b.id).toBeGreaterThanOrEqual(3);
+  });
+
+  it('draws a campus with every building in every view within the budget', async () => {
+    const { drawScene } = await import('../src/content/iso/scene');
+    const { campusWorld } = await import('../src/content/iso/worlds');
+    let ops = 0;
+    const grad = { addColorStop: () => {} };
+    const g = new Proxy({}, {
+      get: (_t, k) => (k === 'createLinearGradient' || k === 'createRadialGradient' ? () => grad : k === 'measureText' ? () => ({ width: 40 }) : () => { ops++; }),
+      set: () => true,
+    }) as unknown as CanvasRenderingContext2D;
+    const plots = BUILDINGS.filter((b) => !b.attach && b.look !== 'ballpark');
+    const site = { id: 'all', kind: 'stadium' as const, w: 24, d: 16, rows: Array.from({ length: 16 }, () => 'o'.repeat(24)) };
+    let x = 0, y = 0;
+    const placements = plots.map((b) => { if (x + b.w > 24) { x = 0; y += 3; } const p = { building: b.id, x, y }; x += b.w + 1; return p; });
+    for (const time of ['day', 'night'] as const) for (const rot of [0, 1, 2, 3]) {
+      ops = 0;
+      drawScene(g, campusWorld({ site, placements, time, text: (t) => t }), { rot, tile: 30, cx: 400, cy: 260 }, { w: 800, h: 520 }, 'all');
+      expect(ops).toBeLessThan(45_000);
     }
   });
 });

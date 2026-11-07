@@ -6,3 +6,7 @@ export { campusWorld, campusCell, cityWorld, CAMPUS_MARGIN, CITY_MARGIN, ZONE_CO
 export { pick } from './iso';
 export { BUILDINGS, SYNERGIES } from '../campus/catalog';
 export { CITY_PROJECTS, cityLayout } from '../city/districts';
+export { SIGNATURES } from './signatures';
+export * as __i18n from '../../i18n/index';
+export { glyph, badgeColor } from './scene';
+export { EQUIPMENT, TIER_NEEDS, TIER_FROM, analystsFor, installProblem } from '../data/equipment';

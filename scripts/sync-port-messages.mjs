@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const lines=fs.readFileSync(path.join(root,'src/i18n/port-messages.tsv'),'utf8').trimEnd().split(/\r?\n/).slice(1);
+// port-messages.tsv (the port) and content-messages.tsv (club content, docs/CLUB-CONTENT-HANDOFF.md) share one namespace.
+const lines=['port-messages.tsv','content-messages.tsv'].flatMap(f=>fs.readFileSync(path.join(root,'src/i18n',f),'utf8').trimEnd().split(/\r?\n/).slice(1));
 const rows=lines.map((line,i)=>{const cells=line.split('\t');if(cells.length!==4||cells.some(x=>!x.trim()))throw new Error(`Incomplete three-language message on row ${i+2}`);return cells});
 if(new Set(rows.map(x=>x[0])).size!==rows.length)throw new Error('Duplicate port message key');
 if(rows.some(x=>x[0].startsWith('port.')))throw new Error('TSV keys omit the automatic port. namespace prefix');

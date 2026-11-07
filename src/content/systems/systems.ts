@@ -19,6 +19,7 @@
      it adds no new mood to the simulation.
    - The museum reads the records the game keeps (feats.ts, milestones.ts, awards.ts, legacy.ts); what it adds is the
      museum building's own effect (campus). */
+import { k } from '../../i18n/index';
 
 // 1. Season policy cards (Civilization's policy slots) ---------------------------------------------------------------
 export interface PolicyCard {
@@ -37,12 +38,12 @@ export const POLICY_SLOTS = 3;
 export const POLICY_SWAP_TRUST = 8;
 
 export const POLICIES: readonly PolicyCard[] = [
-  { id: 'dataBall', label: '데이터 야구', plus: ['수비 위치 +3%'], minus: ['베테랑 불만'], effects: { 'defense.positioning': 0.03, veteranMood: -3 }, needs: { equipment: 'parkRadar' } },
-  { id: 'youthFirst', label: '유망주 우선', plus: ['24세 이하 성장 +5%'], minus: ['팬 기대 −10', '이사회 압박'], effects: { 'growth.young': 0.05, fanExpectation: -10, boardPressure: 5 } },
-  { id: 'hometown', label: '지역 밀착', plus: ['연고 출신 인기 두 배', '관중 +3%'], minus: ['외국인 후보 −1'], effects: { localFondness: 1, attendance: 0.03, foreignCandidates: -1 }, needs: { building: 'academy' } },
-  { id: 'winNow', label: '윈 나우', plus: ['AI가 우리 유망주를 5% 높게 평가'], minus: ['24세 이하 성장 −3%'], effects: { prospectTradeValue: 0.05, 'growth.young': -0.03 } },
-  { id: 'austerity', label: '긴축 운영', plus: ['시설·투자 유지비 −10%'], minus: ['팬 기대 −5', '베테랑 불만'], effects: { upkeep: -0.1, fanExpectation: -5, veteranMood: -2 } },
-  { id: 'fanFirst', label: '팬 우선', plus: ['입장권 가격 동결로 관중 +3%'], minus: ['입장 수입 단가 −4%'], effects: { attendance: 0.03, ticketPrice: -0.04 } },
+  { id: 'dataBall', label: k('port.content.policy.dataBall'), plus: [k('port.content.policy.dataBall.plus1')], minus: [k('port.content.policy.veteranMood')], effects: { 'defense.positioning': 0.03, veteranMood: -3 }, needs: { equipment: 'parkRadar' } },
+  { id: 'youthFirst', label: k('port.content.policy.youthFirst'), plus: [k('port.content.policy.youthFirst.plus1')], minus: [k('port.content.policy.fanExpect10'), k('port.content.policy.boardPressure')], effects: { 'growth.young': 0.05, fanExpectation: -10, boardPressure: 5 } },
+  { id: 'hometown', label: k('port.content.policy.hometown'), plus: [k('port.content.policy.hometown.plus1'), k('port.content.policy.attendance3')], minus: [k('port.content.policy.hometown.minus1')], effects: { localFondness: 1, attendance: 0.03, foreignCandidates: -1 }, needs: { building: 'academy' } },
+  { id: 'winNow', label: k('port.content.policy.winNow'), plus: [k('port.content.policy.winNow.plus1')], minus: [k('port.content.policy.winNow.minus1')], effects: { prospectTradeValue: 0.05, 'growth.young': -0.03 } },
+  { id: 'austerity', label: k('port.content.policy.austerity'), plus: [k('port.content.policy.austerity.plus1')], minus: [k('port.content.policy.fanExpect5'), k('port.content.policy.veteranMood')], effects: { upkeep: -0.1, fanExpectation: -5, veteranMood: -2 } },
+  { id: 'fanFirst', label: k('port.content.policy.fanFirst'), plus: [k('port.content.policy.fanFirst.plus1')], minus: [k('port.content.policy.fanFirst.minus1')], effects: { attendance: 0.03, ticketPrice: -0.04 } },
 ];
 
 // 2. Board event cards (Reigns) --------------------------------------------------------------------------------------
@@ -62,12 +63,12 @@ export interface BoardOption {
 }
 
 export const BOARD_EVENTS: readonly BoardEvent[] = [
-  { id: 'groupEvent', when: 'season', owner: true, text: '그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청', options: [{ label: '받아들인다', effects: { board: 8, gate: -12_000, fans: -3 } }, { label: '정중히 거절한다', effects: { board: -6, fans: 2 } }] },
-  { id: 'managerHeat', when: 'season', owner: true, condition: 'losingStreak', text: '연패가 길어지자 감독 경질을 검토하라는 지시', options: [{ label: '감독을 믿는다', effects: { board: -8, industry: 3 } }, { label: '코치진 일부를 바꾼다', effects: { board: 4, industry: -2 } }] },
-  { id: 'sponsorNight', when: 'season', owner: true, text: '계열사 신제품 홍보를 위해 홈경기 하나를 테마 데이로 바꾸자는 요청', options: [{ label: '테마 데이로 연다', effects: { board: 5, fans: -1 } }, { label: '팬 행사와 겹친다며 미룬다', effects: { board: -3 } }] },
-  { id: 'fanPetition', when: 'winter', owner: false, condition: 'starUnhappy', text: '팬들이 프랜차이즈 스타와의 연장 계약을 요구하는 서명을 전달', options: [{ label: '협상을 약속한다', effects: { fans: 4, industry: -1 } }, { label: '구단 원칙대로 간다', effects: { fans: -4, industry: 2 } }] },
-  { id: 'ticketPrice', when: 'winter', owner: true, condition: 'stadiumFull', text: '매진이 이어지니 입장권 가격을 올리자는 의견', options: [{ label: '10% 인상', effects: { gate: 0.06, fans: -5 } }, { label: '동결', effects: { fans: 4, board: -3 } }] },
-  { id: 'cityAsk', when: 'any', owner: false, text: '시청이 지역 축제에 선수단 참석을 요청', options: [{ label: '참석한다', effects: { goodwill: 5, fans: 2 } }, { label: '훈련 일정상 사양', effects: { goodwill: -3 } }] },
+  { id: 'groupEvent', when: 'season', owner: true, text: k('port.content.board.groupEvent'), options: [{ label: k('port.content.board.groupEvent.a'), effects: { board: 8, gate: -12_000, fans: -3 } }, { label: k('port.content.board.groupEvent.b'), effects: { board: -6, fans: 2 } }] },
+  { id: 'managerHeat', when: 'season', owner: true, condition: 'losingStreak', text: k('port.content.board.managerHeat'), options: [{ label: k('port.content.board.managerHeat.a'), effects: { board: -8, industry: 3 } }, { label: k('port.content.board.managerHeat.b'), effects: { board: 4, industry: -2 } }] },
+  { id: 'sponsorNight', when: 'season', owner: true, text: k('port.content.board.sponsorNight'), options: [{ label: k('port.content.board.sponsorNight.a'), effects: { board: 5, fans: -1 } }, { label: k('port.content.board.sponsorNight.b'), effects: { board: -3 } }] },
+  { id: 'fanPetition', when: 'winter', owner: false, condition: 'starUnhappy', text: k('port.content.board.fanPetition'), options: [{ label: k('port.content.board.fanPetition.a'), effects: { fans: 4, industry: -1 } }, { label: k('port.content.board.fanPetition.b'), effects: { fans: -4, industry: 2 } }] },
+  { id: 'ticketPrice', when: 'winter', owner: true, condition: 'stadiumFull', text: k('port.content.board.ticketPrice'), options: [{ label: k('port.content.board.ticketPrice.a'), effects: { gate: 0.06, fans: -5 } }, { label: k('port.content.board.ticketPrice.b'), effects: { fans: 4, board: -3 } }] },
+  { id: 'cityAsk', when: 'any', owner: false, text: k('port.content.board.cityAsk'), options: [{ label: k('port.content.board.cityAsk.a'), effects: { goodwill: 5, fans: 2 } }, { label: k('port.content.board.cityAsk.b'), effects: { goodwill: -3 } }] },
 ];
 
 // 3. Club museum (a collection) --------------------------------------------------------------------------------------
@@ -80,16 +81,16 @@ export interface Exhibit {
 }
 
 export const EXHIBITS: readonly Exhibit[] = [
-  { id: 'firstTitle', label: '첫 우승 유니폼', trigger: { kind: 'title' }, rarity: 3 },
-  { id: 'noHitBall', label: '노히터 마지막 공', trigger: { kind: 'feat', feat: 'noHitter' }, rarity: 3 },
-  { id: 'perfectGlove', label: '퍼펙트게임 글러브', trigger: { kind: 'feat', feat: 'perfect' }, rarity: 3 },
-  { id: 'cycleBat', label: '사이클링 히트 배트', trigger: { kind: 'feat', feat: 'cycle' }, rarity: 2 },
-  { id: 'walkOffHelmet', label: '끝내기 헬멧', trigger: { kind: 'feat', feat: 'walkOff' }, rarity: 1 },
-  { id: 'hr300', label: '통산 300홈런 공', trigger: { kind: 'milestone', stat: 'hr', at: 300 }, rarity: 2 },
-  { id: 'hits2000', label: '통산 2,000안타 배트', trigger: { kind: 'milestone', stat: 'hits', at: 2000 }, rarity: 2 },
-  { id: 'wins100', label: '통산 100승 모자', trigger: { kind: 'milestone', stat: 'wins', at: 100 }, rarity: 1 },
-  { id: 'mvpTrophy', label: 'MVP 트로피 복제품', trigger: { kind: 'award', award: 'mvp' }, rarity: 2 },
-  { id: 'retired', label: '영구결번 액자', trigger: { kind: 'retiredNumber' }, rarity: 3 },
+  { id: 'firstTitle', label: k('port.content.exhibit.firstTitle'), trigger: { kind: 'title' }, rarity: 3 },
+  { id: 'noHitBall', label: k('port.content.exhibit.noHitBall'), trigger: { kind: 'feat', feat: 'noHitter' }, rarity: 3 },
+  { id: 'perfectGlove', label: k('port.content.exhibit.perfectGlove'), trigger: { kind: 'feat', feat: 'perfect' }, rarity: 3 },
+  { id: 'cycleBat', label: k('port.content.exhibit.cycleBat'), trigger: { kind: 'feat', feat: 'cycle' }, rarity: 2 },
+  { id: 'walkOffHelmet', label: k('port.content.exhibit.walkOffHelmet'), trigger: { kind: 'feat', feat: 'walkOff' }, rarity: 1 },
+  { id: 'hr300', label: k('port.content.exhibit.hr300'), trigger: { kind: 'milestone', stat: 'hr', at: 300 }, rarity: 2 },
+  { id: 'hits2000', label: k('port.content.exhibit.hits2000'), trigger: { kind: 'milestone', stat: 'hits', at: 2000 }, rarity: 2 },
+  { id: 'wins100', label: k('port.content.exhibit.wins100'), trigger: { kind: 'milestone', stat: 'wins', at: 100 }, rarity: 1 },
+  { id: 'mvpTrophy', label: k('port.content.exhibit.mvpTrophy'), trigger: { kind: 'award', award: 'mvp' }, rarity: 2 },
+  { id: 'retired', label: k('port.content.exhibit.retired'), trigger: { kind: 'retiredNumber' }, rarity: 3 },
 ];
 
 /** Events this club can get: an independent club has no owner. */

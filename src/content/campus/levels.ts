@@ -10,7 +10,7 @@ import type { BuildingDef, BuildingLevel, Effects } from './catalog';
 /** Each level's total effect, as facilities.ts reads it. */
 export const LEGACY_EFFECTS: Record<FacilityKind, Effects[]> = {
   indoor: [{ 'growth.all': 0.03 }, { 'growth.all': 0.06 }],
-  analytics: [{ 'growth.all': 0.02, analysts: 2 }, { 'growth.all': 0.04, analysts: 4 }],
+  analytics: [{ 'growth.all': 0.02, analysts: 3 }, { 'growth.all': 0.04, analysts: 5 }],
   futuresPark: [{ 'growth.young': 0.05 }, { 'growth.young': 0.1 }, { 'growth.young': 0.15 }],
   dorm: [{ 'growth.u23': 0.04 }],
   turf: [{ 'injury.chance': -0.05 }],

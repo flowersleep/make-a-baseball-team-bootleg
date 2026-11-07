@@ -20,6 +20,7 @@
 
    Amounts are 만 원 (KBO); another league scales them by its profile in C3. Returns marked `random` draw from the
    club's own stream at the winter's settlement (C3 names the stream; no draw in any existing stream moves). */
+import { k } from '../../i18n/index';
 
 export type InvestmentKind = 'asset' | 'subscription' | 'insurance' | 'stake' | 'commercial' | 'community';
 
@@ -57,35 +58,35 @@ export interface Investment {
 
 export const INVESTMENTS: readonly Investment[] = [
   // Assets
-  { id: 'clubJet', kind: 'asset', label: '구단 전용기', cost: 1_600_000, upkeep: 60_000, lead: 1, payback: null, replaces: 'charter', returns: { effects: { 'fatigue.road': -0.5 } } },
-  { id: 'clubBuses', kind: 'asset', label: '구단 버스 3대(1·2군)', cost: 120_000, upkeep: 10_000, lead: 0, payback: null, returns: { effects: { 'fatigue.road': -0.1 } } },
-  { id: 'solarRoof', kind: 'asset', label: '구장 태양광·LED 조명 교체', cost: 180_000, upkeep: 2_000, lead: 1, payback: 9, returns: { fixed: 20_000, effects: { goodwill: 2 } } },
-  { id: 'trainingSite', kind: 'asset', label: '전지훈련장 장기 임대(따뜻한 지역)', cost: 300_000, upkeep: 15_000, lead: 1, payback: null, returns: { effects: { 'injury.length': -0.03 } } },
+  { id: 'clubJet', kind: 'asset', label: k('port.content.investment.clubJet'), cost: 1_600_000, upkeep: 60_000, lead: 1, payback: null, replaces: 'charter', returns: { effects: { 'fatigue.road': -0.5 } } },
+  { id: 'clubBuses', kind: 'asset', label: k('port.content.investment.clubBuses'), cost: 120_000, upkeep: 10_000, lead: 0, payback: null, returns: { effects: { 'fatigue.road': -0.1 } } },
+  { id: 'solarRoof', kind: 'asset', label: k('port.content.investment.solarRoof'), cost: 180_000, upkeep: 2_000, lead: 1, payback: 9, returns: { fixed: 20_000, effects: { goodwill: 2 } } },
+  { id: 'trainingSite', kind: 'asset', label: k('port.content.investment.trainingSite'), cost: 300_000, upkeep: 15_000, lead: 1, payback: null, returns: { effects: { 'injury.length': -0.03 } } },
   // Subscriptions
-  { id: 'overseasReports', kind: 'subscription', label: '해외 리그 스카우팅 리포트', cost: 0, upkeep: 60_000, lead: 0, payback: null, returns: { effects: { 'scouting.foreign': 0.25 } } },
-  { id: 'agencyNetwork', kind: 'subscription', label: '에이전시 네트워크 계약', cost: 20_000, upkeep: 30_000, lead: 0, payback: null, returns: { effects: { 'scouting.foreign': 0.1 } } },
-  { id: 'medicalPartner', kind: 'subscription', label: '스포츠 의학 전문병원 제휴', cost: 0, upkeep: 40_000, lead: 0, payback: null, returns: { effects: { 'injury.length': -0.06 } } },
-  { id: 'amateurLeague', kind: 'subscription', label: '아마추어 대회 영상 플랫폼', cost: 0, upkeep: 15_000, lead: 0, payback: null, returns: { effects: { 'scouting.amateur': 0.1 } } },
+  { id: 'overseasReports', kind: 'subscription', label: k('port.content.investment.overseasReports'), cost: 0, upkeep: 60_000, lead: 0, payback: null, returns: { effects: { 'scouting.foreign': 0.25 } } },
+  { id: 'agencyNetwork', kind: 'subscription', label: k('port.content.investment.agencyNetwork'), cost: 20_000, upkeep: 30_000, lead: 0, payback: null, returns: { effects: { 'scouting.foreign': 0.1 } } },
+  { id: 'medicalPartner', kind: 'subscription', label: k('port.content.investment.medicalPartner'), cost: 0, upkeep: 40_000, lead: 0, payback: null, returns: { effects: { 'injury.length': -0.06 } } },
+  { id: 'amateurLeague', kind: 'subscription', label: k('port.content.investment.amateurLeague'), cost: 0, upkeep: 15_000, lead: 0, payback: null, returns: { effects: { 'scouting.amateur': 0.1 } } },
   // Insurance
-  { id: 'injuryCover', kind: 'insurance', label: '장기계약 선수 부상 보험', cost: 0, upkeep: 90_000, lead: 0, payback: null, returns: { cover: { event: 'longInjury', share: 0.5 } } },
-  { id: 'rainCover', kind: 'insurance', label: '우천 취소 흥행 보험', cost: 0, upkeep: 15_000, lead: 0, payback: null, returns: { cover: { event: 'rainout', share: 0.7 } } },
-  { id: 'propertyCover', kind: 'insurance', label: '구장 시설물 종합 보험', cost: 0, upkeep: 10_000, lead: 0, payback: null, returns: { cover: { event: 'stadiumDamage', share: 0.9 } } },
+  { id: 'injuryCover', kind: 'insurance', label: k('port.content.investment.injuryCover'), cost: 0, upkeep: 90_000, lead: 0, payback: null, returns: { cover: { event: 'longInjury', share: 0.5 } } },
+  { id: 'rainCover', kind: 'insurance', label: k('port.content.investment.rainCover'), cost: 0, upkeep: 15_000, lead: 0, payback: null, returns: { cover: { event: 'rainout', share: 0.7 } } },
+  { id: 'propertyCover', kind: 'insurance', label: k('port.content.investment.propertyCover'), cost: 0, upkeep: 10_000, lead: 0, payback: null, returns: { cover: { event: 'stadiumDamage', share: 0.9 } } },
   // Stakes
-  { id: 'plazaStake', kind: 'stake', label: '구장 앞 상권 지분 20%', cost: 900_000, upkeep: 0, lead: 1, payback: 7, returns: { dividend: 130_000 } },
-  { id: 'indieClub', kind: 'stake', label: '독립리그 구단 지분(육성 제휴)', cost: 250_000, upkeep: 40_000, lead: 1, payback: null, returns: { effects: { 'scouting.amateur': 0.05 }, dividend: 5_000 } },
-  { id: 'sisterClub', kind: 'stake', label: '해외 자매 구단 지분', cost: 400_000, upkeep: 10_000, lead: 1, payback: null, returns: { effects: { 'scouting.foreign': 0.15 }, dividend: 15_000 } },
-  { id: 'mediaStudio', kind: 'stake', label: '구단 콘텐츠 스튜디오(영상 채널)', cost: 150_000, upkeep: 25_000, lead: 1, payback: 6, returns: { revenue: { sponsor: 0.03, merch: 0.03 }, effects: { fanInterest: 1 } } },
+  { id: 'plazaStake', kind: 'stake', label: k('port.content.investment.plazaStake'), cost: 900_000, upkeep: 0, lead: 1, payback: 7, returns: { dividend: 130_000 } },
+  { id: 'indieClub', kind: 'stake', label: k('port.content.investment.indieClub'), cost: 250_000, upkeep: 40_000, lead: 1, payback: null, returns: { effects: { 'scouting.amateur': 0.05 }, dividend: 5_000 } },
+  { id: 'sisterClub', kind: 'stake', label: k('port.content.investment.sisterClub'), cost: 400_000, upkeep: 10_000, lead: 1, payback: null, returns: { effects: { 'scouting.foreign': 0.15 }, dividend: 15_000 } },
+  { id: 'mediaStudio', kind: 'stake', label: k('port.content.investment.mediaStudio'), cost: 150_000, upkeep: 25_000, lead: 1, payback: 6, returns: { revenue: { sponsor: 0.03, merch: 0.03 }, effects: { fanInterest: 1 } } },
   // Commercial
-  { id: 'jerseyDrop', kind: 'commercial', label: '한정판 유니폼 발매', cost: 80_000, upkeep: 0, lead: 0, payback: 1, repeatable: true, returns: { random: { low: 30_000, high: 220_000 } } },
-  { id: 'concert', kind: 'commercial', label: '비시즌 구장 콘서트 대관', cost: 20_000, upkeep: 0, lead: 0, payback: 1, repeatable: true, returns: { random: { low: 10_000, high: 70_000 }, effects: { goodwill: 1 } } },
-  { id: 'seasonPackage', kind: 'commercial', label: '시즌권 할부·가족 패키지', cost: 15_000, upkeep: 5_000, lead: 0, payback: 2, returns: { revenue: { gate: 0.03 } } },
-  { id: 'onlineStore', kind: 'commercial', label: '온라인 스토어·해외 배송', cost: 60_000, upkeep: 12_000, lead: 0, payback: 4, returns: { revenue: { merch: 0.08 } } },
-  { id: 'esportsTeam', kind: 'commercial', label: '야구 게임 e스포츠 팀 운영', cost: 30_000, upkeep: 15_000, lead: 0, payback: 5, returns: { revenue: { sponsor: 0.02 }, effects: { fanInterest: 1 } } },
-  { id: 'patchSponsor', kind: 'commercial', label: '유니폼 패치 스폰서 경매', cost: 5_000, upkeep: 0, lead: 0, payback: 1, returns: { revenue: { sponsor: 0.06 } } },
+  { id: 'jerseyDrop', kind: 'commercial', label: k('port.content.investment.jerseyDrop'), cost: 80_000, upkeep: 0, lead: 0, payback: 1, repeatable: true, returns: { random: { low: 30_000, high: 220_000 } } },
+  { id: 'concert', kind: 'commercial', label: k('port.content.investment.concert'), cost: 20_000, upkeep: 0, lead: 0, payback: 1, repeatable: true, returns: { random: { low: 10_000, high: 70_000 }, effects: { goodwill: 1 } } },
+  { id: 'seasonPackage', kind: 'commercial', label: k('port.content.investment.seasonPackage'), cost: 15_000, upkeep: 5_000, lead: 0, payback: 2, returns: { revenue: { gate: 0.03 } } },
+  { id: 'onlineStore', kind: 'commercial', label: k('port.content.investment.onlineStore'), cost: 60_000, upkeep: 12_000, lead: 0, payback: 4, returns: { revenue: { merch: 0.08 } } },
+  { id: 'esportsTeam', kind: 'commercial', label: k('port.content.investment.esportsTeam'), cost: 30_000, upkeep: 15_000, lead: 0, payback: 5, returns: { revenue: { sponsor: 0.02 }, effects: { fanInterest: 1 } } },
+  { id: 'patchSponsor', kind: 'commercial', label: k('port.content.investment.patchSponsor'), cost: 5_000, upkeep: 0, lead: 0, payback: 1, returns: { revenue: { sponsor: 0.06 } } },
   // Community
-  { id: 'youthField', kind: 'community', label: '유소년 야구장 기부(시 소유)', cost: 250_000, upkeep: 10_000, lead: 2, payback: null, returns: { effects: { goodwill: 6, fanInterest: 1 } } },
-  { id: 'schoolProgram', kind: 'community', label: '초·중학교 야구 교실', cost: 0, upkeep: 8_000, lead: 0, payback: null, returns: { effects: { goodwill: 3 } } },
-  { id: 'stadiumTour', kind: 'community', label: '구장 투어·견학 프로그램', cost: 5_000, upkeep: 2_000, lead: 0, payback: 3, returns: { fixed: 4_000, effects: { goodwill: 1 } } },
+  { id: 'youthField', kind: 'community', label: k('port.content.investment.youthField'), cost: 250_000, upkeep: 10_000, lead: 2, payback: null, returns: { effects: { goodwill: 6, fanInterest: 1 } } },
+  { id: 'schoolProgram', kind: 'community', label: k('port.content.investment.schoolProgram'), cost: 0, upkeep: 8_000, lead: 0, payback: null, returns: { effects: { goodwill: 3 } } },
+  { id: 'stadiumTour', kind: 'community', label: k('port.content.investment.stadiumTour'), cost: 5_000, upkeep: 2_000, lead: 0, payback: 3, returns: { fixed: 4_000, effects: { goodwill: 1 } } },
 ];
 
 export const investmentDef = (id: string) => {
