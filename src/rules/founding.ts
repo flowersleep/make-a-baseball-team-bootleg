@@ -1,8 +1,32 @@
 import type { City } from '../club/cities';
 import type { ParentCompanyType } from '../club/types';
 
+/** A persisted assignment is independent from display names and UI selections. */
+export interface ProfileClubAssignments {
+  leagues: Record<string, string>;
+  farms: Record<string, string>;
+  divisions?: Record<string, string>;
+  expansion?: {
+    version: string;
+    firstTeamYear: number;
+    user: { teamId: string; cityId: string; league: string };
+    companion: { teamId: string; cityId: string; league: string };
+    objectiveMetres?: Record<string, number>;
+  };
+}
+
+export interface FoundingAssignmentRequest {
+  cityId: string;
+  seed: string;
+  firstTeamYear: number;
+  userId: string;
+  companionId: string;
+}
+
 /** Shared founding flow inputs. Money is in the profile's storage unit. */
 export interface LeagueFoundingPolicy {
+  /** Optional automatic geography policy. A UI-supplied league is never trusted by this path. */
+  resolveAssignments?: (request: FoundingAssignmentRequest) => ProfileClubAssignments;
   cities: () => City[];
   leagues: readonly [string, string];
   baseLeagues: Readonly<Record<string, string>>;

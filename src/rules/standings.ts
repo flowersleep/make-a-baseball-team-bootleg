@@ -1,4 +1,4 @@
-export type StandingTieCriterion = 'wins' | 'tiedPercentage' | 'leaguePercentage' | 'previousRank';
+export type StandingTieCriterion = 'wins' | 'tiedPercentage' | 'leaguePercentage' | 'divisionPercentage' | 'previousRank';
 
 /** Only within-league ordering is authoritative. The combined display retains a stable mixed order. */
 export interface LeagueStandingsPolicy {

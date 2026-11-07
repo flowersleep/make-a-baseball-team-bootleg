@@ -1,0 +1,46 @@
+{
+  "note": {
+    "ko": "가상 출생국·입단 자격 기록입니다. 실제 학교·고향·학업 성적을 뜻하지 않습니다.",
+    "en": "Fictional birth-country and entry-eligibility record. No real school, hometown or academic results are implied.",
+    "ja": "架空の出生国・入団資格記録です。実在の学校・出身地・学業成績を示すものではありません。"
+  },
+  "qualification": {
+    "highSchoolNoFourYearCollege": {
+      "ko": "가상 고교 졸업 자격·4년제 대학 미진학",
+      "en": "Fictional high-school qualification; not enrolled at a four-year college",
+      "ja": "架空の高校卒業資格・4年制大学未進学"
+    },
+    "juniorCollegeOneYear": {
+      "ko": "가상 단기대 1년 수료 자격",
+      "en": "Fictional junior-college first-year qualification",
+      "ja": "架空の短期大学1年修了資格"
+    },
+    "fourYearJuniorCompleted": {
+      "ko": "가상 4년제 대학 3학년 수료 자격",
+      "en": "Fictional four-year college junior-year qualification",
+      "ja": "架空の4年制大学3年修了資格"
+    },
+    "fourYearEnrolled": {
+      "ko": "가상 4년제 대학 재학 자격",
+      "en": "Fictional four-year college enrollment",
+      "ja": "架空の4年制大学在学資格"
+    },
+    "unknown": {
+      "ko": "학업 자격 미확인",
+      "en": "Academic qualification unverified",
+      "ja": "学業資格未確認"
+    }
+  },
+  "residency": {
+    "draftRegion": {
+      "ko": "가상 국내 드래프트 지역 거주 자격",
+      "en": "Fictional domestic-draft residency qualification",
+      "ja": "架空の国内ドラフト対象地域居住資格"
+    },
+    "internationalRegion": {
+      "ko": "가상 국제계약 지역 거주 자격",
+      "en": "Fictional international-signing residency qualification",
+      "ja": "架空の国際契約対象地域居住資格"
+    }
+  }
+}

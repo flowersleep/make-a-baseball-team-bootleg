@@ -2,7 +2,7 @@ import { refundFoundingDeposit } from './profile-founding';
 import { pendingProfileWaiver } from './profile-waivers';
 import { profileActivityBlocked } from './profile-registration';
 import { foreignOwnershipRoom, revokeProfilePostEligibility } from './profile-registration';
-import { draftPolicy, draftMessage, profileDraftSlots, openProfileDraft, profileDraftEligible, nominationPending, submitProfileNomination, recordProfilePick, passProfilePick, runProfileRegular, runProfileDevelopment } from './profile-draft';
+import { draftPolicy, npbDraftPolicy, draftMessage, profileDraftSlots, openProfileDraft, profileDraftEligible, nominationPending, submitProfileNomination, recordProfilePick, passProfilePick, runProfileRegular, runProfileDevelopment } from './profile-draft';
 import { asiaQuotaValue } from '../rules/access';
 import { militaryServiceOn } from '../rules/access';
 import { farmLevel, farmSettings } from './farm';
@@ -368,6 +368,7 @@ export function rescout(p: Player, season: number, yearIndex: number, r: () => n
 function removeFromRoster(s: LeagueState, p: Player) {
   if (!p.teamId) return;
   revokeProfilePostEligibility(s, p.id, p.teamId);
+  if (s.majorRoster?.reserve[p.teamId]) s.majorRoster.reserve[p.teamId] = s.majorRoster.reserve[p.teamId]!.filter(id => id !== p.id);
   const r = s.rosters[p.teamId];
   if (r) {
     r.active = r.active.filter((id) => id !== p.id);
@@ -698,7 +699,7 @@ export function makePick(s: LeagueState, d: DraftState, p: Player) {
   const clubs = new Set(d.slots.map((x) => x.teamId)).size;
   // AI clubs pay the slot value; the user's club negotiates each bonus after the draft (rookieBonus).
   // 2.0.67: one back from a club abroad takes no signing bonus (returnees.ts).
-  const bonus = slot.development ? draftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
+  const bonus = slot.development ? npbDraftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
   if (d.profile) recordDraftRight(s, d, p, slot, bonus);
   else sign(s, p, slot.teamId, rookieContract(slot.teamId, d.year + 1, bonus, !!slot.development));
   d.next++;

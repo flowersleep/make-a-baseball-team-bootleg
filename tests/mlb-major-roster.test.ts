@@ -1,0 +1,174 @@
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { setEra } from '../src/league/era';
+import { setLocale } from '../src/i18n';
+import { NPB_PROFILE } from '../src/rules/profiles/npb';
+import { MLB_MAJOR_ROSTER, MLB_RULES, mlbRulesOfYear } from '../src/rules/profiles/mlb-rules';
+import { registerProfileForTest } from '../src/rules/profile';
+import { isPitcher } from '../src/league/players';
+import { chooseActive, firstTeamSize } from '../src/league/manager';
+import { canMove } from '../src/league/entry';
+import { checkEntry, chooseEntry } from '../src/league/postentry';
+import { loadSave } from './helpers';
+import type { LeagueState } from '../src/league/state';
+import { registeredIds } from '../src/league/state';
+import { addMajorReserve, filterMajorActive, initializeMajorReserve, majorActiveProblem, majorOrganizationIds, majorRegistrationAvailable, majorReserveIds, majorReserveProblem, majorRosterLimits, majorRosterProblemText, selectMajorActive } from '../src/league/profile-major-roster';
+import { buildNpbProfileFixture } from './fixtures/npb-profile-fixture';
+
+let restore: () => void;
+beforeEach(() => {
+  restore = registerProfileForTest({ ...NPB_PROFILE, id: 'mlb', rules: MLB_RULES, rulesOfYear: mlbRulesOfYear, registration: undefined, majorRoster: MLB_MAJOR_ROSTER });
+  setEra({ league: 'mlb' });
+});
+afterEach(() => { setLocale('ko'); setEra(null); restore(); });
+
+function fixture(count = 175): LeagueState {
+  const s = buildNpbProfileFixture().snapshot!.state as LeagueState;
+  s.league = 'mlb'; s.phase = 'regular'; s.year = 2026;
+  const sample = Object.values(s.players)[0]!;
+  const teamId = s.teams[0]!.id;
+  s.players = {}; s.teams = s.teams.slice(0, 2);
+  s.rosters = Object.fromEntries(s.teams.map(t => [t.id, { active: [], futures: [], third: [] }]));
+  for (let i = 0; i < count; i++) {
+    const p = structuredClone(sample), pitcher = i < 80;
+    p.id = `mlb-roster-${String(i).padStart(3, '0')}`;
+    p.teamId = teamId; p.status = 'active'; p.role = pitcher ? i % 2 ? 'SP' : 'RP' : 'IF';
+    p.position = pitcher ? null : (['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'] as const)[i % 8]!;
+    p.twoWay = false;
+    p.origin = { ...p.origin, kind: i % 2 ? 'foreign' : 'draftClass' };
+    const grade = pitcher ? 70 : 50; // Strong arms must not crowd every future September hitter out of 40.
+    const tools = { contact: grade, power: grade, eye: grade, speed: grade, defense: grade, stuff: grade, command: grade, breaking: grade, stamina: grade };
+    p.scouting.tools = { ...tools }; p.scouting.futureTools = { ...tools }; p.scouting.current = grade; p.scouting.futureValue = grade;
+    p.contract = { teamId, kind: 'standard', signedIn: 2025, signingBonus: 0, salaries: [{ season: 2026, amount: 780 }] };
+    s.players[p.id] = p;
+    s.rosters[teamId]!.third.push(p.id);
+  }
+  return s;
+}
+
+it('keeps 175 owned contracts separate from 40 reserve members and initializes without replacing later choices', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  expect(registeredIds(s, home)).toHaveLength(175);
+  expect(majorOrganizationIds(s, home)).toHaveLength(175);
+  const reserve = initializeMajorReserve(s, home, '2026-04-01')!;
+  expect(reserve).toHaveLength(40);
+  expect(reserve.filter(id => !isPitcher(s.players[id]!)).length).toBeGreaterThanOrEqual(14);
+  const before = structuredClone(s.majorRoster);
+  s.players[reserve[0]!]!.scouting.current = 20;
+  expect(initializeMajorReserve(s, home, '2026-04-02')).toEqual(reserve);
+  expect(s.majorRoster).toEqual(before);
+});
+
+it('selects 26/13 and September 28/14, then restores postseason limits without nationality restrictions', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  const regular = selectMajorActive(s, home, '2026-08-31')!;
+  expect(regular).toHaveLength(26);
+  expect(regular.filter(id => isPitcher(s.players[id]!))).toHaveLength(13);
+  expect(majorActiveProblem(s, home, regular, '2026-08-31', true)).toBeNull();
+  const september = selectMajorActive(s, home, '2026-09-01')!;
+  expect(september).toHaveLength(28);
+  expect(september.filter(id => isPitcher(s.players[id]!))).toHaveLength(14);
+  expect(majorActiveProblem(s, home, september, '2026-09-01', true)).toBeNull();
+  expect(majorActiveProblem(s, home, regular, '2026-09-01', true)?.kind).toBe('incomplete');
+  s.phase = 'postseason';
+  expect(majorRosterLimits(s, '2026-10-03')).toMatchObject({ active: 26, pitchers: 13 });
+  expect(majorActiveProblem(s, home, september, '2026-10-03')?.kind).toBe('active');
+});
+
+it('does not infer two-way qualification, promote non-reserve players, or ignore an actual training absence', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  const reserved = majorReserveIds(s, home)!;
+  const arms = reserved.filter(id => isPitcher(s.players[id]!)).slice(0, 14);
+  for (const id of arms) s.players[id]!.twoWay = true;
+  expect(majorActiveProblem(s, home, arms, '2026-04-01')?.kind).toBe('pitchers');
+  const outside = majorOrganizationIds(s, home)!.find(id => !reserved.includes(id))!;
+  expect(majorActiveProblem(s, home, [outside], '2026-04-01')?.kind).toBe('notReserved');
+  const trainee = reserved[0]!;
+  s.abroad = { [trainee]: '2026-04-30' };
+  expect(majorRegistrationAvailable(s, home, trainee)).toBe(false);
+  expect(selectMajorActive(s, home, '2026-04-01')).not.toContain(trainee);
+  delete s.abroad[trainee];
+  s.demoted = { [trainee]: '2026-04-01' };
+  expect(majorRegistrationAvailable(s, home, trainee)).toBe(true);
+  expect(filterMajorActive(s, home, [trainee], '2026-04-02')).toEqual([trainee]);
+});
+
+it('rejects invalid or over-limit reserve batches atomically, including 176 owned players', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  const reserve = majorReserveIds(s, home)!;
+  const outside = majorOrganizationIds(s, home)!.find(id => !reserve.includes(id))!;
+  const before = JSON.stringify(s.majorRoster);
+  expect(() => addMajorReserve(s, home, [outside])).toThrow();
+  expect(() => addMajorReserve(s, home, ['unknown'])).toThrow();
+  expect(() => addMajorReserve(s, home, [reserve[0]!, reserve[0]!])).toThrow();
+  expect(JSON.stringify(s.majorRoster)).toBe(before);
+  expect(majorReserveProblem(s, home, [reserve[0]!, reserve[0]!])?.kind).toBe('invalid');
+  const oversized = fixture(176);
+  expect(() => initializeMajorReserve(oversized, oversized.teams[0]!.id, '2026-04-01')).toThrow();
+  expect(oversized.majorRoster).toBeUndefined();
+});
+
+it('requires explicit initial registration and preserves unreserved organization and salaries when adding a legal reserve member', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  expect(majorActiveProblem(s, home, [], '2026-04-01')?.kind).toBe('missingReserve');
+  expect(() => selectMajorActive(s, home, '2026-04-01')).toThrow();
+  expect(() => majorRosterLimits(s, '2026-02-30')).toThrow();
+  const id = majorOrganizationIds(s, home)![0]!;
+  s.majorRoster = { reserve: { [home]: [] } };
+  const contract = structuredClone(s.players[id]!.contract);
+  addMajorReserve(s, home, [id]);
+  expect(majorReserveIds(s, home)).toEqual([id]);
+  expect(s.players[id]!.contract).toEqual(contract);
+  expect(majorOrganizationIds(s, home)).toHaveLength(175);
+});
+
+it('leaves KBO state untouched and supplies new roster error text in all three languages', () => {
+  const s = fixture(); delete s.league; setEra(null);
+  const before = JSON.stringify(s);
+  expect(initializeMajorReserve(s, s.teams[0]!.id, '2026-04-01')).toBeUndefined();
+  addMajorReserve(s, s.teams[0]!.id, ['does-not-exist']);
+  expect(majorActiveProblem(s, s.teams[0]!.id, ['does-not-exist'], 'not-a-date')).toBeNull();
+  expect(JSON.stringify(s)).toBe(before);
+  for (const locale of ['ko', 'en', 'ja'] as const) {
+    setLocale(locale);
+    const text = majorRosterProblemText({ kind: 'pitchers', maximum: 13 });
+    expect(text).toContain('13'); expect(text).not.toContain('{');
+    if (locale !== 'ko') expect(text).not.toMatch(/[가-힣]/);
+  }
+});
+
+
+it('uses the limits in the shared manager and postseason entry paths', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  s.schedule = [{ id: 'regular', home, away: s.teams[1]!.id, date: '2026-08-31' }]; s.next = 0;
+  expect(firstTeamSize(s, home)).toBe(26);
+  expect(chooseActive(s, home)).toHaveLength(26);
+  expect(chooseActive(s, home).filter(id => isPitcher(s.players[id]!))).toHaveLength(13);
+  s.schedule[0]!.date = '2026-09-01';
+  expect(firstTeamSize(s, home)).toBe(28);
+  const september = chooseActive(s, home);
+  expect(september).toHaveLength(28);
+  expect(september.filter(id => isPitcher(s.players[id]!))).toHaveLength(14);
+  s.phase = 'postseason';
+  const entry = chooseEntry(s, home, '2026-10-03', 'ks');
+  expect(entry).toHaveLength(26);
+  expect(checkEntry(s, home, entry, '2026-10-03', 'ks')).toBeNull();
+  expect(checkEntry(s, home, september, '2026-10-03', 'ks')).not.toBeNull();
+});
+
+it('allows an immediate legal recall in the common manual roster UI and rejects a non-reserve recall', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  s.user = { ...loadSave('2.0.76').user!, teamId: home, entry: 'manual', firstTeamYear: 2026 };
+  s.schedule = [{ id: 'regular', home, away: s.teams[1]!.id, date: '2026-04-02' }]; s.next = 0;
+  const active = chooseActive(s, home), recall = active.find(id => !isPitcher(s.players[id]!))!;
+  s.rosters[home]!.active = active.filter(id => id !== recall);
+  s.rosters[home]!.third = Object.keys(s.players).filter(id => !s.rosters[home]!.active.includes(id));
+  s.demoted = { [recall]: '2026-04-01' };
+  expect(canMove(s, recall, 'active')).toBeNull();
+  const outside = Object.keys(s.players).find(id => !s.majorRoster!.reserve[home]!.includes(id))!;
+  expect(canMove(s, outside, 'active')).not.toBeNull();
+});

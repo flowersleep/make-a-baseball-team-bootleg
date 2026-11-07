@@ -1,0 +1,582 @@
+{
+  "version": "mlb-park-reference-2026-v1",
+  "season": 2026,
+  "distanceUnit": "feet",
+  "sources": {
+    "dimensions": "https://baseballsavant.mlb.com/leaderboard/statcast-park-factors?type=dimensions&year=2026",
+    "roof": "https://statsapi.mlb.com/api/v1/teams?sportId=1&season=2026&hydrate=venue(location,fieldInfo)"
+  },
+  "projection": "Five published standard samples mapped to the engine's five fixed angles; LF/RF Gap angles are not independently surveyed. Linear segments between samples are a game model, not detailed real-world fence contours.",
+  "parks": [
+    {
+      "id": "mlb-ari",
+      "distFeet": [
+        329,
+        389,
+        406,
+        389,
+        334
+      ],
+      "wallFeet": [
+        8,
+        7,
+        24,
+        7,
+        8
+      ],
+      "venueId": 15,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-atl",
+      "distFeet": [
+        335,
+        386,
+        400,
+        379,
+        326
+      ],
+      "wallFeet": [
+        5,
+        8,
+        8,
+        15,
+        15
+      ],
+      "venueId": 4705,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-bal",
+      "distFeet": [
+        333,
+        371,
+        400,
+        386,
+        318
+      ],
+      "wallFeet": [
+        6,
+        6,
+        6,
+        6,
+        20
+      ],
+      "venueId": 2,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-bos",
+      "distFeet": [
+        309,
+        345,
+        388,
+        378,
+        299
+      ],
+      "wallFeet": [
+        37,
+        37,
+        17,
+        4,
+        4
+      ],
+      "venueId": 3,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-cha",
+      "distFeet": [
+        328,
+        379,
+        400,
+        380,
+        335
+      ],
+      "wallFeet": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "venueId": 4,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-chn",
+      "distFeet": [
+        354,
+        356,
+        397,
+        379,
+        349
+      ],
+      "wallFeet": [
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "venueId": 17,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-cin",
+      "distFeet": [
+        328,
+        376,
+        404,
+        368,
+        324
+      ],
+      "wallFeet": [
+        11,
+        11,
+        8,
+        8,
+        12
+      ],
+      "venueId": 2602,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-cle",
+      "distFeet": [
+        325,
+        368,
+        400,
+        375,
+        325
+      ],
+      "wallFeet": [
+        20,
+        20,
+        8,
+        8,
+        12
+      ],
+      "venueId": 5,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-col",
+      "distFeet": [
+        347,
+        408,
+        415,
+        385,
+        351
+      ],
+      "wallFeet": [
+        12,
+        8,
+        8,
+        16,
+        16
+      ],
+      "venueId": 19,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-det",
+      "distFeet": [
+        343,
+        384,
+        412,
+        391,
+        327
+      ],
+      "wallFeet": [
+        8,
+        7,
+        7,
+        7,
+        9
+      ],
+      "venueId": 2394,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-hou",
+      "distFeet": [
+        315,
+        367,
+        409,
+        378,
+        325
+      ],
+      "wallFeet": [
+        18,
+        24,
+        9,
+        10,
+        6
+      ],
+      "venueId": 2392,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-kc",
+      "distFeet": [
+        325,
+        384,
+        410,
+        384,
+        326
+      ],
+      "wallFeet": [
+        8,
+        7,
+        8,
+        7,
+        8
+      ],
+      "venueId": 7,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-laa",
+      "distFeet": [
+        330,
+        386,
+        398,
+        369,
+        330
+      ],
+      "wallFeet": [
+        3,
+        7,
+        7,
+        7,
+        3
+      ],
+      "venueId": 1,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-lan",
+      "distFeet": [
+        327,
+        372,
+        395,
+        372,
+        326
+      ],
+      "wallFeet": [
+        4,
+        8,
+        8,
+        8,
+        3
+      ],
+      "venueId": 22,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-mia",
+      "distFeet": [
+        344,
+        387,
+        396,
+        384,
+        335
+      ],
+      "wallFeet": [
+        11,
+        11,
+        8,
+        8,
+        11
+      ],
+      "venueId": 4169,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-mil",
+      "distFeet": [
+        341,
+        371,
+        399,
+        377,
+        345
+      ],
+      "wallFeet": [
+        15,
+        7,
+        7,
+        7,
+        7
+      ],
+      "venueId": 32,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-min",
+      "distFeet": [
+        338,
+        382,
+        404,
+        373,
+        328
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        23,
+        20
+      ],
+      "venueId": 3312,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-nya",
+      "distFeet": [
+        318,
+        392,
+        408,
+        364,
+        313
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "venueId": 3313,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-nyn",
+      "distFeet": [
+        334,
+        368,
+        407,
+        372,
+        330
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        8,
+        10
+      ],
+      "venueId": 3289,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-phi",
+      "distFeet": [
+        328,
+        375,
+        402,
+        370,
+        330
+      ],
+      "wallFeet": [
+        11,
+        10,
+        6,
+        12,
+        12
+      ],
+      "venueId": 2681,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-pit",
+      "distFeet": [
+        324,
+        400,
+        398,
+        378,
+        319
+      ],
+      "wallFeet": [
+        5,
+        5,
+        10,
+        10,
+        22
+      ],
+      "venueId": 31,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-sac",
+      "distFeet": [
+        330,
+        386,
+        401,
+        375,
+        324
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        5,
+        13
+      ],
+      "venueId": 2529,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-sd",
+      "distFeet": [
+        335,
+        381,
+        396,
+        389,
+        322
+      ],
+      "wallFeet": [
+        4,
+        6,
+        7,
+        7,
+        10
+      ],
+      "venueId": 2680,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-sea",
+      "distFeet": [
+        331,
+        379,
+        401,
+        382,
+        327
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "venueId": 680,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-sf",
+      "distFeet": [
+        340,
+        377,
+        391,
+        411,
+        304
+      ],
+      "wallFeet": [
+        8,
+        8,
+        9,
+        7,
+        24
+      ],
+      "venueId": 2395,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-stl",
+      "distFeet": [
+        335,
+        390,
+        400,
+        391,
+        335
+      ],
+      "wallFeet": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "venueId": 2889,
+      "roofType": "Open"
+    },
+    {
+      "id": "mlb-tb",
+      "distFeet": [
+        313,
+        383,
+        404,
+        384,
+        320
+      ],
+      "wallFeet": [
+        5,
+        11,
+        9,
+        11,
+        9
+      ],
+      "venueId": 12,
+      "roofType": "Dome"
+    },
+    {
+      "id": "mlb-tex",
+      "distFeet": [
+        328,
+        381,
+        406,
+        373,
+        321
+      ],
+      "wallFeet": [
+        8,
+        8,
+        8,
+        6,
+        8
+      ],
+      "venueId": 5325,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-tor",
+      "distFeet": [
+        328,
+        381,
+        400,
+        373,
+        328
+      ],
+      "wallFeet": [
+        14,
+        10,
+        8,
+        11,
+        12
+      ],
+      "venueId": 14,
+      "roofType": "Retractable"
+    },
+    {
+      "id": "mlb-was",
+      "distFeet": [
+        336,
+        377,
+        402,
+        370,
+        335
+      ],
+      "wallFeet": [
+        9,
+        8,
+        7,
+        14,
+        16
+      ],
+      "venueId": 3309,
+      "roofType": "Open"
+    }
+  ]
+}

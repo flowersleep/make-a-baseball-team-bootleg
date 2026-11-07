@@ -275,7 +275,7 @@ function drawBracket(s: LeagueState) {
   const format = leagueProfile().postseason;
   if (format.style !== 'legacy') {
     const teamIds = firstTeamIds(s), sides = sidesOf(s);
-    const shape = scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides: teamIds.map((id) => sides[id] === 'dream' ? 0 : 1) } : {}) });
+    const shape = scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides: teamIds.map((id) => sides[id] === 'dream' ? 0 : 1) } : {}), ...(s.profileAssignments ? { assignments: s.profileAssignments } : {}) });
     s.bracket = drawProfilePostseason(s.year, date, currentStandings(s), shape, format);
     return;
   }

@@ -693,7 +693,9 @@ export interface LeagueState {
   profileRetentionPlans?: Record<string, { year: number; teamId: TeamId; submittedOn: string; release: PlayerId[] }>;
   profileRetentions?: import('./profile-organization').ProfileRetention[];
   profileDistribution?: import('./profile-distribution').ProfileDistributionState;
-  profileAssignments?: { leagues: Record<TeamId, string>; farms: Record<TeamId, string>; divisions?: Record<TeamId, string> };
+  profileAssignments?: import('../rules/founding').ProfileClubAssignments;
+  /** Major reserve rights are separate from club ownership and the daily active roster. */
+  majorRoster?: { reserve: Record<TeamId, PlayerId[]> };
   sim: string;
   seed: string;
   /** 1.6.0 (era.ts): years before the usual 2026 start (−10: 「백 투 더 패스트」, from 2016); missing for 0. */

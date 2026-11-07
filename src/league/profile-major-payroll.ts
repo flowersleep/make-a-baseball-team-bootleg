@@ -1,0 +1,118 @@
+import { createT0MinorPayrollCalendar, salaryT0MinorPlayer, type T0MinorPayrollCalendar, type T0MinorSeasonDates } from '../leagues/us/minor-payroll-calendar';
+import { MLB_MINOR_PAY } from '../rules/profiles/mlb-contracts';
+
+export type ProfileMinorLevel = keyof typeof MLB_MINOR_PAY.championshipWeekly;
+export interface ProfileMinorPayroll {
+  level: ProfileMinorLevel;
+  firstSignedOn: string;
+  firstSignedBasis: 'historical-S15' | 'recorded' | 'R1-history';
+}
+/** Native 1,000-USD contract facts. The regular contract salary rows hold major annual rates
+ * for a major contract and calendar-based minor annual projections for a minor contract. */
+export interface ProfileMajorContractTerms {
+  kind: 'major' | 'minor';
+  signedOn: string;
+  majorSalaryGuaranteed: boolean;
+  minorAnnualMinimum: number;
+  minorWeekly: number;
+  basis: 'C1-T1-C2' | 'negotiated' | 'R1';
+}
+export interface ProfileMajorPayCalendar {
+  year: number;
+  majorOpening: string;
+  majorClosing: string;
+  minor: T0MinorPayrollCalendar;
+  basis: 'approved-D1-template' | 'recorded-schedule';
+}
+export interface ProfilePayBounds {
+  majorOpening: string;
+  majorClosing: string;
+  minor: Record<ProfileMinorLevel, T0MinorSeasonDates>;
+}
+const dayCount = (from: string, through: string) => Math.round((Date.parse(through) - Date.parse(from)) / 86_400_000) + 1;
+const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+const nativeCents = (amount: number) => Math.round(amount * 100_000) / 100_000;
+
+/** Approved D1 month/day template, used as a forecast when real scheduled bounds are unavailable.
+ * The non-playing lower groups retain their T0 paid calendars; no lower-level games are created.
+ * Supplying observed schedule bounds keeps the actual paid denominator distinct from this forecast. */
+export function createProfileMajorPayCalendar(year: number, actual?: ProfilePayBounds): ProfileMajorPayCalendar {
+  if (!Number.isSafeInteger(year) || year < 1000 || year > 9999) throw new Error('Invalid payroll year');
+  const bounds: ProfilePayBounds = actual ?? {
+    majorOpening: `${year}-03-26`, majorClosing: `${year}-09-27`,
+    minor: {
+      AAA: { opening: `${year}-04-01`, lastGame: `${year}-09-20` },
+      AA: { opening: `${year}-04-01`, lastGame: `${year}-09-20` },
+      'High-A': { opening: `${year}-04-01`, lastGame: `${year}-09-20` },
+      A: { opening: `${year}-04-01`, lastGame: `${year}-09-20` },
+      Rookie: { opening: `${year}-06-01`, lastGame: `${year}-08-31` },
+    },
+  };
+  if (!validDate(bounds.majorOpening) || !validDate(bounds.majorClosing) || bounds.majorOpening > bounds.majorClosing || !bounds.majorClosing.startsWith(`${year}-`)) throw new Error('Invalid major payroll bounds');
+  return { year, majorOpening: bounds.majorOpening, majorClosing: bounds.majorClosing, minor: createT0MinorPayrollCalendar(year, bounds.majorOpening, bounds.minor), basis: actual ? 'recorded-schedule' : 'approved-D1-template' };
+}
+
+/** A budget projection, never a payment or a service-time award. Salary starts at the known signing
+ * date; a missing date is a missing fact, not permission to assume January 1 or 52 paid weeks. */
+export function profileMinorPayProjection(metadata: ProfileMinorPayroll, year: number, calendar = createProfileMajorPayCalendar(year), weeklyGuarantee = 0) {
+  if (!metadata || !validDate(metadata.firstSignedOn) || !Object.hasOwn(MLB_MINOR_PAY.championshipWeekly, metadata.level) || calendar.year !== year || !Number.isFinite(weeklyGuarantee) || weeklyGuarantee < 0) throw new Error('Incomplete minor payroll projection');
+  const receipt = salaryT0MinorPlayer(calendar.minor, metadata.firstSignedOn, metadata.level, 'minor', Math.round(weeklyGuarantee * 1_000));
+  return { amount: receipt.usd / 1_000, days: receipt.days, calendarBasis: calendar.basis, basis: 'projection' as const };
+}
+
+export interface ProfilePayrollAssignment {
+  teamId: string;
+  level: ProfileMinorLevel | 'major' | 'reserve';
+  firstSignedOn: string;
+  contractKind: 'major' | 'minor';
+  majorAnnual: number;
+  minorAnnual: number;
+  minorWeekly: number;
+  majorSalaryGuaranteed: boolean;
+  employment: 'active' | 'injured' | 'training' | 'contractOnly' | 'unpaid';
+}
+export interface ProfilePayrollInterval extends ProfilePayrollAssignment { from: string; through: string }
+
+/** P-pay/T0 pure daily amount. Both salary denominators come from paid calendars, never 172 service days.
+ * It is legal for this to be zero outside a paid period, but missing or invalid evidence throws. */
+export function profileMajorDailyPay(row: ProfilePayrollAssignment, date: string, calendar: ProfileMajorPayCalendar): number {
+  if (!validDate(date) || !date.startsWith(`${calendar.year}-`) || !row.teamId || !validDate(row.firstSignedOn) || !['major', 'minor'].includes(row.contractKind) ||
+    !['active', 'injured', 'training', 'contractOnly', 'unpaid'].includes(row.employment) ||
+    ![row.majorAnnual, row.minorAnnual, row.minorWeekly].every(n => Number.isFinite(n) && n >= 0) || typeof row.majorSalaryGuaranteed !== 'boolean' ||
+    !['major', 'reserve', ...Object.keys(MLB_MINOR_PAY.championshipWeekly)].includes(row.level)) throw new Error('Invalid payroll assignment');
+  if (row.contractKind === 'minor' && (row.level === 'major' || row.level === 'reserve' || row.majorSalaryGuaranteed)) throw new Error('Minor contract cannot be paid as a major roster contract');
+  if (row.contractKind === 'major' && (row.majorAnnual < 780 || row.minorAnnual < 63.6)) throw new Error('Major split salary is below the contractual minimum');
+  if (date < row.firstSignedOn || row.employment === 'unpaid') return 0;
+  const majorPeriod = date >= calendar.majorOpening && date <= calendar.majorClosing;
+  if (row.contractKind === 'major') {
+    if (row.majorSalaryGuaranteed) return majorPeriod ? row.majorAnnual / dayCount(calendar.majorOpening, calendar.majorClosing) : 0;
+    if (row.level === 'major') return majorPeriod ? row.majorAnnual / dayCount(calendar.majorOpening, calendar.majorClosing) : 0;
+    if (row.level === 'reserve') return majorPeriod ? row.minorAnnual / dayCount(calendar.majorOpening, calendar.majorClosing) : 0;
+    const period = calendar.minor.levels[row.level];
+    const denominator = dayCount(period.paidSeasonOpening, period.paidSeasonClosing);
+    return date >= period.paidSeasonOpening && date <= period.paidSeasonClosing ? Math.max(row.minorAnnual, row.minorWeekly * denominator / 7) / denominator : 0;
+  }
+  const level = row.level as ProfileMinorLevel;
+  const period = calendar.minor.levels[level].periods.find(p => date >= p.from && date <= p.through);
+  if (!period) throw new Error('Minor pay date has no calendar period');
+  const weekly = period.kind === 'championship' ? Math.max(MLB_MINOR_PAY.championshipWeekly[level], row.minorWeekly) : MLB_MINOR_PAY.trainingWeekly[period.kind];
+  return weekly / 7;
+}
+
+/** Settlement of explicit dated intervals only; paid totals remain separate from future-contract projections.
+ * Adjacent club changes split the obligation. Overlapping intervals cannot double-pay a player. */
+export function settleProfilePayrollIntervals(rows: readonly ProfilePayrollInterval[], calendarFor: (teamId: string) => ProfileMajorPayCalendar) {
+  const sorted = [...rows].sort((a, b) => a.from.localeCompare(b.from));
+  const raw: Record<string, number> = {};
+  for (let index = 0; index < sorted.length; index++) {
+    const row = sorted[index]!;
+    if (!validDate(row.from) || !validDate(row.through) || row.from > row.through || index > 0 && row.from <= sorted[index - 1]!.through) throw new Error('Overlapping or invalid payroll intervals');
+    const calendar = calendarFor(row.teamId);
+    for (let day = Date.parse(row.from); day <= Date.parse(row.through); day += 86_400_000) {
+      const date = new Date(day).toISOString().slice(0, 10);
+      raw[row.teamId] = (raw[row.teamId] ?? 0) + profileMajorDailyPay(row, date, calendar);
+    }
+  }
+  const teams = Object.fromEntries(Object.entries(raw).map(([teamId, amount]) => [teamId, nativeCents(amount)]));
+  return { teams, total: nativeCents(Object.values(teams).reduce((sum, amount) => sum + amount, 0)), basis: 'dated-payroll-intervals' as const };
+}

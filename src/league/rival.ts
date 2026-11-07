@@ -50,7 +50,10 @@ const GM_KEYS: GmStyle[] = ['balanced', 'develop', 'winNow', 'moneyball'];
 const MANAGER_KEYS = Object.keys(MANAGER_STYLES) as ManagerStyle[];
 
 /** Cities the twelfth club can call home: the candidates (RULES.md §12) other than the user's. */
-export const rivalCities = (s: LeagueState) => candidateCities().filter((c) => c.id !== s.user?.settings.cityId);
+export const rivalCities = (s: LeagueState) => {
+  const fixed = s.profileAssignments?.expansion?.companion.cityId;
+  return candidateCities().filter((c) => fixed ? c.id === fixed : c.id !== s.user?.settings.cityId);
+};
 
 /** The scouts' suggestion: a city weighted by its market, a made-up name, owner and style. */
 export function suggestRival(s: LeagueState, year: number): RivalSettings {

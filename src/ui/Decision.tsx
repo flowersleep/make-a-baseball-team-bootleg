@@ -1,4 +1,4 @@
-import { draftMessage, draftPolicy } from '../league/profile-draft';
+import { draftMessage, draftPolicy, requireNpbDraftPolicy } from '../league/profile-draft';
 import { currentProfileDraft, profileYearDates } from '../league/profile-calendar';
 import { profileSigningRoom } from '../league/profile-organization';
 import { pendingProfileDevelopmentRights } from '../league/profile-development-rights';
@@ -904,7 +904,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       break;
     }
     case 'secondSubmit': {
-      const threshold = draftPolicy()!.active.regularSalaryMaximum;
+      const threshold = requireNpbDraftPolicy().active.regularSalaryMaximum;
       const high = [...selected].some((id) => salaryIn(league.players[id]!, next) >= threshold);
       body = <>
         <p>{adminText('submission', { min: d.minimum + Number(high), max: d.maximum, n: selected.size })}</p>

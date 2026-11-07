@@ -1,0 +1,253 @@
+{
+  "version": "mlb-geography-2026-v1",
+  "sources": {
+    "venues": {
+      "url": "https://statsapi.mlb.com/api/v1/teams?sportId=1&season=2026&hydrate=venue(location)",
+      "sha256": "341b0ba4fc0d3c770cdaf236b63f8755f7eccc75f107dccf1318198cd85ee479",
+      "season": 2026
+    },
+    "cities": {
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip",
+      "evidenceSha256": "81a324216f84f4655f4b21dca811867961b8c2a56f14591d4f600ec561714179"
+    }
+  },
+  "note": "Venue coordinates and Census place representative points are public facts. Nearest-venue league selection and four-club geographic partitioning are user-approved game rules, not an official expansion plan. City points are not future ballpark locations.",
+  "clubs": [
+    {
+      "id": "mlb-bal",
+      "officialId": 110,
+      "venueId": 2,
+      "latitude": 39.283787,
+      "longitude": -76.621689
+    },
+    {
+      "id": "mlb-bos",
+      "officialId": 111,
+      "venueId": 3,
+      "latitude": 42.346456,
+      "longitude": -71.097441
+    },
+    {
+      "id": "mlb-nya",
+      "officialId": 147,
+      "venueId": 3313,
+      "latitude": 40.82919482,
+      "longitude": -73.9264977
+    },
+    {
+      "id": "mlb-tb",
+      "officialId": 139,
+      "venueId": 12,
+      "latitude": 27.767778,
+      "longitude": -82.6525
+    },
+    {
+      "id": "mlb-tor",
+      "officialId": 141,
+      "venueId": 14,
+      "latitude": 43.64155,
+      "longitude": -79.38915
+    },
+    {
+      "id": "mlb-cha",
+      "officialId": 145,
+      "venueId": 4,
+      "latitude": 41.83,
+      "longitude": -87.634167
+    },
+    {
+      "id": "mlb-cle",
+      "officialId": 114,
+      "venueId": 5,
+      "latitude": 41.495861,
+      "longitude": -81.685255
+    },
+    {
+      "id": "mlb-det",
+      "officialId": 116,
+      "venueId": 2394,
+      "latitude": 42.3391151,
+      "longitude": -83.048695
+    },
+    {
+      "id": "mlb-kc",
+      "officialId": 118,
+      "venueId": 7,
+      "latitude": 39.051567,
+      "longitude": -94.480483
+    },
+    {
+      "id": "mlb-min",
+      "officialId": 142,
+      "venueId": 3312,
+      "latitude": 44.981829,
+      "longitude": -93.277891
+    },
+    {
+      "id": "mlb-hou",
+      "officialId": 117,
+      "venueId": 2392,
+      "latitude": 29.756967,
+      "longitude": -95.355509
+    },
+    {
+      "id": "mlb-laa",
+      "officialId": 108,
+      "venueId": 1,
+      "latitude": 33.80019044,
+      "longitude": -117.8823996
+    },
+    {
+      "id": "mlb-sac",
+      "officialId": 133,
+      "venueId": 2529,
+      "latitude": 38.57994,
+      "longitude": -121.51246
+    },
+    {
+      "id": "mlb-sea",
+      "officialId": 136,
+      "venueId": 680,
+      "latitude": 47.591333,
+      "longitude": -122.33251
+    },
+    {
+      "id": "mlb-tex",
+      "officialId": 140,
+      "venueId": 5325,
+      "latitude": 32.747299,
+      "longitude": -97.081818
+    },
+    {
+      "id": "mlb-atl",
+      "officialId": 144,
+      "venueId": 4705,
+      "latitude": 33.890672,
+      "longitude": -84.467641
+    },
+    {
+      "id": "mlb-mia",
+      "officialId": 146,
+      "venueId": 4169,
+      "latitude": 25.77796236,
+      "longitude": -80.21951795
+    },
+    {
+      "id": "mlb-nyn",
+      "officialId": 121,
+      "venueId": 3289,
+      "latitude": 40.75753012,
+      "longitude": -73.84559155
+    },
+    {
+      "id": "mlb-phi",
+      "officialId": 143,
+      "venueId": 2681,
+      "latitude": 39.90539086,
+      "longitude": -75.16716957
+    },
+    {
+      "id": "mlb-was",
+      "officialId": 120,
+      "venueId": 3309,
+      "latitude": 38.872861,
+      "longitude": -77.007501
+    },
+    {
+      "id": "mlb-chn",
+      "officialId": 112,
+      "venueId": 17,
+      "latitude": 41.948171,
+      "longitude": -87.655503
+    },
+    {
+      "id": "mlb-cin",
+      "officialId": 113,
+      "venueId": 2602,
+      "latitude": 39.097389,
+      "longitude": -84.506611
+    },
+    {
+      "id": "mlb-mil",
+      "officialId": 158,
+      "venueId": 32,
+      "latitude": 43.02838,
+      "longitude": -87.97099
+    },
+    {
+      "id": "mlb-pit",
+      "officialId": 134,
+      "venueId": 31,
+      "latitude": 40.446904,
+      "longitude": -80.005753
+    },
+    {
+      "id": "mlb-stl",
+      "officialId": 138,
+      "venueId": 2889,
+      "latitude": 38.62256667,
+      "longitude": -90.19286667
+    },
+    {
+      "id": "mlb-ari",
+      "officialId": 109,
+      "venueId": 15,
+      "latitude": 33.445302,
+      "longitude": -112.066687
+    },
+    {
+      "id": "mlb-col",
+      "officialId": 115,
+      "venueId": 19,
+      "latitude": 39.756042,
+      "longitude": -104.994136
+    },
+    {
+      "id": "mlb-lan",
+      "officialId": 119,
+      "venueId": 22,
+      "latitude": 34.07368,
+      "longitude": -118.24053
+    },
+    {
+      "id": "mlb-sd",
+      "officialId": 135,
+      "venueId": 2680,
+      "latitude": 32.707861,
+      "longitude": -117.157278
+    },
+    {
+      "id": "mlb-sf",
+      "officialId": 137,
+      "venueId": 2395,
+      "latitude": 37.778383,
+      "longitude": -122.389448
+    }
+  ],
+  "cities": [
+    {
+      "id": "portland",
+      "geoid": "4159000",
+      "latitude": 45.536951,
+      "longitude": -122.649971
+    },
+    {
+      "id": "nashville",
+      "geoid": "4752006",
+      "latitude": 36.172178,
+      "longitude": -86.784602
+    },
+    {
+      "id": "charlotte",
+      "geoid": "3712000",
+      "latitude": 35.209045,
+      "longitude": -80.83099
+    },
+    {
+      "id": "salt-lake-city",
+      "geoid": "4967000",
+      "latitude": 40.775366,
+      "longitude": -111.927266
+    }
+  ]
+}

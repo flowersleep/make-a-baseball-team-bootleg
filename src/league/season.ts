@@ -5,6 +5,7 @@ import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calend
 import { profileActivityBlocked } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileStandings } from './profile-standings';
+import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText } from './profile-major-roster';
 import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
 import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
@@ -108,7 +109,7 @@ export function startSeason(s: LeagueState) {
   const twelve = twelveGames(s, teams, s.year);
   // 1.9.5: a league that plays history plays its year's number of games (80 in 1982 … 144 from 2015).
   const games = s.historical || boardValue('games', s.year) !== undefined ? rulesFor(s.year).gamesPerClub : undefined;
-  s.schedule = makeSchedule(teams, s.year, s.seed, twelve, games, !twelve && sides ? teams.map((id) => (sides[id] === 'dream' ? 0 : 1)) : undefined);
+  s.schedule = makeSchedule(teams, s.year, s.seed, twelve, games, !twelve && sides ? teams.map((id) => (sides[id] === 'dream' ? 0 : 1)) : undefined, s.profileAssignments);
   // 2.0.70 (the user's request): the season's official ball, livelier or deader now and then (ball.ts).
   ballSeason(s, s.schedule[0]?.date ?? `${s.year}-03-28`);
   s.next = 0;
@@ -172,6 +173,8 @@ export function playFuturesDay(s: LeagueState, date: string) {
   const prefer = futuresPreference(s);
   while (f.next < f.schedule.length && f.schedule[f.next]!.date <= date) {
     const g = f.schedule[f.next]!;
+    if (g.regulationInnings !== undefined && g.regulationInnings !== 7 && g.regulationInnings !== 9) throw new Error('Invalid farm regulation innings');
+    const regulation: { regulationInnings?: 7 | 9 } = g.regulationInnings === undefined ? {} : { regulationInnings: g.regulationInnings };
     // Explicit profile games commit their input cursor only after both clubs are playable.
     // matchInputs advances rotation cursors, so validate against a private rotation map.
     const draft = level.emergencyRegisteredPitcher ? { ...s, rotation: { ...s.rotation } } : s;
@@ -187,7 +190,7 @@ export function playFuturesDay(s: LeagueState, date: string) {
       continue;
     }
     if (level.emergencyRegisteredPitcher) { s.rotation = draft.rotation; f.next++; }
-    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, ...profileFraming(s.year), rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings })) }, gameRng(s, g.id));
+    const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, ...regulation, ...profileFraming(s.year), rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings, ...regulation })) }, gameRng(s, g.id));
     f.scores.push({ id: g.id, date: g.date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     const r = rng(`${s.seed}|injury|${g.id}`);
     for (const box of [out.home, out.away]) {
@@ -251,6 +254,8 @@ export function keepPinnedUp(s: LeagueState) {
 }
 
 function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[], date = registrationDate(s)) {
+  const problem = majorActiveProblem(s, teamId, active, date);
+  if (problem) throw new Error(majorRosterProblemText(problem));
   settleProfileRegistrationDays(s, date);
   noteProfileDemotions(s, teamId, active, date);
   const r = s.rosters[teamId]!;
@@ -265,6 +270,7 @@ function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[], date = re
  * become as good as the weakest domestic first-team player, while there is room under the limit.
  */
 function convertDevelopment(s: LeagueState, teamId: TeamId, date: string) {
+  if (majorRosterPolicy(s)) return; // A non-reserve minor contract is not a Japanese development contract.
   if (teamId === s.user?.teamId || (profileRegistration() ? profileDevelopmentProblem(s, teamId, date) !== null : date < `${s.year}-05-01`)) return;
   let room = rosterLimit(s.year) - registeredIds(s, teamId).length;
   if (profileRegistration()) room = Math.min(room, profileSigningRoom(s, teamId, s.year - 1));
@@ -302,7 +308,7 @@ function countDays(s: LeagueState, date: string) {
   const days = daysBetween(from, date);
   if (days <= 0) return;
   // 2.0.64 (gamelog.ts): the days go to his club's part too once he has played for two.
-  const counted = profileRegistration() ? new Set<PlayerId>() : undefined;
+  const counted = profileRegistration() || majorRosterPolicy(s) ? new Set<PlayerId>() : undefined;
   const add = (id: PlayerId, teamId: TeamId) => {
     if (profileActivityBlocked(s, id)) return;
     if (counted?.has(id)) return;
@@ -311,7 +317,7 @@ function countDays(s: LeagueState, date: string) {
     // The earlier club's part is his line so far: begun before today's days are added.
     const part = partFor(line, teamId);
     line.days += days;
-    if (profileRegistration() && s.rosters[teamId]?.active.includes(id)) {
+    if ((profileRegistration() || majorRosterPolicy(s)) && s.rosters[teamId]?.active.includes(id)) {
       line.registeredDays = (line.registeredDays ?? 0) + days;
       if (part) part.registeredDays = (part.registeredDays ?? 0) + days;
     }
@@ -339,7 +345,7 @@ function countDays(s: LeagueState, date: string) {
 
 /** Settle the old roster through yesterday before a manual or automatic registration change. */
 export function settleProfileRegistrationDays(s: LeagueState, effectiveDate: string): void {
-  if (!profileRegistration() || s.phase !== 'regular' || !s.schedule.length || effectiveDate <= s.schedule[0]!.date) return;
+  if ((!profileRegistration() && !majorRosterPolicy(s)) || s.phase !== 'regular' || !s.schedule.length || effectiveDate <= s.schedule[0]!.date) return;
   countDays(s, addDays(effectiveDate, -1));
 }
 
@@ -406,18 +412,20 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
   const manual = s.user?.entry === 'manual' ? s.user.teamId : null;
   for (const teamId of firstTeamIds(s)) {
     const r = s.rosters[teamId]!;
+    const major = majorRosterLimits(s, date);
+    const resize = !!major && r.active.length !== major.active;
     const hurt = r.active.some((id) => offRoster(s, id)) || back.has(teamId);
     if (teamId === manual) {
       // The general manager's roster stands; only players who cannot play are replaced — and (2.0.41) a first team
       // left short by a 문책성 2군행 (discipline.ts) is filled back to the minimum.
-      if (hurt || r.active.length < Math.min(firstTeamSize(s, teamId), MIN_FIRST_TEAM)) {
+      if (hurt || r.active.length < (major?.minimum ?? Math.min(firstTeamSize(s, teamId), MIN_FIRST_TEAM))) {
         const ideal = chooseActive(s, teamId);
         manualReplacements(s, (candidates) => ideal.find((id) => candidates.includes(id)) ?? candidates[0]);
       }
       continue;
     }
     if (reshuffle) convertDevelopment(s, teamId, date);
-    if (hurt || reshuffle) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() ? { date } : undefined), date);
+    if (hurt || reshuffle || resize) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() || major ? { date } : undefined), date);
   }
   if (reshuffle) for (const t of s.teams) if (s.rosters[t.id] && t.id !== manual) assignSquads(s, t.id);
 }

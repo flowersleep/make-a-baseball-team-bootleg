@@ -1,5 +1,5 @@
 import { rng } from '../draftroom';
-import { draftPolicy, draftMessage } from './profile-draft';
+import { draftPolicy, npbDraftPolicy, requireNpbDraftPolicy, draftMessage } from './profile-draft';
 import { salaryIn } from './contracts';
 import { noteMove } from './moves';
 import draftMessages from '../i18n/profiles/npb-draft.json';
@@ -51,7 +51,8 @@ export interface SecondDraftState {
 }
 
 /** 1.9.4: from the year-by-year rules (rules/history.ts): every other winter from 2023 in the game's years. */
-export const isSecondDraftYear = (calendarYear: number) => draftPolicy() ? calendarYear >= draftPolicy()!.active.firstYear : !!rules().secondaryDraft && rulesFor(calendarYear).secondDraft;
+export const isSecondDraftYear = (calendarYear: number) => npbDraftPolicy() ? calendarYear >= requireNpbDraftPolicy().active.firstYear : draftPolicy() ? unsupportedSequentialSecondDraft() : !!rules().secondaryDraft && rulesFor(calendarYear).secondDraft;
+function unsupportedSequentialSecondDraft(): never { throw new Error('Sequential Rule 5 progression is not connected here'); }
 
 /** Players who never need protecting. */
 const exempt = (p: Player, year: number) =>
@@ -60,7 +61,8 @@ const exempt = (p: Player, year: number) =>
 /** Everyone a club could lose: its players and its soldiers, less the exempt. */
 export function exposable(s: LeagueState, teamId: TeamId, year: number): Player[] {
   if (!rules().secondaryDraft) return [];
-  if (draftPolicy()) return activeDraftCandidates(s, teamId, year);
+  if (npbDraftPolicy()) return activeDraftCandidates(s, teamId, year);
+  if (draftPolicy()) return unsupportedSequentialSecondDraft();
   const soldiers = Object.values(s.players).filter((p) => p.teamId === teamId && p.status === 'military');
   return [...orgPlayers(s, teamId), ...soldiers].filter((p) => !exempt(p, year));
 }
@@ -68,7 +70,8 @@ export function exposable(s: LeagueState, teamId: TeamId, year: number): Player[
 const clubsIn = (s: LeagueState, year: number) => firstTeamIds(s, year).filter((id) => id !== s.user?.teamId || s.user.firstTeamYear <= year);
 
 export function openSecondDraft(s: LeagueState, year: number): SecondDraftState {
-  if (draftPolicy()) return openActiveDraft(s, year);
+  if (npbDraftPolicy()) return openActiveDraft(s, year);
+  if (draftPolicy()) return unsupportedSequentialSecondDraft();
   if (!rules().secondaryDraft) return { year, slots: [], next: 0, protected: {}, losses: {}, passed: [] };
   const table = s.history.find((h) => h.year === year)?.table ?? [];
   const clubs = clubsIn(s, year);
@@ -98,7 +101,7 @@ export function secondPool(s: LeagueState, sd: SecondDraftState, teamId: TeamId)
     .sort((a, b) => keepValue(b, sd.year + 1) - keepValue(a, sd.year + 1));
 }
 
-export const feeFor = (round: number) => draftPolicy() ? 0 : rules().secondaryDraft ? (R().fees[round - 1] ?? R().laterRoundFee) : 0;
+export const feeFor = (round: number) => npbDraftPolicy() ? 0 : draftPolicy() ? unsupportedSequentialSecondDraft() : rules().secondaryDraft ? (R().fees[round - 1] ?? R().laterRoundFee) : 0;
 
 export function makeSecondPick(s: LeagueState, sd: SecondDraftState, id: PlayerId | null) {
   if (!rules().secondaryDraft) return;
@@ -204,7 +207,7 @@ export function secondPickDecision(s: LeagueState, sd: SecondDraftState): Decisi
 /** The latest official exemptions/order were not publicly verified. These predicates and the
  * submitted-list exchange model are explicit assumptions, documented in NPB-DRAFT-MODEL.md. */
 export function activeDraftCandidates(s: LeagueState, teamId: TeamId, year: number): Player[] {
-  const policy = draftPolicy()!.active;
+  const policy = requireNpbDraftPolicy().active;
   const fa = rules().freeAgency;
   return orgPlayers(s, teamId).filter((p) => {
     const c = p.contract;
@@ -217,7 +220,7 @@ export function activeDraftCandidates(s: LeagueState, teamId: TeamId, year: numb
 }
 
 export function checkSecondSubmission(s: LeagueState, sd: SecondDraftState, teamId: TeamId, ids: PlayerId[]): string | null {
-  const active = sd.active, policy = draftPolicy()!.active;
+  const active = sd.active, policy = requireNpbDraftPolicy().active;
   if (!active || !active.clubs.includes(teamId) || active.submitted[teamId]) return draftMessage('alreadySubmitted');
   const candidates = activeDraftCandidates(s, teamId, sd.year);
   if (ids.some((id) => !candidates.some((p) => p.id === id))) return draftMessage('invalidSubmission');
@@ -234,13 +237,13 @@ export function submitSecondCandidates(s: LeagueState, sd: SecondDraftState, tea
 }
 
 export function secondSubmissionDecision(s: LeagueState, sd: SecondDraftState): Decision {
-  const policy = draftPolicy()!.active;
+  const policy = requireNpbDraftPolicy().active;
   return { kind: 'secondSubmit', candidates: activeDraftCandidates(s, s.user!.teamId, sd.year).map((p) => p.id), minimum: policy.minimumCandidates, maximum: policy.maximumCandidates };
 }
 
 /** Same legal low-public-value list for CPU clubs and the user's explicit auto action. */
 export function recommendedSecondSubmission(s: LeagueState, sd: SecondDraftState, teamId: TeamId): PlayerId[] {
-  const policy = draftPolicy()!.active;
+  const policy = requireNpbDraftPolicy().active;
   return activeDraftCandidates(s, teamId, sd.year).reverse()
     .filter((p) => salaryIn(p, sd.year + 1) < policy.regularSalaryMaximum)
     .slice(0, policy.minimumCandidates).map((p) => p.id);
@@ -276,7 +279,7 @@ function prepareActiveDraft(s: LeagueState, sd: SecondDraftState): boolean {
   const tie = Object.fromEntries([...active.clubs].sort().map((id) => [id, r()]));
   active.priority = [...active.clubs].sort((a, b) => votes[b]! - votes[a]! || tie[a]! - tie[b]! || a.localeCompare(b));
   sd.slots = active.priority.map((teamId) => ({ teamId, round: 1 }));
-  if (draftPolicy()!.active.optionalSecondRound) sd.slots.push(...[...active.priority].reverse().map((teamId) => ({ teamId, round: 2 })));
+  if (requireNpbDraftPolicy().active.optionalSecondRound) sd.slots.push(...[...active.priority].reverse().map((teamId) => ({ teamId, round: 2 })));
   active.prepared = true;
   return true;
 }

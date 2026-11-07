@@ -1,10 +1,10 @@
-import type { LeagueDraftPolicy } from '../draft';
+import type { SimultaneousDraftPolicy } from '../draft';
 import { NPB_BASE_SIDES } from './npb-schedule';
 import { NPB_POLICY } from './npb-rules';
 
 /** Explicit game-model values for development recruitment and active-draft candidate counts
  * are documented in docs/NPB-DRAFT-MODEL.md. The official 120 counted-pick ceiling is unchanged at 14 clubs. */
-export const NPB_DRAFT: LeagueDraftPolicy = {
+export const NPB_DRAFT: SimultaneousDraftPolicy = {
   firstRound: NPB_POLICY.draft.firstRound,
   normalRounds: NPB_POLICY.draft.defaultPerClubPicks,
   countedMaximum: NPB_POLICY.draft.totalCountedPicks,

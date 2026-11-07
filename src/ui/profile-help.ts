@@ -1,4 +1,5 @@
 import { getLocale } from '../i18n';
+import { requireNpbDraftPolicy } from '../league/profile-draft';
 import { weatherMessage } from '../league/weather-messages';
 /** Japanese-profile help consumes existing policy data; it never supplies simulation defaults. */
 import { t } from '../i18n';
@@ -30,7 +31,7 @@ export function npbHelp(topic: Topic): ProfileHelp {
   if (topic === 'foreign') { const f = registration.foreign; Object.assign(values, { registered: f.registered, bench: f.game,
     registeredRole: f.registeredPerRole, benchRole: f.gamePerRole, seasons: expansion.benefitSeasons, expansion: f.expansionRegistered }); }
   if (topic === 'expansion') Object.assign(values, { protected: expansion.specialDraft.protected, entryFee: money(expansion.entryFee), deposit: money(expansion.deposit), developmentFund: money(expansion.developmentFund.min) });
-  if (topic === 'activeDraft') Object.assign(values, { base: money(profile.draftPolicy!.active.regularSalaryMaximum), exception: money(profile.draftPolicy!.active.exceptionSalaryMaximum) });
+  if (topic === 'activeDraft') Object.assign(values, { base: money(requireNpbDraftPolicy().active.regularSalaryMaximum), exception: money(requireNpbDraftPolicy().active.exceptionSalaryMaximum) });
   if (topic === 'development') Object.assign(values, { from: registration.development.registerFrom, through: registration.development.registerThrough });
   if (topic === 'posting') Object.assign(values, { open: profile.postingMarket!.application.opening, close: profile.postingMarket!.application.closing, days: rule.posting!.windowDays });
   if (topic === 'postRoster') Object.assign(values, { league: registration.postseason.leagueSeriesRegistered, final: registration.postseason.championshipRegistered, active: rule.league.postseasonEntry.active });

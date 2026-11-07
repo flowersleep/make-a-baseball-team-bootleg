@@ -10,6 +10,8 @@ import type { LeagueStandingsPolicy } from './standings';
 import type { LeagueEconomyPolicy } from './economy';
 import type { LeagueFoundingPolicy } from './founding';
 import type { LeagueContractPolicy } from './contracts';
+import type { LeagueMajorRosterPolicy, LeagueCompetitiveBalanceTaxPolicy } from './profiles/mlb-rules';
+import type { LeagueServiceArbitrationPolicy } from './profiles/mlb-contracts';
 import type { LeagueRegistrationPolicy } from './registration';
 import type { LeagueDraftPolicy } from './draft';
 import type { LeagueFarm } from './farm';
@@ -93,6 +95,9 @@ export interface LeagueProfile {
   economy?: LeagueEconomyPolicy;
   travel?: LeagueTravelPolicy;
   contracts?: LeagueContractPolicy;
+  majorRoster?: LeagueMajorRosterPolicy;
+  serviceArbitration?: LeagueServiceArbitrationPolicy;
+  competitiveBalanceTax?: LeagueCompetitiveBalanceTaxPolicy;
   registration?: LeagueRegistrationPolicy;
   draftPolicy?: LeagueDraftPolicy;
   standings?: LeagueStandingsPolicy;
@@ -136,6 +141,10 @@ export const availableLeagues = (): LeagueId[] => LEAGUE_IDS.filter((id) => buil
 export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
   const p = builtProfile(id);
   if (!p) throw new Error(`League profile not available: ${id}`);
+  if (p.contracts?.requiredSalaryModel === 'service-grade' &&
+      (p.serviceArbitration?.model !== 'service-grade' || typeof p.serviceArbitration.quote !== 'function' ||
+       typeof p.serviceArbitration.marketSalary !== 'function' || typeof p.serviceArbitration.contractYears !== 'function'))
+    throw new Error('Profile requires explicit service-time salary callbacks');
   return p;
 }
 

@@ -119,3 +119,17 @@ it('builds a no-DH lineup from existing roster players and restores DH in the ne
     }
   } finally { restore(); }
 });
+
+
+it('ends explicit seven-inning farm games at seven and starts their automatic runner in inning eight', () => {
+  const seven = { ...input(), regulationInnings: 7 as const, rules: { maxInnings: 7, designatedHitter: true } };
+  const end = simulateGame(seven, () => 0.99);
+  expect(end.innings).toBe(7);
+  expect(end.home.lineScore).toHaveLength(7); expect(end.away.lineScore).toHaveLength(7);
+  const log: PlayEvent[] = [];
+  const extra = simulateGame({ ...input(), regulationInnings: 7, rules: { maxInnings: 8, designatedHitter: true, ghostFrom: 8, ghostBase: 2 } }, () => 0.99, log);
+  expect(extra.innings).toBe(8);
+  const placements = log.flatMap(event => [...(event.trace?.before ?? []), ...(event.trace?.after ?? [])]).filter(trace => trace.kind === 'placedRunner');
+  expect(placements).toHaveLength(2);
+  expect(placements.every(trace => trace.after.bases[1] !== null && trace.after.bases[0] === null && trace.after.bases[2] === null)).toBe(true);
+});

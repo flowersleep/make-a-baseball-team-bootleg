@@ -158,7 +158,29 @@ export interface FaTerms {
   kept?: Partial<Record<FaPromise, boolean>>;
 }
 
+/** Persisted fictional identity; birth country is not citizenship or amateur eligibility. */
+export interface ProfilePlayerIdentity {
+  version: 'mlb-n1-v1';
+  names: { ko: string; en: string; ja: string };
+  birthCountry: string;
+  countryNames: { ko: string; en: string; ja: string };
+  source: 'fictional';
+  amateurBiographyAvailable: false;
+}
+/** Separately generated R95/Q1 model. Actual transactions reassess age on their own date. */
+export interface ProfileAmateurEligibility {
+  version: 1;
+  basis: 'fictional-R95-Q1';
+  residency: 'draftRegion' | 'internationalRegion';
+  academic: 'highSchoolNoFourYearCollege' | 'juniorCollegeOneYear' | 'fourYearJuniorCompleted' | 'fourYearEnrolled' | 'unknown';
+  assessedOn: string;
+}
+
 export interface PlayerOrigin {
+  identity?: ProfilePlayerIdentity;
+  entryEligibility?: ProfileAmateurEligibility;
+  /** Original negotiation trait retained when incompatible public biography is removed. */
+  sourceAmateurIntent?: Intent;
   /** Source eligibility retained before a league localizes fictional amateur biography. */
   draftTotalCategory?: 'farm-only-club' | 'domestic-independent' | 'foreign-professional';
   kind: 'draftClass' | 'foreign';

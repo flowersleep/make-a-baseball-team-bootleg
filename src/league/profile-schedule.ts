@@ -37,6 +37,17 @@ const playable = (day: Date, calendar: ScheduleCalendar) => !calendar.offWeekday
 /** Explicit profile pairing/calendar path. KBO continues to use its untouched series scheduler. */
 export function profileSchedule(ids: string[], year: number, seed: string, shape: LeagueSchedule): ScheduledGame[] {
   validateSchedule(shape, ids);
+  if (shape.opponents.kind === 'fixtures') {
+    // Preserve the official source order within the same date, including two games for one club.
+    return shape.opponents.fixtures.map((game) => {
+      const date = `${year}-${game.monthDay}`;
+      const day = new Date(`${date}T00:00:00Z`);
+      if (!Number.isFinite(day.valueOf()) || day.toISOString().slice(0, 10) !== date) throw new Error('Fixture date is invalid in the requested year');
+      return { id: `${year}-${game.id}`, date, home: game.home, away: game.away,
+        ...(game.regulationInnings === undefined ? {} : { regulationInnings: game.regulationInnings }),
+        ...(game.gameNumber === undefined ? {} : { gameNumber: game.gameNumber }) };
+    }).sort((a, b) => a.date.localeCompare(b.date));
+  }
   if (shape.opponents.kind !== 'matrix') throw new Error('A profile schedule needs a pairing matrix');
   const { counts, calendar } = shape.opponents;
   const homes = homeCounts(counts);
@@ -48,7 +59,7 @@ export function profileSchedule(ids: string[], year: number, seed: string, shape
     const out: { a: number; b: number; date: string }[] = [];
     const day = dateAt(year, calendar.opening);
     for (let guard = 0; remaining.some((x) => x > 0); guard++, day.setUTCDate(day.getUTCDate() + 1)) {
-      if (guard > 365 || day.getUTCFullYear() !== year) throw new Error('Profile schedule does not fit its calendar');
+      if (guard > 365 || day.getUTCFullYear() !== year || (calendar.closing !== undefined && iso(day).slice(5) > calendar.closing)) throw new Error('Profile schedule does not fit its calendar');
       if (!playable(day, calendar)) continue;
       const md = iso(day).slice(5);
       const window = shape.interleague.kind === 'window' ? shape.interleague : undefined;

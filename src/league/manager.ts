@@ -31,13 +31,16 @@ import { moodEdge } from './contractmood';
 import { filterProfileRoster, profileRegistration, registrationAvailable, registrationDate, type RegistrationScope } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileActivityBlocked } from './profile-registration';
+import { majorRosterPolicy, majorRosterLimits, majorReserveIds, filterMajorActive } from './profile-major-roster';
 
 const STARTER_LIMIT = ENGINE.starterLimit;
 
 // 1.9.4: from the year-by-year rules (rules/history.ts), the same 28 before 2026 and 29 from it for the game's years.
 const baseFirstTeam = (year: number) => rulesFor(year).firstTeam.registered;
 /** First-team registration size; an expansion club gets one more spot during its benefit seasons. */
-export const firstTeamSize = (s: LeagueState, teamId: TeamId, year = s.year) => baseFirstTeam(year) + (hasBenefits(s, teamId, year) ? expansionTerms().extraFirstTeamSpots : 0);
+export const firstTeamSize = (s: LeagueState, teamId: TeamId, year = s.year) =>
+  (year === s.year ? majorRosterLimits(s, registrationDate(s))?.active : majorRosterPolicy(s)?.regular.active) ??
+  (baseFirstTeam(year) + (hasBenefits(s, teamId, year) ? expansionTerms().extraFirstTeamSpots : 0));
 /** Foreign slots: three plus the Asia quota from 2026, and one more for an expansion club during its benefit seasons. */
 export const foreignSlots = (s: LeagueState, teamId: TeamId, year = s.year) => ({
   // 1.9.5: as many as the year's rules allow (none before 1998 in a league that plays history), one more for a new club.
@@ -63,13 +66,14 @@ const none: Prefer = () => 0;
 
 /** Choose the first-team roster: 13–14 pitchers (5 starters), two catchers, the best of the rest. */
 export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: number; pitchers?: number; from?: PlayerId[]; vetted?: boolean; date?: string; scope?: RegistrationScope }): PlayerId[] {
-  const size = opts?.size ?? firstTeamSize(s, teamId);
-  const pitchersWanted = opts?.pitchers ?? (size >= 29 ? 14 : 13);
+  const major = majorRosterLimits(s, opts?.date ?? registrationDate(s));
+  const size = major ? Math.min(opts?.size ?? major.active, major.active) : opts?.size ?? firstTeamSize(s, teamId);
+  const pitchersWanted = major ? Math.min(opts?.pitchers ?? major.pitchers, major.pitchers) : opts?.pitchers ?? (size >= 29 ? 14 : 13);
   // Development players cannot be registered until they are converted (RULES.md §6). 1.9.0: a postseason entry
   // chooses from the players eligible for it (`from`, postentry.ts).
   const perf = (p: Player) => performanceNudge(s, p);
   // 2.0.66: into April, the spring camp's groups for our club (development.ts campLean).
-  const val = (p: Player) => currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2 + perf(p) + (isForeign(p) ? 30 : 0) + campLean(s, p);
+  const val = (p: Player) => currentValue(p) * 0.8 + keepValue(p, s.year) * 0.2 + perf(p) + (!major && isForeign(p) ? 30 : 0) + campLean(s, p);
   // 1.9.6: at most so many overseas Korean players on the first team (kyopo.ts), the best of them.
   const limit = kyopoLimit(s.year);
   const kyopo = new Set(
@@ -87,7 +91,7 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   const ours = s.user?.teamId === teamId ? s.user : null;
   const below = new Set(ours ? futuresOnlyIds(s) : []);
   const pinned = new Set(ours ? pinnedIds(s) : []);
-  const pool = (opts?.from ?? registeredIds(s, teamId))
+  const pool = (opts?.from ?? majorReserveIds(s, teamId) ?? registeredIds(s, teamId))
     .map((id) => s.players[id]!)
     // 2.0.47: a postseason entry's `from` is vetted already (one back by the first game may be out today).
     .filter((p) => (opts?.vetted || !offRoster(s, p.id)) && p.status === 'active' && !kyopo.has(p.id) && !below.has(p.id))
@@ -102,6 +106,7 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   for (const p of hitters.filter((x) => x.position === 'C').slice(0, 2)) if (!bats.includes(p)) bats.push(p);
   for (const p of hitters) if (arms.length + bats.length < size && !bats.includes(p)) bats.push(p);
   const chosen = [...arms, ...bats].map((p) => p.id);
+  if (major) return filterMajorActive(s, teamId, [...chosen, ...pool.map(p => p.id)], opts?.date ?? registrationDate(s)).slice(0, size);
   return profileRegistration() ? filterProfileRoster(s, teamId, [...chosen, ...pool.map((p) => p.id)], opts?.scope ?? 'registered', opts?.date, opts?.vetted, size) : chosen;
 }
 

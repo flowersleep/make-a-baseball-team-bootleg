@@ -84,6 +84,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 - `tests/league-profile.test.ts`를 추가했습니다.
 - `src/rules/kbo2026.ts`와 `src/rules/history.ts`는 아직 KBO 표를 직접 씁니다. 이 두 파일은 KBO 프로필 자체의 구현입니다. `tests/`도 KBO 표를 직접 import합니다(정상).
 
+2026-11-07 추가: 거리 중심 재편과 4도시 승인을 받아 8단계 기초 자료·일정·40인/현역 명단 경계를 구현 중이다. 타입 검사와 빠른 438개 통과, KBO/SIM_VERSION/보호271파일 유지. 아직 MLB 창단·연간 완주 또는 8단계 완료가 아니며 실제 진행 연결을 계속한다. [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 참조.
+
 ## 6. 남은 단계와 완료 조건
 
 ### 2단계: 남은 KBO 고정 부분을 프로필로 옮기기 (KBO 결과는 그대로)

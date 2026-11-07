@@ -4,6 +4,7 @@
 import { rng } from '../draftroom';
 import { scheduleShapes } from '../rules/profile';
 import { profileSchedule } from './profile-schedule';
+import type { ScheduleAssignments } from '../rules/schedule';
 
 const legacyEleven = () => {
   const shape = scheduleShapes().eleven;
@@ -16,6 +17,9 @@ export interface ScheduledGame {
   date: string; // YYYY-MM-DD
   home: string;
   away: string;
+  /** Explicit fixture metadata; absent in unchanged legacy schedules. */
+  regulationInnings?: number;
+  gameNumber?: number;
 }
 
 /** Six series per pair; home and away alternate by series so each side gets half (16 → 8/8, 15 → 8/7, 14 → 7/7). */
@@ -215,8 +219,8 @@ export function openingDay(year: number): Date {
 /** `pairs`: games between two clubs when the league sets them itself (twelve clubs, twelve.ts). 1.9.1: `games` a
     season and the two leagues' sides (0/1 by club) for any other league; a pair outside 12–18 games takes the pool
     layout (the six-cycle one, unchanged for 10–12 clubs, needs six series a pair). */
-export function makeSchedule(teamIds: string[], year: number, seed: string, pairs?: (a: string, b: string) => number, seasonGames?: number, sides?: number[]): ScheduledGame[] {
-  const shape = scheduleShapes().plan({ teamIds, year, seed, pairs, seasonGames, sides });
+export function makeSchedule(teamIds: string[], year: number, seed: string, pairs?: (a: string, b: string) => number, seasonGames?: number, sides?: number[], assignments?: ScheduleAssignments): ScheduledGame[] {
+  const shape = scheduleShapes().plan({ teamIds, year, seed, pairs, seasonGames, sides, ...(assignments ? { assignments } : {}) });
   if (shape.opponents.kind !== 'legacy') return profileSchedule(teamIds, year, seed, shape);
   return legacySchedule(teamIds, year, seed, pairs, seasonGames, sides);
 }

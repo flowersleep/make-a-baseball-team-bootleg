@@ -1,4 +1,5 @@
 import { farmLevel } from './farm';
+import { majorRosterPolicy, majorReserveIds, majorActiveProblem, majorRosterProblemText, filterMajorActive } from './profile-major-roster';
 import { k as __i18n_k } from '../i18n/index';
 /* The postseason entry (1.9.0, from the 1.9 plan): before each series a club hands in thirty players (KBO since 2017:
    30 registered, 28 in uniform each game; the game lets all thirty play, as the regular season lets the whole first
@@ -54,7 +55,7 @@ export function noteEligibility(s: LeagueState) {
   if (!late) return;
   const e = stateOf(s);
   const clubs = s.teams.filter((t) => s.rosters[t.id]).map((t) => t.id);
-  const snap = (foreign: boolean) => Object.fromEntries(clubs.map((id) => [id, registeredIds(s, id).filter((p) => isForeign(s.players[p]!) === foreign)]));
+  const snap = (foreign: boolean) => Object.fromEntries(clubs.map((id) => [id, (majorReserveIds(s, id) ?? registeredIds(s, id)).filter((p) => isForeign(s.players[p]!) === foreign)]));
   e.domestic ??= snap(false);
   if (lateForeign) e.foreign ??= snap(true);
 }
@@ -87,12 +88,12 @@ export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: 
 }
 
 /** The players a club may put in its entry. */
-export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) => registeredIds(s, teamId).filter((id) => !entryProblem(s, teamId, id, by, round));
+export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) => (majorReserveIds(s, teamId) ?? registeredIds(s, teamId)).filter((id) => !entryProblem(s, teamId, id, by, round));
 
 /** The manager's entry: the first team's shape, thirty strong, from the eligible players. */
 export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) =>
-  chooseActive(s, teamId, { size: entryRules(roundOf(s, teamId, round)).registered, pitchers: ENTRY_PITCHERS, from: entryCandidates(s, teamId, by, round), vetted: true,
-    ...(profileRegistration() ? { date: by, scope: roundOf(s, teamId, round) === 'ks' ? 'candidates' as const : 'registered' as const } : {}) });
+  chooseActive(s, teamId, { size: entryRules(roundOf(s, teamId, round)).registered, pitchers: majorRosterPolicy(s)?.postseason.pitchers ?? ENTRY_PITCHERS, from: entryCandidates(s, teamId, by, round), vetted: true,
+    ...(profileRegistration() || majorRosterPolicy(s) ? { date: by, scope: roundOf(s, teamId, round) === 'ks' ? 'candidates' as const : 'registered' as const } : {}) });
 
 /** What the scouts suggest for the user's club: the general manager's first team as it stands (the eligible ones),
     filled up to thirty the manager's way. 2.0.47: one out now but back by the first game goes in when the manager
@@ -109,6 +110,7 @@ export function suggestedEntry(s: LeagueState, teamId: TeamId, by?: string, roun
     out = out.filter((id) => id !== drop);
   }
   for (const id of pick) if (out.length < size && !out.includes(id)) out.push(id);
+  if (majorRosterPolicy(s)) return filterMajorActive(s, teamId, [...out, ...pick], by ?? registrationDate(s));
   return profileRegistration() ? filterProfileRoster(s, teamId, [...out, ...pick], resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size) : out;
 }
 
@@ -121,6 +123,8 @@ export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?:
   if (ids.length < ENTRY_MIN.players) return __i18n_k("league.postentry.text.1716fc61", { min: ENTRY_MIN.players });
   const pitchers = ids.filter((id) => isPitcher(s.players[id]!)).length;
   if (pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters) return __i18n_k("league.postentry.text.19606fb4", { pitchers: ENTRY_MIN.pitchers, hitters: ENTRY_MIN.hitters });
+  const majorProblem = majorActiveProblem(s, teamId, ids, by ?? registrationDate(s));
+  if (majorProblem) return majorRosterProblemText(majorProblem);
   const profileProblem = profileRosterProblem(s, teamId, ids, resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size);
   if (profileProblem) return registrationProblemText(profileProblem);
   return null;
@@ -128,7 +132,7 @@ export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?:
 
 /** Registers `ids` as the club's first team for the series (the regular-season one kept to give back). */
 export function applyEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], round: SeriesResult['round'], by?: string) {
-  if (profileRegistration()) {
+  if (profileRegistration() || majorRosterPolicy(s)) {
     const date = by ?? s.bracket?.live.find((x) => [x.high, x.low].includes(teamId))?.date ?? registrationDate(s);
     const problem = checkEntry(s, teamId, ids, date, round);
     if (problem) throw new Error(problem);

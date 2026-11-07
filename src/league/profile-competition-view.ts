@@ -20,7 +20,7 @@ export function profileCompetitionSchedule(s: LeagueState): LeagueSchedule | nul
   if (profile.postseason.style === 'legacy') return null;
   const teamIds = firstTeamIds(s), founding = profile.founding;
   const sides = founding ? teamIds.map((id) => founding.leagues.indexOf(s.profileAssignments?.leagues[id] ?? founding.baseLeagues[id]!)) : undefined;
-  return scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}) });
+  return scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}), ...(s.profileAssignments ? { assignments: s.profileAssignments } : {}) });
 }
 
 export interface CompetitionTable<T extends StandingRow> {

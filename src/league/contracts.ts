@@ -10,7 +10,7 @@ import { SALARY } from './tuning';
 export const MANWON_PER_USD = 0.14;
 /** The current profile is read at use time; these conversions do not change existing KBO rounding. */
 export const storagePerUsd = () => leagueProfile().currency.storagePerUSD;
-export const storedFromUsd = (dollars: number) => Math.round(dollars * storagePerUsd());
+export const storedFromUsd = (dollars: number) => (leagueProfile().currency.roundStored ?? Math.round)(dollars * storagePerUsd());
 export const usdFromStored = (amount: number) => amount / storagePerUsd();
 /** Stored amounts in their native profile currency; legacy callers keep their original text. */
 export const formatStored = (amount: number) => {

@@ -196,7 +196,7 @@ const spend = (s: LeagueState, label: string, amount: number, capital = false) =
 
 export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (s.user) throw new Error('a club is already founded');
-  const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID);
+  const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID, { seed: s.seed, firstTeamYear: startYear() + (settings.promotion === 'immediate' ? 1 : 2) });
   const city = cityById(settings.cityId);
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
   const y0 = startYear();
@@ -217,7 +217,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   };
   if (assignments) {
     s.profileAssignments = assignments;
-    s.leagueSides = { sides: Object.fromEntries(Object.entries(assignments.leagues).map(([id, league]) => [id, league === leagueProfile().founding!.leagues[0] ? 'dream' : 'magic'])), playoffs: 'npb' };
+    s.leagueSides = { sides: Object.fromEntries(Object.entries(assignments.leagues).map(([id, league]) => [id, league === leagueProfile().founding!.leagues[0] ? 'dream' : 'magic'])), playoffs: leagueProfile().postseason.style === 'mlb12' ? 'kbo' : 'npb' };
   }
   s.teams.push(team);
   s.rosters[EXPANSION_ID] = emptyRoster();
