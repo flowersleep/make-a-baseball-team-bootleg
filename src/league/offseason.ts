@@ -712,18 +712,27 @@ export function preferredDraftChoice(s: LeagueState, d: DraftState, teamId: Team
   return aiDraftChoice(s, d, teamId, pickNo);
 }
 
-export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pickNo: number, profileKey?: string): Player | null {
+/** Public scouting values are stable within a synchronous round's selections. */
+export type DraftScoutingSnapshot = Map<Player, { current: number; future: number }>;
+export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pickNo: number, profileKey?: string, scouting?: DraftScoutingSnapshot): Player | null {
   const r = rng(profileKey ? `${s.seed}|profile-draft-picks|${d.year}|${profileKey}` : `${s.seed}|draft-picks|${d.year}|${pickNo}`);
   const counts = orgCounts(s, teamId);
   // The twelfth club's front office leans to upside or to readiness (V0.9).
   const weights = gmDraftWeights(gmOf(s, teamId));
+  const needs = scouting ? Object.fromEntries(DRAFT_ROLES.map(role => [role,
+    clamp(((TARGET_SHARE[role] ?? 0.2) - (counts[role] ?? 0) / (Object.values(counts).reduce((a, b) => a + b, 0) || 1)) * 40, -4, 4)])) : undefined;
   let best: Player | null = null,
     bestScore = -Infinity;
   const territorial = !!d.slots[pickNo - 1]?.territorial;
   for (const id of d.pool) {
     const p = s.players[id]!;
     if (territorial && !territorialEligible(s, teamId, p)) continue;
-    const v = draftScore(s, p, counts, r, weights);
+    let v: number;
+    if (scouting) {
+      let value = scouting.get(p);
+      if (!value) { value = { current: currentValue(p), future: futureValue(p) }; scouting.set(p, value); }
+      v = value.future * weights[0] + value.current * weights[1] - p.amateur.draftRank * 0.02 + needs![p.role]! + normal(r) * 2;
+    } else v = draftScore(s, p, counts, r, weights);
     if (v > bestScore) {
       bestScore = v;
       best = p;

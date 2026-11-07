@@ -155,7 +155,7 @@ function generateMlbDraft(
   const dates = mlbYearDates(year);
   if (s.profileCalendar?.draft?.year === year) throw new Error('The MLB calendar draft is already open');
   if (request.baseOrder.some((id) => !s.rosters[id])) throw new Error('Draft participant has no organization');
-  const records: MlbAmateurRecords = structuredClone(s.profileAmateurs ?? { version: 1, prospects: {} });
+  const records: MlbAmateurRecords = { version: 1, prospects: { ...s.profileAmateurs?.prospects } };
   const generated: Player[] = [], eligible: PlayerId[] = [], returning: PlayerId[] = [];
   // Prepare every mutation locally. Failed generation cannot leave a partially open pool or new rights.
   for (const [id, row] of Object.entries(records.prospects)) {
@@ -163,17 +163,18 @@ function generateMlbDraft(
     if (!p || p.teamId || p.contract || p.status !== 'amateur' || !row.academic || row.createdYear >= year || !p.origin.entryEligibility) continue;
     const prior = s.profileDraftRights?.[id];
     if (prior?.state === 'held' && prior.expiresOn >= dates.draftOn) continue;
-    row.academic = enrollUSUnsignedProspect(row.academic, dates.draftOn, true);
-    if (assessUSAcademicDraft(row.academic, p.origin.entryEligibility, p.birthday, dates.draftOn).eligible) returning.push(id);
+    const academic = enrollUSUnsignedProspect(row.academic, dates.draftOn, true);
+    records.prospects[id] = { ...row, academic };
+    if (assessUSAcademicDraft(academic, p.origin.entryEligibility, p.birthday, dates.draftOn).eligible) returning.push(id);
   }
   const target = Math.ceil(slots.length * 1.5);
   let batches = 0;
   while (eligible.length < target) {
     if (batches >= 1000) throw new Error('Original prospect generator could not fill the MLB draft');
     const batch = batches++, pool = draftClass(`${s.seed}|mlb-domestic-supply|${year}|${batch}`, year);
-    for (const raw of pool) {
-      const p = structuredClone(raw);
-      p.id = `mlb-amateur:${year}:${batch}:${raw.id}`;
+    // draftClass owns these freshly generated players; none have been installed in the state yet.
+    for (const p of pool) {
+      p.id = `mlb-amateur:${year}:${batch}:${p.id}`;
       if (s.players[p.id] || records.prospects[p.id]) throw new Error('Duplicate MLB prospect generation');
       p.teamId = null; p.contract = null; p.status = 'amateur';
       if (!p.origin.entryEligibility) throw new Error('MLB prospect requires recorded residence and education');

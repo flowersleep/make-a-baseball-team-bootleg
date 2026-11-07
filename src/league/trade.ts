@@ -337,10 +337,13 @@ export function aiTrades(s: LeagueState, r: () => number) {
     if (a === b || tradeBarred(s, a, b)) continue;
     // A's third-best at some spot for B's surplus at another, within 15% of each other's value.
     // 2.0.46: neither club gives up a player it keeps not for sale (nfs.ts).
-    const keptA = new Set(aiNotForSale(s, a)),
-      keptB = new Set(aiNotForSale(s, b));
-    const fromA = spots(a)
-      .filter((p) => !keptA.has(p.id) && spots(a).filter((q) => groupOf(q) === groupOf(p) && currentValue(q) >= currentValue(p)).length >= 3)
+    const context = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+    const keptA = new Set(aiNotForSale(s, a, context)),
+      keptB = new Set(aiNotForSale(s, b, context));
+    const candidates = spots(a);
+    const values = s.league === 'mlb' ? new Map(candidates.map(p => [p, currentValue(p)])) : undefined;
+    const fromA = candidates
+      .filter((p) => !keptA.has(p.id) && (values ? candidates : spots(a)).filter((q) => groupOf(q) === groupOf(p) && (values?.get(q) ?? currentValue(q)) >= (values?.get(p) ?? currentValue(p))).length >= 3)
       .sort((x, y) => tradeValue(s, y) - tradeValue(s, x))[0];
     if (!fromA) continue;
     const need = groupOf(fromA);

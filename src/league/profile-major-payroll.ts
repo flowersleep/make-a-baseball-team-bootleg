@@ -186,13 +186,15 @@ export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year:
   calendar?: ProfileMajorPayCalendar;
   quoteAnnual?: (player: Player) => number;
   signedTermsOnly?: boolean;
+  /** Current players in original dictionary order, scoped to the caller's synchronous batch. */
+  players?: readonly Player[];
 } = {}) {
   if (!profileOf(s.league ?? 'kbo').serviceArbitration) return undefined;
   const calendar = options.calendar ?? profileFixedMajorPayCalendar(year);
   if (calendar.year !== year || !s.teams.some(team => team.id === teamId)) throw new Error('Invalid club payroll forecast');
   const excluded = new Set(options.without ?? []), active = new Set(s.rosters[teamId]?.active ?? []);
   const rows: { id: PlayerId; major: number; minor: number }[] = [];
-  for (const p of Object.values(s.players)) {
+  for (const p of options.players ?? Object.values(s.players)) {
     if (p.teamId !== teamId || p.status !== 'active' || excluded.has(p.id)) continue;
     const terms = p.contract?.major, metadata = p.profileMinorPayroll;
     if (!terms || !metadata) throw new Error('Payroll forecast requires explicit major/minor contract and paid-calendar metadata');

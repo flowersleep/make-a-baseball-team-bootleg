@@ -32,14 +32,14 @@
 
 ## 성능과 검사
 
-- 마지막 단독 전체 검사: **2,277개 통과 / 기존 실패 2개 / 건너뜀 3개**. 커밋 `f13de77` 단위 결과이며 이후 변경의 전체 검사 결과와 구분한다. 기존 실패는 `native-catalog.test.ts`, `desktop-save-integrity.test.ts`의 각 1개다.
+- 최신 단독 전체 검사: **2,287개 통과 / 기존 실패 2개 / 건너뜀 3개**(374파일, 664.08초). 아래 후속 성능 개선까지 포함하며 새 실패가 없다. 기존 실패는 `native-catalog.test.ts`, `desktop-save-integrity.test.ts`의 각 1개다.
 - 이후 B0: 타입 검사·안건 테스트 7개·번역 검사 critical/major 0.
-- 현재 성능 개선 소스: 타입 검사와 빠른 검사 **194개 통과**, 별도 성능 검사 1개 통과. 같은 저장을 진행한 경기 결과와 최종 상태는 개선 전후 동일하다.
-- 고정 입력 3회 중앙값: 경기당 KBO 대비 **1.098배**, 하루 진행의 날짜별 중앙값 최댓값 **147.05ms**. 해당 시험 범위에서 1.3배·150ms 기준 통과.
-- **실제 경력·계약이 쌓인 창단 저장은 아직 성능 미달이다.** 같은 입력의 3회 최악 날짜 중앙값이 867.45ms에서 **512.98ms**로 감소했지만, 150ms를 넘는다. 이 검증에는 급여·협상·신인 계약을 포함한다. 전체 성능 완료로 간주하지 않으며 계속 개선한다.
+- 후속 성능 개선 소스: 타입 검사와 집중 검사 172개를 통과했다. 후보 생성 실패의 원본 보존 회귀를 추가한 뒤 집중 19개도 통과했다. 현재 소스로 위 전체 검사와 별도 성능 검사 1개까지 마쳤다. 같은 저장을 진행한 경기 결과와 최종 상태는 개선 전후 동일하다.
+- 고정 입력 3회 중앙값: 경기당 KBO 대비 **1.090배**, 하루 진행의 날짜별 중앙값 최댓값 **111.14ms**. 해당 시험 범위에서 1.3배·150ms 기준 통과.
+- **실제 경력·계약이 쌓인 창단 저장은 아직 성능 미달이다.** 같은 입력의 3회 최악 날짜 중앙값이 867.45ms → 512.98ms → **343.68ms**로 감소했지만, 150ms를 넘는다. 이번 실제 저장의 경기당 시간은 KBO 시험 대비 **2.853배**로 1.3배 기준도 아직 미달이다. 이 검증에는 급여·협상·신인 계약을 포함한다. 전체 성능 완료로 간주하지 않으며 계속 개선한다.
 - KBO·NPB golden, SIM_VERSION과 기존 미국 상세판·Draft Room을 유지한다. 결과를 바꾸는 최적화, 경기 생략, 임의 보조금 지급은 적용하지 않았다.
 
-원자료: `../audits/league-profile-step8-20261107/`의 `step8-tender-full-stable.log`, `live-tender-seasons-*`, `live-runtime-final-*`, `live-tender-final-runtime-{1,2,3}.json`, `performance-tender-runtime-final/report.json`.
+원자료: `../audits/league-profile-step8-20261107/`의 `step8-runtime-batch-full.log`, `live-tender-seasons-*`, `live-runtime-final-*`, `live-tender-final-runtime-{1,2,3}.json`, `performance-tender-batch-final/report.json`, `live-tender-final-batch-final-{1,2,3}.json`, `live-tender-batch-summary.json`.
 
 ## 다음 순서
 

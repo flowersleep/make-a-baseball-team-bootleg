@@ -11,6 +11,7 @@ import { draftRightSigningProblem, expireDraftRights, signDraftRight } from '../
 import { autoAnnual, checkAnnual, resolveAnnual, rookieBonusDecision } from '../src/league/userclub';
 import { advanceProfileMarketRound, initializeProfileOffseason, prepareProfileOffseasonStep, profileOffseasonSteps } from '../src/league/profile-offseason';
 import type { FaMarket } from '../src/league/fa';
+import { createMlbDraftPayrollCache } from '../src/league/profile-mlb-draft-rights';
 
 let restore: () => void;
 beforeEach(() => { restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' }); });
@@ -112,6 +113,39 @@ it('keeps manual selection and the original automatic bonus-response route on cu
     expect(signDraftRight(s, right, '2026-07-11')).toBe(false);
     expect(JSON.stringify(s)).toBe(after);
   }
+});
+
+it('keeps a shared signing batch identical to independent payroll forecasts after successive admissions', () => {
+  const source = fixture(), draft = openDraft(source, 2026, mlbProfileDraftSlots(source, 2026));
+  for (let count = 0; count < 65; count++) {
+    const id = mlbDraftEligible(source, draft)[0]!;
+    makePick(source, draft, source.players[id]!);
+    const right = source.profileDraftRights![id]!;
+    right.agreedBonus = right.bonus;
+  }
+  const plain = structuredClone(source), batched = structuredClone(source);
+  const forecasts = createMlbDraftPayrollCache();
+  for (const id of Object.keys(source.profileDraftRights!)) {
+    const expected = signDraftRight(plain, plain.profileDraftRights![id]!, '2026-07-11');
+    expect(signDraftRight(batched, batched.profileDraftRights![id]!, '2026-07-11', forecasts)).toBe(expected);
+  }
+  expect(Object.values(batched.profileDraftRights!).filter(right => right.state === 'signed')).toHaveLength(65);
+  expect(JSON.stringify(batched)).toBe(JSON.stringify(plain));
+});
+
+it('does not mutate a returning amateur when later candidate generation fails', () => {
+  const s = fixture(), slots = mlbProfileDraftSlots(s, 2026);
+  openDraft(s, 2026, slots);
+  const row = Object.values(s.profileAmateurs!.prospects).find(row => row.academic?.initialYearsRemaining)!;
+  row.createdYear = 2025;
+  row.academic!.createdYear = 2025;
+  row.academic!.intendsCollege = true;
+  row.academic!.enrollment = null;
+  const before = JSON.stringify(s);
+  // Reopening the same supply collides only after the returning-player enrollment pass.
+  expect(() => openDraft(s, 2026, slots)).toThrow('Duplicate MLB prospect generation');
+  expect(JSON.stringify(s)).toBe(before);
+  expect(row.academic!.enrollment).toBeNull();
 });
 
 it('refuses a late unprocessed round without cursor mutation instead of backdating it', () => {

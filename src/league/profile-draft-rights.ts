@@ -104,9 +104,9 @@ export function processAgreedDraftRights(s: LeagueState, date: string): void {
   if (!leagueProfile().calendar || !leagueProfile().draftPolicy) return;
   const ready = Object.values(s.profileDraftRights ?? {}).filter((right) => right.state === 'held' && right.agreedBonus !== undefined && !right.refusedOn && date >= draftRightContractOpensOn(right) && date <= right.expiresOn)
     .sort((a, b) => a.draftYear - b.draftYear || a.teamId.localeCompare(b.teamId) || a.overall - b.overall || a.id.localeCompare(b.id));
-  const forecasts: MlbDraftPayrollCache | undefined = leagueProfile().serviceArbitration ? new Map() : undefined;
+  const forecasts: MlbDraftPayrollCache | undefined = leagueProfile().serviceArbitration ? createMlbDraftPayrollCache() : undefined;
   for (const right of ready) signDraftRight(s, right, date, forecasts);
 }
 
-import { recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight, type MlbDraftPayrollCache } from './profile-mlb-draft-rights';
+import { createMlbDraftPayrollCache, recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight, type MlbDraftPayrollCache } from './profile-mlb-draft-rights';
 import { expireMlbLedgerSelections } from './profile-mlb-draft-ledger';

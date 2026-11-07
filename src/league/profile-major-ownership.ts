@@ -14,7 +14,8 @@ export interface MajorOwnershipIndex {
 export function createMajorOwnershipIndex(s: LeagueState): MajorOwnershipIndex | undefined {
   if (!profileOf(s.league ?? 'kbo').majorRoster) return undefined;
   const byTeam = new Map<TeamId, Set<PlayerId>>();
-  for (const p of Object.values(s.players)) {
+  for (const id of Object.keys(s.players)) {
+    const p = s.players[id]!;
     if (!p.teamId || p.status !== 'active') continue;
     let ids = byTeam.get(p.teamId);
     if (!ids) { ids = new Set(); byTeam.set(p.teamId, ids); }

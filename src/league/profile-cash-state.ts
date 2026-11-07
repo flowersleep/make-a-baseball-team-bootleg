@@ -75,7 +75,8 @@ export function openProfileFoundingCash(s: LeagueState, date: string): void {
 export function observeProfilePayroll(s:LeagueState,date:string):ProfilePayrollObservation[] {
   const year=profileCashDate(date).year,active=new Set(Object.values(s.rosters).flatMap(roster=>roster.active));
   const rows:ProfilePayrollObservation[]=[];
-  for(const p of Object.values(s.players)) {
+  for (const id of Object.keys(s.players)) {
+    const p = s.players[id]!;
     if(!p.teamId || p.status!=='active') continue;
     const terms=p.contract?.major,metadata=p.profileMinorPayroll;
     if(!terms || !metadata) throw new Error('Owned player has no actual payroll facts');

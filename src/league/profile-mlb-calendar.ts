@@ -1,6 +1,6 @@
 import type { LeagueState } from './state';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
-import { aiDraftChoice, makePick, openProfileCalendarDraft, renewControlledMlbContracts } from './offseason';
+import { aiDraftChoice, makePick, openProfileCalendarDraft, renewControlledMlbContracts, type DraftScoutingSnapshot } from './offseason';
 import { mlbRookieBonusDecision, prepareMlbDraftPlan, runMlbDraft, updateMlbUnsignedAcademics } from './profile-mlb-draft';
 import { processMlbCpuDraftAgreements } from './profile-mlb-draft-rights';
 import { processAgreedDraftRights } from './profile-draft-rights';
@@ -35,8 +35,9 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
     calendar.draft ??= openProfileCalendarDraft(s, s.year);
     const draft = calendar.draft;
     if (!draft.sequential || draft.year !== s.year) throw new Error('Sequential calendar draft does not match its year');
+    const scouting: DraftScoutingSnapshot = new Map();
     const result = runMlbDraft(s, draft, {
-      choose: (teamId, eligible, key) => aiDraftChoice(s, { ...draft, pool: eligible }, teamId, draft.next + 1, key),
+      choose: (teamId, eligible, key) => aiDraftChoice(s, { ...draft, pool: eligible }, teamId, draft.next + 1, key, scouting),
       commit: (player) => makePick(s, draft, player),
       bonuses: () => mlbRookieBonusDecision(s, draft),
     });
