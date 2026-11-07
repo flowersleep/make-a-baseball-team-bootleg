@@ -66,7 +66,7 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
   const major = leagueProfile().majorRoster!;
   const year = Number(date.slice(0, 4));
   const replacement = s.profileCash && right.teamId !== s.user?.teamId && orgIds(s, right.teamId).length === major.organizationLimit
-    ? mlbRookieReplacement(s, right, year) : undefined;
+    ? mlbRookieReplacement(s, right.teamId, s.players[right.id], year) : undefined;
   if (mlbDraftRightSigningProblem(s, right, date, replacement)) return false;
   const p = s.players[right.id]!, plan = createProfileMinorSigning(s, p, right.teamId, date, right.agreedBonus!);
   if (s.profileCash) {

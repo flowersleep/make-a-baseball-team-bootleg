@@ -1160,7 +1160,8 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
     case 'secondProtect':
       body = (
         <>
-          <p>{__i18n_t("ui.decision.decision.9ae171b1", { year: league.offseason?.year, protect: d.protect, size: selected.size })}</p>
+          <p>{d.rule5 ? __i18n_t('port.us.rule5.file', { count: selected.size }) :
+            __i18n_t("ui.decision.decision.9ae171b1", { year: league.offseason?.year, protect: d.protect, size: selected.size })}</p>
           <PlayerTable league={league} players={d.candidates.map((id) => league.players[id]!)} selected={selected} toggle={toggle} onPlayer={onPlayer} max={d.protect} />
         </>
       );
@@ -1217,6 +1218,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
     case 'secondPick':
       body = (
         <>
+          {d.rule5 && <p>{__i18n_t(d.rule5 === 'major' ? 'port.us.rule5.majorHelp' : 'port.us.rule5.minorHelp')}</p>}
           <p>{__i18n_t("ui.decision.decision.568ff06e", { round: d.round, money: money(d.fee) })}</p>
           {d.mustPick && <p class="notice">{adminText('mandatoryPick')}</p>}
           <PlayerTable
@@ -2003,7 +2005,9 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
   return (
     <section class={newUi ? 'decision next-decision' : 'decision'} aria-labelledby="decision-title">
       <div class={newUi ? 'decision-head' : undefined}>
-        <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : d.kind === 'secondSubmit' ? draftMessage('submitTitle') : d.kind === 'secondPick' && draftPolicy() ? adminText('activeDraft') : __i18n_display(TITLES[d.kind])}</h2>
+        <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : d.kind === 'secondSubmit' ? draftMessage('submitTitle') :
+          (d.kind === 'secondPick' || d.kind === 'secondProtect') && d.rule5 ? __i18n_t('port.us.rule5.title') :
+          d.kind === 'secondPick' && draftPolicy() ? adminText('activeDraft') : __i18n_display(TITLES[d.kind])}</h2>
         {__i18n_display(decisionTip(d.kind) && (
           <Help title={__i18n_t("ui.decision.decision.dcde1318")}>
             {__i18n_display(decisionTip(d.kind)!.body.map((line) => (

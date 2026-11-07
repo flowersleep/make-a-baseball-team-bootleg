@@ -1,6 +1,6 @@
 import { addCalendarDays } from './profile-calendar';
 import { profileCashDate } from './profile-cash-calendar';
-import { profileMajorDailyPay, type ProfileMajorPayCalendar, type ProfilePayrollAssignment } from './profile-major-payroll';
+import { profileMajorDailyPay, profileMajorPayDayContext, type ProfileMajorPayCalendar, type ProfilePayrollAssignment } from './profile-major-payroll';
 
 export type ProfilePayrollCost = 'major' | 'minor';
 export interface ProfilePayrollObservation extends ProfilePayrollAssignment { playerId: string; contractRef: string }
@@ -44,10 +44,16 @@ export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: s
   if (date !== (book.through ? addCalendarDays(book.through, 1) : book.openedOn)) throw new Error('Payroll accrual requires consecutive observed dates');
   const seen = new Set<string>(), updates: Record<string, ProfilePlayerAccrual> = {};
   const clubs = { ...book.clubs };
+  const calendars = new Map<string, ProfileMajorPayCalendar>();
+  const dayContext = new Map<ProfileMajorPayCalendar, ReturnType<typeof profileMajorPayDayContext>>();
   for (const row of rows) {
     if (!safeId(row.playerId) || !safeId(row.teamId) || !safeId(row.contractRef) || seen.has(row.playerId)) throw new Error('Invalid or duplicate payroll observation');
     seen.add(row.playerId);
-    const dailyNative = profileMajorDailyPay(row, date, calendarFor(row.teamId));
+    let calendar = calendars.get(row.teamId);
+    if (!calendar) { calendar = calendarFor(row.teamId); calendars.set(row.teamId, calendar); }
+    let context = dayContext.get(calendar);
+    if (!context) { context = profileMajorPayDayContext(date, calendar); dayContext.set(calendar, context); }
+    const dailyNative = profileMajorDailyPay(row, date, calendar, context);
     if (!Number.isFinite(dailyNative) || dailyNative < 0) throw new Error('Invalid daily pay');
     if (!dailyNative) continue;
     const cost: ProfilePayrollCost = row.contractKind === 'major' && (row.majorSalaryGuaranteed || row.level === 'major') ? 'major' : 'minor';

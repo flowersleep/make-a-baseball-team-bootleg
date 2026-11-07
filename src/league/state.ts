@@ -259,8 +259,8 @@ export type Decision =
   | { kind: 'faCompensation'; fa: PlayerId; grade: 'A' | 'B'; to: TeamId; list: PlayerId[]; withPlayer: number; cashOnly: number }
   | { kind: 'salaries'; rows: SalaryRow[] }
   | { kind: 'secondSubmit'; candidates: PlayerId[]; minimum: number; maximum: number }
-  | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number }
-  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean }
+  | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number; rule5?: true }
+  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean; rule5?: 'major' | 'minor' }
   | { kind: 'foreignRenew'; rows: { id: PlayerId; ask: number; war: number; leaving: boolean }[] }
   | { kind: 'posting'; candidates: PlayerId[]; max: number }
   // Coming home (V0.7.3): posted players back from the majors, whose rights the club holds
@@ -696,6 +696,10 @@ export interface LeagueState {
   profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
   profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
   profileMlbDraftLedger?: import('./profile-mlb-draft-ledger').MlbDraftLedger;
+  profileMlbRule5?: Record<number, import('../leagues/us/rule5-session').USRule5Session>;
+  profileMlbRule5Holds?: Record<PlayerId, import('./profile-mlb-rule5-roster').ProfileMlbRule5Hold>;
+  profileMlbInternational?: Record<number, import('./profile-mlb-international').ProfileMlbInternational>;
+  profileMlbMinimumPromotions?: { date: string; teamId: TeamId; playerId: PlayerId }[];
   profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;
   profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
   profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;

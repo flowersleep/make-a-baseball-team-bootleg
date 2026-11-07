@@ -9,6 +9,7 @@ import { profileActivityBlocked } from './profile-registration';
 import { profileCalendarDate } from './profile-calendar';
 import { getLocale } from '../i18n';
 import messages from '../i18n/profiles/mlb-roster.json';
+import { profileRule5ActiveIds } from './profile-mlb-rule5-roster';
 
 export type MajorRosterProblem = { kind: keyof typeof messages; maximum?: number };
 export const majorRosterPolicy = (s: LeagueState) => profileOf(s.league ?? 'kbo').majorRoster;
@@ -73,6 +74,8 @@ export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly
   if (ids.length > limits.active) return { kind: 'active', maximum: limits.active };
   if (ids.some(id => !reserve.includes(id))) return { kind: 'notReserved' };
   if (ids.some(id => !majorRegistrationAvailable(s, teamId, id, date))) return { kind: 'unavailable' };
+  if (s.phase === 'regular' && profileRule5ActiveIds(s, teamId, date)
+      .some(id => !ids.includes(id) && majorRegistrationAvailable(s, teamId, id, date))) return { kind: 'unavailable' };
   if (ids.filter(id => isPitcher(s.players[id]!)).length > limits.pitchers) return { kind: 'pitchers', maximum: limits.pitchers };
   if (complete && ids.length < limits.minimum) return { kind: 'incomplete', maximum: limits.minimum };
   return null;
@@ -89,7 +92,8 @@ export function filterMajorActive(s: LeagueState, teamId: TeamId, ranked: readon
   const reserved = new Set(reserve);
   const chosen: PlayerId[] = [];
   let pitchers = 0;
-  for (const id of ranked) {
+  const required = s.phase === 'regular' ? profileRule5ActiveIds(s, teamId, date) : [];
+  for (const id of required.length ? [...required, ...ranked] : ranked) {
     if (chosen.length >= limits.active) break;
     if (chosen.includes(id) || !reserved.has(id) || !majorRegistrationAvailable(s, teamId, id, date)) continue;
     const pitcher = isPitcher(s.players[id]!);

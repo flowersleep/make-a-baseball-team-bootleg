@@ -1,21 +1,24 @@
-import type { Player } from '../model/types';
+import type { Player, TeamId } from '../model/types';
 import { noteMove } from './moves';
 import { removeFromRoster } from './offseason';
 import { keepValue } from './players';
 import { orgPlayers, type LeagueState } from './state';
-import type { ProfileDraftRight } from './profile-draft-rights';
 
 /** RC1 permits replacement only of a lower-valued non-40 player on ordinary minor terms.
  * Existing major guarantees, active assignments and pending procedures keep their places. */
-export function mlbRookieReplacement(s: LeagueState, right: ProfileDraftRight, year: number): Player | undefined {
-  if (right.teamId === s.user?.teamId) return undefined;
-  const reserve = s.majorRoster?.reserve[right.teamId];
-  const roster = s.rosters[right.teamId], rookie = s.players[right.id];
-  if (!reserve || !roster || !rookie) return undefined;
+export function mlbRookieReplacement(s: LeagueState, teamId: TeamId, rookie: Player | undefined, year: number): Player | undefined {
+  const weakest = mlbWeakestReplaceableMinor(s, teamId, year);
+  return weakest && rookie && keepValue(weakest, year) < keepValue(rookie, year) ? weakest : undefined;
+}
+
+export function mlbWeakestReplaceableMinor(s: LeagueState, teamId: TeamId, year: number): Player | undefined {
+  if (teamId === s.user?.teamId) return undefined;
+  const reserve = s.majorRoster?.reserve[teamId];
+  const roster = s.rosters[teamId];
+  if (!reserve || !roster) return undefined;
   const protectedIds = new Set([...reserve, ...roster.active, ...(s.waivers ?? []).map(row => row.id)]);
-  const target = keepValue(rookie, year);
-  let weakest: Player | undefined, lowest = target;
-  for (const player of orgPlayers(s, right.teamId)) {
+  let weakest: Player | undefined, lowest = Infinity;
+  for (const player of orgPlayers(s, teamId)) {
     const contract = player.contract?.major;
     if (player.status !== 'active' || protectedIds.has(player.id) || s.injuries[player.id] || contract?.kind !== 'minor' ||
         contract.majorSalaryGuaranteed || player.contract?.salaries.some(salary => salary.season > year)) continue;

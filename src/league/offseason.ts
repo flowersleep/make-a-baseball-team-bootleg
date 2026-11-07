@@ -1,6 +1,6 @@
 import { openMlbDraftFromSlots, mlbProfileDraftSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
-import { profileServiceContractQuote, recordProfileContract } from './profile-service-contracts';
+import { createProfileMajorPromotion, profileServiceContractQuote, profileTransferPromotionDate, recordProfileContract } from './profile-service-contracts';
 import { profileServiceFreeAgent } from './profile-service-free-agency';
 import { createProfileContractTerm } from './profile-contract-term';
 import { refundFoundingDeposit } from './profile-founding';
@@ -77,6 +77,7 @@ import { aiStaffWinter } from './staff';
 import { runAiPosting } from './posting';
 import { mlbWinter } from './mlb';
 import { finishRecordedProfileHistoryWinter } from './profile-major-history';
+import { runProfileRule5 } from './profile-mlb-rule5';
 import { GROWTH, OFFSEASON as O, STAFF } from './tuning';
 import { aiTakesKnown, expireForeignPool, foreignPoolAsk, leavePool, poolChoice, toForeignPool } from './foreignpool';
 import { draftReturnees, overseasDirects } from './returnees';
@@ -611,7 +612,16 @@ export function renewControlledMlbContracts(s: LeagueState, date: string): void 
   const controlled = Object.values(s.players).filter(p =>
     p.status === 'active' && p.teamId && !p.contract?.salaries.some(row => row.season === next) &&
     !profileServiceFreeAgent(p, next, servicePolicy));
-  for (const p of controlled) setSalary(p, next, renewSalary(p, next, s), s);
+  for (const p of controlled) {
+    if (p.contract?.major?.kind === 'minor' && s.majorRoster?.reserve[p.teamId!]?.includes(p.id) &&
+        profileTransferPromotionDate(s, p, next) === date) {
+      const promotion = createProfileMajorPromotion(s, p, next, date);
+      recordProfileContract(s, p, promotion.contract, next, date, promotion.quote, {
+        guarantee: promotion.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: promotion.contract.major!.term!,
+      });
+      p.contract = promotion.contract;
+    } else setSalary(p, next, renewSalary(p, next, s), s);
+  }
 }
 
 // ── Rookie draft ─────────────────────────────────────────────────────────────────────────────────
@@ -1292,8 +1302,10 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         if (leagueProfile().founding) finishProfileFoundingRoster(s, year);
         break; // expansion special draft: entirely a user decision (see expansion.ts)
       case 'secondDraft': {
-        // Recorded history uses its FA and H1 supply flow. Rule 5 is a live-league transaction.
-        if (s.profileHistory?.kind === 'simulated' && leagueProfile().serviceArbitration) break;
+        if (leagueProfile().serviceArbitration) {
+          if (runProfileRule5(s, year) === 'waiting') return 'waiting';
+          break;
+        }
         if (!isSecondDraftYear(year) || isFantasyWinter(s, year)) break;
         if (!o.second) o.second = openSecondDraft(s, year);
         const u = s.user;

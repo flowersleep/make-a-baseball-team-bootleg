@@ -121,7 +121,8 @@ export function updateMlbUnsignedAcademics(s: LeagueState, date: string): void {
   if (leagueProfile().draftPolicy?.firstRound !== 'weighted-order-lottery') return;
   for (const [id, row] of Object.entries(s.profileAmateurs?.prospects ?? {})) {
     const p = s.players[id];
-    if (!p || p.teamId || p.contract || p.status !== 'amateur' || !row.academic || date < `${row.createdYear}-09-01`) continue;
+    if (!p || p.teamId || p.contract || p.status !== 'amateur' || !row.academic || row.academic.enrollment ||
+        !row.academic.intendsCollege || !row.academic.initialYearsRemaining || date < `${row.createdYear}-09-01`) continue;
     row.academic = enrollUSUnsignedProspect(row.academic, date, true);
   }
 }

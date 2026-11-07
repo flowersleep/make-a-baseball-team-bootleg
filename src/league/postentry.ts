@@ -15,8 +15,9 @@ import { k as __i18n_k } from '../i18n/index';
 import type { PlayerId, TeamId } from '../model/types';
 import { rules } from '../rules/profile';
 import { chooseActive } from './manager';
-import { isForeign, isPitcher } from './players';
-import { registeredIds, type Decision, type LeagueState, type SeriesResult } from './state';
+import { currentValue, isForeign, isPitcher } from './players';
+import { orgPlayers, registeredIds, type Decision, type LeagueState, type SeriesResult } from './state';
+import { createProfileMajorPromotion, recordProfileContract } from './profile-service-contracts';
 import { filterProfileRoster, noteProfileDemotions, profileRegistration, profileRosterProblem, registrationDate, registrationProblemText } from './profile-registration';
 
 const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
@@ -42,6 +43,7 @@ export interface PostEntryState {
   before?: Record<TeamId, PlayerId[]>;
   /** The round each club's entry is for. */
   round?: Record<TeamId, SeriesResult['round']>;
+  injuryReplacements?: Record<TeamId, { round: SeriesResult['round']; playerId: PlayerId; injuredId: PlayerId; approvedOn: string }[]>;
 }
 
 const stateOf = (s: LeagueState): PostEntryState => (s.postEntry?.year === s.year ? s.postEntry : (s.postEntry = { year: s.year }));
@@ -78,7 +80,9 @@ export function entryProblem(s: LeagueState, teamId: TeamId, id: PlayerId, by?: 
   const p = s.players[id]!;
   const e = s.postEntry?.year === s.year ? s.postEntry : undefined;
   const list = (isForeign(p) ? e?.foreign : e?.domestic)?.[teamId];
-  if (list && !list.includes(id)) return 'late';
+  const replacement = majorRosterPolicy(s) && e?.injuryReplacements?.[teamId]?.some(row =>
+    row.playerId === id && row.round === roundOf(s, teamId, round));
+  if (list && !list.includes(id) && !replacement) return 'late';
   if (p.status !== 'active') return 'out';
   const back = backOn(s, id);
   if (back !== null && (!by || back > by)) return 'out';
@@ -94,6 +98,50 @@ export const entryCandidates = (s: LeagueState, teamId: TeamId, by?: string, rou
 export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string, round?: SeriesResult['round']) =>
   chooseActive(s, teamId, { size: entryRules(roundOf(s, teamId, round)).registered, pitchers: majorRosterPolicy(s)?.postseason.pitchers ?? ENTRY_PITCHERS, from: entryCandidates(s, teamId, by, round), vetted: true,
     ...(profileRegistration() || majorRosterPolicy(s) ? { date: by, scope: roundOf(s, teamId, round) === 'ks' ? 'candidates' as const : 'registered' as const } : {}) });
+
+/** Apply the 2026 pre-series injury petition only where an eligible list cannot supply 26.
+ * The August 31 payroll observation establishes club ownership independently of later contracts. */
+function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult['round'], date: string) {
+  const policy = majorRosterPolicy(s), cash = s.profileCash;
+  if (!policy || !cash?.through || !s.user) return;
+  const eligible = stateOf(s), deadline = `${s.year}-08-31`, reserve = s.majorRoster!.reserve[club]!;
+  const payroll = cash.payroll[s.year]?.players;
+  if (!payroll) return;
+  const listed = new Set([...(eligible.domestic?.[club] ?? []), ...(eligible.foreign?.[club] ?? [])]);
+  const prior = (eligible.injuryReplacements ??= {})[club] ??= [];
+  const used = new Set(prior.filter(row => row.round === round).map(row => row.injuredId));
+  const approvedOn = addDays(cash.through, 1);
+  const injuries = [...listed].filter(id => {
+    const p = s.players[id], row = s.injuries[id];
+    if (!p || p.teamId !== club || !row?.onList || row.dtd || row.until <= date || used.has(id)) return false;
+    const minimum = isPitcher(p) ? 15 : 10;
+    return addDays(row.until, minimum - row.days) <= date;
+  });
+  const available = orgPlayers(s, club).filter(p =>
+    p.status === 'active' && !!p.contract && !listed.has(p.id) && !prior.some(row => row.round === round && row.playerId === p.id) &&
+    (backOn(s, p.id) ?? '') <= date && payroll[p.id]?.segments.some(segment =>
+      segment.from <= deadline && segment.through >= deadline && segment.assignment.teamId === club))
+    .sort((a, b) => currentValue(b) - currentValue(a) || a.id.localeCompare(b.id));
+  for (let entry = chooseEntry(s, club, date, round); entry.length < policy.postseason.active; entry = chooseEntry(s, club, date, round)) {
+    const pitchers = entry.filter(id => isPitcher(s.players[id]!)).length;
+    const needPitcher = entry.length - pitchers >= policy.postseason.active - policy.postseason.pitchers && pitchers < policy.postseason.pitchers;
+    const injury = injuries.find(id => isPitcher(s.players[id]!) === needPitcher);
+    const candidate = available.find(p => isPitcher(p) === needPitcher && (reserve.includes(p.id) || reserve.length < policy.reserveLimit));
+    if (!injury || !candidate) break;
+    if (!reserve.includes(candidate.id)) {
+      if (candidate.contract!.major?.kind !== 'minor') break;
+      const promotion = createProfileMajorPromotion(s, candidate, s.year, approvedOn);
+      recordProfileContract(s, candidate, promotion.contract, s.year, approvedOn, promotion.quote, {
+        guarantee: promotion.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: promotion.contract.major!.term!,
+      });
+      candidate.contract = promotion.contract;
+      reserve.push(candidate.id);
+    }
+    prior.push({ round, playerId: candidate.id, injuredId: injury, approvedOn });
+    injuries.splice(injuries.indexOf(injury), 1);
+    available.splice(available.indexOf(candidate), 1);
+  }
+}
 
 /** What the scouts suggest for the user's club: the general manager's first team as it stands (the eligible ones),
     filled up to thirty the manager's way. 2.0.47: one out now but back by the first game goes in when the manager
@@ -167,6 +215,9 @@ export function openEntries(s: LeagueState, series: { round: SeriesResult['round
       [x.low, x.high],
     ] as const) {
       if (!s.rosters[teamId] || stateOf(s).round?.[teamId] === x.round) continue;
+      if (x.date && majorRosterPolicy(s) && chooseEntry(s, teamId, x.date, x.round).length < ENTRY_MIN.players) {
+        fillMlbInjuryEntries(s, teamId, x.round, x.date);
+      }
       if (teamId !== me) applyEntry(s, teamId, chooseEntry(s, teamId, x.date, x.round), x.round, x.date);
       else if (stops && stopsOf(s).includes('postEntry') && !s.pending) s.pending = entryDecision(s, x.round, opp, x.date);
       else applyEntry(s, teamId, suggestedEntry(s, teamId, x.date, x.round), x.round, x.date);

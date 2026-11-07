@@ -10,6 +10,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
 import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
 import { draftRightActionDate, signDraftRight } from './profile-draft-rights';
+import { profileInternationalDate, signProfileInternational } from './profile-mlb-international';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -125,6 +126,7 @@ export type Action =
   | { kind: 'waiverWithdraw'; id: PlayerId }
   /** Retry an existing agreement only; refused/unsigned offers never gain a new response. */
   | { kind: 'retryDraftRight'; id: PlayerId }
+  | { kind: 'internationalSign'; id: PlayerId }
   | { kind: 'devSend'; what: 'fall' | 'abl'; ids: PlayerId[] }
   | { kind: 'wrapCamp'; site: import('./development').CampSite }
   | { kind: 'foreignSwap'; out: PlayerId; in: string }
@@ -425,6 +427,11 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'retryDraftRight': {
       const right = s.profileDraftRights?.[action.id];
       if (s.user && right?.teamId === s.user.teamId) signDraftRight(s, right, draftRightActionDate(s));
+      break;
+    }
+    case 'internationalSign': {
+      const date = profileInternationalDate(s), market = s.profileMlbInternational?.[Number(date.slice(0, 4))];
+      if (s.user && market) signProfileInternational(s, market, s.user.teamId, action.id, date);
       break;
     }
     case 'signPool':

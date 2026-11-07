@@ -1,5 +1,6 @@
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
 import { profileAvailableAcquisitionCash } from './profile-cash-state';
+import { fileProfileRule5, pickProfileRule5 } from './profile-mlb-rule5';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -511,7 +512,7 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       return checkEntry(s, u.teamId, input.ids, (d as Extract<Decision, { kind: 'postEntry' }>).from);
     case 'secondProtect': {
       const dd = d as Extract<Decision, { kind: 'secondProtect' }>;
-      if (input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.userclub.checkAnnual.ac069ce3");
+      if ((dd.rule5 && new Set(input.ids).size !== input.ids.length) || input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.userclub.checkAnnual.ac069ce3");
       if (input.ids.length > dd.protect) return __i18n_k("league.userclub.checkAnnual.a472dff3", { protect: dd.protect });
       return null;
     }
@@ -842,6 +843,10 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       applyEntry(s, u.teamId, input.ids, (d as Extract<Decision, { kind: 'postEntry' }>).round);
       return null;
     case 'secondProtect': {
+      if (d.kind === 'secondProtect' && d.rule5) {
+        fileProfileRule5(s, year, u.teamId, input.ids);
+        return null;
+      }
       const sd = s.offseason?.second;
       if (sd) sd.protected[u.teamId] = input.ids;
       return null;
@@ -850,6 +855,10 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       submitSecondCandidates(s, s.offseason!.second!, u.teamId, input.ids);
       return null;
     case 'secondPick': {
+      if (d.kind === 'secondPick' && d.rule5) {
+        pickProfileRule5(s, s.profileMlbRule5![year]!, u.teamId, input.id);
+        return null;
+      }
       const sd = s.offseason?.second;
       if (sd) makeSecondPick(s, sd, input.id);
       return null;

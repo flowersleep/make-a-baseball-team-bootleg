@@ -1,6 +1,7 @@
 import type { LeagueState } from './state';
 import { prepareProfileCash, type ProfileCashBook, type ProfileCashPayment } from './profile-cash-book';
 import { applyProfileRuntimePayment } from './profile-cash-runtime';
+import { syncProfileCashMirror } from './profile-cash-state';
 import { assertMlbLedger, ledgerPicks, signMlbLedgerPick, terminalMlbLedgerPick, type MlbDraftLedger } from './profile-mlb-draft-ledger';
 import { assessMlbLedgerPool, recordMlbLedgerAssessmentPayment } from './profile-mlb-draft-ledger-settlement';
 import type { MlbDraftCashReceiptReference, MlbLedgerAssessment, VerifiedMlbDraftPayment } from './profile-mlb-draft-ledger-types';
@@ -81,6 +82,7 @@ export function settleProfileDraftPools(s: LeagueState, date: string): void {
       if (assessment.result.overageFeeCents) {
         const request = feeRequest(assessment);
         applyProfileRuntimePayment(runtime, request);
+        if (teamId === s.user?.teamId) syncProfileCashMirror(s);
         const payment = readDraftPayment(runtime.cash, request);
         if (payment) book = recordMlbLedgerAssessmentPayment(book, assessment.id, payment);
       }

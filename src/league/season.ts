@@ -7,6 +7,7 @@ import { profileActivityBlocked } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileStandings } from './profile-standings';
 import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText, majorReserveIds } from './profile-major-roster';
+import { commitProfileGameReserve, planProfileGameReserve } from './profile-mlb-game-roster';
 import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
 import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
@@ -463,6 +464,19 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ow
     if (!majorActiveProblem(s, teamId, ideal, date, true, ownership) && playable(ideal)) {
       setActive(s, teamId, ideal, date, ownership);
       return;
+    }
+    const additions = planProfileGameReserve(s, teamId, date, healthy, readyToday);
+    if (additions.length) {
+      const extra = additions.map(({ player }) => player.id);
+      const draft = { ...s, majorRoster: { ...s.majorRoster!, reserve: {
+        ...s.majorRoster!.reserve, [teamId]: [...majorReserveIds(s, teamId)!, ...extra],
+      } } };
+      const next = chooseActive(draft, teamId, { from: [...healthy, ...extra], date });
+      if (!majorActiveProblem(draft, teamId, next, date, true) && playable(next)) {
+        commitProfileGameReserve(s, teamId, date, additions);
+        setActive(s, teamId, next, date, ownership);
+        return;
+      }
     }
   }
   throw new Error(majorRosterProblemText({ kind: 'unavailable' }));

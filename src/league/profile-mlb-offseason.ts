@@ -2,6 +2,7 @@ import type { LeagueState } from './state';
 import type { OffseasonStep } from './offseason';
 import { mlbFreeAgencyDates, mlbYearDates } from '../rules/profiles/mlb-calendar';
 import { beginProfileGameDay } from './profile-game-calendar';
+import { prepareProfileRule5 } from './profile-mlb-rule5';
 
 /** Summer recruitment is already complete. November protection/expansion and December Rule 5
  * interrupt one shared winter market instead of replacing it or replaying past negotiation dates. */
@@ -30,7 +31,7 @@ export function prepareMlbOffseasonStep(s: LeagueState, step: OffseasonStep): vo
     : step === 'special' ? dates.expansionDraftOn : step === 'secondDraft' ? dates.rule5On : undefined;
   if (!due) return;
   if (due < calendar.date) throw new Error(`MLB annual event was overtaken: ${calendar.date} -> ${due}`);
-  beginProfileGameDay(s, due);
+  if (beginProfileGameDay(s, due) && step === 'special') prepareProfileRule5(s, s.offseason!.year);
 }
 
 export function mlbOffseasonBoundary(s: LeagueState, step: OffseasonStep): string | undefined {

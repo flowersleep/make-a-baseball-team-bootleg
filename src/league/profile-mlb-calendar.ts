@@ -5,6 +5,7 @@ import { mlbRookieBonusDecision, prepareMlbDraftPlan, runMlbDraft, updateMlbUnsi
 import { processMlbCpuDraftAgreements } from './profile-mlb-draft-rights';
 import { processAgreedDraftRights } from './profile-draft-rights';
 import { settleProfileDraftPools } from './profile-mlb-draft-cash';
+import { runProfileInternational } from './profile-mlb-international';
 
 /** July interruption within the same common daily loop. History generates only an evidence-bearing
  * lottery plan; H1 players/contracts are retained. Live drafts preserve their two separate civil dates. */
@@ -23,6 +24,7 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
     }
     return true;
   }
+  runProfileInternational(s, date);
   updateMlbUnsignedAcademics(s, date);
   settleProfileDraftPools(s, date);
   if (date >= dates.draftOn && !calendar.completed.includes(key)) {

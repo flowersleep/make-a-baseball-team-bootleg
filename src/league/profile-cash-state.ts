@@ -2,8 +2,8 @@ import type { ClubReport,LeagueState } from './state';
 import { profileOf } from '../rules/profile';
 import { openProfileCashAccount,profileNativeToCashCents,profileCashToNative,assertProfileCashMirror,type ProfileCashOpening } from './profile-cash-book';
 import { createProfileCashRuntime,closeProfileCashDay,applyProfileRuntimePayment,runtimeAcquisitionCash } from './profile-cash-runtime';
-import { createProfileMajorPayCalendar } from './profile-major-payroll';
-import type { ProfilePayrollObservation } from './profile-payroll-accrual';
+import { profileFixedMajorPayCalendar } from './profile-major-payroll';
+import type { ProfilePayrollBatch, ProfilePayrollObservation } from './profile-payroll-accrual';
 import { requireProfileContractTerm } from './profile-contract-term';
 import { profileFinanceBookProblem,profileFastFinanceBounds } from './profile-finance-validation';
 import { profileCashDate,type ProfileCashOperatingPlan } from './profile-cash-calendar';
@@ -103,27 +103,26 @@ export function profileAvailableAcquisitionCash(s:LeagueState,clubId:string):num
 
 /** Update the wage-floor projection only from paid, player-attributed P15 receipts. Later arrears
  * can increase a prior year's actual total; conservative F-est records are never overwritten. */
-function syncPaidSalaryEvidence(s:LeagueState) {
-  const runtime=s.profileCash!;
-  for(const payroll of Object.values(runtime.payroll)) {
-    const sums:Record<string,number>={};
-    for(const batch of Object.values(payroll.batches)) if(runtime.cash.operations[batch.id]?.status==='paid') for(const row of batch.players) sums[row.playerId]=(sums[row.playerId] ?? 0)+row.amountCents;
-    for(const [id,amount] of Object.entries(sums)) {
-      const p=s.players[id];if(!p) continue;
-      const old=p.service.majorContractService?.salaryPayments.find(row=>row.season===payroll.year),basePaid=profileCashToNative(amount);
-      if(old && old.basis!=='actual') throw new Error('Actual salary overlaps a conservative estimate');
-      if(old) old.basePaid=basePaid;else recordProfileBasePay(s,p,payroll.year,basePaid,'actual');
-    }
+function syncPaidSalaryEvidence(s: LeagueState, batches: readonly ProfilePayrollBatch[]) {
+  for (const batch of batches) for (const row of batch.players) {
+    const p = s.players[row.playerId];
+    if (!p) continue;
+    const old = p.service.majorContractService?.salaryPayments.find(row => row.season === batch.year);
+    if (old && old.basis !== 'actual') throw new Error('Actual salary overlaps a conservative estimate');
+    const basePaid = profileCashToNative(row.amountCents + (old ? profileNativeToCashCents(old.basePaid) : 0));
+    if (old) old.basePaid = basePaid;
+    else recordProfileBasePay(s, p, batch.year, basePaid, 'actual');
   }
 }
 export function finishProfileCashDay(s:LeagueState,date:string):void {
   if(!s.profileCash) return;
   if(!profileOf(s.league ?? 'kbo').serviceArbitration) throw new Error('Actual MLB cash attached to another league');
   if(s.user) assertProfileCashMirror(s.profileCash.cash,s.user.teamId,s.user.fund);
-  const calendar=createProfileMajorPayCalendar(profileCashDate(date).year);
-  const changed=closeProfileCashDay(s.profileCash,date,observeProfilePayroll(s,date),profileCashOperatingPlans(s,date),()=>calendar,s.user?.teamId);
+  const calendar=profileFixedMajorPayCalendar(profileCashDate(date).year);
+  const newlyPaid: ProfilePayrollBatch[] = [];
+  const changed=closeProfileCashDay(s.profileCash,date,observeProfilePayroll(s,date),profileCashOperatingPlans(s,date),()=>calendar,s.user?.teamId,newlyPaid);
   if (changed && profileCashDate(date).payday) {
-    syncPaidSalaryEvidence(s);
+    syncPaidSalaryEvidence(s, newlyPaid);
     syncProfileDraftFeePayments(s);
   }
   syncProfileCashMirror(s);
@@ -153,7 +152,7 @@ export function profileActualClubReport(s:LeagueState,clubId:string,year:number)
   }
   const amount=(key:string)=>totals[key] ?? 0;
   const revenue={gate:amount('gate'),broadcast:amount('broadcast'),sponsors:amount('sponsors'),naming:0,merchandise:amount('merchandise'),concessions:amount('concessions'),postseason:amount('postseason')};
-  const expenses={players:amount('salary:major')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits')+amount('draft-overage-fee'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding')+amount('draft-signing-bonus'),marketing:0};
+  const expenses={players:amount('salary:major')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits')+amount('draft-overage-fee'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding')+amount('draft-signing-bonus')+amount('international-signing-bonus'),marketing:0};
   const games=s.scores.filter(g=>g.date.startsWith(`${year}-`)&&g.home===clubId),fans=games.reduce((n,g)=>n+(g.att ?? 0),0);
   return {year,fans,homeGames:games.length,price:1,revenue,expenses,support:amount('support'),
     operating:Object.values(revenue).reduce((n,a)=>n+a,0)-Object.values(expenses).reduce((n,a)=>n+a,0)};

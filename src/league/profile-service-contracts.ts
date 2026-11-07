@@ -72,7 +72,11 @@ export function profileServiceContractQuote(s: LeagueState | undefined, p: Servi
   const teamId = p.teamId;
   if (teamId && !s.majorRoster?.reserve[teamId]) throw new Error('Service-grade salary requires a canonical reserve list');
   const onReserve = !!teamId && s.majorRoster!.reserve[teamId]!.includes(p.id);
-  if (onReserve && p.contract?.major?.kind === 'minor') throw new Error('Reserve promotion requires an explicit major contract');
+  if (onReserve && p.contract?.major?.kind === 'minor') {
+    const effectiveOn = profileTransferPromotionDate(s, p, year);
+    if (!effectiveOn) throw new Error('Reserve promotion requires an explicit major contract');
+    return createProfileMajorPromotion(s, p, year, effectiveOn).quote;
+  }
   const serviceDays = profileServiceDays(p, policy);
   const ledger = p.service.majorContractService;
   const estimate = ledger?.estimatedBefore;
@@ -83,7 +87,7 @@ export function profileServiceContractQuote(s: LeagueState | undefined, p: Servi
   let minorAnnualSalary: number | undefined;
   if (!onReserve && guaranteedSalary === undefined) {
     if (!p.profileMinorPayroll) throw new Error('Minor contract requires its payroll level and first-signing date');
-    minorAnnualSalary = profileMinorPayProjection(p.profileMinorPayroll, year, calendar ?? createProfileMajorPayCalendar(year), (p.contract as MajorContract | null)?.major?.minorWeekly ?? 0).amount;
+    minorAnnualSalary = profileMinorPayProjection(p.profileMinorPayroll, year, calendar, (p.contract as MajorContract | null)?.major?.minorWeekly ?? 0).amount;
   }
   const quote = policy.quote({
     publicGrade: p.scouting.current, age: ageIn(p, year), serviceDays, arbitrationAwards, onReserve,
@@ -93,6 +97,19 @@ export function profileServiceContractQuote(s: LeagueState | undefined, p: Servi
   const previousPaid = ledger?.salaryPayments.find(row => row.season === year - 1)?.basePaid;
   if (quote.minorAnnualMinimum !== null && previousPaid !== undefined) quote.minorAnnualMinimum = Math.max(quote.minorAnnualMinimum, Math.ceil(previousPaid * policy.salaryReduction.minorPreviousPaidMinimumShare * 1_000) / 1_000);
   return quote;
+}
+
+/** The expansion and Rule 5 winter transactions reserve an opening place. The incumbent
+ * minor agreement remains payable through December before the new major term begins. */
+export function profileTransferPromotionDate(s: LeagueState, p: ServicePlayer, year: number): string | undefined {
+  const distribution = s.profileDistribution;
+  const expanded = distribution?.mlb && distribution.year + 1 === year &&
+    distribution.picks.some(pick => pick.id === p.id && pick.to === p.teamId);
+  const rule5 = s.profileMlbRule5Holds?.[p.id];
+  if (expanded || rule5 && rule5.to === p.teamId && Number(rule5.selectedOn.slice(0, 4)) + 1 === year) {
+    return `${year}-01-01`;
+  }
+  return undefined;
 }
 
 /** C1/T1 free-agent offer. It is independent of current ownership and does not manufacture a bonus. */

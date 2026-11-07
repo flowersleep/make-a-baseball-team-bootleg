@@ -1,9 +1,11 @@
 import type { Action } from '../league/actions';
+import { t } from '../i18n';
 import type { LeagueState } from '../league/state';
 import { profileCalendarDate } from '../league/profile-calendar';
 import { draftPolicy } from '../league/profile-draft';
 import { draftRightActionDate, draftRightContractOpensOn, draftRightSigningProblem } from '../league/profile-draft-rights';
 import { profileAvailableAcquisitionCash } from '../league/profile-cash-state';
+import { canSignProfileInternational, profileInternationalDate, profileInternationalRemaining } from '../league/profile-mlb-international';
 import { profilePayrollBudget, profilePlannedPayroll, profileSigningRoom } from '../league/profile-organization';
 import { canClaimProfileWaiver, canWithdrawProfileWaiver, profileWaiverFee } from '../league/profile-waivers';
 import { shortName } from '../league/views';
@@ -65,5 +67,32 @@ export function HeldRookieRights({ league, onPlayer, onAct }: Props) {
         </tr>;
       })}</tbody>
     </table></div>
+  </section>;
+}
+
+export function ProfileInternationalMarket({ league, onPlayer, onAct }: Props) {
+  if (!league.user || !league.profileMlbInternational) return null;
+  const club = league.user.teamId, date = profileInternationalDate(league);
+  const market = league.profileMlbInternational[Number(date.slice(0, 4))];
+  if (!market || market.closedOn || !market.pools[club]) return null;
+  const rows = Object.entries(market.prospects).filter(([id]) => league.players[id]?.status === 'amateur' &&
+    !market.signings[id] && !market.refused[club]?.includes(id)).slice(0, 50);
+  return <section aria-labelledby="profile-international-market">
+    <h3 id="profile-international-market">{t('port.us.recruitment.international')}</h3>
+    <dl class="muted small">
+      <dt>{t('port.us.amateur.remaining')}</dt><dd>{money(profileInternationalRemaining(market, club) / 1_000)}</dd>
+      <dt>{t('port.us.amateur.cash')}</dt><dd>{money(profileAvailableAcquisitionCash(league, club) ?? 0)}</dd>
+    </dl>
+    {rows.length ? <div class="table-wrap" tabIndex={0}><table class="record-table">
+      <thead><tr><th>{t('port.us.amateur.player')}</th><th>{t('port.us.amateur.ask')}</th><th aria-label={t('port.us.amateur.sign')} /></tr></thead>
+      <tbody>{rows.map(([id, row]) => <tr key={id}>
+        <td><button type="button" class="link" onClick={() => onPlayer(id)}>{league.players[id]!.name}</button></td>
+        <td class="num">{money(row.askUSD / 1_000)}</td>
+        <td><button type="button" disabled={!canSignProfileInternational(league, market, club, id, date)}
+          onClick={() => { if (confirmed(t('port.us.amateur.accepted', { amount: money(row.askUSD / 1_000) }))) onAct({ kind: 'internationalSign', id }); }}>
+          {t('port.us.amateur.sign')}
+        </button></td>
+      </tr>)}</tbody>
+    </table></div> : <p class="muted">{t('port.us.amateur.none')}</p>}
   </section>;
 }
