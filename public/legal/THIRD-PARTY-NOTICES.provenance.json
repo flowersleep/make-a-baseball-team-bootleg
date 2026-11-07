@@ -6,7 +6,7 @@
   "packageLockSha256": "15b1e551da870f86c2fe02c2c32c269057a60977eea90eef60c8d11b13eb9cc3",
   "packageCount": 16,
   "noticeFileCount": 17,
-  "noticesSha256": "bc182f5ca91dfd4f86a737d2a2c4e0d22b7ef76653df52a40961b5a1670916d1",
+  "noticesSha256": "f1b45799a87636bf8a30b83f6bfab9389b6f977df174835df5b25663d57e50ab",
   "optionalNotInstalled": [
     {
       "parent": "@anthropic-ai/sdk@0.128.0",

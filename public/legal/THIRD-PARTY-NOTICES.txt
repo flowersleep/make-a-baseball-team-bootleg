@@ -5,6 +5,9 @@ It conservatively includes packages that may be omitted from the final bundle by
 Development-only tools are excluded. Original notice text follows each file heading without rewriting.
 
 Additional notices provided separately in the desktop distribution:
+- IBM Plex Sans KR, IBM Plex Sans and IBM Plex Mono: resources/app/renderer/assets/fonts/ibm-plex-sans-kr/LICENSE.txt, ibm-plex-sans/LICENSE.txt, ibm-plex-mono/LICENSE.txt
+- Do Hyeon: resources/app/renderer/assets/fonts/do-hyeon/OFL.txt
+- Noto Sans JP: resources/app/renderer/assets/fonts/noto-sans-jp/OFL.txt
 - Pretendard and Pretendard JP: resources/app/renderer/assets/fonts/pretendard/LICENSE.txt
 - Tossface: resources/app/renderer/assets/fonts/tossface/LICENSE.txt and COPYRIGHT-GUIDE.txt
 - Font attribution: resources/app/renderer/assets/fonts/ATTRIBUTION.txt
