@@ -788,7 +788,7 @@ function profileClubOffers(m: FaMarket, teamId: TeamId): Record<PlayerId, FaOffe
   return Object.fromEntries(m.order.filter((id) => isOpen(m.talks[id]!) && m.talks[id]!.offers[teamId]).map((id) => [id, m.talks[id]!.offers[teamId]!]));
 }
 /** Pure admission check, repeated before signing so a stale offer cannot overfill or overspend. */
-export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s)): string | null {
+export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s), quoteAnnual?: (p: Player) => number): string | null {
   if (!contractPolicy()) return null;
   const proposed = { ...offers, [t.id]: offer };
   for (const id of Object.keys(proposed)) {
@@ -809,7 +809,7 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
   if (incoming > room || (!user && incoming > 0 && distributionPlaces(s, teamId, next - 1) > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
   const heldOwn = user ? m.order.filter((id) => m.talks[id]!.from === teamId && isOpen(m.talks[id]!)) : [];
   const excluded = [...new Set([...Object.keys(proposed), ...heldOwn])];
-  const base = profilePlannedPayroll(s, teamId, next, excluded)
+  const base = profilePlannedPayroll(s, teamId, next, excluded, quoteAnnual)
     + orgPlayers(s, teamId).filter((p) => !excluded.includes(p.id)).reduce((sum, p) => sum + budgetBonus(p, next), 0)
     + (user ? deadMoney(s, next) : pendingRookiePayroll(s, teamId, next - 1));
   const commitments = user ? openCommitments(s, m, proposed) : { budget: Object.values(proposed).reduce((sum, o) => sum + budgetUse(o), 0), fund: 0 };
@@ -842,6 +842,13 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
   const onMarket = new Set(m.order.filter((id) => isOpen(m.talks[id]!)));
   const rooms: Record<TeamId, number> = {};
   const roomOf = (c: TeamId) => (rooms[c] ??= capRoomFor(s, c, next, onMarket) + FA.ai.capSlack);
+  // The bidding phase below changes offers only. Reuse each MLB renewal/calendar quote until
+  // ownership changes in the separate signing phase; final signing checks never use this cache.
+  const renewals = leagueProfile().serviceArbitration ? new Map<PlayerId, number>() : undefined;
+  const quoteAnnual = renewals ? (p: Player) => {
+    if (!renewals.has(p.id)) renewals.set(p.id, renewSalary(p, next, s));
+    return renewals.get(p.id)!;
+  } : undefined;
   for (const id of m.order) {
     const t = m.talks[id]!;
     if (!isOpen(t)) continue;
@@ -854,7 +861,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
       // AI clubs stay under the salary cap: no offer (or a raise) that would take them over with what they
       // have on the table, and an offer made before other signings used the room is pulled.
       const room = roomOf(c) - (tabled[c] ?? 0) + (bid ? capHit(bid) : 0);
-      if (full || (bid && (capHit(bid) > room || !!profileFaSigningProblem(s, m, t, c, bid, next, profileClubOffers(m, c), faDate(m, day))))) {
+      if (full || (bid && (capHit(bid) > room || !!profileFaSigningProblem(s, m, t, c, bid, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)))) {
         if (bid) tabled[c] = (tabled[c] ?? 0) - capHit(bid);
         delete t.offers[c];
         continue;
@@ -872,7 +879,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
           const k = it.open * (t.floor / Math.max(1, utility(s, t, c, o, next))) * 1.01;
           if (k < it.open) o = aiOffer(t, p, k, r, next);
         }
-        if (capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
+        if (capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)) {
           t.offers[c] = { ...o, day };
           tabled[c] = (tabled[c] ?? 0) + capHit(o);
         }
@@ -889,7 +896,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
             : 0;
       if (k) {
         const o = k <= it.most ? aiOffer(t, p, Math.min(k, it.most), r, next) : now < it.most ? aiOffer(t, p, it.most, r, next) : null;
-        if (o && capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
+        if (o && capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)) {
           tabled[c] = (tabled[c] ?? 0) - capHit(bid) + capHit(o);
           t.offers[c] = { ...o, day };
         }

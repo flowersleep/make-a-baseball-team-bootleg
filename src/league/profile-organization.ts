@@ -1,4 +1,4 @@
-import type { PlayerId, TeamId } from '../model/types';
+import type { Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile, minimumSalaryFor } from '../rules/profile';
 import { rulesFor } from '../rules/history';
 import { registeredIds, orgPlayers, type LeagueState } from './state';
@@ -43,8 +43,8 @@ export function profilePayrollBudget(s: LeagueState, teamId: TeamId): number {
   return policy.budgets[team.parent.type].payroll;
 }
 
-export function profilePlannedPayroll(s: LeagueState, teamId: TeamId, next: number, without: readonly PlayerId[] = []): number {
-  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || renewSalary(p, next, leagueProfile().serviceArbitration ? s : undefined)), 0);
+export function profilePlannedPayroll(s: LeagueState, teamId: TeamId, next: number, without: readonly PlayerId[] = [], quoteAnnual?: (p: Player) => number): number {
+  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || (quoteAnnual ? quoteAnnual(p) : renewSalary(p, next, leagueProfile().serviceArbitration ? s : undefined))), 0);
 }
 
 /** Only expiring contracts can be left unreserved. Future guaranteed salaries and pending waivers survive. */
