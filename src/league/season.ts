@@ -470,7 +470,8 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ow
     const eligibleToday = (id: PlayerId) => readyToday(id) && majorRegistrationAvailable(s, teamId, id, date);
     const healthy = majorReserveIds(s, teamId)!.filter(eligibleToday);
     const pickRoster = (state: LeagueState, healthyIds: PlayerId[]) => {
-      const indexed = state === s ? ownership : undefined;
+      // This local draft replaces only reserve registration. Player ownership is identical.
+      const indexed = state === s ? ownership : ownership && state.players === ownership.players ? { ...ownership, state } : undefined;
       const ideal = chooseActive(state, teamId, { from: healthyIds, date, ownership: indexed });
       if (!minimum || ideal.length >= minimum || !playable(ideal)) return ideal;
       // A day-to-day injury keeps its active registration. Fill the legal headcount
@@ -499,7 +500,7 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ow
         ...s.majorRoster!.reserve, [teamId]: [...majorReserveIds(s, teamId)!.filter(id => !designated.has(id)), ...extra],
       } } };
       const next = pickRoster(draft, [...healthy.filter(id => !designated.has(id)), ...extra]);
-      if (!majorActiveProblem(draft, teamId, next, date, true) && playable(next)) {
+      if (!majorActiveProblem(draft, teamId, next, date, true, ownership && { ...ownership, state: draft }) && playable(next)) {
         commitProfileGameReserve(s, teamId, date, plan);
         setActive(s, teamId, next, date, ownership);
         return;
@@ -709,7 +710,7 @@ export function playDay(s: LeagueState): boolean {
   // 2.0.36: rival players (rivals.ts).
   rivalDay(s, date);
   playFuturesDay(s, date);
-  finishProfileGameDay(s, date);
+  finishProfileGameDay(s, date, gameOwnership);
   // Every ten game days the manager looks at the whole roster again; otherwise only injuries force moves.
   maintainRosters(s, date, day > 0 && Math.floor(s.next / (firstTeamIds(s).length / 2)) % 10 === 0);
   // 1.9.0: who may play in the postseason, once the registration deadlines have passed (postentry.ts).

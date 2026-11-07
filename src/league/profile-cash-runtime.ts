@@ -93,7 +93,7 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   const next: ProfileCashRuntime = {
     ...book,
     cash: payday || due.length ? stageProfileCashBook(cash, true) : cash,
-    payroll: { ...book.payroll }, minor: { ...book.minor }, solvency: { ...book.solvency }, months: { ...book.months },
+    payroll: { ...book.payroll }, minor: { ...book.minor }, solvency: { ...book.solvency }, months: {},
   };
   const old=book.payroll[year];
   let payroll=old?{...old,players:payday?{...old.players}:old.players}:createProfilePayrollAccrualBook(date);
@@ -101,12 +101,13 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   const accrued = prepareProfilePayrollAccrualDay(payroll,date,observed,calendarFor);
   // P15 reads each player's new amount before paying. Other days only read club totals,
   // so their player updates can wait until all financial operations have succeeded.
-  payroll = payday ? adoptProfilePayrollAccrualDay(accrued) : accrued.book;
+  payroll = payday ? adoptProfilePayrollAccrualDay(accrued, true) : accrued.book;
   next.payroll[year]=payroll;
   next.minor[year]=minor;
   for (const id of clubs) {
-    const row = monthRow(next, id, date, next.cash.clubs[id]!.balanceCents);
-    next.months[`${row.month}:${id}`] = { ...row };
+    const key = `${date.slice(0, 7)}:${id}`, oldMonth = book.months[key];
+    if (oldMonth) next.months[key] = { ...oldMonth };
+    else monthRow(next, id, date, next.cash.clubs[id]!.balanceCents);
   }
   if (due.length) {
     next.scheduledPayments = { ...book.scheduledPayments };
@@ -151,6 +152,10 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     const batch = next.payroll[receipt.request.accountingYear]?.batches[id];
     if (batch) newlyPaid.push(batch);
   }
+  // Only this month's participating clubs changed. Adopt after every fallible day check;
+  // preserve the existing historical rows and their serialized insertion order.
+  Object.assign(book.months, next.months);
+  next.months = book.months;
   next.cash=adoptProfileCashJournal(next.cash);
   if (!payday) adoptProfilePayrollAccrualDay(accrued);
   next.through=date;Object.assign(book,next);return true;

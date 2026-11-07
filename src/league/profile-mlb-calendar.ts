@@ -1,3 +1,4 @@
+import { createMlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import type { LeagueState } from './state';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
 import { aiDraftChoice, makePick, openProfileCalendarDraft, renewControlledMlbContracts, type DraftScoutingSnapshot } from './offseason';
@@ -35,10 +36,10 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
     calendar.draft ??= openProfileCalendarDraft(s, s.year);
     const draft = calendar.draft;
     if (!draft.sequential || draft.year !== s.year) throw new Error('Sequential calendar draft does not match its year');
-    const scouting: DraftScoutingSnapshot = new Map();
+    const scouting: DraftScoutingSnapshot = new Map(), ledgerBatch = createMlbLedgerValidationBatch();
     const result = runMlbDraft(s, draft, {
       choose: (teamId, eligible, key) => aiDraftChoice(s, { ...draft, pool: eligible }, teamId, draft.next + 1, key, scouting),
-      commit: (player) => makePick(s, draft, player),
+      commit: (player) => makePick(s, draft, player, ledgerBatch),
       bonuses: () => mlbRookieBonusDecision(s, draft),
     });
     if (result === 'wait') return false;

@@ -2,7 +2,7 @@ import type { LeagueState } from './state';
 import { prepareProfileCash, type ProfileCashBook, type ProfileCashPayment } from './profile-cash-book';
 import { applyProfileRuntimePayment } from './profile-cash-runtime';
 import { syncProfileCashMirror } from './profile-cash-state';
-import { assertMlbLedger, ledgerPicks, signMlbLedgerPick, terminalMlbLedgerPick, type MlbDraftLedger } from './profile-mlb-draft-ledger';
+import { assertMlbLedger, ledgerPicks, signMlbLedgerPick, terminalMlbLedgerPick, type MlbDraftLedger, type MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { assessMlbLedgerPool, recordMlbLedgerAssessmentPayment } from './profile-mlb-draft-ledger-settlement';
 import type { MlbDraftCashReceiptReference, MlbLedgerAssessment, VerifiedMlbDraftPayment } from './profile-mlb-draft-ledger-types';
 
@@ -45,7 +45,7 @@ function readDraftPayment(cash: ProfileCashBook, request: ProfileCashPayment): V
 /** Verify a fresh, payable debit and build the selection update before changing either book. The
  * caller commits player/contract ownership after both checks, without an asynchronous boundary. */
 export function recordProfileDraftSigning(
-  s: LeagueState, pickId: string, playerId: string, teamId: string, draftYear: number, date: string, bonusUSD: number,
+  s: LeagueState, pickId: string, playerId: string, teamId: string, draftYear: number, date: string, bonusUSD: number, batch?: MlbLedgerValidationBatch,
 ): void {
   const book = s.profileMlbDraftLedger, runtime = s.profileCash;
   if (!book || !runtime) throw new Error('MLB signing needs the draft and actual cash books');
@@ -56,7 +56,7 @@ export function recordProfileDraftSigning(
   const next = signMlbLedgerPick(book, pickId, {
     playerId, signingReceiptId, payrollPlanId: `draft-payroll:${pickId}`, signedOn: date, paidBonusUSD: bonusUSD,
     payment: verifiedDraftPayment(runtime.cash, request, prepared.processedOn),
-  });
+  }, batch);
   applyProfileRuntimePayment(runtime, request);
   s.profileMlbDraftLedger = next;
 }

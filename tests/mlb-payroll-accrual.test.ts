@@ -45,3 +45,16 @@ it('preserves observed club changes and distinguishes guaranteed major cost from
   expect(profileUnbatchedPayroll(prepared.book,'club')).toBe(0);
   expect(book.players.p!.segments).toHaveLength(2);
 });
+
+it('preserves loaded interval bytes and owns mutable observations while sharing frozen evidence', () => {
+  const a = createProfilePayrollAccrualBook('2026-04-01');
+  const b = structuredClone(a), mutable = { ...row }, frozen = Object.freeze({ ...row });
+  accrueProfilePayrollDay(a, '2026-04-01', [mutable], () => calendar);
+  accrueProfilePayrollDay(b, '2026-04-01', [frozen], () => calendar);
+  mutable.majorAnnual = 900;
+  expect(a.players.p!.segments[0]!.assignment.majorAnnual).toBe(780);
+  const loaded = JSON.parse(JSON.stringify(a));
+  for (const book of [a, b, loaded]) accrueProfilePayrollDay(book, '2026-04-02', [frozen], () => calendar);
+  expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  expect(JSON.stringify(loaded)).toBe(JSON.stringify(b));
+});

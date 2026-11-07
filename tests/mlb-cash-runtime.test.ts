@@ -127,3 +127,21 @@ it('defers changes to existing player accrual until a later cash failure is rule
   expect(book.payroll[2026]!.players.p!.segments.at(-1)!.through).toBe('2026-01-02');
   expect(profileCashRuntimeProblem(book)).toBeNull();
 });
+
+it('isolates existing player interval tails when a payday fails after accrual preparation', () => {
+  const book = fixture(), calendar = createProfileMajorPayCalendar(2026);
+  const observed = { ...row, firstSignedOn: '2026-01-01' };
+  for (let date = '2026-01-01'; date < '2026-01-15'; date = addCalendarDays(date, 1)) {
+    closeProfileCashDay(book, date, [observed], plans, () => calendar);
+  }
+  book.scheduledPayments = {
+    invalid: { id: 'invalid', kind: 'payment', basis: 'actual', date: '2026-01-15',
+      accountingYear: 2026, category: 'gate', evidenceRef: 'invalid', toClubId: 'missing', amountCents: 200 },
+  };
+  const before = JSON.stringify(book);
+  expect(() => closeProfileCashDay(book, '2026-01-15', [observed], plans, () => calendar)).toThrow();
+  expect(JSON.stringify(book)).toBe(before);
+  delete book.scheduledPayments.invalid;
+  expect(closeProfileCashDay(book, '2026-01-15', [observed], plans, () => calendar)).toBe(true);
+  expect(profileCashRuntimeProblem(book)).toBeNull();
+});

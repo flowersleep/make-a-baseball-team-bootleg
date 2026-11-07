@@ -1,10 +1,11 @@
+import { createMajorOwnershipIndex } from '../src/league/profile-major-ownership';
 import { afterEach,beforeEach,expect,it } from 'vitest';
 import { setEra } from '../src/league/era';
 import { createHistoryState } from '../src/league/history';
 import { MLB_PROFILE } from '../src/rules/profiles/mlb';
 import { registerProfileForTest } from '../src/rules/profile';
 import { createProfileCashRuntime } from '../src/league/profile-cash-runtime';
-import { openProfileActualCash,recordProfileRegularGameCash,profileActualClubReport } from '../src/league/profile-cash-state';
+import { observeProfilePayroll,openProfileActualCash,recordProfileRegularGameCash,profileActualClubReport } from '../src/league/profile-cash-state';
 import { finishProfileGameDay,beginProfileGameDay } from '../src/league/profile-game-calendar';
 import { advanceSupport,openBooks,parentSupport,settleFinances } from '../src/league/finance';
 import { profileCashRuntimeProblem } from '../src/league/profile-cash-runtime-validation';
@@ -140,4 +141,26 @@ it('renews controlled players in January and starts H-now wages only after the w
   finishProfileGameDay(s, '2026-02-01');
   const minor = additions.find(p => p.contract!.major!.kind === 'minor')!;
   expect(s.profileCash!.payroll[2026]!.players[minor.id]!.segments[0]!.from).toBe('2026-02-01');
+});
+
+it('shares ordered ownership with payroll while observing new injury and contract facts', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  const p = developmentClass('indexed-cash-observation', 2026, 0)[0]!;
+  const signed = createProfileMinorSigning(s, p, club, '2026-01-15', 0);
+  Object.assign(p, { teamId: club, status: 'active', contract: signed.contract, profileMinorPayroll: signed.minorPayroll });
+  s.players[p.id] = p;
+  const index = createMajorOwnershipIndex(s)!;
+  expect(observeProfilePayroll(s, '2026-04-01', index)).toEqual(observeProfilePayroll(s, '2026-04-01'));
+  s.injuries[p.id] = { until: '2026-04-10', days: 10, part: 'test', onList: true };
+  expect(observeProfilePayroll(s, '2026-04-01', index)).toEqual(observeProfilePayroll(s, '2026-04-01'));
+  expect(observeProfilePayroll(s, '2026-04-01', index)[0]!.employment).toBe('injured');
+  const prior = observeProfilePayroll(s, '2026-04-01', index)[0]!;
+  p.contract!.major!.minorWeekly = 1.25;
+  p.profileMinorPayroll!.level = 'AA';
+  const revised = observeProfilePayroll(s, '2026-04-02', index)[0]!;
+  expect(revised).toMatchObject({ minorWeekly: 1.25, level: 'AA', employment: 'injured' });
+  expect(prior.minorWeekly).toBe(0);
+  expect(prior.level).toBe('Rookie');
+  expect(observeProfilePayroll(structuredClone(s), '2026-04-02')).toEqual([revised]);
+  expect(() => observeProfilePayroll({ ...s }, '2026-04-01', index)).toThrow('another state');
 });

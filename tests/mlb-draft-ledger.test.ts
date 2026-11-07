@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { mlbDraftOrder } from '../src/rules/profiles/mlb-draft';
-import { assertMlbLedger, emptyMlbDraftLedger, expireMlbLedgerSelections, mlbCompensationId, passMlbLedgerPick, registerMlbLedgerPlan, selectMlbLedgerPick, signMlbLedgerPick,
+import { createMlbLedgerValidationBatch, assertMlbLedger, emptyMlbDraftLedger, expireMlbLedgerSelections, mlbCompensationId, passMlbLedgerPick, registerMlbLedgerPlan, selectMlbLedgerPick, signMlbLedgerPick,
   type MlbDraftCashReceiptReference, type MlbDraftLedger, type MlbLedgerPick, type MlbLedgerPlanRequest, type MlbLedgerSigningInput, type VerifiedMlbDraftPayment,
 } from '../src/league/profile-mlb-draft-ledger';
 import { assessMlbLedgerPool, recordMlbLedgerAssessmentPayment } from '../src/league/profile-mlb-draft-ledger-settlement';
@@ -333,4 +333,25 @@ it.each(['__proto__', 'constructor'])('uses own dictionary entries for club %s w
   const ownInvalid = structuredClone(open);
   ownInvalid.compensations = JSON.parse(`{"${special}":{"id":"invalid"}}`);
   expect(() => registerMlbLedgerPlan(ownInvalid, input)).toThrow();
+});
+
+it('keeps batched selections and actual signing certificates identical, then revalidates a reloaded year', () => {
+  const initial = opened(), batch = createMlbLedgerValidationBatch();
+  let ordinary = initial, batched = initial;
+  for (let index = 0; index < 32; index++) {
+    const row = pick(ordinary, index);
+    const facts = { playerId: `player:${row.pickId}`, selectedOn: row.scheduledOn, expiresOn: '2026-07-27' };
+    ordinary = selectMlbLedgerPick(ordinary, row.pickId, facts);
+    batched = selectMlbLedgerPick(batched, row.pickId, facts, batch);
+    const agreement = signing(pick(ordinary, index));
+    ordinary = signMlbLedgerPick(ordinary, row.pickId, agreement);
+    batched = signMlbLedgerPick(batched, row.pickId, agreement, batch);
+  }
+  expect(JSON.stringify(batched)).toBe(JSON.stringify(ordinary));
+  assertMlbLedger(batched);
+  const saved = JSON.parse(JSON.stringify(batched)) as MlbDraftLedger;
+  pick(saved, 0).slotUSD++;
+  const row = pick(saved, 32);
+  expect(() => selectMlbLedgerPick(saved, row.pickId,
+    { playerId: 'new', selectedOn: row.scheduledOn, expiresOn: '2026-07-27' }, createMlbLedgerValidationBatch())).toThrow('pick slot/date');
 });

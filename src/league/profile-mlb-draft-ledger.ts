@@ -88,21 +88,31 @@ export function assertMlbLedger(book: MlbDraftLedger): void {
 export function ledgerPicks(book: MlbDraftLedger): MlbLedgerPick[] {
   return Object.values(book.years).flatMap(year => year.order.map(id => year.picks[id]!));
 }
-export function findMlbLedgerPick(book: MlbDraftLedger, pickId: string): MlbLedgerPick {
+/** One synchronous calendar/signing batch. Callers must only replace ledger trees through
+ * this module's immutable operations, and discard the batch before returning to UI/save code. */
+export interface MlbLedgerValidationBatch { readonly years: WeakSet<MlbLedgerYear> }
+export const createMlbLedgerValidationBatch = (): MlbLedgerValidationBatch => ({ years: new WeakSet() });
+export function findMlbLedgerPick(book: MlbDraftLedger, pickId: string, batch?: MlbLedgerValidationBatch): MlbLedgerPick {
   assertMlbLedgerShell(book);
   if (!ledgerId(pickId)) ledgerError('pick ID');
   const matched = /^mlb-pick:v1:(\d{1,4}):/.exec(pickId), year = matched ? ownMlbLedgerValue(book.years, matched[1]!) : undefined;
   if (!year) ledgerError('unknown or duplicate pick');
-  assertMlbLedgerYear(year, String(year.year));
+  if (!batch?.years.has(year)) {
+    assertMlbLedgerYear(year, String(year.year));
+    batch?.years.add(year);
+  }
   const pick = ownMlbLedgerValue(year.picks, pickId);
   if (!pick) ledgerError('unknown or duplicate pick');
   return pick;
 }
 /** Persistent structural update: untouched years, picks and right maps retain identity. Callers
  * treat every returned book as immutable; no shared object is mutated by any operation. */
-function withPickOutcome(book: MlbDraftLedger, pick: MlbLedgerPick, outcome: MlbLedgerOutcome): MlbDraftLedger {
+function withPickOutcome(book: MlbDraftLedger, pick: MlbLedgerPick, outcome: MlbLedgerOutcome, batch?: MlbLedgerValidationBatch): MlbDraftLedger {
   const year = book.years[pick.draftYear]!;
-  return { ...book, years: { ...book.years, [pick.draftYear]: { ...year, picks: { ...year.picks, [pick.pickId]: { ...pick, outcome } } } } };
+  const next = { ...year, picks: { ...year.picks, [pick.pickId]: { ...pick, outcome } } };
+  // Only the validated operation's outcome changes. All other year facts retain identity.
+  if (batch?.years.has(year)) batch.years.add(next);
+  return { ...book, years: { ...book.years, [pick.draftYear]: next } };
 }
 export const terminalMlbLedgerPick = (pick: MlbLedgerPick) => ['passed', 'signed', 'expired'].includes(pick.outcome.status);
 
@@ -177,8 +187,8 @@ function requireOnClock(book: MlbDraftLedger, pick: MlbLedgerPick, date: string)
 
 /** Caller has already checked the real pool, academics, eligibility, consent and legal deadline.
  * This records identity/time only; it cannot authorize a player that failed those runtime checks. */
-export function selectMlbLedgerPick(book: MlbDraftLedger, pickId: string, selection: MlbLedgerSelection): MlbDraftLedger {
-  const pick = findMlbLedgerPick(book, pickId), o = pick.outcome;
+export function selectMlbLedgerPick(book: MlbDraftLedger, pickId: string, selection: MlbLedgerSelection, batch?: MlbLedgerValidationBatch): MlbDraftLedger {
+  const pick = findMlbLedgerPick(book, pickId, batch), o = pick.outcome;
   if (!selection || !ledgerId(selection.playerId) || !ledgerDate(selection.selectedOn) || !ledgerDate(selection.expiresOn) || selection.expiresOn < selection.selectedOn) ledgerError('selection facts');
   if (o.status === 'selected' || o.status === 'signed' || o.status === 'expired') {
     if (!ledgerSame({ playerId: o.playerId, selectedOn: o.selectedOn, expiresOn: o.expiresOn }, selection)) ledgerError('conflicting selection replay');
@@ -189,7 +199,7 @@ export function selectMlbLedgerPick(book: MlbDraftLedger, pickId: string, select
   for (const prior of ledgerPicks(book)) if ('playerId' in prior.outcome && prior.outcome.playerId === selection.playerId) {
     if (prior.draftYear === pick.draftYear || prior.outcome.status !== 'expired') ledgerError('player already selected or still held');
   }
-  return withPickOutcome(book, pick, { status: 'selected', ...structuredClone(selection) });
+  return withPickOutcome(book, pick, { status: 'selected', ...structuredClone(selection) }, batch);
 }
 
 export function passMlbLedgerPick(book: MlbDraftLedger, pickId: string, date: string): MlbDraftLedger {
@@ -224,8 +234,8 @@ export interface MlbLedgerSigningInput extends Omit<MlbLedgerSigning, 'payment'>
 }
 /** No money, player, roster or payroll is changed here. Caller commits those validated patches and
  * this returned book together; invoking this with an unverified structural cast is not payment proof. */
-export function signMlbLedgerPick(book: MlbDraftLedger, pickId: string, input: MlbLedgerSigningInput): MlbDraftLedger {
-  const pick = findMlbLedgerPick(book, pickId), o = pick.outcome;
+export function signMlbLedgerPick(book: MlbDraftLedger, pickId: string, input: MlbLedgerSigningInput, batch?: MlbLedgerValidationBatch): MlbDraftLedger {
+  const pick = findMlbLedgerPick(book, pickId, batch), o = pick.outcome;
   if (!input || !ledgerId(input.playerId) || !ledgerId(input.signingReceiptId) || !ledgerId(input.payrollPlanId) || !ledgerDate(input.signedOn) ||
       !Number.isSafeInteger(input.paidBonusUSD) || input.paidBonusUSD < 0) ledgerError('signing facts');
   const payment = copyMlbPayment(input.payment);
@@ -240,7 +250,7 @@ export function signMlbLedgerPick(book: MlbDraftLedger, pickId: string, input: M
   if (ledgerPicks(book).some(other => other.outcome.status === 'signed' &&
       (other.outcome.signing.signingReceiptId === signing.signingReceiptId || other.outcome.signing.payrollPlanId === signing.payrollPlanId))) ledgerError('signing receipt or payroll plan already used');
   requireUnusedMlbPayment(book, payment);
-  return withPickOutcome(book, pick, { ...o, status: 'signed', signing });
+  return withPickOutcome(book, pick, { ...o, status: 'signed', signing }, batch);
 }
 
 /** Expire only after the stored final signing date. Compensation is issued once per actual selection,

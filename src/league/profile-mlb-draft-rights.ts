@@ -11,7 +11,7 @@ import { orgIds } from './state';
 import { projectProfileMajorPayroll } from './profile-major-payroll';
 import type { ProfileDraftRight } from './profile-draft-rights';
 import { createProfileMinorSigning } from './profile-service-contracts';
-import { selectMlbLedgerPick } from './profile-mlb-draft-ledger';
+import { selectMlbLedgerPick, createMlbLedgerValidationBatch, type MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { recordProfileDraftSigning } from './profile-mlb-draft-cash';
 import { mlbRookieReplacement, mlbWeakestReplaceableMinor, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
 import { syncProfileCashMirror } from './profile-cash-state';
@@ -20,7 +20,7 @@ import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 import { keepValue } from './players';
 
 /** Selection is a negotiation right. It does not confer 40-man status, a salary or July activity. */
-export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
+export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number, batch?: MlbLedgerValidationBatch): void {
   const previous = s.profileDraftRights?.[p.id], row = s.profileAmateurs?.prospects[p.id];
   if (!d.sequential || !row?.academic || !p.origin.entryEligibility || p.teamId || p.contract || !slot.scheduledOn || slot.round === undefined) throw new Error('Incomplete MLB draft right');
   if (previous && previous.state !== 'expired') throw new Error('An unexpired draft right already exists');
@@ -33,7 +33,7 @@ export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, sl
     ...(slot.ledgerPickId ? { ledgerPickId: slot.ledgerPickId } : {}) };
   if (slot.ledgerPickId && s.profileMlbDraftLedger) {
     s.profileMlbDraftLedger = selectMlbLedgerPick(s.profileMlbDraftLedger, slot.ledgerPickId,
-      { playerId: p.id, selectedOn: right.selectedOn, expiresOn });
+      { playerId: p.id, selectedOn: right.selectedOn, expiresOn }, batch);
   } else if (s.profileCash && !s.profileHistory) throw new Error('The live MLB selection has no draft ledger');
   (s.profileDraftRights ??= {})[p.id] = right;
   if (!row.priorSelectingClubs.includes(slot.teamId)) row.priorSelectingClubs.push(slot.teamId);
@@ -52,9 +52,10 @@ export interface MlbDraftPayrollCache {
   weakest: Map<TeamId, Player | undefined>;
   cash: Map<TeamId, number | undefined>;
   counts: Map<TeamId, number>;
+  ledger: MlbLedgerValidationBatch;
 }
 export function createMlbDraftPayrollCache(): MlbDraftPayrollCache {
-  return { payroll: new Map(), weakest: new Map(), cash: new Map(), counts: new Map() };
+  return { payroll: new Map(), weakest: new Map(), cash: new Map(), counts: new Map(), ledger: createMlbLedgerValidationBatch() };
 }
 function draftAcquisitionCash(s: LeagueState, teamId: TeamId, date: string, forecasts?: MlbDraftPayrollCache): number | undefined {
   if (!forecasts) return profileMlbCpuAcquisitionCash(s, teamId, date);
@@ -73,7 +74,9 @@ function draftPayrollPlayers(s: LeagueState, teamId: TeamId, forecasts?: MlbDraf
   if (!forecasts) return undefined;
   if (!forecasts.owned) {
     forecasts.owned = new Map();
-    for (const p of Object.values(s.players)) if (p.teamId && p.status === 'active') {
+    for (const id of Object.keys(s.players)) {
+      const p = s.players[id]!;
+      if (!p.teamId || p.status !== 'active') continue;
       const club = forecasts.owned.get(p.teamId);
       if (club) club.push(p); else forecasts.owned.set(p.teamId, [p]);
     }
@@ -132,7 +135,7 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
   if (s.profileCash) {
     if (!right.ledgerPickId) throw new Error('The live MLB signing has no draft selection ID');
     const bonusUSD = Math.round(right.agreedBonus! * 1_000);
-    recordProfileDraftSigning(s, right.ledgerPickId, right.id, right.teamId, right.draftYear, date, bonusUSD);
+    recordProfileDraftSigning(s, right.ledgerPickId, right.id, right.teamId, right.draftYear, date, bonusUSD, forecasts?.ledger);
     syncProfileCashMirror(s);
   }
   if (replacement) releaseMlbRookieReplacement(s, replacement, date);

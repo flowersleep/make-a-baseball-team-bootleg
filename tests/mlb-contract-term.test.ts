@@ -64,6 +64,35 @@ it('distinguishes known out-of-term zero from missing evidence and conflicting c
   expect(profileContractTermProblem({})).toMatch(/metadata/);
 });
 
+it('rechecks every mutable contract fact after a successful runtime validation', () => {
+  const edits: ((c: Contract) => void)[] = [
+    c => { c.major!.minorAnnualMinimum = -1; },
+    c => { c.major!.minorWeekly = NaN; },
+    c => { c.major!.kind = 'minor'; },
+    c => { c.major!.signedOn = '2026-11-19'; },
+    c => { c.major!.term!.lastSeason++; },
+    c => { c.major!.term!.salaries[0]!.amount++; },
+    c => { c.major!.term!.signingBonus = Infinity; },
+    c => { c.salaries[3]!.amount++; },
+    c => { c.salaries[0] = { season: 2027, amount: 1 }; },
+    c => { c.salaries.splice(3, 1); },
+    c => { delete c.major!.term; },
+  ];
+  for (const edit of edits) {
+    const c = guaranteed();
+    expect(profileContractAnnual(c, 2027)).toBe(15_000);
+    expect(profileContractAnnual(c, 2027)).toBe(15_000);
+    edit(c);
+    expect(profileContractTermProblem(c)).not.toBeNull();
+    expect(() => profileContractAnnual(c, 2027)).toThrow();
+  }
+  const c = guaranteed();
+  expect(profileContractAnnual(c, 2027)).toBe(15_000);
+  c.salaries[3]!.amount = c.major!.term!.salaries[0]!.amount = 16_000;
+  expect(profileContractAnnual(c, 2027)).toBe(16_000);
+  expect(profileContractAnnual(structuredClone(c), 2027)).toBe(16_000);
+});
+
 it('rejects incomplete, duplicate, reversed and non-finite agreement evidence without inferring years', () => {
   const input = { signedOn: '2026-11-18', salaries: [{ season: 2027, amount: 780 }], signingBonus: 0 };
   const invalid = [

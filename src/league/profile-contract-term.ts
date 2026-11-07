@@ -74,11 +74,52 @@ export function profileContractTermProblem(contract: unknown): string | null {
   return null;
 }
 
+interface TermCertificate {
+  major: Record<string, unknown>;
+  term: ProfileContractTerm;
+  kind: unknown; signedOn: unknown; guaranteed: unknown; minorAnnual: unknown; minorWeekly: unknown; basis: unknown;
+  first: number; last: number; bonus: number;
+  rows: { season: unknown; amount: unknown }[];
+  history: { season: unknown; amount: unknown }[];
+}
+const termCertificates = new WeakMap<object, TermCertificate>();
+
+/** Runtime objects remain mutable. Reuse validation only after comparing every scalar/row
+ * it consumed, including duplicate legacy salary rows. Identity alone is never sufficient.
+ * Loaded or renewed contracts are revalidated, and the save validator stays exhaustive. */
+function certifiedTerm(contract: Record<string, unknown>, saved: TermCertificate): boolean {
+  if (contract.major !== saved.major || saved.major.term !== saved.term) return false;
+  const m = saved.major, t = saved.term;
+  if (m.kind !== saved.kind || m.signedOn !== saved.signedOn || m.majorSalaryGuaranteed !== saved.guaranteed ||
+      m.minorAnnualMinimum !== saved.minorAnnual || m.minorWeekly !== saved.minorWeekly || m.basis !== saved.basis ||
+      t.schema !== 1 || t.signedOn !== saved.signedOn || t.firstSeason !== saved.first || t.lastSeason !== saved.last || t.signingBonus !== saved.bonus) return false;
+  if (!Array.isArray(t.salaries) || t.salaries.length !== saved.rows.length ||
+      !Array.isArray(contract.salaries) || contract.salaries.length !== saved.history.length) return false;
+  for (let i = 0; i < saved.rows.length; i++) {
+    const row = t.salaries[i];
+    if (!object(row) || row.season !== saved.rows[i]!.season || row.amount !== saved.rows[i]!.amount) return false;
+  }
+  for (let i = 0; i < saved.history.length; i++) {
+    const row = contract.salaries[i];
+    if (!object(row) || row.season !== saved.history[i]!.season || row.amount !== saved.history[i]!.amount) return false;
+  }
+  return true;
+}
+
 export function requireProfileContractTerm(contract: unknown): ProfileContractTerm {
+  const saved = object(contract) ? termCertificates.get(contract) : undefined;
+  if (saved && certifiedTerm(contract as Record<string, unknown>, saved)) return saved.term;
   const problem = profileContractTermProblem(contract);
   if (problem) throw new Error(problem);
   if (!object(contract) || !object(contract.major)) throw new Error('A contract is required');
-  return contract.major.term as unknown as ProfileContractTerm;
+  const m = contract.major, term = m.term as unknown as ProfileContractTerm;
+  // Non-current legacy rows are not evidence for this term. Remember their observed values
+  // too, so a later edit into one of the term's seasons always triggers full validation.
+  const history = (contract.salaries as { season?: unknown; amount?: unknown }[]).map(row => ({ season: row?.season, amount: row?.amount }));
+  termCertificates.set(contract, { major: m, term, kind: m.kind, signedOn: m.signedOn, guaranteed: m.majorSalaryGuaranteed,
+    minorAnnual: m.minorAnnualMinimum, minorWeekly: m.minorWeekly, basis: m.basis,
+    first: term.firstSeason, last: term.lastSeason, bonus: term.signingBonus, rows: term.salaries.map(row => ({ ...row })), history });
+  return term;
 }
 
 /** Undefined means outside a known term, not missing evidence. */

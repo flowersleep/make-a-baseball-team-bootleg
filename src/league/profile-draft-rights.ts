@@ -1,3 +1,4 @@
+import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { k as __i18n_k } from '../i18n';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import type { DraftDeadlinePathway } from '../rules/calendar';
@@ -37,8 +38,8 @@ export function draftRightActionDate(s: LeagueState): string {
 }
 
 /** Selection changes negotiation rights only: no contract, roster, salary or service credit. */
-export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
-  if (d.sequential) { recordMlbDraftRight(s, d, p, slot, bonus); return; }
+export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number, batch?: MlbLedgerValidationBatch): void {
+  if (d.sequential) { recordMlbDraftRight(s, d, p, slot, bonus, batch); return; }
   if (!leagueProfile().draftPolicy || !leagueProfile().calendar) throw new Error('Draft rights need explicit draft and calendar policies');
   if (s.profileDraftRights?.[p.id]) throw new Error('Draft rights already exist for this prospect');
   if (p.teamId || p.contract) throw new Error('Cannot draft a contracted player');

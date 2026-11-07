@@ -1,3 +1,4 @@
+import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
 import { createProfileMajorPromotion, profileServiceContractQuote, profileTransferPromotionDate, recordProfileContract } from './profile-service-contracts';
@@ -741,11 +742,11 @@ export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pic
   return best;
 }
 
-export function makePick(s: LeagueState, d: DraftState, p: Player) {
+export function makePick(s: LeagueState, d: DraftState, p: Player, ledgerBatch?: MlbLedgerValidationBatch) {
   const slot = d.slots[d.next]!;
   if (d.sequential) {
     validateMlbPick(s, d, p);
-    recordDraftRight(s, d, p, slot, mlbDraftBonus(slot));
+    recordDraftRight(s, d, p, slot, mlbDraftBonus(slot), ledgerBatch);
   }
   if (d.profile) {
     if (!d.pool.includes(p.id)) throw new Error(draftMessage('invalidPick'));

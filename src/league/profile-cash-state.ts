@@ -1,3 +1,5 @@
+import type { MajorOwnershipIndex } from './profile-major-ownership';
+import type { Player } from '../model/types';
 import type { ClubReport,LeagueState } from './state';
 import { profileOf } from '../rules/profile';
 import { openProfileCashAccount,profileNativeToCashCents,profileCashToNative,assertProfileCashMirror,type ProfileCashOpening } from './profile-cash-book';
@@ -71,11 +73,13 @@ export function openProfileFoundingCash(s: LeagueState, date: string): void {
   }
   runtime.cash = staged;
 }
+const observedPayroll = new WeakMap<Player, { signedOn: string; firstSeason: number; lastSeason: number; row: Readonly<ProfilePayrollObservation> }>();
 /** Current ownership and signed contract facts only. An expired agreement is not a new renewal. */
-export function observeProfilePayroll(s:LeagueState,date:string):ProfilePayrollObservation[] {
+export function observeProfilePayroll(s:LeagueState,date:string,ownership?:MajorOwnershipIndex):ProfilePayrollObservation[] {
   const year=profileCashDate(date).year,active=new Set(Object.values(s.rosters).flatMap(roster=>roster.active));
+  if (ownership && (ownership.state !== s || ownership.players !== s.players)) throw new Error('Payroll ownership belongs to another state');
   const rows:ProfilePayrollObservation[]=[];
-  for (const id of Object.keys(s.players)) {
+  for (const id of ownership?.ordered ?? Object.keys(s.players)) {
     const p = s.players[id]!;
     if(!p.teamId || p.status!=='active') continue;
     const terms=p.contract?.major,metadata=p.profileMinorPayroll;
@@ -85,11 +89,23 @@ export function observeProfilePayroll(s:LeagueState,date:string):ProfilePayrollO
     const firstSignedOn=metadata.firstSignedOn>terms.signedOn?metadata.firstSignedOn:terms.signedOn;
     const inMajors=active.has(p.id) || !!s.injuries[p.id]?.onList;
     const preparation=!!s.user && [s.user.teamId,s.twelve?.teamId].includes(p.teamId) && year<s.user.firstTeamYear;
-    rows.push({playerId:p.id,contractRef:`${p.id}:${term.signedOn}:${term.firstSeason}:${term.lastSeason}`,teamId:p.teamId,
-      level:terms.kind==='major' && inMajors?(preparation?'reserve':'major'):metadata.level,
-      firstSignedOn,contractKind:terms.kind,majorAnnual:terms.kind==='major'?annual:0,minorAnnual:terms.minorAnnualMinimum,
-      minorWeekly:terms.minorWeekly,majorSalaryGuaranteed:terms.majorSalaryGuaranteed,
-      employment:s.injuries[p.id]?'injured':inMajors&&!preparation?'active':'training'});
+    const level = terms.kind==='major' && inMajors?(preparation?'reserve':'major'):metadata.level;
+    const majorAnnual = terms.kind==='major'?annual:0;
+    const employment = s.injuries[p.id]?'injured':inMajors&&!preparation?'active':'training';
+    const saved = observedPayroll.get(p), last = saved?.row;
+    // All facts are observed live, including same-object edits and injuries. A frozen scalar
+    // observation can also be the accrual interval's evidence without copying it every day.
+    if (saved && last && saved.signedOn === term.signedOn && saved.firstSeason === term.firstSeason && saved.lastSeason === term.lastSeason &&
+        last.playerId === p.id && last.teamId === p.teamId && last.level === level && last.firstSignedOn === firstSignedOn &&
+        last.contractKind === terms.kind && last.majorAnnual === majorAnnual && last.minorAnnual === terms.minorAnnualMinimum &&
+        last.minorWeekly === terms.minorWeekly && last.majorSalaryGuaranteed === terms.majorSalaryGuaranteed && last.employment === employment) rows.push(last);
+    else {
+      const row = Object.freeze({playerId:p.id,contractRef:`${p.id}:${term.signedOn}:${term.firstSeason}:${term.lastSeason}`,teamId:p.teamId,
+        level,firstSignedOn,contractKind:terms.kind,majorAnnual,minorAnnual:terms.minorAnnualMinimum,
+        minorWeekly:terms.minorWeekly,majorSalaryGuaranteed:terms.majorSalaryGuaranteed,employment});
+      observedPayroll.set(p, { signedOn: term.signedOn, firstSeason: term.firstSeason, lastSeason: term.lastSeason, row });
+      rows.push(row);
+    }
   }
   return rows;
 }
@@ -115,13 +131,13 @@ function syncPaidSalaryEvidence(s: LeagueState, batches: readonly ProfilePayroll
     else recordProfileBasePay(s, p, batch.year, basePaid, 'actual');
   }
 }
-export function finishProfileCashDay(s:LeagueState,date:string):void {
+export function finishProfileCashDay(s:LeagueState,date:string,ownership?:MajorOwnershipIndex):void {
   if(!s.profileCash) return;
   if(!profileOf(s.league ?? 'kbo').serviceArbitration) throw new Error('Actual MLB cash attached to another league');
   if(s.user) assertProfileCashMirror(s.profileCash.cash,s.user.teamId,s.user.fund);
   const calendar=profileFixedMajorPayCalendar(profileCashDate(date).year);
   const newlyPaid: ProfilePayrollBatch[] = [];
-  const changed=closeProfileCashDay(s.profileCash,date,observeProfilePayroll(s,date),profileCashOperatingPlans(s,date),()=>calendar,s.user?.teamId,newlyPaid);
+  const changed=closeProfileCashDay(s.profileCash,date,observeProfilePayroll(s,date,ownership),profileCashOperatingPlans(s,date),()=>calendar,s.user?.teamId,newlyPaid);
   if (changed && profileCashDate(date).payday) {
     syncPaidSalaryEvidence(s, newlyPaid);
     syncProfileDraftFeePayments(s);

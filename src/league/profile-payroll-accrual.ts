@@ -21,8 +21,18 @@ export interface ProfilePayrollAccrualBook {
   clubs: Record<string, { majorCents: number; minorCents: number; unbatchedCents: number }>;
   batches: Record<string, ProfilePayrollBatch>;
 }
-const safeId = (id: string) => !!id && !['__proto__', 'constructor', 'prototype'].includes(id);
+const safeId = (id: string) => !!id && id !== '__proto__' && id !== 'constructor' && id !== 'prototype';
 const cents = (n: number) => { const value = Math.round(n * 100_000); if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid accrued salary'); return value; };
+interface ProfileAccrualUpdate {
+  playerId: string;
+  key: string;
+  rawNative: number;
+  accruedCents: number;
+  clubId: string;
+  cost: ProfilePayrollCost;
+  evidence?: ProfilePayrollObservation;
+  segment?: ProfilePayrollAccrualSegment;
+}
 const totalKey = (club: string, cost: ProfilePayrollCost) => `${club}:${cost}`;
 
 export function createProfilePayrollAccrualBook(openedOn: string): ProfilePayrollAccrualBook {
@@ -30,7 +40,7 @@ export function createProfilePayrollAccrualBook(openedOn: string): ProfilePayrol
   return { schema: 1, year, openedOn, players: {}, clubs: {}, batches: {} };
 }
 function sameAssignment(a: ProfilePayrollObservation, b: ProfilePayrollObservation): boolean {
-  return a.playerId === b.playerId && a.contractRef === b.contractRef && a.teamId === b.teamId && a.level === b.level &&
+  return a === b || a.playerId === b.playerId && a.contractRef === b.contractRef && a.teamId === b.teamId && a.level === b.level &&
     a.firstSignedOn === b.firstSignedOn && a.contractKind === b.contractKind && a.majorAnnual === b.majorAnnual &&
     a.minorAnnual === b.minorAnnual && a.minorWeekly === b.minorWeekly && a.majorSalaryGuaranteed === b.majorSalaryGuaranteed && a.employment === b.employment;
 }
@@ -40,9 +50,9 @@ function sameAssignment(a: ProfilePayrollObservation, b: ProfilePayrollObservati
 export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook, date: string, rows: readonly ProfilePayrollObservation[],
   calendarFor: (clubId: string) => ProfileMajorPayCalendar) {
   if (book.schema !== 1 || profileCashDate(date).year !== book.year) throw new Error('Invalid payroll book year');
-  if (book.through === date) return { book, updates: [] as [string, ProfilePlayerAccrual][] };
+  if (book.through === date) return { book, updates: [] as ProfileAccrualUpdate[] };
   if (date !== (book.through ? addCalendarDays(book.through, 1) : book.openedOn)) throw new Error('Payroll accrual requires consecutive observed dates');
-  const seen = new Set<string>(), updates: [string, ProfilePlayerAccrual][] = [];
+  const seen = new Set<string>(), updates: ProfileAccrualUpdate[] = [];
   const clubs: ProfilePayrollAccrualBook['clubs'] = {};
   const calendars = new Map<string, ProfileMajorPayCalendar>();
   const dayContext = new Map<ProfileMajorPayCalendar, ReturnType<typeof profileMajorPayDayContext>>();
@@ -68,20 +78,37 @@ export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook,
     if ((firstForClub && Object.values(club).some(n => !Number.isSafeInteger(n) || n < 0)) ||
         !Number.isSafeInteger(club[keyOfCost]) || club[keyOfCost] < 0 ||
         !Number.isSafeInteger(club.unbatchedCents) || club.unbatchedCents < 0) throw new Error('Invalid payroll club totals');
-    const totals = { ...(old?.totals ?? {}), [key]: { clubId: row.teamId, cost, rawNative, accruedCents, batchedCents: previous?.batchedCents ?? 0 } };
-    const segments = [...(old?.segments ?? [])], last = segments.at(-1);
-    if (last && last.through === book.through && last.dailyNative === dailyNative && last.cost === cost && sameAssignment(last.assignment, row)) {
-      segments[segments.length - 1] = { ...last, through: date };
-    } else segments.push({ from: date, through: date, assignment: { ...row }, dailyNative, cost });
-    updates.push([row.playerId, { segments, totals }]);
+    const last = old?.segments.at(-1);
+    const extend = last && last.through === book.through && last.dailyNative === dailyNative && last.cost === cost && sameAssignment(last.assignment, row);
+    const update: ProfileAccrualUpdate = { playerId: row.playerId, key, rawNative, accruedCents, clubId: row.teamId, cost };
+    if (!extend) update.segment = { from: date, through: date, assignment: Object.isFrozen(row) ? row : { ...row }, dailyNative, cost };
+    else if (last.assignment !== row && Object.isFrozen(row)) update.evidence = row;
+    updates.push(update);
   }
   return { book: { ...book, clubs: { ...book.clubs, ...clubs }, through: date }, updates };
 }
 
-/** All fallible checks have finished before this dictionary adoption. Existing interval tails
- * remain immutable; no large dictionary copy is needed for an ordinary non-payday. */
-export function adoptProfilePayrollAccrualDay(prepared: ReturnType<typeof prepareProfilePayrollAccrualDay>): ProfilePayrollAccrualBook {
-  for (const [id, value] of prepared.updates) prepared.book.players[id] = value;
+/** Adopt only after all fallible checks. An ordinary financial day owns these mutable rows.
+ * P15 needs the new rows before checking its cash transactions, so it requests isolated copies. */
+export function adoptProfilePayrollAccrualDay(prepared: ReturnType<typeof prepareProfilePayrollAccrualDay>, isolate = false): ProfilePayrollAccrualBook {
+  for (const update of prepared.updates) {
+    const old = prepared.book.players[update.playerId];
+    const player = !old ? { segments: [], totals: {} } as ProfilePlayerAccrual :
+      isolate ? { segments: [...old.segments], totals: { ...old.totals } } : old;
+    const previous = player.totals[update.key];
+    if (previous && !isolate) { previous.rawNative = update.rawNative; previous.accruedCents = update.accruedCents; }
+    else player.totals[update.key] = { clubId: update.clubId, cost: update.cost, rawNative: update.rawNative,
+      accruedCents: update.accruedCents, batchedCents: previous?.batchedCents ?? 0 };
+    if (update.segment) player.segments.push(update.segment);
+    else {
+      const last = player.segments.at(-1)!;
+      const tail = isolate ? { ...last } : last;
+      tail.through = prepared.book.through!;
+      if (update.evidence) tail.assignment = update.evidence;
+      if (isolate) player.segments[player.segments.length - 1] = tail;
+    }
+    prepared.book.players[update.playerId] = player;
+  }
   return prepared.book;
 }
 

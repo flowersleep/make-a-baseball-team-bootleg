@@ -8,20 +8,22 @@ import type { LeagueState } from './state';
 export interface MajorOwnershipIndex {
   readonly state: LeagueState;
   readonly players: LeagueState['players'];
+  readonly ordered: readonly PlayerId[];
   readonly byTeam: ReadonlyMap<TeamId, ReadonlySet<PlayerId>>;
 }
 
 export function createMajorOwnershipIndex(s: LeagueState): MajorOwnershipIndex | undefined {
   if (!profileOf(s.league ?? 'kbo').majorRoster) return undefined;
-  const byTeam = new Map<TeamId, Set<PlayerId>>();
+  const byTeam = new Map<TeamId, Set<PlayerId>>(), ordered: PlayerId[] = [];
   for (const id of Object.keys(s.players)) {
     const p = s.players[id]!;
     if (!p.teamId || p.status !== 'active') continue;
     let ids = byTeam.get(p.teamId);
     if (!ids) { ids = new Set(); byTeam.set(p.teamId, ids); }
     ids.add(p.id);
+    ordered.push(id);
   }
-  return { state: s, players: s.players, byTeam };
+  return { state: s, players: s.players, byTeam, ordered };
 }
 
 export function indexedMajorOwnership(s: LeagueState, teamId: TeamId, index: MajorOwnershipIndex): ReadonlySet<PlayerId> {
