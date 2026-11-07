@@ -20,6 +20,15 @@ export function FieldStage({ frame, previous, result, capacity, homeColor, awayC
   const [error, setError] = useState(false);
   const locale = getLocale();
   const park = useMemo(() => parkFor(frame.park ?? NEUTRAL, capacity), [frame.park, capacity]);
+  // club-content C7 (R5): whether the field is on screen; a play off screen shows its final board without animating.
+  const onScreen = useRef(true);
+  useEffect(() => {
+    const node = root.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => { onScreen.current = entries.some((e) => e.isIntersecting); });
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const node = root.current;
     if (!node) return;
@@ -37,7 +46,8 @@ export function FieldStage({ frame, previous, result, capacity, homeColor, awayC
         showBatter: !!frame.batter && (!frame.trace || frame.tracePhase !== 'after'),
       });
       const resolved = frame.tracePhase === 'after' && (frame.kind === 'result' || frame.kind === 'event');
-      if (playing && (hit || (resolved && trace?.canAnimate && (trace.runs.length || trace.batter)))) {
+      const visible = onScreen.current && (typeof document === 'undefined' || !document.hidden);
+      if (playing && visible && (hit || (resolved && trace?.canAnimate && (trace.runs.length || trace.batter)))) {
         const event = { k: 'pa', res: result ? RESULT[result] : hit?.kind === 'hr' ? 'HR' : hit?.out ? 'OUT' : 'HIT',
           bs: hit?.angle, bd: hit?.dist, bt: hit?.kind === 'ground' ? 0 : hit?.kind === 'line' ? 1 : 2,
           m: baseMask(previous?.bases ?? []), m2: baseMask(frame.bases) };

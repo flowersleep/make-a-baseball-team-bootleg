@@ -31,3 +31,6 @@ Original pitcher repertoires, source results, league rules and game-state mutati
 club-content C7 (2026-11-07), stadium.js parkImage only:
 - After the still image is taken, the bake's WebGL2 context is released (WEBGL_lose_context) and the canvas shrunk to 0×0. Each bake used to leave a live context behind until garbage collection.
 - The baked-image cache is least-recently-used with 24 entries instead of being cleared whenever it passed 48. The picture for a given key is unchanged.
+- field_live.js place(): a mark whose position has not changed is not written again (same picture, fewer style writes).
+- field_live.js animate(): frames are not drawn while the page is hidden; the existing deadline still draws the final frame, so markers are never left hidden.
+- FieldStage.tsx (ours, not vendor): a play whose field is off screen or on a hidden page is shown as its final board without the animation layer.

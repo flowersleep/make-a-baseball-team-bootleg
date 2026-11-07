@@ -185,8 +185,12 @@ function mkMark(cls, style) {
   return d;
 }
 function place(el, q) {
-  el.style.left = q[0].toFixed(2) + '%';
-  el.style.top = q[1].toFixed(2) + '%';
+  /* club-content C7 (R1): a mark that has not moved keeps its style untouched (no style write, no layout work). */
+  const x = q[0].toFixed(2), y = q[1].toFixed(2);
+  if (el._flX === x && el._flY === y) return;
+  el._flX = x; el._flY = y;
+  el.style.left = x + '%';
+  el.style.top = y + '%';
 }
 
 /* root の中の盤で、打席1つぶんを ms ミリ秒かけて動かす。
@@ -305,7 +309,8 @@ function animate(root, play, ms) {
 
   const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const step = function (now) {
-    draw((now - t0) / dur);
+    /* club-content C7 (R5): a hidden page draws nothing; the deadline below still ends the play. */
+    if (typeof document === 'undefined' || !document.hidden) draw((now - t0) / dur);
     if (LAYER) RAF = requestAnimationFrame(step);
   };
   draw(0);
