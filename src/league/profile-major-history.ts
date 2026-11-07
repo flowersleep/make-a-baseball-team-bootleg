@@ -3,7 +3,7 @@ import { profileOf } from '../rules/profile';
 import { developmentClass, chooseSquad } from '../leagues/us/player-supply';
 import { currentValue, futureValue, isPitcher, keepValue } from './players';
 import { orgPlayers, type LeagueState } from './state';
-import { addMajorReserve, initializeMajorReserve, selectMajorActive } from './profile-major-roster';
+import { addMajorReserve, initializeMajorReserve, majorReserveRoleTargets, selectMajorActive } from './profile-major-roster';
 import { createProfileMajorPromotion, createProfileMinorSigning, initializeProfileServiceEstimate, recordProfileContract } from './profile-service-contracts';
 import type { ProfileMinorLevel } from './profile-major-payroll';
 import { addCalendarDays, profileCalendarDate } from './profile-calendar';
@@ -72,12 +72,12 @@ export function fillProfileHistoryVacancies(s: LeagueState, year: number, signed
 export function finishRecordedProfileHistoryWinter(s: LeagueState, next: number): void {
   const date = profileCalendarDate(s);
   fillProfileHistoryVacancies(s, next, date);
-  prepareProfileHistoryRosters(s, next, date);
+  prepareProfileHistoryRosters(s, next, date, true);
 }
 
 /** Preserve existing reserve rights. Empty places use original keep/current scouting, reserving enough
  * hitters for the approved September cap; no option years or invented demotion procedures are added. */
-export function prepareProfileHistoryRosters(s: LeagueState, year: number, date: string): void {
+export function prepareProfileHistoryRosters(s: LeagueState, year: number, date: string, recorded = false): void {
   const profile = profileOf(s.league ?? 'kbo'), policy = profile.majorRoster;
   if (!policy || !profile.serviceArbitration) return;
   for (const team of s.teams) {
@@ -88,8 +88,12 @@ export function prepareProfileHistoryRosters(s: LeagueState, year: number, date:
     const missing = policy.reserveLimit - reserve.length;
     if (missing > 0) {
       const candidates = owned.filter(p => !reserve.includes(p.id)).sort((a, b) => keepValue(b, year) - keepValue(a, year) || a.id.localeCompare(b.id, 'en'));
-      const hitterNeed = Math.max(0, policy.september.active - policy.september.pitchers - reserve.filter(id => !isPitcher(s.players[id]!)).length);
+      const targetHitters = recorded ? majorReserveRoleTargets(policy).hitters : policy.september.active - policy.september.pitchers;
+      const hitterNeed = Math.max(0, targetHitters - reserve.filter(id => !isPitcher(s.players[id]!)).length);
       const additions = candidates.filter(p => !isPitcher(p)).slice(0, Math.min(hitterNeed, missing));
+      if (recorded) {
+        for (const p of candidates) if (additions.length < missing && isPitcher(p)) additions.push(p);
+      }
       for (const p of candidates) if (additions.length < missing && !additions.includes(p)) additions.push(p);
       addMajorReserve(s, team.id, additions.map(p => p.id));
     }

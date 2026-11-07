@@ -48,7 +48,7 @@ import { balanceBoost } from './dynasty';
 import { staysHome } from './abroad';
 import { profileMajorSigningQuote, profileServiceMarketOffer, recordProfileContract } from './profile-service-contracts';
 import { createProfileContractTerm, profileContractTermProblem, requireProfileContractTerm } from './profile-contract-term';
-import { addMajorReserve, majorReserveIds, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
+import { addMajorReserve, majorReserveIds, majorReserveRoleTargets, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
 
 // ── Offers ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -799,7 +799,20 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
   if (majorPolicy) {
     const reserve = majorReserveIds(s, teamId)!;
     if (!s.majorRoster?.reserve[teamId]) return majorRosterProblemText({ kind: 'missingReserve' });
-    if (reserve.length + Object.keys(proposed).filter(id => !reserve.includes(id)).length > majorPolicy.reserveLimit) return majorRosterProblemText({ kind: 'reserve', maximum: majorPolicy.reserveLimit });
+    const additions = Object.keys(proposed).filter(id => !reserve.includes(id));
+    if (reserve.length + additions.length > majorPolicy.reserveLimit) return majorRosterProblemText({ kind: 'reserve', maximum: majorPolicy.reserveLimit });
+    // The history CPU uses the same depth preference as reserve initialization when filling vacancies.
+    // An existing registration can be renewed even if its role already exceeds the preference.
+    if (s.profileHistory?.kind === 'simulated' && s.profileCash && !s.user && additions.length) {
+      const targets = majorReserveRoleTargets(majorPolicy);
+      const currentPitchers = reserve.filter(id => isPitcher(s.players[id]!)).length;
+      const addedPitchers = additions.filter(id => isPitcher(s.players[id]!)).length;
+      const addedHitters = additions.length - addedPitchers;
+      if (addedPitchers > Math.max(0, targets.pitchers - currentPitchers) ||
+          addedHitters > Math.max(0, targets.hitters - (reserve.length - currentPitchers))) {
+        return majorRosterProblemText({ kind: 'unavailable' });
+      }
+    }
   }
   const owned = new Set(registeredIds(s, teamId));
   const incoming = Object.keys(proposed).filter((id) => !owned.has(id)).length;

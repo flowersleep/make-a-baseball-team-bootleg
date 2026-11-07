@@ -1,7 +1,7 @@
 import { commitProfileCash, prepareProfileCash, profileCashAvailable, type ProfileCashBook, type ProfileCashPayment } from './profile-cash-book';
 import { profileCashDate } from './profile-cash-calendar';
 import { prepareProfilePayrollBatches, profileUnbatchedPayroll, type ProfilePayrollAccrualBook, type ProfilePayrollBatch } from './profile-payroll-accrual';
-import { minorOperatingCredit, prepareMinorOperatingEvent, type ProfileMinorOperatingBook } from './profile-minor-operating-account';
+import { minorOperatingCredit, applyMinorOperatingEvent, type ProfileMinorOperatingBook } from './profile-minor-operating-account';
 
 export function profilePayrollPayment(batch: ProfilePayrollBatch, fromClubId = batch.clubId): ProfileCashPayment {
   return { id:batch.id, basis:'actual', kind:'payment', date:batch.dueOn, accountingYear:batch.year,
@@ -25,20 +25,27 @@ export function profileAcquisitionCash(cash: ProfileCashBook, payroll: readonly 
  * A broken account/receipt cannot leave half of the clubs paid. Historical unpaid salaries retry
  * oldest first on P15; there is no automatic financing or erased obligation. */
 export function payProfilePayrollDay(cash: ProfileCashBook, payroll: ProfilePayrollAccrualBook, date: string, minor?: ProfileMinorOperatingBook) {
-  if (!profileCashDate(date).payday) return { cash, payroll, minor, changed:false };
+  const operationIds: string[] = [];
+  if (!profileCashDate(date).payday) return { cash, payroll, minor, changed:false, operationIds };
   const prepared = prepareProfilePayrollBatches(payroll,date);
   const unpaid = Object.values(cash.operations).filter(row => row.status==='unpaid' && (row.request.category.startsWith('salary:') || row.request.category==='minor-budget-funding' || row.request.category==='minor-nonpayroll'))
     .sort((a,b)=>Number(b.request.category==='minor-budget-funding')-Number(a.request.category==='minor-budget-funding')||a.request.date.localeCompare(b.request.date)||a.request.id.localeCompare(b.request.id));
-  if (!prepared.batches.length && !unpaid.length) return { cash, payroll, minor, changed:false };
-  let nextCash: ProfileCashBook = { ...cash, clubs:{...cash.clubs}, operations:{...cash.operations}, reservations:{...cash.reservations} },nextMinor=minor;
-  for (const old of unpaid) commitProfileCash(nextCash,prepareProfileCash(nextCash,old.request,date));
+  if (!prepared.batches.length && !unpaid.length) return { cash, payroll, minor, changed:false, operationIds };
+  const nextCash: ProfileCashBook = { ...cash, clubs:{...cash.clubs}, operations:{...cash.operations}, reservations:{...cash.reservations} };
+  let nextMinor = minor;
+  for (const old of unpaid) {
+    commitProfileCash(nextCash,prepareProfileCash(nextCash,old.request,date));
+    operationIds.push(old.request.id);
+  }
   for (const batch of prepared.batches) {
     let fromClubId=batch.clubId;
     if(batch.cost==='minor' && nextMinor) {
-      const funding=prepareMinorOperatingEvent(nextCash,nextMinor,{id:batch.id,clubId:batch.clubId,date,kind:'salary-batch',amountCents:batch.amountCents,evidenceRef:batch.id});
-      nextCash=funding.cash; nextMinor=funding.book; fromClubId=funding.accountId;
+      const funding=applyMinorOperatingEvent(nextCash,nextMinor,{id:batch.id,clubId:batch.clubId,date,kind:'salary-batch',amountCents:batch.amountCents,evidenceRef:batch.id});
+      nextMinor=funding.book; fromClubId=funding.accountId;
+      if (funding.fundingId) operationIds.push(funding.fundingId);
     }
     commitProfileCash(nextCash,prepareProfileCash(nextCash,profilePayrollPayment(batch,fromClubId),date));
+    operationIds.push(batch.id);
   }
-  return { cash:nextCash, payroll:prepared.book, minor:nextMinor, changed:nextCash.revision!==cash.revision || prepared.book!==payroll || nextMinor!==minor };
+  return { cash:nextCash, payroll:prepared.book, minor:nextMinor, changed:nextCash.revision!==cash.revision || prepared.book!==payroll || nextMinor!==minor, operationIds };
 }

@@ -1,4 +1,5 @@
 import type { Player, PlayerId, TeamId } from '../model/types';
+import type { LeagueMajorRosterPolicy } from '../rules/profiles/mlb-rules';
 import { profileOf } from '../rules/profile';
 import type { LeagueState } from './state';
 import { indexedMajorOwnership, type MajorOwnershipIndex } from './profile-major-ownership';
@@ -11,6 +12,10 @@ import messages from '../i18n/profiles/mlb-roster.json';
 
 export type MajorRosterProblem = { kind: keyof typeof messages; maximum?: number };
 export const majorRosterPolicy = (s: LeagueState) => profileOf(s.league ?? 'kbo').majorRoster;
+export function majorReserveRoleTargets(policy: LeagueMajorRosterPolicy) {
+  const pitchers = Math.floor(policy.reserveLimit * policy.regular.pitchers / policy.regular.active);
+  return { pitchers, hitters: policy.reserveLimit - pitchers };
+}
 const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 
 export function majorRosterProblemText(problem: MajorRosterProblem): string {
@@ -135,8 +140,7 @@ export function initializeMajorReserve(s: LeagueState, teamId: TeamId, date: str
   // Reuse the source CPU's balanced-depth preference at initial construction only. Project
   // the 13/26 active mix onto 40 places (20/20), preserving the initial active selection and
   // each role's existing public keep/current order. This is not a reserve-roster legal quota.
-  const preferredPitchers = Math.floor(policy.reserveLimit * policy.regular.pitchers / policy.regular.active);
-  const preferredHitters = policy.reserveLimit - preferredPitchers;
+  const { pitchers: preferredPitchers, hitters: preferredHitters } = majorReserveRoleTargets(policy);
   let pitchers = initial.filter(id => isPitcher(s.players[id]!)).length;
   let hitters = initial.length - pitchers;
   for (const p of remaining) {

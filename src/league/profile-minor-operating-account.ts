@@ -18,13 +18,20 @@ export const minorOperatingCredit = (book:ProfileMinorOperatingBook,clubId:strin
  * The restricted account opens at zero and can receive only actual transfers; it is not a grant.
  * Total parent obligations are max(monthly budget to date, salaries batched to date). */
 export function prepareMinorOperatingEvent(cash:ProfileCashBook,book:ProfileMinorOperatingBook,event:ProfileMinorOperatingEvent) {
+  const staged = { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } };
+  const result = applyMinorOperatingEvent(staged, book, event);
+  return { ...result, cash: result.changed ? staged : cash };
+}
+
+/** Apply to a caller-owned transaction copy. The caller discards the copy if any event fails. */
+export function applyMinorOperatingEvent(cash: ProfileCashBook, book: ProfileMinorOperatingBook, event: ProfileMinorOperatingEvent) {
   if(book.schema!==1 || profileCashDate(event.date).year!==book.year || !event.id || !event.clubId || !event.evidenceRef ||
     !['monthly-budget','salary-batch'].includes(event.kind) || !Number.isSafeInteger(event.amountCents) || event.amountCents<0 ||
     [event.id,event.clubId].some(id=>['__proto__','prototype','constructor'].includes(id))) throw new Error('Invalid minor operating event');
   const prior=book.events[event.id];
   if(prior) {
     if(JSON.stringify(prior)!==JSON.stringify(event)) throw new Error('Conflicting minor operating event');
-    return {cash,book,changed:false,accountId:book.clubs[event.clubId]!.accountId};
+    return {book,changed:false,accountId:book.clubs[event.clubId]!.accountId, fundingId: undefined};
   }
   if(book.closedOn) throw new Error('Minor operating year already closed');
   const accountId=minorOperatingAccountId(book.year,event.clubId),old=book.clubs[event.clubId] ?? {accountId,budgetCents:0,salaryCents:0,committedCents:0,through:event.date};
@@ -33,15 +40,15 @@ export function prepareMinorOperatingEvent(cash:ProfileCashBook,book:ProfileMino
   const row={...old,through:event.date,budgetCents:old.budgetCents+(event.kind==='monthly-budget'?event.amountCents:0),salaryCents:old.salaryCents+(event.kind==='salary-batch'?event.amountCents:0)};
   row.committedCents=Math.max(row.budgetCents,row.salaryCents);
   if(![row.budgetCents,row.salaryCents,row.committedCents].every(Number.isSafeInteger)) throw new Error('Unsafe minor operating amount');
-  const nextCash:ProfileCashBook={...cash,clubs:{...cash.clubs},operations:{...cash.operations},reservations:{...cash.reservations}};
-  if(!cash.clubs[accountId]) openProfileCashAccount(nextCash,{id:`opening:${accountId}`,clubId:accountId,openedOn:event.date,amountCents:0,
+  if(!cash.clubs[accountId]) openProfileCashAccount(cash,{id:`opening:${accountId}`,clubId:accountId,openedOn:event.date,amountCents:0,
     source:{kind:'restricted-minor-operations',ownerClubId:event.clubId,evidenceRef:`M2:${book.year}:${event.clubId}`}});
   const funding=row.committedCents-old.committedCents;
-  if(funding) commitProfileCash(nextCash,prepareProfileCash(nextCash,{id:`minor-funding:${event.id}`,basis:'actual',kind:'payment',date:event.date,
+  const fundingId = funding ? `minor-funding:${event.id}` : undefined;
+  if(fundingId) commitProfileCash(cash,prepareProfileCash(cash,{id:fundingId,basis:'actual',kind:'payment',date:event.date,
     accountingYear:book.year,category:'minor-budget-funding',evidenceRef:event.evidenceRef,fromClubId:event.clubId,toClubId:accountId,
     admission:'obligation',amountCents:funding}));
   const nextBook:ProfileMinorOperatingBook={...book,clubs:{...book.clubs,[event.clubId]:row},events:{...book.events,[event.id]:{...event}}};
-  return {cash:nextCash,book:nextBook,changed:true,accountId};
+  return {book:nextBook,changed:true,accountId,fundingId};
 }
 
 /** At year end, only the included budget left after salaries is non-payroll operation expense.
