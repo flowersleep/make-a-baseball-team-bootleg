@@ -3,6 +3,7 @@ import { loadSave } from './helpers';
 import { staffOf } from '../src/league/staff';
 import { resolveAnnual } from '../src/league/userclub';
 import { signingBonus } from '../src/league/staffdeals';
+import { withMajorOwnershipScope } from '../src/league/profile-ownership-scope';
 import { spend, checkSpend, costOf } from '../src/league/spending';
 import { confirmProfileCashObligations } from '../src/league/profile-cash-obligations';
 import { afterEach,beforeEach,expect,it } from 'vitest';
@@ -212,4 +213,29 @@ it('shares ordered ownership with payroll while observing new injury and contrac
   p.contract!.major!.minorWeekly = 1.25;
   p.contract!.major!.term!.salaries[0]!.amount++;
   expect(() => observeProfilePayroll(s, '2026-04-03', index)).toThrow('contradicts');
+});
+
+it('keeps signed facts stable during play without changing saves, renewal or live payroll placement', () => {
+  const s = fixture(), club = s.teams[0]!.id;
+  const p = developmentClass('fixed-cash-observation', 2026, 0)[0]!;
+  const signed = createProfileMinorSigning(s, p, club, '2026-01-15', 0);
+  Object.assign(p, { teamId: club, status: 'active', contract: signed.contract, profileMinorPayroll: signed.minorPayroll });
+  s.players[p.id] = p;
+  const before = JSON.stringify(s);
+  const original = withMajorOwnershipScope(s, () => observeProfilePayroll(s, '2026-04-01'));
+  expect(JSON.stringify(s)).toBe(before);
+  expect(observeProfilePayroll(structuredClone(s), '2026-04-01')).toEqual(original);
+  p.contract = { ...p.contract!, major: { ...p.contract!.major!, minorWeekly: 1.25 } };
+  p.profileMinorPayroll!.level = 'AA';
+  s.injuries[p.id] = { until: '2026-04-10', days: 9, part: 'test', onList: true };
+  expect(withMajorOwnershipScope(s, () => observeProfilePayroll(s, '2026-04-02'))[0]).toMatchObject({ minorWeekly: 1.25, level: 'AA', employment: 'injured' });
+  const renewed = createProfileMinorSigning(s, p, club, '2027-01-01', 0);
+  p.contract = renewed.contract; p.profileMinorPayroll = renewed.minorPayroll;
+  const next = withMajorOwnershipScope(s, () => observeProfilePayroll(s, '2027-04-01'));
+  expect(next[0]!.firstSignedOn).toBe('2027-01-01');
+  expect(next[0]!.contractRef).not.toBe(original[0]!.contractRef);
+  expect(observeProfilePayroll(structuredClone(s), '2027-04-01')).toEqual(next);
+  p.contract = structuredClone(p.contract);
+  p.contract!.major!.term!.salaries[0]!.amount++;
+  expect(() => withMajorOwnershipScope(s, () => observeProfilePayroll(s, '2027-04-02'))).toThrow('contradicts');
 });

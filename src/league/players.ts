@@ -11,11 +11,19 @@ import type { Player } from '../model/types';
 import { FOREIGN } from './tuning';
 import { rollPersonality, rollTraits } from './traits';
 import { makeNorthern } from './northevents';
-import { playsHistory } from './era';
+import { leagueId, playsHistory } from './era';
 import { eraName, nameDraftClass } from './names';
 import { rulesFor } from '../rules/history';
 
-export const ageIn = (p: Player, year: number) => ageOn(p.birthday, `${year}-04-01`);
+const mlbAges = new WeakMap<Player, { birthday: string; year: number; age: number }>();
+export const ageIn = (p: Player, year: number) => {
+  if (leagueId() !== 'mlb') return ageOn(p.birthday, `${year}-04-01`);
+  const saved = mlbAges.get(p);
+  if (saved?.birthday === p.birthday && saved.year === year) return saved.age;
+  const age = ageOn(p.birthday, `${year}-04-01`);
+  mlbAges.set(p, { birthday: p.birthday, year, age });
+  return age;
+};
 export const isPitcher = (p: Pick<Player, 'role'>) => isPitcherRole(p.role);
 /** 1.9.9: a pitcher whose first-team career came out of the bullpen (fewer than one start in four games). */
 export const isReliever = (p: Player) => {
@@ -78,8 +86,14 @@ export const poolSeed = (seed: string, draftYear: number) => (draftYear === DRAF
 export function draftClass(seed: string, draftYear: number, north?: { since: number } | null): Player[] {
   const ps = poolSeed(seed, draftYear);
   const pool = generateDraftPool(ps);
+  const american = leagueProfile().id === 'mlb';
   const placed = placeClass(
-    pool.players.map((p) => fromDraftProspect(shiftProspect(p, draftYear - DRAFT_ROOM_YEAR), draftYear, ps)),
+    // N1 replaces the Korean school biography with residence/education eligibility.
+    // Do not copy and relabel a history that the adapter immediately discards.
+    pool.players.map(p => american ? fromDraftProspect(p, draftYear, ps, {
+      birthday: shiftDate(p.birthday, draftYear - DRAFT_ROOM_YEAR), history: [],
+    })
+      : fromDraftProspect(shiftProspect(p, draftYear - DRAFT_ROOM_YEAR), draftYear, ps)),
     ps,
   );
   if (leagueProfile().draftPolicy) for (const p of placed) {

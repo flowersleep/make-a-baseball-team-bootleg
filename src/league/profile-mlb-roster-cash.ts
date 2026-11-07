@@ -21,6 +21,22 @@ interface CachedRosterForecast {
   low: number;
 }
 const forecasts = new WeakMap<LeagueState, { date: string; clubs: Map<TeamId, CachedRosterForecast> }>();
+const homeSchedules = new WeakMap<LeagueState, { date: string; schedule: LeagueState['schedule']; next: number; length: number; counts: Map<TeamId, number[]> }>();
+function remainingHomeMonths(s: LeagueState, club: TeamId, date: string): readonly number[] {
+  let saved = homeSchedules.get(s);
+  if (!saved || saved.date !== date || saved.schedule !== s.schedule || saved.next !== s.next || saved.length !== s.schedule.length) {
+    const counts = new Map<TeamId, number[]>();
+    for (const game of s.schedule) {
+      if (game.date < date) continue;
+      let months = counts.get(game.home);
+      if (!months) { months = new Array<number>(12).fill(0); counts.set(game.home, months); }
+      months[Number(game.date.slice(5, 7)) - 1]!++;
+    }
+    saved = { date, schedule: s.schedule, next: s.next, length: s.schedule.length, counts };
+    homeSchedules.set(s, saved);
+  }
+  return saved.counts.get(club) ?? [];
+}
 
 /** Conservative planning estimate. This does not reserve or post cash in the player's ledger. */
 export function profileMlbCpuAcquisitionCash(s: LeagueState, club: TeamId, date: string, targetYear = Number(date.slice(0, 4)),
@@ -69,15 +85,12 @@ export function profileMlbCpuAcquisitionCash(s: LeagueState, club: TeamId, date:
     if (playing) annualWages += Math.max(0, policy.september.active - paidMajors) * wageFloor;
     if (year === targetYear) annualWages += additionalMajorAnnual;
     const scheduled = playing && s.schedule[0]?.date.startsWith(`${year}-`) ? s.schedule : undefined;
-    const homeByMonth = new Array<number>(12).fill(0);
-    if (scheduled) for (const game of scheduled) {
-      if (game.home === club && game.date >= date) homeByMonth[Number(game.date.slice(5, 7)) - 1]!++;
-    }
+    const homeByMonth = scheduled ? remainingHomeMonths(s, club, date) : [];
     for (let month = year === dateYear ? Number(date.slice(5, 7)) : 1; month <= 12; month++) {
       const start = `${year}-${String(month).padStart(2, '0')}-01`;
       const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
       const wageDays = calendarDays(later(later(start, date), season.majorOpening), earlier(end, season.majorClosing));
-      const games = scheduled ? homeByMonth[month - 1]! : playing ? wageDays * 81 / denominator : 0;
+      const games = scheduled ? homeByMonth[month - 1] ?? 0 : playing ? wageDays * 81 / denominator : 0;
       const fixed = founding ? fixedNet * 12 * calendarDays(later(start, opening), end) / calendarDays(`${year}-01-01`, `${year}-12-31`) : fixedNet;
       balance += fixed + games * netGate - annualWages * wageDays / denominator;
       low = Math.min(low, balance);

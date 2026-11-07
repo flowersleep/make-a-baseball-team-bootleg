@@ -17,14 +17,23 @@ export const MLB_CALENDAR: SequentialCalendarPolicy = {
   freeAgency: { afterSeriesDays: 6, roundOffsets: [0, 3, 6, 9, 12, 16, 20, 25, 30, 37, 44, 52, 60, 68, 76, 84], bootstrapOpens: { month: 11, day: 9 }, afterWinter: 'daily' },
 };
 
+const yearDatesCache = new Map<string, Readonly<Record<'draftOn' | 'draftLastOn' | 'draftDeadline' | 'fortyManDueOn' | 'expansionDraftOn' | 'rule5On' | 'internationalOpensOn' | 'internationalClosesOn', string>>>();
 export function mlbYearDates(year: number, policy: SequentialCalendarPolicy = MLB_CALENDAR) {
   const a = policy.annual;
-  return {
+  // The same calendar is consulted for every selection. Key every consumed value,
+  // not policy identity, so edited calendars still undergo complete date validation.
+  const key = `${year}|${[a.draft, a.draftLastDay, a.draftDeadline, a.fortyManProtection, a.expansionDraft, a.internationalOpens, a.internationalCloses].map(d => `${d.month}:${d.day}`).join('|')}|${a.rule5.month}:${a.rule5.weekday}:${a.rule5.occurrence}`;
+  const saved = yearDatesCache.get(key);
+  if (saved) return { ...saved };
+  const dates = {
     draftOn: policyCivilDate(year, a.draft), draftLastOn: policyCivilDate(year, a.draftLastDay),
     draftDeadline: policyCivilDate(year, a.draftDeadline), fortyManDueOn: policyCivilDate(year, a.fortyManProtection),
     expansionDraftOn: policyCivilDate(year, a.expansionDraft), rule5On: policyWeekdayDate(year, a.rule5),
     internationalOpensOn: policyCivilDate(year, a.internationalOpens), internationalClosesOn: policyCivilDate(year, a.internationalCloses),
   };
+  if (yearDatesCache.size >= 256) yearDatesCache.clear();
+  yearDatesCache.set(key, dates);
+  return { ...dates };
 }
 
 /** 2022–26 CBA tender deadline: the Friday before U.S. Thanksgiving. */

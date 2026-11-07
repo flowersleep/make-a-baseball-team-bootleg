@@ -13,6 +13,7 @@ import { recordProfileBasePay } from './profile-service-contracts';
 import { MLB_FOUNDING_BUDGETS } from '../rules/profiles/mlb-founding';
 import { addCalendarDays } from './profile-calendar';
 import { syncProfileDraftFeePayments } from './profile-mlb-draft-cash';
+import { fixedPayrollContract, type FixedPayTerm } from './profile-payroll-contract-observation';
 
 /** One explicit boundary, invoked before the first actual civil date. It cannot reconstruct
  * January ownership from a February roster or repair an already-progressed save. */
@@ -75,13 +76,19 @@ export function openProfileFoundingCash(s: LeagueState, date: string): void {
 }
 import { copyProfileRule5SalaryShare, sameProfileRule5SalaryShare } from './profile-rule5-payroll';
 
-const observedPayroll = new WeakMap<Player, { contract: Player['contract']; term: ReturnType<typeof requireProfileContractTerm>;
+const observedPayroll = new WeakMap<Player, { contract: Player['contract']; major: NonNullable<Player['contract']>['major']; year: number; fixed?: FixedPayTerm; term: ReturnType<typeof requireProfileContractTerm>;
+  firstMinorSignedOn: string; minorLevel: NonNullable<Player['profileMinorPayroll']>['level']; inMajors: boolean; preparation: boolean;
   signedOn: string; firstSeason: number; lastSeason: number; bonus: number; salaryRows: number; annual: number; basis: string; row: Readonly<ProfilePayrollObservation> }>();
 /** Current ownership and signed contract facts only. An expired agreement is not a new renewal. */
 export function observeProfilePayroll(s:LeagueState,date:string,ownership?:MajorOwnershipIndex):ProfilePayrollObservation[] {
   const year=profileCashDate(date).year,active=new Set(Object.values(s.rosters).flatMap(roster=>roster.active));
   const preparing = !!s.user && year < s.user.firstTeamYear;
   const expansionUser = preparing ? s.user!.teamId : undefined, expansionCpu = preparing ? s.twelve?.teamId : undefined;
+  const injuries = new Map(Object.entries(s.injuries));
+  const sharingToday = new Map(Object.entries(s.profileMlbRule5Holds ?? {}).flatMap(([id, hold]) => {
+    const share = hold.salaryShare;
+    return share && share.from <= date && date <= share.through ? [[id, share] as const] : [];
+  }));
   if (ownership && (ownership.state !== s || ownership.players !== s.players)) throw new Error('Payroll ownership belongs to another state');
   const rows:ProfilePayrollObservation[]=[];
   for (const id of ownership?.ordered ?? Object.keys(s.players)) {
@@ -89,25 +96,36 @@ export function observeProfilePayroll(s:LeagueState,date:string,ownership?:Major
     if(!p.teamId || p.status!=='active') continue;
     const terms=p.contract?.major,metadata=p.profileMinorPayroll;
     if(!terms || !metadata) throw new Error('Owned player has no actual payroll facts');
-    const term=terms.term ?? requireProfileContractTerm(p.contract),annual=term.salaries[year-term.firstSeason]?.amount;
+    const saved = observedPayroll.get(p), last = saved?.row;
+    const injury = injuries.get(p.id);
+    const inMajors=active.has(p.id) || !!injury?.onList;
+    const preparation=preparing && (p.teamId===expansionUser || p.teamId===expansionCpu);
+    const employment = injury?'injured':inMajors&&!preparation?'active':'training';
+    const rule5Share = sharingToday.get(id);
+    // Signed facts are deeply frozen by the real-play boundary. An unchanged
+    // agreement needs only today's ownership, assignment, injury and sharing facts.
+    if (saved?.fixed && last && saved.contract === p.contract && saved.major === terms && saved.year === year &&
+        last.playerId === p.id && last.teamId === p.teamId && saved.firstMinorSignedOn === metadata.firstSignedOn &&
+        saved.minorLevel === metadata.level && saved.inMajors === inMajors && saved.preparation === preparation &&
+        last.employment === employment && sameProfileRule5SalaryShare(last.rule5Share, rule5Share)) {
+      rows.push(last);
+      continue;
+    }
+    const fixed = saved?.fixed && saved.major === terms && saved.year === year ? saved.fixed : fixedPayrollContract(s, p.contract, year);
+    const term=fixed?.term ?? terms.term ?? requireProfileContractTerm(p.contract),annual=fixed ? fixed.annual : term.salaries[year-term.firstSeason]?.amount;
     if(annual===undefined) { requireProfileContractTerm(p.contract); continue; } // Known expired or future agreement.
     const firstSignedOn=metadata.firstSignedOn>terms.signedOn?metadata.firstSignedOn:terms.signedOn;
-    const inMajors=active.has(p.id) || !!s.injuries[p.id]?.onList;
-    const preparation=preparing && (p.teamId===expansionUser || p.teamId===expansionCpu);
     const level = terms.kind==='major' && inMajors?(preparation?'reserve':'major'):metadata.level;
     const majorAnnual = terms.kind==='major'?annual:0;
-    const employment = s.injuries[p.id]?'injured':inMajors&&!preparation?'active':'training';
-    const sharing = s.profileMlbRule5Holds?.[id]?.salaryShare;
-    const rule5Share = sharing && sharing.from <= date && date <= sharing.through ? sharing : undefined;
-    const saved = observedPayroll.get(p), last = saved?.row;
     // All facts are observed live, including same-object edits and injuries. A frozen scalar
     // observation can also be the accrual interval's evidence without copying it every day.
-    if (saved && last && saved.contract === p.contract && saved.term === term && term.schema === 1 &&
+    if (saved && last && saved.contract === p.contract && saved.term === term && (fixed && saved.major === terms && saved.year === year || term.schema === 1 &&
         saved.bonus === term.signingBonus && saved.salaryRows === term.salaries.length && saved.annual === annual && saved.basis === terms.basis && terms.signedOn === term.signedOn &&
         saved.signedOn === term.signedOn && saved.firstSeason === term.firstSeason && saved.lastSeason === term.lastSeason &&
-        last.playerId === p.id && last.teamId === p.teamId && last.level === level && last.firstSignedOn === firstSignedOn &&
         last.contractKind === terms.kind && last.majorAnnual === majorAnnual && last.minorAnnual === terms.minorAnnualMinimum &&
-        last.minorWeekly === terms.minorWeekly && last.majorSalaryGuaranteed === terms.majorSalaryGuaranteed && last.employment === employment && sameProfileRule5SalaryShare(last.rule5Share, rule5Share)) rows.push(last);
+        last.minorWeekly === terms.minorWeekly && last.majorSalaryGuaranteed === terms.majorSalaryGuaranteed) &&
+        last.playerId === p.id && last.teamId === p.teamId && last.level === level && last.firstSignedOn === firstSignedOn &&
+        last.employment === employment && sameProfileRule5SalaryShare(last.rule5Share, rule5Share)) rows.push(last);
     else {
       // Full contract validation belongs to a changed observation/signing and save/load.
       // Reusing an identical frozen payroll fact does not rescan its legacy salary history.
@@ -116,7 +134,8 @@ export function observeProfilePayroll(s:LeagueState,date:string,ownership?:Major
         level,firstSignedOn,contractKind:terms.kind,majorAnnual,minorAnnual:terms.minorAnnualMinimum,
         minorWeekly:terms.minorWeekly,majorSalaryGuaranteed:terms.majorSalaryGuaranteed,employment,
         ...(rule5Share ? { rule5Share: copyProfileRule5SalaryShare(rule5Share) } : {})});
-      observedPayroll.set(p, { contract: p.contract, term, signedOn: term.signedOn, firstSeason: term.firstSeason,
+      observedPayroll.set(p, { contract: p.contract, major: terms, year, fixed, term, signedOn: term.signedOn, firstSeason: term.firstSeason,
+        firstMinorSignedOn: metadata.firstSignedOn, minorLevel: metadata.level, inMajors, preparation,
         lastSeason: term.lastSeason, bonus: term.signingBonus, salaryRows: term.salaries.length, annual, basis: terms.basis, row });
       rows.push(row);
     }

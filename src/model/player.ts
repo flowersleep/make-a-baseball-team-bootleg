@@ -16,12 +16,13 @@ export function batsFor(id: string, throws: '좌' | '우', bats: '좌' | '우' |
 export const draftPlayerId = (draftYear: number, sourceId: string): PlayerId => `d${draftYear}-${sourceId}`;
 
 /** Turns a Draft Room prospect into an amateur league player, splitting hidden and public ability. */
-export function fromDraftProspect(p: DraftProspect, draftYear: number, poolSeed: string): Player {
+export function fromDraftProspect(p: DraftProspect, draftYear: number, poolSeed: string,
+  biography?: { birthday: string; history: Player['education']['history'] }): Player {
   const position = assignPosition(p.role, p.futureTools, hashUnit(p.id + p.name));
   const player: Player = {
     id: draftPlayerId(draftYear, p.id),
     name: p.name,
-    birthday: p.birthday,
+    birthday: biography?.birthday ?? p.birthday,
     birthplace: p.birthplace,
     height: p.height,
     weight: p.weight,
@@ -43,7 +44,7 @@ export function fromDraftProspect(p: DraftProspect, draftYear: number, poolSeed:
       schoolTier: p.schoolTier,
       region: p.region,
       pathText: p.pathText,
-      history: p.history,
+      history: biography?.history ?? p.history,
     },
     amateur: { record: p.record, awards: p.awards, draftRank: p.rank, intent: p.intent ?? null },
     status: 'amateur',

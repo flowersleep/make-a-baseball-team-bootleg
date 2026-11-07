@@ -4,7 +4,7 @@ import { withMajorOwnershipScope } from './profile-ownership-scope';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
 import { profileSigningRoom } from './profile-organization';
 import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calendar';
-import { profileActivityBlocked } from './profile-registration';
+import { profileActivityCheck } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileStandings } from './profile-standings';
 import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText, majorReserveIds, majorRegistrationAvailable } from './profile-major-roster';
@@ -322,9 +322,10 @@ function countDays(s: LeagueState, date: string) {
   if (days <= 0) return;
   // 2.0.64 (gamelog.ts): the days go to his club's part too once he has played for two.
   const registration = profileRegistration();
+  const activityBlocked = profileActivityCheck(s);
   const counted = registration || majorRosterPolicy(s) ? new Set<PlayerId>() : undefined;
   const add = (id: PlayerId, teamId: TeamId, active = false) => {
-    if (profileActivityBlocked(s, id)) return;
+    if (activityBlocked(id)) return;
     if (counted?.has(id)) return;
     counted?.add(id);
     const line = lineOf(s, id, teamId);
@@ -344,7 +345,7 @@ function countDays(s: LeagueState, date: string) {
   const credit = leagueProfile().contracts?.fa.injuryCredit;
   if (credit) for (const [id, injury] of Object.entries(s.injuries)) {
     const p = s.players[id];
-    if (!p?.teamId || s.rosters[p.teamId]?.active.includes(id) || !clubs.includes(p.teamId) || profileActivityBlocked(s, id)) continue;
+    if (!p?.teamId || s.rosters[p.teamId]?.active.includes(id) || !clubs.includes(p.teamId) || activityBlocked(id)) continue;
     const previous = p.career.filter((row) => row.year === s.year - 1 && !row.level).reduce((sum, row) => sum + (row.registeredDays ?? row.days), 0);
     if (previous < credit.previousYearDays) continue;
     const start = [addDays(from, 1), addDays(injury.until, -injury.days), `${s.year}-${credit.start}`].sort().at(-1)!;
@@ -354,7 +355,7 @@ function countDays(s: LeagueState, date: string) {
     line.injuryCreditDays = Math.min(credit.maximumDays, (line.injuryCreditDays ?? 0) + daysBetween(start, end) + 1);
   }
   const farm = s[farmLevel().seasonKey];
-  if (farm) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) if (!profileActivityBlocked(s, id)) farm.training[id] = (farm.training[id] ?? 0) + days;
+  if (farm) for (const t of s.teams) for (const id of s.rosters[t.id]?.third ?? []) if (!activityBlocked(id)) farm.training[id] = (farm.training[id] ?? 0) + days;
   s.countedThrough = date;
 }
 

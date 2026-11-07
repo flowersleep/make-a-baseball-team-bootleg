@@ -18,6 +18,17 @@ export function profileActivityBlocked(s: LeagueState, id: PlayerId): boolean {
   const p = s.players[id];
   return pendingProfileWaiver(s, id) || pendingMlbDfa(s, id) || !!(profileRegistration() && p && profileDomesticFaReserved(p));
 }
+
+/** Snapshot only for a synchronous accounting pass that cannot resolve transactions. */
+export function profileActivityCheck(s: LeagueState): (id: PlayerId) => boolean {
+  if (s.league !== 'mlb') return id => profileActivityBlocked(s, id);
+  const profile = leagueProfile();
+  const blocked = new Set(s.profileMlbDfa?.filter(row => row.status === 'pending' || row.status === 'return-offered').map(row => row.playerId));
+  if (profile.waivers) for (const row of s.waivers ?? []) if (row.profile) blocked.add(row.id);
+  return profile.registration
+    ? id => blocked.has(id) || !!(s.players[id] && profileDomesticFaReserved(s.players[id]!))
+    : id => blocked.has(id);
+}
 const addDays = (date: string, days: number) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
 export const registrationDate = (s: LeagueState) => (profileRegistration() ? s.profileCalendar?.date : undefined) ?? (s.phase === 'postseason' ? s.bracket?.live.map((x) => x.date).sort()[0] : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-03-01`;
 /** Qualification is made effective next season, not retroactively on the day it was earned. */

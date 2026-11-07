@@ -5,8 +5,8 @@ import { setEra } from '../league/era';
 import { availableLeagues, type LeagueId } from '../rules/profile';
 
 export type LeagueSelection = LeagueId | 'american';
-/** Shared MLB is not exposed before stage 8. Legacy US remains a distinct shell. */
-export const selectableProfiles = (): LeagueId[] => availableLeagues().filter((id) => id !== 'mlb');
+/** Only profiles explicitly enabled in this build; legacy US remains a distinct shell. */
+export const selectableProfiles = (): LeagueId[] => availableLeagues();
 export const selectionText = (key: keyof typeof resource, values: Record<string, string> = {}, locale: Locale = getLocale()) =>
   resource[key][locale].replace(/\{(\w+)\}/g, (token, name: string) => values[name] ?? token);
 

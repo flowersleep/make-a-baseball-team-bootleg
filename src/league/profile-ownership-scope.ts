@@ -5,6 +5,8 @@ import type { MajorOwnershipIndex } from './profile-major-ownership';
 // a public action, save/load, or a player transfer; registration and injuries stay live.
 const scopes = new WeakMap<LeagueState, { index?: MajorOwnershipIndex }>();
 
+export const inMajorDayScope = (s: LeagueState): boolean => scopes.has(s);
+
 export function withMajorOwnershipScope<T>(s: LeagueState, run: () => T): T {
   if (s.league !== 'mlb' || scopes.has(s)) return run();
   scopes.set(s, {});

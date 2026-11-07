@@ -118,15 +118,25 @@ export function runProfileInternational(s: LeagueState, date: string): void {
   if (!mlbInternationalDates(year).includes(date) || market.completed.includes(date)) return;
   const limit = leagueProfile().majorRoster!.organizationLimit;
   const prospects = Object.entries(market.prospects);
+  const values = new Map<string, number>();
+  const prospectValue = (id: string) => {
+    let value = values.get(id);
+    if (value === undefined) { value = keepValue(s.players[id]!, year); values.set(id, value); }
+    return value;
+  };
   for (const club of s.teams) {
     if (club.id === s.user.teamId) continue;
-    const cash = (profileMlbCpuAcquisitionCash(s, club.id, date) ?? 0) * 1_000, left = profileInternationalRemaining(market, club.id);
+    const left = profileInternationalRemaining(market, club.id);
     const owned = orgIds(s, club.id).length;
     const replacement = owned === limit ? mlbWeakestReplaceableMinor(s, club.id, year) : undefined;
     if (owned > limit || owned === limit && !replacement) continue;
     const threshold = replacement ? keepValue(replacement, year) : -Infinity;
+    // These offers are synchronous. A candidate's public grade cannot change between
+    // clubs; calculate a budget only if an available candidate can improve this roster.
+    let cash: number | undefined;
     const candidate = prospects.find(([id, p]) => !market.signings[id] && !market.refused[club.id]?.includes(id) &&
-      p.askUSD <= cash && (p.askUSD <= 10_000 || p.askUSD <= left) && keepValue(s.players[id]!, year) > threshold);
+      (p.askUSD <= 10_000 || p.askUSD <= left) && prospectValue(id) > threshold &&
+      p.askUSD <= (cash ??= (profileMlbCpuAcquisitionCash(s, club.id, date) ?? 0) * 1_000));
     if (candidate) signProfileInternational(s, market, club.id, candidate[0], date);
   }
   market.completed.push(date);

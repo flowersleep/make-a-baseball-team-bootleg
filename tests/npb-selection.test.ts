@@ -34,9 +34,13 @@ describe('profile selection boundary', () => {
     expect(selectableProfiles()).toEqual(['kbo', 'npb']);
   });
 
-  it('does not expose shared MLB even if a test profile is registered', () => {
+  it('exposes the completed MLB profile only when enabled', () => {
+    vi.stubEnv('VITE_LEAGUES', 'npb,mlb');
+    expect(selectableProfiles()).toEqual(['kbo', 'npb', 'mlb']);
+    vi.stubEnv('VITE_LEAGUES', '');
+    expect(selectableProfiles()).toEqual(['kbo']);
     const remove = registerProfileForTest({...NPB_PROFILE, id: 'mlb'});
-    try { expect(selectableProfiles()).not.toContain('mlb'); } finally { remove(); }
+    try { expect(selectableProfiles()).toEqual(['kbo', 'mlb']); } finally { remove(); }
   });
 
   it('does not reuse an in-flight creation across profile and era changes', () => {

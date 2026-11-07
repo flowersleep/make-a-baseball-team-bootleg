@@ -8,6 +8,7 @@ import { rng } from '../draftroom';
 import { mlbDraftRoundDate, mlbYearDates } from '../rules/profiles/mlb-calendar';
 import { entryQualificationsMet } from '../leagues/us/entry-eligibility';
 import { assessUSAcademicDraft, enrollUSUnsignedProspect, type USAcademicRecord } from '../leagues/us/academic-records';
+import { profileAcademicEligible } from './profile-mlb-academic';
 import { draftClass } from './players';
 import type { Decision, DraftSlot, DraftState, LeagueState } from './state';
 import { profileCalendarDate } from './profile-calendar';
@@ -139,15 +140,34 @@ function requireSequential(): void {
   if (leagueProfile().draftPolicy?.firstRound !== 'weighted-order-lottery') throw new Error('Sequential draft requires its own profile policy');
 }
 
+const unsignedAcademics = new WeakMap<MlbAmateurRecords['prospects'], PlayerId[]>();
 /** N-new/Q-rem: a saved unsigned player is reassessed, never recreated or silently turned professional. */
 export function updateMlbUnsignedAcademics(s: LeagueState, date: string): void {
   if (leagueProfile().draftPolicy?.firstRound !== 'weighted-order-lottery') return;
-  for (const [id, row] of Object.entries(s.profileAmateurs?.prospects ?? {})) {
+  const records = s.profileAmateurs?.prospects;
+  if (!records) return;
+  // New intake/reassessment replaces the record dictionary. Within that cohort,
+  // signing cannot turn a professional back into an amateur; enrolment only closes
+  // a pending decision. Do not rescan all prior signed classes every civil day.
+  let pending = unsignedAcademics.get(records);
+  if (!pending) {
+    pending = Object.keys(records).filter(id => {
+      const row = records[id]!, p = s.players[id];
+      return p && !p.teamId && !p.contract && p.status === 'amateur' && row.academic &&
+        !row.academic.enrollment && row.academic.intendsCollege && row.academic.initialYearsRemaining;
+    });
+    unsignedAcademics.set(records, pending);
+  }
+  let closed = false;
+  for (const id of pending) {
+    const row = records[id]!;
     const p = s.players[id];
     if (!p || p.teamId || p.contract || p.status !== 'amateur' || !row.academic || row.academic.enrollment ||
         !row.academic.intendsCollege || !row.academic.initialYearsRemaining || date < `${row.createdYear}-09-01`) continue;
     row.academic = enrollUSUnsignedProspect(row.academic, date, true);
+    closed ||= !!row.academic.enrollment;
   }
+  if (closed) unsignedAcademics.set(records, pending.filter(id => !records[id]!.academic?.enrollment));
 }
 
 function academicRecord(p: Player, year: number): USAcademicRecord | undefined {
@@ -222,7 +242,7 @@ function mlbProspectEligible(s: LeagueState, id: PlayerId, teamId: string, date:
   if (row.priorSelectingClubs.includes(teamId) && !row.consentedClubs.includes(teamId)) return false;
   const cached = academicToday?.get(id);
   if (cached !== undefined) return cached;
-  const eligible = assessUSAcademicDraft(row.academic, p.origin.entryEligibility, p.birthday, date).eligible;
+  const eligible = profileAcademicEligible(row.academic, p.origin.entryEligibility, p.birthday, date);
   academicToday?.set(id, eligible);
   return eligible;
 }

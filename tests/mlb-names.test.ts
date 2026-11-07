@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { setLocale } from '../src/i18n';
-import { rng } from '../src/draftroom';
+import { generateDraftPool, rng } from '../src/draftroom';
+import { fromDraftProspect } from '../src/model/player';
+import { shiftProspect } from '../src/league/players';
 import { MLB_NAMES, MLB_NAME_DRAWS, mlbLocalizedName, mlbNameBlocked, mlbNameLabel, mlbPlayerNameLabel,
   mlbIdentity, mlbHistoricalFirstSigningDate, mlbEntryEligibility, mlbBiographyLabel } from '../src/rules/profiles/mlb-names';
 import { createUSIdentity } from '../src/leagues/us/identity';
@@ -11,6 +13,17 @@ import weights from '../src/rules/profiles/mlb-name-weights.json';
 import { loadSave } from './helpers';
 
 afterEach(() => { setLocale('ko'); vi.restoreAllMocks(); });
+
+it('omits discarded school histories without changing the adapted class or source prospects', () => {
+  const pool = generateDraftPool('mlb-biography-conversion').players;
+  const before = JSON.stringify(pool);
+  const expected = pool.map(p => fromDraftProspect(shiftProspect(p, 1), 2027, 'mlb-biography-conversion'));
+  const direct = pool.map(p => fromDraftProspect(p, 2027, 'mlb-biography-conversion', {
+    birthday: shiftProspect(p, 1).birthday, history: [],
+  }));
+  expect(MLB_NAMES.draftClass(direct, 'mlb-biography-conversion')).toEqual(MLB_NAMES.draftClass(expected, 'mlb-biography-conversion'));
+  expect(JSON.stringify(pool)).toBe(before);
+});
 
 it('uses source frequencies for known Western components and explicit weights for missing components', () => {
   expect(weights.family.Miller).toBe(1161437); expect(weights.family.Johnson).toBe(1932812);

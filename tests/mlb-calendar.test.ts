@@ -25,6 +25,17 @@ it('moves only Rule 5 by its weekday formula when repeating the 2026 game templa
   expect(mlbDraftRoundDate(2026, 20)).toBe('2026-07-12');
 });
 
+it('observes calendar edits and isolates returned year dates', () => {
+  const policy = structuredClone(MLB_CALENDAR);
+  const first = mlbYearDates(2027, policy);
+  first.draftOn = 'caller edit';
+  expect(mlbYearDates(2027, policy).draftOn).toBe('2027-07-11');
+  policy.annual.draft = { month: 7, day: 10 };
+  expect(mlbDraftRoundDate(2027, 1, policy)).toBe('2027-07-10');
+  policy.annual.rule5 = { month: 2, weekday: 1, occurrence: 5 };
+  expect(() => mlbYearDates(2027, policy)).toThrow();
+});
+
 it.each([2024, 2026, 2027])('creates weekly international sessions and exactly one final December 15 session in %i', (year) => {
   const dates = mlbInternationalDates(year);
   expect(dates[0]).toBe(`${year}-01-15`); expect(dates.at(-1)).toBe(`${year}-12-15`);

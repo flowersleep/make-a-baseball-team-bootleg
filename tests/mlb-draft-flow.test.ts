@@ -196,9 +196,19 @@ it('applies July rights deadlines and preserves rejected/expired candidates for 
   expect(right.state).toBe('expired'); expect(s.players[id]!.status).toBe('amateur');
   const record = s.profileAmateurs!.prospects[id]!, original = structuredClone(s.players[id]!.hidden);
   record.academic!.intendsCollege = true;
+  updateMlbUnsignedAcademics(s, '2026-08-31');
+  expect(record.academic!.enrollment).toBeNull();
+  const reloaded = structuredClone(s);
   updateMlbUnsignedAcademics(s, '2026-09-01');
+  updateMlbUnsignedAcademics(reloaded, '2026-09-01');
   expect(record.academic!.enrollment).toEqual({ date: '2026-09-01', basis: 'Q-rem-Sept1' });
   expect(s.players[id]!.hidden).toEqual(original);
+  expect(JSON.stringify(s)).toBe(JSON.stringify(reloaded));
+  const newCohort = structuredClone(s.profileAmateurs!.prospects);
+  newCohort[id]!.academic!.enrollment = null;
+  s.profileAmateurs!.prospects = newCohort;
+  updateMlbUnsignedAcademics(s, '2026-09-02');
+  expect(newCohort[id]!.academic!.enrollment).toEqual({ date: '2026-09-01', basis: 'Q-rem-Sept1' });
 });
 
 it('records only lottery history during H1 simulated years and nothing in the fast-history years', () => {

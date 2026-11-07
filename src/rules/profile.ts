@@ -41,6 +41,7 @@ import type { LeagueRules, ExpansionTerms } from './types';
 export type { LeagueRules, ExpansionTerms } from './types';
 import { KBO_PROFILE } from './profiles/kbo';
 import { NPB_PROFILE } from './profiles/npb';
+import { MLB_PROFILE } from './profiles/mlb';
 
 export type LeagueId = 'kbo' | 'npb' | 'mlb';
 export const LEAGUE_IDS: readonly LeagueId[] = ['kbo', 'npb', 'mlb'];
@@ -112,13 +113,15 @@ export interface LeagueProfile {
 }
 
 const PROFILES: Partial<Record<LeagueId, LeagueProfile>> = { kbo: KBO_PROFILE };
-const DEVELOPMENT_PROFILES: Partial<Record<LeagueId, LeagueProfile>> = { npb: NPB_PROFILE };
+const DEVELOPMENT_PROFILES: Partial<Record<LeagueId, LeagueProfile>> = { npb: NPB_PROFILE, mlb: MLB_PROFILE };
+let enabledBuild: { flag: string; ids: readonly string[] } | undefined;
 
 /** Build-time opt-in while a profile is being integrated. Saves cannot enable a profile. */
 function builtProfile(id: LeagueId): LeagueProfile | undefined {
   if (PROFILES[id]) return PROFILES[id];
-  const enabled = String(import.meta.env.VITE_LEAGUES ?? '').split(',').map((value) => value.trim());
-  return enabled.includes(id) ? DEVELOPMENT_PROFILES[id] : undefined;
+  const flag = String(import.meta.env.VITE_LEAGUES ?? '');
+  if (enabledBuild?.flag !== flag) enabledBuild = { flag, ids: flag.split(',').map(value => value.trim()) };
+  return enabledBuild.ids.includes(id) ? DEVELOPMENT_PROFILES[id] : undefined;
 }
 
 /** Scoped fixtures only: production builds cannot register runtime rule code from a save or a UI. */

@@ -5,6 +5,8 @@ import type { Player, PlayerId, TeamId } from '../model/types';
 import type { LeagueState } from './state';
 import { profileOf } from '../rules/profile';
 import { profileContractAnnual, type ProfileContractTerm } from './profile-contract-term';
+import { createMajorOwnershipIndex } from './profile-major-ownership';
+import { inMajorDayScope } from './profile-ownership-scope';
 
 export type ProfileMinorLevel = keyof typeof MLB_MINOR_PAY.championshipWeekly;
 export interface ProfileMinorPayroll {
@@ -218,7 +220,11 @@ export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year:
   if (calendar.year !== year || !s.teams.some(team => team.id === teamId)) throw new Error('Invalid club payroll forecast');
   const excluded = new Set(options.without ?? []), active = new Set(s.rosters[teamId]?.active ?? []);
   const rows: { id: PlayerId; major: number; minor: number }[] = [];
-  for (const p of options.players ?? Object.values(s.players)) {
+  // Every club in a real day shares the same ownership snapshot. The set retains
+  // dictionary insertion order, including owned players awaiting a roster decision.
+  const ownership = !options.players && inMajorDayScope(s) ? createMajorOwnershipIndex(s) : undefined;
+  const players = options.players ?? (ownership ? [...(ownership.byTeam.get(teamId) ?? [])].map(id => s.players[id]!) : Object.values(s.players));
+  for (const p of players) {
     if (p.teamId !== teamId || p.status !== 'active' || excluded.has(p.id)) continue;
     const terms = p.contract?.major, metadata = p.profileMinorPayroll;
     if (!terms || !metadata) throw new Error('Payroll forecast requires explicit major/minor contract and paid-calendar metadata');

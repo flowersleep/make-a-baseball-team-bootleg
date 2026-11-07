@@ -53,7 +53,7 @@ it('persists the city-derived leagues and does not select Asian-only national ev
   expect(eventsIn(2026).find(event => event.kind === 'wbc')?.finish).toBeNull();
 });
 
-it('keeps the unverified production MLB profile out of the default build registry', () => {
+it('keeps MLB opt-in rather than enabling it in a default KBO build', () => {
   restore();
   restore = () => undefined;
   expect(availableLeagues()).not.toContain('mlb');

@@ -705,3 +705,63 @@ KBO 고정 코호트와 창단 이후 MLB 2027년 저장에서 같은 공개 `ap
 - 전체 검사: 389파일, 2,379통과·기존실패2·건너뜀5. 추가로 `mlb-play` 준비 단계에 캐시 대기 시간 초과가 있었다. 실제 생성이 8분 가까이 걸리는 병렬 검사에 맞춰 대기 제한을 기존 준비 제한인 10분으로 맞췄으며, 해당 완주·캐시 검사 8개를 재실행해 모두 통과했다. 이를 최종 단계 전체 재검사로 대체하지 않는다. 원자료: `step8-full.log`, `step8-cache-rerun.log`.
 - 후속 타입 검사와 영향 범위·KBO golden 등 48개 통과(`scope-tsc.log`, `scope-quick.log`). 앞선 공용 비용 단위의 타입·집중53개도 통과했다. SIM_VERSION 2.0.77, KBO/NPB golden 및 보호 경로 변경0.
 - 한 번의 동기 날짜 진행 안에서만 소속 색인을 공유하고, 영입·이적·방출 때 폐기한다. 외부 액션 사이에는 재사용하지 않으며 저장 구조를 바꾸지 않는다. 실제 시즌 전체 저장 해시는 `8a2e2fb19031049957e9498e99b2211993f35c8963b6c76dcd8112d015963106`으로 동일하다. 단독 단일 측정 1.483배·최대157.30ms로 아직 성능 기준 전부를 충족하지 못했으므로 최적화를 계속한다.
+
+### 최종 성능 검증과 공용 MLB 선택 연결 (2026-11-08)
+
+- MLB를 `VITE_LEAGUES=npb,mlb` 선택 화면에 연결했다. 기본 KBO 빌드와 기존 미국 상세판은 유지한다.
+- 동일 날짜 진행 안의 계약 불변 값·소유권·급여 관찰·학업 자격·달력을 재사용하고, MLB 입단 때 곧바로 대체되는 한국 학교 경력 복사를 제거했다. KBO 경로·난수·저장 필드는 변경하지 않았다.
+- `node --cpu-prof` 진단과 비계측 3회 측정을 분리했다. KBO 1,568경기, MLB 5,142경기를 모두 계산했다. 경기당 비율 중앙값 1.26090, 하루 최대 시간의 3회 중앙값 137.220ms이며 각 회차도 150ms 미만이다.
+- 3회 모두 전체 저장 SHA-256 `8a2e2fb19031049957e9498e99b2211993f35c8963b6c76dcd8112d015963106`으로 앞선 최적화 기준과 같다. 초기 날짜 경계 변경의 등번호 차이는 앞 단위에 기록했다.
+- 원자료: `../audits/league-profile-step8-20261107/shared-port-perf-release-perf-summary.json`, `shared-port-release-perf.cpuprofile`, `shared-port-release-perf-cpu-summary.json`.
+
+| 회차 | KBO ms | MLB ms | 경기당 비율 | 최대 하루 ms |
+|---|---:|---:|---:|---:|
+| 1 | 3149.30 | 12844.50 | 1.24370 | 137.220 |
+| 2 | 3111.28 | 13033.77 | 1.27745 | 142.425 |
+| 3 | 3114.12 | 12876.65 | 1.26090 | 135.521 |
+
+#### KBO CPU 상위 15개
+
+엔진 내부 19.70% / 엔진 외부 80.30%. 이 비율은 함수 자체 샘플 기준이며 계측 실행 시간은 성능 판정에 사용하지 않는다.
+
+| 함수 | 파일 | 자체 ms | 비율 |
+|---|---|---:|---:|
+| `closePA` | `league/engine/game.ts` | 225.21 | 6.82% |
+| `halfInning` | `league/engine/game.ts` | 196.26 | 5.94% |
+| `anonymous` | `league/strategy.ts` | 187.14 | 5.67% |
+| `anonymous` | `league/manager.ts` | 177.11 | 5.36% |
+| `capTotal` | `league/cap.ts` | 123.09 | 3.73% |
+| `hash` | `draftroom/prospects.js` | 112.37 | 3.40% |
+| `coreAt` | `league/strategy.ts` | 92.49 | 2.80% |
+| `logGame` | `league/gamelog.ts` | 64.44 | 1.95% |
+| `returnFromService` | `league/season.ts` | 59.79 | 1.81% |
+| `anonymous` | `league/numbers.ts` | 58.26 | 1.76% |
+| `record3` | `league/season.ts` | 56.86 | 1.72% |
+| `lineupFor` | `league/manager.ts` | 56.78 | 1.72% |
+| `playDayInScope` | `league/season.ts` | 49.30 | 1.49% |
+| `anonymous` | `league/futures.ts` | 46.40 | 1.41% |
+| `addInto` | `league/state.ts` | 43.09 | 1.31% |
+
+#### MLB CPU 상위 15개
+
+엔진 내부 12.66% / 엔진 외부 87.34%. 이 비율은 함수 자체 샘플 기준이며 계측 실행 시간은 성능 판정에 사용하지 않는다.
+
+| 함수 | 파일 | 자체 ms | 비율 |
+|---|---|---:|---:|
+| `prepareProfilePayrollAccrualDay` | `league/profile-payroll-accrual.ts` | 723.44 | 5.35% |
+| `closePA` | `league/engine/game.ts` | 705.37 | 5.22% |
+| `observeProfilePayroll` | `league/profile-cash-state.ts` | 694.79 | 5.14% |
+| `createMajorOwnershipIndex` | `league/profile-major-ownership.ts` | 560.73 | 4.15% |
+| `halfInning` | `league/engine/game.ts` | 529.57 | 3.92% |
+| `anonymous` | `league/numbers.ts` | 444.13 | 3.29% |
+| `anonymous` | `league/manager.ts` | 340.26 | 2.52% |
+| `closeProfileCashDay` | `league/profile-cash-runtime.ts` | 246.50 | 1.82% |
+| `playDayInScope` | `league/season.ts` | 244.12 | 1.81% |
+| `mlbWeakestReplaceableMinor` | `league/profile-mlb-draft-roster.ts` | 226.96 | 1.68% |
+| `record3` | `league/season.ts` | 208.60 | 1.54% |
+| `anonymous` | `league/scandals.ts` | 189.79 | 1.40% |
+| `rotationFor` | `league/manager.ts` | 168.57 | 1.25% |
+| `finishProfileCashDay` | `league/profile-cash-state.ts` | 166.66 | 1.23% |
+| `logGame` | `league/gamelog.ts` | 153.85 | 1.14% |
+
+- 마감 전 타입 검사 및 영향 범위·KBO golden 빠른 검사 115개 통과(16파일,20.99초). 최종 전체 검사는 이어서 실행한다. 원자료: release-cache-quick.log.

@@ -38,6 +38,19 @@ interface ProfileAccrualUpdate {
 }
 const totalKey = (club: string, cost: ProfilePayrollCost) => `${club}:${cost}`;
 
+interface PayrollRowFacts { immutable: boolean; cost: ProfilePayrollCost; key: string }
+const fixedRowFacts = new WeakMap<ProfilePayrollObservation, PayrollRowFacts>();
+function payrollRowFacts(row: ProfilePayrollObservation): PayrollRowFacts {
+  const saved = fixedRowFacts.get(row);
+  if (saved) return saved;
+  if (!safeId(row.playerId) || !safeId(row.teamId) || !safeId(row.contractRef)) throw new Error('Invalid or duplicate payroll observation');
+  const immutable = Object.isFrozen(row) && (!row.rule5Share || Object.isFrozen(row.rule5Share) && Object.isFrozen(row.rule5Share.baseline));
+  const cost = row.contractKind === 'major' && (row.majorSalaryGuaranteed || row.level === 'major') ? 'major' : 'minor';
+  const facts: PayrollRowFacts = { immutable, cost, key: totalKey(row.teamId, cost) };
+  if (immutable) fixedRowFacts.set(row, facts);
+  return facts;
+}
+
 export function createProfilePayrollAccrualBook(openedOn: string): ProfilePayrollAccrualBook {
   const { year } = profileCashDate(openedOn);
   return { schema: 1, year, openedOn, players: {}, clubs: {}, batches: {} };
@@ -57,38 +70,45 @@ export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook,
   if (date !== (book.through ? addCalendarDays(book.through, 1) : book.openedOn)) throw new Error('Payroll accrual requires consecutive observed dates');
   const seen = new Set<string>(), updates: ProfileAccrualUpdate[] = [];
   const clubs: ProfilePayrollAccrualBook['clubs'] = {};
-  const calendars = new Map<string, ProfileMajorPayCalendar>();
+  type ClubDay = { clubId: string; calendar: ProfileMajorPayCalendar; context: ReturnType<typeof profileMajorPayDayContext> };
+  const calendars = new Map<string, ClubDay>();
   const dayContext = new Map<ProfileMajorPayCalendar, ReturnType<typeof profileMajorPayDayContext>>();
+  let currentDay: ClubDay | undefined;
   for (const row of rows) {
-    if (!safeId(row.playerId) || !safeId(row.teamId) || !safeId(row.contractRef) || seen.has(row.playerId)) throw new Error('Invalid or duplicate payroll observation');
+    const facts = payrollRowFacts(row);
+    if (seen.has(row.playerId)) throw new Error('Invalid or duplicate payroll observation');
     seen.add(row.playerId);
-    let calendar = calendars.get(row.teamId);
-    if (!calendar) { calendar = calendarFor(row.teamId); calendars.set(row.teamId, calendar); }
-    let context = dayContext.get(calendar);
-    if (!context) { context = profileMajorPayDayContext(date, calendar); dayContext.set(calendar, context); }
+    if (currentDay?.clubId !== row.teamId) {
+      currentDay = calendars.get(row.teamId);
+      if (!currentDay) {
+        const calendar = calendarFor(row.teamId);
+        let context = dayContext.get(calendar);
+        if (!context) { context = profileMajorPayDayContext(date, calendar); dayContext.set(calendar, context); }
+        currentDay = { clubId: row.teamId, calendar, context };
+        calendars.set(row.teamId, currentDay);
+      }
+    }
+    const { calendar, context } = currentDay;
     const dailyNative = observedProfileMajorDailyPay(row, date, calendar, context);
     if (!Number.isFinite(dailyNative) || dailyNative < 0) throw new Error('Invalid daily pay');
     if (!dailyNative) continue;
-    const cost: ProfilePayrollCost = row.contractKind === 'major' && (row.majorSalaryGuaranteed || row.level === 'major') ? 'major' : 'minor';
+    const cost = facts.cost;
     const allocations = row.rule5Share ? profileRule5SalaryAllocations(row.rule5Share, row.playerId, row, date, calendar, dailyNative) : undefined;
     if (allocations?.some(row => !safeId(row.clubId))) throw new Error('Invalid salary allocation club');
     const clubId = allocations?.[0]?.clubId ?? row.teamId, charged = allocations?.[0]?.dailyNative ?? dailyNative;
-    const key = totalKey(clubId, cost), old = book.players[row.playerId], previous = old?.totals[key];
+    const key = allocations ? totalKey(clubId, cost) : facts.key, old = book.players[row.playerId], previous = old?.totals[key];
     const rawNative = (previous?.rawNative ?? 0) + charged, accruedCents = cents(rawNative);
     const delta = accruedCents - (previous?.accruedCents ?? 0);
-    const firstForClub = !clubs[clubId];
+    if (!Number.isSafeInteger(delta) || delta < 0) throw new Error('Invalid payroll club totals');
     const club = clubs[clubId] ??= { ...(book.clubs[clubId] ?? { majorCents: 0, minorCents: 0, unbatchedCents: 0 }) };
     const keyOfCost = cost === 'major' ? 'majorCents' : 'minorCents';
     club[keyOfCost] += delta;
     club.unbatchedCents += delta;
-    if ((firstForClub && Object.values(club).some(n => !Number.isSafeInteger(n) || n < 0)) ||
-        !Number.isSafeInteger(club[keyOfCost]) || club[keyOfCost] < 0 ||
-        !Number.isSafeInteger(club.unbatchedCents) || club.unbatchedCents < 0) throw new Error('Invalid payroll club totals');
-    const last = old?.segments.at(-1);
+    const last = old?.segments[old.segments.length - 1];
     const sameAllocations = !allocations ? !last?.allocations : last?.allocations?.length === allocations.length &&
       allocations.every((row, i) => row.clubId === last.allocations![i]!.clubId && row.dailyNative === last.allocations![i]!.dailyNative);
     const extend = last && last.through === book.through && last.dailyNative === dailyNative && last.cost === cost && sameAssignment(last.assignment, row) && sameAllocations;
-    const immutable = Object.isFrozen(row) && (!row.rule5Share || Object.isFrozen(row.rule5Share) && Object.isFrozen(row.rule5Share.baseline));
+    const immutable = facts.immutable;
     const update: ProfileAccrualUpdate = { playerId: row.playerId, key, rawNative, accruedCents, clubId, cost };
     if (!extend) update.segment = { from: date, through: date, assignment: immutable ? row : { ...row,
       ...(row.rule5Share ? { rule5Share: copyProfileRule5SalaryShare(row.rule5Share) } : {}) }, dailyNative, cost,
@@ -99,11 +119,17 @@ export function prepareProfilePayrollAccrualDay(book: ProfilePayrollAccrualBook,
       const key = totalKey(allocation.clubId, cost), previous = old?.totals[key];
       const rawNative = (previous?.rawNative ?? 0) + allocation.dailyNative, accruedCents = cents(rawNative);
       const delta = accruedCents - (previous?.accruedCents ?? 0);
+      if (!Number.isSafeInteger(delta) || delta < 0) throw new Error('Invalid payroll club totals');
       const club = clubs[allocation.clubId] ??= { ...(book.clubs[allocation.clubId] ?? { majorCents: 0, minorCents: 0, unbatchedCents: 0 }) };
       club[keyOfCost] += delta; club.unbatchedCents += delta;
-      if (Object.values(club).some(n => !Number.isSafeInteger(n) || n < 0)) throw new Error('Invalid payroll club totals');
       updates.push({ playerId: row.playerId, key, rawNative, accruedCents, clubId: allocation.clubId, cost, totalsOnly: true });
     }
+  }
+  // Every increment is a nonnegative safe integer. Check initial and final club
+  // bounds once per club before adoption, rather than for each of its 175 players.
+  for (const [id, club] of Object.entries(clubs)) {
+    if (Object.values(book.clubs[id] ?? {}).some(n => !Number.isSafeInteger(n) || n < 0) ||
+        Object.values(club).some(n => !Number.isSafeInteger(n) || n < 0)) throw new Error('Invalid payroll club totals');
   }
   return { book: { ...book, clubs: { ...book.clubs, ...clubs }, through: date }, updates };
 }
@@ -121,13 +147,13 @@ export function adoptProfilePayrollAccrualDay(prepared: ReturnType<typeof prepar
       accruedCents: update.accruedCents, batchedCents: previous?.batchedCents ?? 0 };
     if (update.segment) player.segments.push(update.segment);
     else if (!update.totalsOnly) {
-      const last = player.segments.at(-1)!;
+      const last = player.segments[player.segments.length - 1]!;
       const tail = isolate ? { ...last } : last;
       tail.through = prepared.book.through!;
       if (update.evidence) tail.assignment = update.evidence;
       if (isolate) player.segments[player.segments.length - 1] = tail;
     }
-    prepared.book.players[update.playerId] = player;
+    if (!old || isolate) prepared.book.players[update.playerId] = player;
   }
   return prepared.book;
 }

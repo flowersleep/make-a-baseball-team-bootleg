@@ -25,9 +25,9 @@ it('keeps NPB unavailable by default, enables only named development profiles, a
   expect(() => profileOf('npb')).toThrow(/npb/);
   expect(() => parseSave(fixtureText())).toThrow(expect.objectContaining({ problem: 'leagueUnavailable' }));
   vi.stubEnv('VITE_LEAGUES', 'unknown, npb,mlb,npb');
-  expect(availableLeagues()).toEqual(['kbo', 'npb']);
+  expect(availableLeagues()).toEqual(['kbo', 'npb', 'mlb']);
   expect(profileOf('npb')).toBe(NPB_PROFILE);
-  expect(() => profileOf('mlb')).toThrow(/mlb/);
+  expect(profileOf('mlb').id).toBe('mlb');
   const replacement = { ...NPB_PROFILE, version: 'test-only' };
   const restore = registerProfileForTest(replacement);
   try { expect(profileOf('npb')).toBe(replacement); } finally { restore(); }
