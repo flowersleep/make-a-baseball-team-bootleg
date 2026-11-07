@@ -29,6 +29,7 @@ import { leagueTerms } from '../rules/terms';
 import { eulreul } from '../league/josa';
 import { Help } from './Help';
 import { BudgetAsk } from './BudgetAsk';
+import { ProfileCashFlow } from './ProfileCashFlow';
 import { BirdPick } from './BirdPick';
 import { Gauges, type Gauge } from './next/Gauges';
 import { useUi } from './useDisplay';
@@ -431,6 +432,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
 
       {__i18n_display(section === 'money' && (
         <>
+          <ProfileCashFlow league={league} />
           <Help title={__i18n_t("ui.office.office.43aae799")}>{__i18n_t("ui.office.office.d22c946b")}</Help>
           {__i18n_display(current || reports.length ? (
             <ReportTable

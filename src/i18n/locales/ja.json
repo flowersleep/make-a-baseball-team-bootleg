@@ -11132,5 +11132,14 @@
   "port.profile.unitThousandDollars": "千ドル",
   "port.mlb.ownerEntryContribution": "加盟費のオーナー別途出資",
   "port.profile.contractTermsIncomplete": "選手契約の適用期間または金額の記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。",
-  "port.profile.financeHistoryIncomplete": "過去の財務推計と給与基準の締め記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。"
+  "port.profile.financeHistoryIncomplete": "過去の財務推計と給与基準の締め記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。",
+  "port.profile.cash.monthly.title": "月別キャッシュフロー",
+  "port.profile.cash.monthly.description": "入場料・売店収入は試合当日、固定収入・運営費は月末、給与は15日と月末に反映します。利用可能額からは未払給与と確定した未払債務を差し引きます。",
+  "port.profile.cash.monthly.caption": "直近12か月・各行の表示日までに実際に反映された金額",
+  "port.profile.cash.monthly.month": "月・基準日",
+  "port.profile.cash.monthly.inflow": "入金",
+  "port.profile.cash.monthly.outflow": "支払",
+  "port.profile.cash.monthly.balance": "現金残高",
+  "port.profile.cash.monthly.available": "獲得に使える金額",
+  "port.profile.cash.monthly.empty": "月別の現金記録はまだありません。"
 }

@@ -648,3 +648,12 @@ profile.unitThousandDollars	천 달러	1,000 USD	千ドル
 mlb.ownerEntryContribution	가입비 구단주 별도 출자	Separate owner contribution for the expansion fee	加盟費のオーナー別途出資
 profile.contractTermsIncomplete	선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.	選手契約の適用期間または金額の記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。
 profile.financeHistoryIncomplete	과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup.	過去の財務推計と給与基準の締め記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。
+profile.cash.monthly.title	월별 현금 흐름	Monthly cash flow	月別キャッシュフロー
+profile.cash.monthly.description	입장·매점 수입은 경기 당일, 고정 수입·운영비는 월말, 급여는 15일과 말일에 반영합니다. 가용액에서는 미지급 급여와 확정된 미납 의무를 제외합니다.	Game-day receipts are recorded on the day of play, fixed income and costs at month-end, and wages on the 15th and month-end. Available cash excludes accrued unpaid wages and confirmed unpaid obligations.	入場料・売店収入は試合当日、固定収入・運営費は月末、給与は15日と月末に反映します。利用可能額からは未払給与と確定した未払債務を差し引きます。
+profile.cash.monthly.caption	최근 12개월 · 각 행의 표시일까지 실제 반영된 금액	Last 12 months · Amounts actually recorded through the date shown in each row	直近12か月・各行の表示日までに実際に反映された金額
+profile.cash.monthly.month	월 · 기준일	Month · As of	月・基準日
+profile.cash.monthly.inflow	입금	Cash in	入金
+profile.cash.monthly.outflow	지급	Cash out	支払
+profile.cash.monthly.balance	현금 잔액	Cash balance	現金残高
+profile.cash.monthly.available	영입 가용액	Available for signings	獲得に使える金額
+profile.cash.monthly.empty	아직 반영된 월별 현금 기록이 없습니다.	No monthly cash activity has been recorded yet.	月別の現金記録はまだありません。

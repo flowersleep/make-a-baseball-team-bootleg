@@ -56,6 +56,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 ## 5. 완료한 것 (0~1단계)
 
+2026-11-07 현재: 실제 원장 보유 상태의 날짜/경기 현금 호출·저장 검증·3언어 월별 화면을 연결했다. 빠른738통과, 집중15통과, KBO/NPB golden 유지. H1 겨울 보강의 전년도 계약일 충돌로 [MLB-HISTORY-CASH-BOUNDARY.md](MLB-HISTORY-CASH-BOUNDARY.md)의 주요 결정을 질문했으며, bootstrap 현금 개시 활성화와 완주 검증은 답변 뒤 계속한다. STEP8 마지막 단위에 남은 연결 범위를 명시했다.
+
 2026-11-07 추가: P15 급여 원장·M2 포함 급여 중복 차감을 검증했다. 빠른732통과/성능전용1건너뜀, KBO/NPB golden·SIM_VERSION·보호271파일 불변. 실제 날짜 연결은 STEP8 최신 단위에서 계속하며, 초기20년 추계 완주와 실제5시즌 현금 검증을 구분한다.
 
 2026-11-07 추가: 사용자 답변 원문을 보존하고 C-month/P15·CBT 지원 범위를 확정했다. 8단계 F-est/B-pay 저장 경계(MLB v3), 서비스 FA 자격, 월별 현금 달력 계산을 연결/검증했으며 빠른670통과·KBO/NPB golden 불변이다. 실제 현금 소비자와 이후 순서는 [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 최신 단위부터 계속한다.

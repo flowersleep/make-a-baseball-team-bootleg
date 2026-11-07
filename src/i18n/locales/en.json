@@ -11132,5 +11132,14 @@
   "port.profile.unitThousandDollars": "1,000 USD",
   "port.mlb.ownerEntryContribution": "Separate owner contribution for the expansion fee",
   "port.profile.contractTermsIncomplete": "This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.",
-  "port.profile.financeHistoryIncomplete": "This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup."
+  "port.profile.financeHistoryIncomplete": "This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup.",
+  "port.profile.cash.monthly.title": "Monthly cash flow",
+  "port.profile.cash.monthly.description": "Game-day receipts are recorded on the day of play, fixed income and costs at month-end, and wages on the 15th and month-end. Available cash excludes accrued unpaid wages and confirmed unpaid obligations.",
+  "port.profile.cash.monthly.caption": "Last 12 months · Amounts actually recorded through the date shown in each row",
+  "port.profile.cash.monthly.month": "Month · As of",
+  "port.profile.cash.monthly.inflow": "Cash in",
+  "port.profile.cash.monthly.outflow": "Cash out",
+  "port.profile.cash.monthly.balance": "Cash balance",
+  "port.profile.cash.monthly.available": "Available for signings",
+  "port.profile.cash.monthly.empty": "No monthly cash activity has been recorded yet."
 }

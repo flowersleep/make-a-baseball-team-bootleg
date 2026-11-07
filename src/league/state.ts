@@ -691,6 +691,7 @@ export interface LeagueState {
   profileCalendar?: import('./profile-calendar').ProfileCalendarState;
   profileEntryFunding?: Record<TeamId, import('./profile-entry-funding').ProfileEntryFundingReceipt>;
   profileFinanceEstimates?: import('./profile-finance-estimates').ProfileFinanceEstimateBook;
+  profileCash?: import('./profile-cash-runtime').ProfileCashRuntime;
   profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
   profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
   profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;

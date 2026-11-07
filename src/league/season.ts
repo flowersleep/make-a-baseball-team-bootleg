@@ -59,6 +59,7 @@ import { protestGame } from './protests';
 import { meddleDay } from './scenarios';
 import { brokerDay } from './broker';
 import { openBooks } from './finance';
+import { recordProfileRegularGameCash } from './profile-cash-state';
 import { rosterLimit } from './offseason';
 import { finishEvent, marchEvents, nationalTeamBack, nationalTeamCalls, nationalTeamLeaves, takeNationalWatch } from './national';
 import { currentValue, isForeign, isPitcher } from './players';
@@ -641,6 +642,7 @@ export function playDay(s: LeagueState): boolean {
     serveSuspensions(s, g.away);
     const att = attendance(s, { id: g.id, date, home: g.home, away: g.away });
     recordGate(s, g.home, att);
+    recordProfileRegularGameCash(s, { id:g.id,home:g.home,date }, att);
     s.scores.push({ id: g.id, date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs, att, ...(out.called ? { called: out.called.inning } : {}), ...(kept ? { from: kept.from } : {}) });
     // 2.0.6: relatives on the two sides.
     familyGame(s, out.home, out.away, date);

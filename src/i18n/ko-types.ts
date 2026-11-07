@@ -11133,5 +11133,14 @@ export const koSource = {
   "port.profile.unitThousandDollars": "천 달러",
   "port.mlb.ownerEntryContribution": "가입비 구단주 별도 출자",
   "port.profile.contractTermsIncomplete": "선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.",
-  "port.profile.financeHistoryIncomplete": "과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요."
+  "port.profile.financeHistoryIncomplete": "과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.",
+  "port.profile.cash.monthly.title": "월별 현금 흐름",
+  "port.profile.cash.monthly.description": "입장·매점 수입은 경기 당일, 고정 수입·운영비는 월말, 급여는 15일과 말일에 반영합니다. 가용액에서는 미지급 급여와 확정된 미납 의무를 제외합니다.",
+  "port.profile.cash.monthly.caption": "최근 12개월 · 각 행의 표시일까지 실제 반영된 금액",
+  "port.profile.cash.monthly.month": "월 · 기준일",
+  "port.profile.cash.monthly.inflow": "입금",
+  "port.profile.cash.monthly.outflow": "지급",
+  "port.profile.cash.monthly.balance": "현금 잔액",
+  "port.profile.cash.monthly.available": "영입 가용액",
+  "port.profile.cash.monthly.empty": "아직 반영된 월별 현금 기록이 없습니다."
 } as const;
