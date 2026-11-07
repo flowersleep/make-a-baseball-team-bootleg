@@ -126,6 +126,7 @@
 ### C0: 기준 맞추기
 
 - 리그 프로필 작업이 11단계까지 끝나고 `main`에 병합되면, `club-content`를 `main` 위로 옮깁니다(rebase 또는 merge, 사용자 결정). 충돌은 `src/match/vendor/stadium.js`, `VENDOR_NOTES.txt`와 생성 파일(`src/i18n/locales/*.json`, `ko-types.ts`, `desktop/messages.json`: 3장 7번처럼 다시 만듦)뿐이어야 합니다.
+- 리그 프로필 쪽이 이사회 토대(`docs/LEAGUE-BOARD-HANDOFF.md` B0)를 가져가 `port-messages.tsv`에 `content.lboard.*` 줄을 붙였다면, 같은 키가 두 번 생기므로 `content-messages.tsv`의 `content.lboard.*` 줄을 지웁니다. `src/content/board/agenda.ts`와 그 테스트는 양쪽이 같아야 합니다(다르면 리그 프로필 쪽을 따름).
 - 옮긴 뒤 전체 테스트를 돌려 새 기준선을 기록합니다(`docs/CLUB-CONTENT-STEP0.md`).
 - 리그 프로필 작업이 끝나기 전이면 C2a와 C7(표시만 바뀌는 단계)만 먼저 진행해도 됩니다.
 
