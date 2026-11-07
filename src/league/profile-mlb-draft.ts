@@ -112,6 +112,13 @@ export function openMlbDraftFromSlots(s: LeagueState, year: number, slots: Draft
   return generateMlbDraft(s, year, plan.request, plan, expected);
 }
 
+/** The civil calendar creates its slots directly from the saved plan and verified ledger. */
+export function openMlbCalendarDraft(s: LeagueState, year: number): DraftState {
+  const slots = mlbProfileDraftSlots(s, year);
+  const plan = s.profileMlbDraftPlans![year]!;
+  return generateMlbDraft(s, year, plan.request, plan, slots);
+}
+
 function requireSequential(): void {
   if (leagueProfile().draftPolicy?.firstRound !== 'weighted-order-lottery') throw new Error('Sequential draft requires its own profile policy');
 }

@@ -65,12 +65,14 @@ export function mlbLocalizedName(r: () => number, used: Set<string>, pool: Pool 
   const valid = (names: Localized) => !used.has(names.ko) && !mlbNameBlocked(names);
   for (let i = 0; i < MLB_NAME_ATTEMPTS; i++) {
     const values = Array.from({ length: 5 }, () => unit(r()));
+    // The remaining draws still count, even after the selected name is fixed.
+    if (chosen) continue;
     const first = pick(rows.given, western ? GIVEN_WEIGHTS : undefined, western ? weights.givenDefault : 1, values[0]!);
     const family = pick(rows.family, western ? FAMILY_WEIGHTS : undefined, western ? weights.familyDefault : 1, values[1]!);
     const second = pool === 'latin' && values[2]! < 0.15 ? pick(rows.given, undefined, 1, values[3]!) : undefined;
     const suffix = ['west', 'latin', 'dutch'].includes(pool) && values[4]! < 0.04 ? SUFFIXES[0] : undefined;
     const names = assembled(pool, first, family, second, suffix);
-    if (!chosen && family[0] !== first[0] && family[0] !== second?.[0] && valid(names)) chosen = names;
+    if (family[0] !== first[0] && family[0] !== second?.[0] && valid(names)) chosen = names;
   }
   // A bounded deterministic scan makes dense pools reliable without unbounded retries or new draws.
   if (!chosen) outer: for (const first of rows.given) for (const family of rows.family) {

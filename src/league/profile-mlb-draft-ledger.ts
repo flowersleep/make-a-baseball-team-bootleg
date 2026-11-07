@@ -7,7 +7,16 @@ export type * from './profile-mlb-draft-ledger-types';
 export function ledgerError(detail: string): never { throw new Error(`Invalid MLB draft ledger: ${detail}`); }
 export const ledgerId = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 export const ledgerYear = (year: unknown): year is number => Number.isSafeInteger(year) && (year as number) >= 1 && (year as number) <= 9999;
-export const ledgerDate = (date: unknown): date is string => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && ledgerYear(Number(date.slice(0, 4))) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+const ledgerCivilDates = new Set<string>();
+export function ledgerDate(date: unknown): date is string {
+  if (typeof date !== 'string') return false;
+  if (ledgerCivilDates.has(date)) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !ledgerYear(Number(date.slice(0, 4))) ||
+      !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) return false;
+  if (ledgerCivilDates.size >= 4_096) ledgerCivilDates.clear();
+  ledgerCivilDates.add(date);
+  return true;
+}
 const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical((value as Record<string, unknown>)[key])])) : value;
 export const ledgerSame = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
@@ -98,7 +107,11 @@ function withPickOutcome(book: MlbDraftLedger, pick: MlbLedgerPick, outcome: Mlb
 export const terminalMlbLedgerPick = (pick: MlbLedgerPick) => ['passed', 'signed', 'expired'].includes(pick.outcome.status);
 
 function verifyCompensationSource(book: MlbDraftLedger, right: MlbLedgerCompensation): void {
-  const source = findMlbLedgerPick(book, right.sourcePickId), o = source.outcome;
+  // Plan registration has already validated every year in this book.
+  const year = ownMlbLedgerValue(book.years, right.sourceDraftYear);
+  const source = year && ownMlbLedgerValue(year.picks, right.sourcePickId);
+  if (!source) ledgerError('compensation source');
+  const o = source.outcome;
   if (o.status !== 'expired' || right.id !== mlbCompensationId(source.pickId) || right.sourceDraftYear !== source.draftYear || right.sourceOverall !== source.overall ||
       right.sourceRound !== source.round || right.playerId !== o.playerId || right.recipient !== source.teamId || right.targetYear !== source.draftYear + 1) ledgerError('compensation source');
 }

@@ -15,6 +15,7 @@ import { selectMlbLedgerPick } from './profile-mlb-draft-ledger';
 import { recordProfileDraftSigning } from './profile-mlb-draft-cash';
 import { mlbRookieReplacement, releaseMlbRookieReplacement } from './profile-mlb-draft-roster';
 import { syncProfileCashMirror } from './profile-cash-state';
+import { PROFILE_CASH_CENTS_PER_NATIVE, profileCashToNative, profileNativeToCashCents } from './profile-cash-book';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
 
 /** Selection is a negotiation right. It does not confer 40-man status, a salary or July activity. */
@@ -39,8 +40,11 @@ export function recordMlbDraftRight(s: LeagueState, d: DraftState, p: Player, sl
   p.origin.draftYear = d.year;
 }
 
-type DraftPayroll = NonNullable<ReturnType<typeof projectProfileMajorPayroll>>;
-/** One synchronous batch on one civil date. Any completed signing invalidates that club. */
+interface DraftPayroll {
+  minorCents: number;
+  byPlayer: Map<string, number>;
+}
+/** One synchronous batch on one civil date. Each signing updates the signing club's minor commitments. */
 export type MlbDraftPayrollCache = Map<TeamId, DraftPayroll>;
 
 /** M-budget keeps minor projections separate from major commitments, including non-guaranteed split pay. */
@@ -58,10 +62,13 @@ export function mlbDraftRightSigningProblem(s: LeagueState, right: ProfileDraftR
   if (minorBudget === undefined) throw new Error('MLB signing requires an explicit minor payroll budget');
   const year = Number(date.slice(0, 4));
   const cached = forecasts?.get(right.teamId);
-  const payroll = cached ?? projectProfileMajorPayroll(s, right.teamId, year, { signedTermsOnly: true });
-  if (!payroll) throw new Error('MLB signing requires a service payroll policy');
+  const payroll = cached ?? (() => {
+    const projected = projectProfileMajorPayroll(s, right.teamId, year, { signedTermsOnly: true });
+    if (!projected) throw new Error('MLB signing requires a service payroll policy');
+    return { minorCents: profileNativeToCashCents(projected.minor), byPlayer: new Map(projected.rows.map(row => [row.id, row.minor])) };
+  })();
   if (!cached) forecasts?.set(right.teamId, payroll);
-  const minorTotal = payroll.minor - (replacement ? payroll.rows.find(row => row.id === replacement.id)?.minor ?? 0 : 0);
+  const minorTotal = profileCashToNative(payroll.minorCents) - (replacement ? payroll.byPlayer.get(replacement.id) ?? 0 : 0);
   if (minorTotal + projection.contract.salaries[0]!.amount > minorBudget) return 'payroll';
   const available = profileMlbCpuAcquisitionCash(s, right.teamId, date) ?? (right.teamId === s.user?.teamId ? s.user.fund : Infinity);
   if (right.agreedBonus > available) return 'fund';
@@ -88,7 +95,18 @@ export function signMlbDraftRight(s: LeagueState, right: ProfileDraftRight, date
   p.teamId = right.teamId; p.status = 'active'; p.contract = plan.contract; p.profileMinorPayroll = plan.minorPayroll;
   p.proSince = Number(date.slice(0, 4));
   s.rosters[right.teamId]!.third.push(p.id);
-  forecasts?.delete(right.teamId);
+  const payroll = forecasts?.get(right.teamId);
+  if (payroll && plan.minorPayroll.firstSignedOn > date) forecasts!.delete(right.teamId);
+  else if (payroll) {
+    if (replacement) {
+      payroll.minorCents -= profileNativeToCashCents(payroll.byPlayer.get(replacement.id) ?? 0);
+      payroll.byPlayer.delete(replacement.id);
+    }
+    // Match the forecast's cent-rounded row without changing the contract's raw projection.
+    const minorCents = Math.round(plan.contract.salaries[0]!.amount * PROFILE_CASH_CENTS_PER_NATIVE);
+    payroll.minorCents += minorCents;
+    payroll.byPlayer.set(right.id, profileCashToNative(minorCents));
+  }
   right.state = 'signed'; right.signedOn = date;
   if (right.teamId === s.user?.teamId) {
     if (!s.profileCash) s.user.fund -= right.agreedBonus!;

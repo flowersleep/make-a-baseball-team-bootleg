@@ -1,4 +1,4 @@
-import { openMlbDraftFromSlots, mlbProfileDraftSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
+import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
 import { createProfileMajorPromotion, profileServiceContractQuote, profileTransferPromotionDate, recordProfileContract } from './profile-service-contracts';
 import { profileServiceFreeAgent } from './profile-service-free-agency';
@@ -1407,7 +1407,7 @@ import { profileDomesticFaReserved } from './profile-free-agency';
 
 /** The same profile draft hooks are usable on the civil calendar, before the postseason ends. */
 export function openProfileCalendarDraft(s: LeagueState, year: number): DraftState {
-  if (draftPolicy()?.firstRound === 'weighted-order-lottery') return openDraft(s, year, mlbProfileDraftSlots(s, year));
+  if (draftPolicy()?.firstRound === 'weighted-order-lottery') return openMlbCalendarDraft(s, year);
   const order = [...currentStandings(s)].reverse().map((row) => row.teamId);
   return openDraft(s, year, hooks.draftSlots?.(s, year, order) ?? standardSlots(order, year));
 }

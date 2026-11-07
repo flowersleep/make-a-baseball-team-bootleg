@@ -43,7 +43,7 @@ export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: s
   if (book.through === date) return false;
   if (date !== (book.through ? addCalendarDays(book.through, 1) : book.openedOn)) throw new Error('Payroll accrual requires consecutive observed dates');
   const seen = new Set<string>(), updates: Record<string, ProfilePlayerAccrual> = {};
-  const clubs = { ...book.clubs };
+  const clubs: ProfilePayrollAccrualBook['clubs'] = {};
   const calendars = new Map<string, ProfileMajorPayCalendar>();
   const dayContext = new Map<ProfileMajorPayCalendar, ReturnType<typeof profileMajorPayDayContext>>();
   for (const row of rows) {
@@ -59,10 +59,15 @@ export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: s
     const cost: ProfilePayrollCost = row.contractKind === 'major' && (row.majorSalaryGuaranteed || row.level === 'major') ? 'major' : 'minor';
     const key = totalKey(row.teamId, cost), old = book.players[row.playerId], previous = old?.totals[key];
     const rawNative = (previous?.rawNative ?? 0) + dailyNative, accruedCents = cents(rawNative);
-    const delta = accruedCents - (previous?.accruedCents ?? 0), club = clubs[row.teamId] ?? { majorCents: 0, minorCents: 0, unbatchedCents: 0 };
-    const nextClub = { ...club, [cost === 'major' ? 'majorCents' : 'minorCents']: club[cost === 'major' ? 'majorCents' : 'minorCents'] + delta, unbatchedCents: club.unbatchedCents + delta };
-    if (Object.values(nextClub).some(n => !Number.isSafeInteger(n) || n < 0)) throw new Error('Invalid payroll club totals');
-    clubs[row.teamId] = nextClub;
+    const delta = accruedCents - (previous?.accruedCents ?? 0);
+    const firstForClub = !clubs[row.teamId];
+    const club = clubs[row.teamId] ??= { ...(book.clubs[row.teamId] ?? { majorCents: 0, minorCents: 0, unbatchedCents: 0 }) };
+    const keyOfCost = cost === 'major' ? 'majorCents' : 'minorCents';
+    club[keyOfCost] += delta;
+    club.unbatchedCents += delta;
+    if ((firstForClub && Object.values(club).some(n => !Number.isSafeInteger(n) || n < 0)) ||
+        !Number.isSafeInteger(club[keyOfCost]) || club[keyOfCost] < 0 ||
+        !Number.isSafeInteger(club.unbatchedCents) || club.unbatchedCents < 0) throw new Error('Invalid payroll club totals');
     const totals = { ...(old?.totals ?? {}), [key]: { clubId: row.teamId, cost, rawNative, accruedCents, batchedCents: previous?.batchedCents ?? 0 } };
     const segments = [...(old?.segments ?? [])], last = segments.at(-1);
     if (last && last.through === book.through && last.dailyNative === dailyNative && last.cost === cost && sameAssignment(last.assignment, row)) {
@@ -71,7 +76,7 @@ export function accrueProfilePayrollDay(book: ProfilePayrollAccrualBook, date: s
     updates[row.playerId] = { segments, totals };
   }
   for (const [id, value] of Object.entries(updates)) book.players[id] = value;
-  book.clubs = clubs;
+  book.clubs = { ...book.clubs, ...clubs };
   book.through = date;
   return true;
 }

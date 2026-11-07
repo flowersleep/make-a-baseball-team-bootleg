@@ -1,5 +1,5 @@
 import { addCalendarDays } from './profile-calendar';
-import { createProfileCashBook,openProfileCashAccount,commitProfileCash,prepareProfileCash,type ProfileCashBook,type ProfileCashOpening,type ProfileCashPayment } from './profile-cash-book';
+import { createProfileCashBook,openProfileCashAccount,commitProfileCash,prepareProfileCash,profileCashReceipt,stageProfileCashBook,adoptProfileCashJournal,type ProfileCashBook,type ProfileCashOpening,type ProfileCashPayment } from './profile-cash-book';
 import { profileCashDate,profileMonthlyFixedCash,recordProfileCashSolvency,type ProfileCashOperatingPlan,type ProfileCashSolvencyYear } from './profile-cash-calendar';
 import { createProfilePayrollAccrualBook,accrueProfilePayrollDay,type ProfilePayrollAccrualBook,type ProfilePayrollBatch,type ProfilePayrollObservation } from './profile-payroll-accrual';
 import { payProfilePayrollDay,profileAcquisitionCash } from './profile-payroll-payments';
@@ -33,7 +33,7 @@ function monthRow(book:ProfileCashRuntime,clubId:string,date:string,balance:numb
   const month=date.slice(0,7),key=`${month}:${clubId}`;
   return book.months[key] ??= {month,clubId,openedOn:date,through:date,openingCents:balance,inflowCents:0,outflowCents:0,closingCents:balance,availableCents:runtimeAcquisitionCash(book,clubId)};
 }
-function recordPaidFlow(book:ProfileCashRuntime,request:ProfileCashPayment,date:string,before:ProfileCashBook) {
+function recordPaidFlow(book:ProfileCashRuntime,request:ProfileCashPayment,date:string,before:Pick<ProfileCashBook,'clubs'>) {
   for(const [clubId,sign] of [[request.fromClubId,-1],[request.toClubId,1]] as const) {
     if(!clubId || book.cash.clubs[clubId]!.opening.source.kind==='restricted-minor-operations') continue;
     const row=monthRow(book,clubId,date,before.clubs[clubId]!.balanceCents);
@@ -45,8 +45,8 @@ function recordPaidFlow(book:ProfileCashRuntime,request:ProfileCashPayment,date:
 function adoptCash(book: ProfileCashRuntime, next: ProfileCashBook, date: string, operationIds: readonly string[]) {
   const before=book.cash;book.cash=next;
   for (const id of operationIds) {
-    const receipt = next.operations[id]!;
-    if (receipt.status !== 'paid' || before.operations[id]?.status === 'paid') continue;
+    const receipt = profileCashReceipt(next, id)!;
+    if (receipt.status !== 'paid' || profileCashReceipt(before, id)?.status === 'paid') continue;
     if(receipt.request.kind!=='payment' || receipt.paidOn!==date) throw new Error('Actual cash adoption has an inconsistent payment date');
     recordPaidFlow(book,receipt.request,date,before);
   }
@@ -55,14 +55,18 @@ function adoptCash(book: ProfileCashRuntime, next: ProfileCashBook, date: string
  * from the display fund or a year-end projected report. Elective spending uses available cash. */
 export function applyProfileRuntimePayment(book:ProfileCashRuntime,request:ProfileCashPayment):boolean {
   if(request.date<book.openedOn || book.through && request.date<=book.through) {
-    const old=book.cash.operations[request.id];
+    const old=profileCashReceipt(book.cash, request.id);
     if(!old) throw new Error('Cash payment cannot revise a closed day');
     try { prepareProfileCash(book.cash,request,book.through ?? book.openedOn); }
     catch { throw new Error('Cash payment cannot revise a closed day'); }
     return false;
   }
-  if(request.fromClubId && request.admission==='elective' && !book.cash.operations[request.id] && runtimeAcquisitionCash(book,request.fromClubId)<request.amountCents) throw new Error('Acquisition exceeds uncommitted actual cash');
-  const before={...book.cash,clubs:{...book.cash.clubs}};
+  if(request.fromClubId && request.admission==='elective' && !profileCashReceipt(book.cash, request.id) && runtimeAcquisitionCash(book,request.fromClubId)<request.amountCents) throw new Error('Acquisition exceeds uncommitted actual cash');
+  // Commit replaces the affected account records. Keep just those two pre-payment balances.
+  const clubs: ProfileCashBook['clubs'] = {};
+  if (request.fromClubId) clubs[request.fromClubId] = book.cash.clubs[request.fromClubId]!;
+  if (request.toClubId) clubs[request.toClubId] = book.cash.clubs[request.toClubId]!;
+  const before = { clubs };
   const result=commitProfileCash(book.cash,prepareProfileCash(book.cash,request));
   if(result.changed && result.receipt.status==='paid') recordPaidFlow(book,result.receipt.request as ProfileCashPayment,request.date,before);
   if (result.changed && result.receipt.status === 'unpaid' && request.fromClubId &&
@@ -80,7 +84,7 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   calendarFor:(clubId:string)=>ProfileMajorPayCalendar,userClubId?:string,newlyPaid?: ProfilePayrollBatch[]):boolean {
   if(book.through===date) return false;
   if(date!==(book.through?addCalendarDays(book.through,1):book.openedOn)) throw new Error('Actual cash requires consecutive observed days');
-  const {year,monthEnd}=profileCashDate(date);
+  const {year,monthEnd,payday}=profileCashDate(date);
   const clubs=Object.entries(book.cash.clubs).filter(([,row])=>row.opening.source.kind!=='restricted-minor-operations').map(([id])=>id);
   for(const id of clubs) if(!plans[id]) throw new Error('Every cash club requires an operating plan');
   // Prepare the complete financial day before adoption. Immutable interval tails are shared.
@@ -88,7 +92,7 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   const due = Object.values(book.scheduledPayments ?? {}).filter(payment => payment.date === date);
   const next: ProfileCashRuntime = {
     ...book,
-    cash: date === monthEnd || due.length ? { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } } : cash,
+    cash: payday || due.length ? stageProfileCashBook(cash, true) : cash,
     payroll: { ...book.payroll }, minor: { ...book.minor }, solvency: { ...book.solvency }, months: { ...book.months },
   };
   const old=book.payroll[year];
@@ -116,11 +120,11 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
       applyProfileRuntimePayment(next,{id:`monthly:${date}:${id}:${category}`,basis:'actual',kind:'payment',date,accountingYear:year,category,evidenceRef:`C-month:${date}:${id}`,
         ...(income?{toClubId:id}:{fromClubId:id,admission:'obligation' as const}),amountCents});
     }
-    const before = { ...next.cash, clubs: { ...next.cash.clubs } };
+    const before = { clubs: { [id]: next.cash.clubs[id]! } };
     const funded=applyMinorOperatingEvent(next.cash,minor,{id:`monthly-minors:${date}:${id}`,clubId:id,date,kind:'monthly-budget',amountCents:fixed.minorInclusiveBudget,evidenceRef:`C-month-M2:${date}:${id}`});
     minor = funded.book;
     next.minor[year] = minor;
-    const funding = funded.fundingId ? next.cash.operations[funded.fundingId] : undefined;
+    const funding = funded.fundingId ? profileCashReceipt(next.cash, funded.fundingId) : undefined;
     if (funding?.status === 'paid' && funding.request.kind === 'payment') recordPaidFlow(next, funding.request, date, before);
   }
   const paid=payProfilePayrollDay(next.cash,payroll,date,minor);
@@ -139,10 +143,11 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     if(row.closingCents!==row.openingCents+row.inflowCents-row.outflowCents) throw new Error('Monthly cash flow does not reconcile');
   }
   if (newlyPaid) for (const id of paid.operationIds) {
-    const receipt = next.cash.operations[id]!;
+    const receipt = profileCashReceipt(next.cash, id)!;
     if (receipt.status !== 'paid' || cash.operations[id]?.status === 'paid') continue;
     const batch = next.payroll[receipt.request.accountingYear]?.batches[id];
     if (batch) newlyPaid.push(batch);
   }
+  next.cash=adoptProfileCashJournal(next.cash);
   next.through=date;Object.assign(book,next);return true;
 }

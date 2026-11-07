@@ -46,6 +46,38 @@ export interface ProfileCashBook {
   operations: Record<string, ProfileCashReceipt>;
   reservations: Record<string, ProfileCashReservation>;
 }
+
+const cashJournalHistory = new WeakMap<ProfileCashBook['operations'], ProfileCashBook['operations']>();
+
+/** A closing day stages only new or retried receipts. Nested stages retain the same history. */
+export function stageProfileCashBook(book: ProfileCashBook, journal = false): ProfileCashBook {
+  const history = cashJournalHistory.get(book.operations);
+  const operations = journal && !history ? {} : { ...book.operations };
+  if (journal || history) cashJournalHistory.set(operations, history ?? book.operations);
+  return { ...book, clubs: { ...book.clubs }, operations, reservations: { ...book.reservations } };
+}
+
+export function profileCashReceipt(book: ProfileCashBook, id: string): ProfileCashReceipt | undefined {
+  if (Object.hasOwn(book.operations, id)) return book.operations[id];
+  const history = cashJournalHistory.get(book.operations);
+  return history && Object.hasOwn(history, id) ? history[id] : undefined;
+}
+
+export function* profileCashReceipts(book: ProfileCashBook): Iterable<ProfileCashReceipt> {
+  const history = cashJournalHistory.get(book.operations);
+  if (history) for (const id of Object.keys(history)) {
+    yield Object.hasOwn(book.operations, id) ? book.operations[id]! : history[id]!;
+  }
+  for (const id of Object.keys(book.operations)) if (!history || !Object.hasOwn(history, id)) yield book.operations[id]!;
+}
+
+/** Adopt after the complete synchronous day validates, preserving the existing receipt order. */
+export function adoptProfileCashJournal(staged: ProfileCashBook): ProfileCashBook {
+  const history = cashJournalHistory.get(staged.operations);
+  if (!history) return staged;
+  Object.assign(history, staged.operations);
+  return { ...staged, operations: history };
+}
 export interface PreparedProfileCash {
   expectedBookId: string; expectedRevision: number; request: ProfileCashRequest;
   /** Actual processing date may be later than the unchanged original obligation date. */
@@ -179,7 +211,7 @@ interface CashPatch {
 function plan(book: ProfileCashBook, r: ProfileCashRequest, processedOn: string): CashPatch {
   checkBook(book); date(processedOn);
   if (processedOn < r.date) throw new Error('Cash processing cannot precede the underlying event');
-  const old = Object.hasOwn(book.operations, r.id) ? book.operations[r.id] : undefined;
+  const old = profileCashReceipt(book, r.id);
   if (old && JSON.stringify(old.request) !== JSON.stringify(r)) throw new Error('Conflicting cash operation ID');
   if (old && old.status !== 'unpaid') return { outcome: 'duplicate', receipt: old, accounts: {}, reservations: {} };
   if (old && processedOn < old.recordedOn) throw new Error('Cash retry cannot reverse time');

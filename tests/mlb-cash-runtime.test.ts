@@ -62,6 +62,22 @@ it('preserves the entire original financial day on bad payroll or missing operat
   expect(book).toEqual(before);
   expect(()=>closeProfileCashDay(book,'2026-01-02',[],plans,()=>calendar)).toThrow('consecutive');
 });
+it('adopts staged receipts only after every payment on the day is valid', () => {
+  const book = fixture(), calendar = createProfileMajorPayCalendar(2026);
+  const payment = { id: 'scheduled-income', kind: 'payment', basis: 'actual', date: '2026-01-01',
+    accountingYear: 2026, category: 'gate', evidenceRef: 'scheduled:1', toClubId: 'club', amountCents: 200 } as const;
+  book.scheduledPayments = {
+    [payment.id]: payment,
+    invalid: { ...payment, id: 'invalid', toClubId: 'missing' },
+  };
+  const before = JSON.stringify(book);
+  expect(() => closeProfileCashDay(book, payment.date, [], plans, () => calendar)).toThrow();
+  expect(JSON.stringify(book)).toBe(before);
+  delete book.scheduledPayments.invalid;
+  expect(closeProfileCashDay(book, payment.date, [], plans, () => calendar)).toBe(true);
+  expect(book.cash.operations[payment.id]).toMatchObject({ status: 'paid', paidCents: 200 });
+  expect(book.cash.clubs.club!.balanceCents).toBe(opening + 200);
+});
 it('reserves an accepted FA bonus in cents and pays each installment once after reload', () => {
   const book = fixture();
   const offer = { years: 3, bonus: 1.00001, annual: 1_000, options: 0 };

@@ -16,7 +16,7 @@ import { iga } from './josa';
 import { currentValue, ageIn, futureValue } from './players';
 import { aiNotForSale, notForSale } from './nfs';
 import { firstTeamIds, type LeagueState, type TradeExtras } from './state';
-import { clubStrategy, planFactor, spotOf, SPOT_LABEL } from './strategy';
+import { clubStrategy, createClubStrategyContext, planFactor, spotOf, SPOT_LABEL } from './strategy';
 import { checkTrade, extrasText, makeTrade, pickValue, tradablePicks, tradableOf, tradeValue, tradeWindow } from './trade';
 
 export interface TradeOffer {
@@ -146,14 +146,17 @@ function wanted(s: LeagueState, teamId: TeamId, r: () => number) {
 function package_(s: LeagueState, teamId: TeamId, target: PlayerId) {
   const vt = tradeValue(s, s.players[target]!);
   const spot = spotOf(s.players[target]!);
-  const kept = new Set(aiNotForSale(s, teamId));
+  const strategyContext = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+  const protectedIds = aiNotForSale(s, teamId, strategyContext);
+  const kept = new Set(protectedIds);
+  const offer = strategyContext ? { strategy: clubStrategy(s, teamId, strategyContext), kept: protectedIds } : undefined;
   const theirs = tradableOf(s, teamId)
     .filter((p) => !kept.has(p.id) && (spotOf(p) !== spot || s.players[target]!.position !== p.position))
     .map((p) => ({ p, v: tradeValue(s, p) }))
     .filter((x) => x.v > 0)
     .sort((a, b) => b.v - a.v)
     .slice(0, 12);
-  const ok = (get: PlayerId[], extras: TradeExtras = {}) => checkTrade(s, teamId, [target], get, extras).accepted;
+  const ok = (get: PlayerId[], extras: TradeExtras = {}) => checkTrade(s, teamId, [target], get, extras, offer).accepted;
   const tries: { get: PlayerId[]; extras: TradeExtras; v: number }[] = [];
   for (const x of theirs) tries.push({ get: [x.p.id], extras: {}, v: x.v });
   for (let i = 0; i < theirs.length; i++) for (let j = i + 1; j < Math.min(theirs.length, 8); j++) tries.push({ get: [theirs[i]!.p.id, theirs[j]!.p.id], extras: {}, v: theirs[i]!.v + theirs[j]!.v });

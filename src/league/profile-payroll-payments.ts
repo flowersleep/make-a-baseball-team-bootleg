@@ -1,4 +1,4 @@
-import { commitProfileCash, prepareProfileCash, profileCashAvailable, type ProfileCashBook, type ProfileCashPayment } from './profile-cash-book';
+import { commitProfileCash, prepareProfileCash, profileCashAvailable, profileCashReceipts, stageProfileCashBook, type ProfileCashBook, type ProfileCashPayment } from './profile-cash-book';
 import { profileCashDate } from './profile-cash-calendar';
 import { prepareProfilePayrollBatches, profileUnbatchedPayroll, type ProfilePayrollAccrualBook, type ProfilePayrollBatch } from './profile-payroll-accrual';
 import { minorOperatingCredit, applyMinorOperatingEvent, type ProfileMinorOperatingBook } from './profile-minor-operating-account';
@@ -29,11 +29,13 @@ export function payProfilePayrollDay(cash: ProfileCashBook, payroll: ProfilePayr
   if (!profileCashDate(date).payday) return { cash, payroll, minor, changed:false, operationIds };
   const prepared = prepareProfilePayrollBatches(payroll,date);
   const otherPaydayCategories = ['minor-budget-funding', 'minor-nonpayroll', 'fa-incentive', 'draft-overage-fee'];
-  const unpaid = Object.values(cash.operations).filter(row => row.status === 'unpaid' &&
+  // Every unpaid receipt contributes to its payer's outstanding balance.
+  const hasUnpaid = Object.values(cash.clubs).some(club => club.unpaidCents > 0);
+  const unpaid = hasUnpaid ? Array.from(profileCashReceipts(cash)).filter(row => row.status === 'unpaid' &&
     (row.request.category.startsWith('salary:') || otherPaydayCategories.includes(row.request.category)))
-    .sort((a,b)=>Number(b.request.category==='minor-budget-funding')-Number(a.request.category==='minor-budget-funding')||a.request.date.localeCompare(b.request.date)||a.request.id.localeCompare(b.request.id));
+    .sort((a,b)=>Number(b.request.category==='minor-budget-funding')-Number(a.request.category==='minor-budget-funding')||a.request.date.localeCompare(b.request.date)||a.request.id.localeCompare(b.request.id)) : [];
   if (!prepared.batches.length && !unpaid.length) return { cash, payroll, minor, changed:false, operationIds };
-  const nextCash: ProfileCashBook = { ...cash, clubs:{...cash.clubs}, operations:{...cash.operations}, reservations:{...cash.reservations} };
+  const nextCash = stageProfileCashBook(cash);
   let nextMinor = minor;
   for (const old of unpaid) {
     commitProfileCash(nextCash,prepareProfileCash(nextCash,old.request,date));

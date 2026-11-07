@@ -1,4 +1,4 @@
-import { commitProfileCash, openProfileCashAccount, prepareProfileCash, type ProfileCashBook } from './profile-cash-book';
+import { commitProfileCash, openProfileCashAccount, prepareProfileCash, stageProfileCashBook, type ProfileCashBook } from './profile-cash-book';
 import { profileCashDate } from './profile-cash-calendar';
 
 export interface ProfileMinorOperatingEvent {
@@ -18,7 +18,7 @@ export const minorOperatingCredit = (book:ProfileMinorOperatingBook,clubId:strin
  * The restricted account opens at zero and can receive only actual transfers; it is not a grant.
  * Total parent obligations are max(monthly budget to date, salaries batched to date). */
 export function prepareMinorOperatingEvent(cash:ProfileCashBook,book:ProfileMinorOperatingBook,event:ProfileMinorOperatingEvent) {
-  const staged = { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } };
+  const staged = stageProfileCashBook(cash);
   const result = applyMinorOperatingEvent(staged, book, event);
   return { ...result, cash: result.changed ? staged : cash };
 }
@@ -56,7 +56,7 @@ export function applyMinorOperatingEvent(cash: ProfileCashBook, book: ProfileMin
 export function closeMinorOperatingYear(cash:ProfileCashBook,book:ProfileMinorOperatingBook,completedThrough:string) {
   if(completedThrough!==`${book.year}-12-31`) throw new Error('Minor operation close requires completed calendar year');
   if(book.closedOn) return {cash,book};
-  const date=`${book.year}-12-31`,next:ProfileCashBook={...cash,clubs:{...cash.clubs},operations:{...cash.operations},reservations:{...cash.reservations}};
+  const date=`${book.year}-12-31`,next=stageProfileCashBook(cash);
   for(const [clubId,row] of Object.entries(book.clubs)) {
     const amountCents=minorOperatingCredit(book,clubId);
     if(amountCents) commitProfileCash(next,prepareProfileCash(next,{id:`minor-operations-close:${book.year}:${clubId}`,basis:'actual',kind:'payment',date,

@@ -24,7 +24,7 @@ import { crossing } from './rivalry';
 import { farewell } from './life';
 import { OFFSEASON, TRADES, DIFFICULTY } from './tuning';
 import { moveNews } from './movenews';
-import { cashFactor, clubStrategy, createClubStrategyContext, pickFactor, planFactor, planGuard, planReasons, spotOf } from './strategy';
+import { cashFactor, clubStrategy, createClubStrategyContext, pickFactor, planFactor, planGuard, planReasons, spotOf, type ClubStrategy } from './strategy';
 import { capRoom, chargeForeign, slotForeigners } from './foreigncap';
 import { failedToAdapt } from './adapt';
 import { firstTeamSize, foreignSlots } from './manager';
@@ -139,7 +139,13 @@ export const cashValue = (amount: number) => {
 const pickText = (year: number, rounds: number[]) => rounds.map((r) => __i18n_k("league.trade.pickText.8744d1db", { value: year + 1, r: r })).join('·');
 const eok = (manwon: number) => leagueProfile().economy ? formatStored(manwon) : __i18n_k("league.trade.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 
-export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}): TradeCheck {
+/** These inputs can be reused while evaluating alternatives for the same club in one synchronous offer. */
+interface TradeOfferInputs {
+  strategy: ClubStrategy;
+  kept: readonly PlayerId[];
+}
+
+export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}, offer?: TradeOfferInputs): TradeCheck {
   const u = s.user;
   const no = (problem: string): TradeCheck => ({ problem, margin: 0, accepted: false });
   if (!u) return no(__i18n_k("league.trade.checkTrade.272add95"));
@@ -175,7 +181,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   if ([...give, ...get].some((id) => profileActivityBlocked(s, id))) return no(registrationProblemText({ kind: 'unavailable' }));
   if (!profileRegistration() && [...gives, ...gets].some((p) => isForeign(p!))) return no(__i18n_k("league.trade.checkTrade.04e6af4f"));
   // 2.0.46: a player the club keeps not for sale (nfs.ts) is not to be had at any price.
-  const kept = aiNotForSale(s, teamId);
+  const kept = offer?.kept ?? aiNotForSale(s, teamId);
   const nfs = gets.filter((p) => kept.includes(p!.id));
   if (nfs.length) return no(__i18n_k("league.trade.text.ef29b40b", { club: iga(shortOf(s, teamId)), names: nfs.map((p) => p!.name).join(', ') }));
   if ([...gives, ...gets].some((p) => p!.proSince > s.year)) return no(__i18n_k("league.trade.checkTrade.c34af80a"));
@@ -189,7 +195,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   if (mine > limit && mine > registeredIds(s, u.teamId).length) return no(__i18n_k("league.trade.checkTrade.9366b66d", { limit: limit }));
   if (theirs > limit && theirs > registeredIds(s, teamId).length) return no(__i18n_k("league.trade.checkTrade.8d3f3e84", { limit: limit }));
   // 1.6.0: the other club weighs what it gets by its plan (strategy.ts), and keeps its guards.
-  const plan = clubStrategy(s, teamId);
+  const plan = offer?.strategy ?? clubStrategy(s, teamId);
   const reasons = planReasons(s, teamId, plan, gives as Player[], picksOut.length, cashOut);
   const guard = planGuard(s, teamId, plan, gets as Player[], gives as Player[]);
   if (guard) return { problem: null, margin: 0, accepted: false, reasons: [guard, ...reasons] };
