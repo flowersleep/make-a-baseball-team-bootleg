@@ -16,6 +16,28 @@ export function profileCashRuntimeProblem(raw:unknown):string|null {
     if(book.through && (profileCashDate(book.through),book.through<book.openedOn)) fail('Invalid actual cash timeline');
     assertProfileCashBookSemantics(book.cash);
     const through=book.through ?? book.openedOn;
+    if (book.scheduledPayments !== undefined && !object(book.scheduledPayments)) fail('Invalid scheduled cash');
+    for (const [id, payment] of Object.entries(book.scheduledPayments ?? {})) {
+      const reservation = book.cash.reservations[id];
+      const receipt = book.cash.operations[`reserve:${id}`];
+      const request = receipt?.request;
+      profileCashDate(payment.date);
+      if (payment.id !== id || payment.kind !== 'payment' || payment.basis !== 'actual' ||
+          payment.date <= through || !cents(payment.amountCents) || !payment.amountCents || payment.toClubId ||
+          payment.admission !== 'obligation' || payment.consumeReservationIds?.length !== 1 ||
+          payment.consumeReservationIds[0] !== id || book.cash.operations[id] ||
+          reservation?.state !== 'held' || reservation.lastOperationId !== receipt?.request.id ||
+          request?.kind !== 'reserve' || request.reservationId !== id || request.clubId !== payment.fromClubId ||
+          request.evidenceRef !== payment.evidenceRef || request.category !== payment.category ||
+          request.accountingYear !== payment.accountingYear || request.amountCents !== payment.amountCents) {
+        fail('Scheduled payment contradicts its cash reservation');
+      }
+    }
+    for (const reservation of Object.values(book.cash.reservations)) {
+      if (reservation.state === 'held' && reservation.id.startsWith('fa-bonus:') && !book.scheduledPayments?.[reservation.id]) {
+        fail('Missing scheduled FA payment');
+      }
+    }
     for(const [yearKey,payroll] of Object.entries(book.payroll)) {
       if(payroll.schema!==1||String(payroll.year)!==yearKey||profileCashDate(payroll.openedOn).year!==payroll.year||!payroll.through||payroll.through>through||payroll.through<payroll.openedOn||!object(payroll.players)||!object(payroll.clubs)||!object(payroll.batches)) fail('Invalid observed payroll year');
       const payrollThrough=payroll.through!;

@@ -14,6 +14,7 @@ export interface ProfileCashRuntime {
   schema:1; openedOn:string; through?:string; cash:ProfileCashBook;
   payroll:Record<number,ProfilePayrollAccrualBook>; minor:Record<number,ProfileMinorOperatingBook>;
   solvency:Record<number,ProfileCashSolvencyYear>; months:Record<string,ProfileCashMonth>;
+  scheduledPayments?: Record<string, ProfileCashPayment>;
 }
 export function createProfileCashRuntime(id:string,openedOn:string,openings:readonly ProfileCashOpening[]):ProfileCashRuntime {
   profileCashDate(openedOn);
@@ -64,6 +65,12 @@ export function applyProfileRuntimePayment(book:ProfileCashRuntime,request:Profi
   const before={...book.cash,clubs:{...book.cash.clubs}};
   const result=commitProfileCash(book.cash,prepareProfileCash(book.cash,request));
   if(result.changed && result.receipt.status==='paid') recordPaidFlow(book,result.receipt.request as ProfileCashPayment,request.date,before);
+  if (result.changed && result.receipt.status === 'unpaid' && request.fromClubId &&
+      book.cash.clubs[request.fromClubId]!.opening.source.kind !== 'restricted-minor-operations') {
+    const row = monthRow(book, request.fromClubId, request.date, before.clubs[request.fromClubId]!.balanceCents);
+    row.through = request.date;
+    row.availableCents = runtimeAcquisitionCash(book, request.fromClubId);
+  }
   return result.changed;
 }
 
@@ -78,9 +85,10 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   for(const id of clubs) if(!plans[id]) throw new Error('Every cash club requires an operating plan');
   // Prepare the complete financial day before adoption. Immutable interval tails are shared.
   const cash = book.cash;
+  const due = Object.values(book.scheduledPayments ?? {}).filter(payment => payment.date === date);
   const next: ProfileCashRuntime = {
     ...book,
-    cash: date === monthEnd ? { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } } : cash,
+    cash: date === monthEnd || due.length ? { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } } : cash,
     payroll: { ...book.payroll }, minor: { ...book.minor }, solvency: { ...book.solvency }, months: { ...book.months },
   };
   const old=book.payroll[year];
@@ -92,6 +100,13 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   for (const id of clubs) {
     const row = monthRow(next, id, date, next.cash.clubs[id]!.balanceCents);
     next.months[`${row.month}:${id}`] = { ...row };
+  }
+  if (due.length) {
+    next.scheduledPayments = { ...book.scheduledPayments };
+    for (const payment of due) {
+      applyProfileRuntimePayment(next, payment);
+      delete next.scheduledPayments[payment.id];
+    }
   }
   if(date===monthEnd) for(const id of clubs) {
     const fixed=profileMonthlyFixedCash(date,plans[id]!);

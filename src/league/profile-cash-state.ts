@@ -149,7 +149,7 @@ export function profileActualClubReport(s:LeagueState,clubId:string,year:number)
   }
   const amount=(key:string)=>totals[key] ?? 0;
   const revenue={gate:amount('gate'),broadcast:amount('broadcast'),sponsors:amount('sponsors'),naming:0,merchandise:amount('merchandise'),concessions:amount('concessions'),postseason:amount('postseason')};
-  const expenses={players:amount('salary:major'),staff:amount('staff'),frontOffice:amount('benefits'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding'),marketing:0};
+  const expenses={players:amount('salary:major')+amount('fa-signing-bonus')+amount('fa-incentive'),staff:amount('staff'),frontOffice:amount('benefits'),gameDays:amount('game-operations'),ballpark:amount('maintenance'),farm:amount('minor-budget-funding'),marketing:0};
   const games=s.scores.filter(g=>g.date.startsWith(`${year}-`)&&g.home===clubId),fans=games.reduce((n,g)=>n+(g.att ?? 0),0);
   return {year,fans,homeGames:games.length,price:1,revenue,expenses,support:amount('support'),
     operating:Object.values(revenue).reduce((n,a)=>n+a,0)-Object.values(expenses).reduce((n,a)=>n+a,0)};

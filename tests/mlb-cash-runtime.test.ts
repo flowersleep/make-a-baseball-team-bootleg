@@ -6,6 +6,8 @@ import { assertProfileCashBookSemantics } from '../src/league/profile-cash-valid
 import { profileCashSolvencyReport } from '../src/league/profile-cash-calendar';
 import type { ProfilePayrollObservation } from '../src/league/profile-payroll-accrual';
 import { profileCashRuntimeProblem } from '../src/league/profile-cash-runtime-validation';
+import { acceptProfileScheduledCash } from '../src/league/profile-cash-scheduled';
+import { profileFaBonusPayments } from '../src/league/profile-fa-cash';
 const opening=7_000_000_000;
 const plans={club:{plan:'standard',phase:'major'}} as const;
 const row:ProfilePayrollObservation={playerId:'p',contractRef:'signed',teamId:'club',level:'Rookie',firstSignedOn:'2026-01-15',contractKind:'minor',majorAnnual:0,minorAnnual:0,minorWeekly:0,majorSalaryGuaranteed:false,employment:'training'};
@@ -59,4 +61,35 @@ it('preserves the entire original financial day on bad payroll or missing operat
   expect(()=>closeProfileCashDay(book,'2026-01-01',[{...row,firstSignedOn:'unknown'}],plans,()=>calendar)).toThrow();
   expect(book).toEqual(before);
   expect(()=>closeProfileCashDay(book,'2026-01-02',[],plans,()=>calendar)).toThrow('consecutive');
+});
+it('reserves an accepted FA bonus in cents and pays each installment once after reload', () => {
+  const book = fixture();
+  const offer = { years: 3, bonus: 1.00001, annual: 1_000, options: 0 };
+  const payments = profileFaBonusPayments('p', 'club', offer, '2026-01-01', 2026);
+  expect(payments.map(p => p.amountCents)).toEqual([33_334, 33_333, 33_334]);
+  expect(profileFaBonusPayments('p', 'club', { ...offer, prepaid: true }, '2026-01-01', 2026))
+    .toEqual([expect.objectContaining({ date: '2026-01-01', amountCents: 100_001, admission: 'elective' })]);
+  acceptProfileScheduledCash(book, '2026-01-01', payments);
+  expect(book.cash.clubs.club).toMatchObject({ balanceCents: opening, reservedCents: 100_001 });
+  expect(runtimeAcquisitionCash(book, 'club')).toBe(opening - 100_001);
+  const saved = JSON.parse(JSON.stringify(book)) as typeof book;
+  expect(profileCashRuntimeProblem(saved)).toBeNull();
+  const missing = structuredClone(saved);
+  delete missing.scheduledPayments![payments[0]!.id];
+  expect(profileCashRuntimeProblem(missing)).toContain('Missing scheduled');
+  const before = structuredClone(saved);
+  expect(() => acceptProfileScheduledCash(saved, '2026-01-01', [payments[0]!])).toThrow('already exists');
+  expect(saved).toEqual(before);
+  const poor = fixture(100_000);
+  expect(() => acceptProfileScheduledCash(poor, '2026-01-01', payments)).toThrow('Insufficient');
+  expect(poor).toEqual(fixture(100_000));
+  const first = payments[0]!;
+  const calendar = createProfileMajorPayCalendar(2026);
+  for (let date = '2026-01-01'; date <= first.date; date = addCalendarDays(date, 1)) {
+    closeProfileCashDay(saved, date, [], plans, () => calendar);
+  }
+  expect(saved.cash.operations[first.id]).toMatchObject({ status: 'paid', paidOn: first.date, paidCents: 33_334 });
+  expect(saved.cash.clubs.club!.reservedCents).toBe(66_667);
+  expect(closeProfileCashDay(saved, first.date, [], plans, () => calendar)).toBe(false);
+  expect(profileCashRuntimeProblem(saved)).toBeNull();
 });

@@ -33,6 +33,7 @@ import { wagwa } from '../league/josa';
 import { ageIn } from '../league/players';
 import { fanAffinity } from '../league/life';
 import type { LeagueState } from '../league/state';
+import { profileAvailableAcquisitionCash } from '../league/profile-cash-state';
 import { FA } from '../league/tuning';
 import { positionLabel, shortName, statLine } from '../league/views';
 import type { FaPromise, Player, PlayerId } from '../model/types';
@@ -444,7 +445,7 @@ function TalkPanel({
   const rest = Object.fromEntries(Object.entries(offers).filter(([id]) => id !== t.id));
   const used = openCommitments(league, m, rest);
   const budgetLeft = u.payrollBudget - payrollBeforeOffers(league, m, next) - used.budget;
-  const fundLeft = u.fund - used.fund;
+  const fundLeft = (profileAvailableAcquisitionCash(league, me) ?? u.fund) - used.fund;
   const most = maxGuaranteed(league, m, t, form, next, offers);
   const keepCeiling = (o: FaOffer): FaOffer => (form.ceiling !== undefined ? { ...o, ceiling: Math.max(form.ceiling, guaranteed(o)), prepaid: form.prepaid } : { ...o, prepaid: form.prepaid });
   const shape = (o: FaOffer) => setForm(keepCeiling({ ...o, promises: o.promises ?? form.promises }));
