@@ -2,6 +2,7 @@ import type { Contract, Player, TeamId } from '../model/types';
 import { leagueProfile, profileOf } from '../rules/profile';
 import type { LeagueServiceArbitrationPolicy, ServiceContractQuote } from '../rules/profiles/mlb-contracts';
 import type { LeagueState } from './state';
+import { createProfileContractTerm, profileContractAnnual, profileContractTermProblem, requireProfileContractTerm, type ProfileContractTerm } from './profile-contract-term';
 import { ageIn } from './players';
 import { createProfileMajorPayCalendar, profileMinorPayProjection, type ProfileMajorContractTerms, type ProfileMajorPayCalendar, type ProfileMinorLevel, type ProfileMinorPayroll } from './profile-major-payroll';
 
@@ -78,7 +79,7 @@ export function profileServiceContractQuote(s: LeagueState | undefined, p: Servi
   if (estimate && year < estimate.year) throw new Error('Contract quote precedes its service estimate');
   const recorded = ledger?.arbitrationAwards.filter(row => row.season < year) ?? [];
   const arbitrationAwards = ledger ? (estimate?.arbitrationAwards ?? 0) + recorded.length : undefined;
-  const guaranteedSalary = salary(p, year);
+  const guaranteedSalary = p.contract ? profileContractAnnual(p.contract, year) : undefined;
   let minorAnnualSalary: number | undefined;
   if (!onReserve && guaranteedSalary === undefined) {
     if (!p.profileMinorPayroll) throw new Error('Minor contract requires its payroll level and first-signing date');
@@ -123,7 +124,8 @@ export function createProfileMinorSigning(s: LeagueState, p: ServicePlayer, team
   const amount = profileMinorPayProjection({ ...minorPayroll, firstSignedOn: date }, year).amount;
   const contract: MajorContract = {
     teamId, kind: 'rookie', signedIn: year, signingBonus: bonus, salaries: [{ season: year, amount }],
-    major: { kind: 'minor', signedOn: date, majorSalaryGuaranteed: false, minorAnnualMinimum: 0, minorWeekly: 0, basis: 'negotiated' },
+    major: { kind: 'minor', signedOn: date, majorSalaryGuaranteed: false, minorAnnualMinimum: 0, minorWeekly: 0, basis: 'negotiated',
+      term: createProfileContractTerm({ signedOn: date, salaries: [{ season: year, amount }], signingBonus: bonus }) },
   };
   return { contract, minorPayroll };
 }
@@ -136,37 +138,54 @@ export function createProfileMajorPromotion(s: LeagueState, p: ServicePlayer, ye
   if (date < p.profileMinorPayroll.firstSignedOn) throw new Error('Major promotion cannot precede the first professional signing');
   const ledger = p.service.majorContractService, serviceDays = profileServiceDays(p, policy);
   const previousMajor = p.contract?.major?.kind === 'major';
+  const existingAnnual = previousMajor ? profileContractAnnual(p.contract, year) : undefined;
   const quote = policy.quote({ publicGrade: p.scouting.current, age: ageIn(p, year), serviceDays, onReserve: true,
     arbitrationAwards: ledger ? (ledger.estimatedBefore?.arbitrationAwards ?? 0) + ledger.arbitrationAwards.filter(row => row.season < year).length : undefined,
     subsequentMajorContract: ledger?.majorContractSeasons.some(season => season < year) ?? false,
     previousSalary: previousMajor ? salary(p, year - 1) : undefined,
     twoYearsAgoSalary: previousMajor ? salary(p, year - 2) : undefined,
-    guaranteedSalary: previousMajor ? salary(p, year) : undefined });
+    guaranteedSalary: existingAnnual });
   const previousPaid = ledger?.salaryPayments.find(row => row.season === year - 1)?.basePaid ?? 0;
   quote.minorAnnualMinimum = Math.max(quote.minorAnnualMinimum!, Math.ceil(previousPaid * policy.salaryReduction.minorPreviousPaidMinimumShare * 1_000) / 1_000);
+  // An existing accepted term is not a new one-year deal merely because this season is queried.
+  if (existingAnnual !== undefined) return { contract: structuredClone(p.contract!), quote };
+  const term = createProfileContractTerm({ signedOn: date,
+    salaries: Array.from({ length: quote.years }, (_, index) => ({ season: year + index, amount: quote.annual })), signingBonus: 0 });
   const contract: MajorContract = {
     teamId: p.teamId, kind: quote.years > 1 ? 'multiYear' : 'standard', signedIn: year - 1,
     signingBonus: p.contract?.signingBonus ?? 0,
-    salaries: [...(p.contract?.salaries.filter(row => row.season < year).slice(-3) ?? []), ...Array.from({ length: quote.years }, (_, index) => ({ season: year + index, amount: quote.annual }))],
-    major: { kind: 'major', signedOn: date, majorSalaryGuaranteed: quote.kind === 'freeAgent' || p.contract?.major?.majorSalaryGuaranteed === true, minorAnnualMinimum: quote.minorAnnualMinimum!, minorWeekly: p.contract?.major?.minorWeekly ?? 0, basis: 'C1-T1-C2' },
+    salaries: [...(p.contract?.salaries.filter(row => row.season < year).slice(-3) ?? []), ...term.salaries.map(row => ({ ...row }))],
+    major: { kind: 'major', signedOn: date, majorSalaryGuaranteed: quote.kind === 'freeAgent' || p.contract?.major?.majorSalaryGuaranteed === true, minorAnnualMinimum: quote.minorAnnualMinimum!, minorWeekly: p.contract?.major?.minorWeekly ?? 0, basis: 'C1-T1-C2', term },
   };
   return { contract, quote };
 }
 
 /** Called after an actual contract is accepted, not while comparing bids. Metadata can survive shared
  * contract replacement without treating the inherited Contract.kind as 40-man registration. */
-export function recordProfileContract(s: LeagueState, p: ServicePlayer, contract: MajorContract, year: number, date: string, quote: ServiceContractQuote, options: { guarantee: boolean; basis: ProfileMajorContractTerms['basis'] }): void {
+export function recordProfileContract(s: LeagueState, p: ServicePlayer, contract: MajorContract, year: number, date: string, quote: ServiceContractQuote, options: { guarantee: boolean; basis: ProfileMajorContractTerms['basis']; term: ProfileContractTerm }): void {
   const policy = policyFor(s);
   if (!policy) return;
-  const amount = contract.salaries.find(row => row.season === year)?.amount;
-  if (!validDate(date) || amount === undefined || !nonnegative(amount) || !nonnegative(quote.annual)) throw new Error('Invalid accepted profile contract');
-  const ledger = p.service.majorContractService ??= newLedger();
   const isMajor = quote.minorAnnualMinimum !== null;
-  const award = ledger.arbitrationAwards.find(row => row.season === year);
-  if (quote.kind === 'arbitration' && award && award.annual !== amount) throw new Error('Conflicting arbitration contract');
-  if (isMajor && !ledger.majorContractSeasons.includes(year)) ledger.majorContractSeasons.push(year);
-  if (quote.kind === 'arbitration') {
-    if (!award) ledger.arbitrationAwards.push({ season: year, annual: amount, basis: s.profileHistory?.kind === 'fast' ? 'bootstrap-estimate' : 'actual' });
+  const terms: ProfileMajorContractTerms = { kind: isMajor ? 'major' : 'minor', signedOn: options.term?.signedOn,
+    majorSalaryGuaranteed: isMajor && options.guarantee, minorAnnualMinimum: quote.minorAnnualMinimum ?? 0,
+    minorWeekly: (p.contract as MajorContract | null)?.major?.minorWeekly ?? 0, basis: options.basis, term: options.term };
+  const accepted = { ...contract, major: terms };
+  const problem = profileContractTermProblem(accepted);
+  if (problem) throw new Error(problem);
+  const amount = profileContractAnnual(accepted, year);
+  if (!validDate(date) || date < options.term.signedOn || amount === undefined || !nonnegative(amount) || !nonnegative(quote.annual)) throw new Error('Invalid accepted profile contract');
+  const previous = p.contract?.major;
+  if (previous?.majorSalaryGuaranteed && profileContractAnnual(p.contract, year) !== undefined) {
+    const existing = requireProfileContractTerm(p.contract);
+    const sameTerm = options.term.signedOn === existing.signedOn && options.term.firstSeason === existing.firstSeason && options.term.lastSeason === existing.lastSeason
+      && options.term.signingBonus === existing.signingBonus && options.term.salaries.length === existing.salaries.length
+      && options.term.salaries.every((row, index) => row.season === existing.salaries[index]!.season && row.amount === existing.salaries[index]!.amount);
+    if (!options.guarantee || !sameTerm) throw new Error('Cannot replace an existing guaranteed contract term');
   }
-  contract.major = { kind: isMajor ? 'major' : 'minor', signedOn: date, majorSalaryGuaranteed: isMajor && options.guarantee, minorAnnualMinimum: quote.minorAnnualMinimum ?? 0, minorWeekly: (p.contract as MajorContract | null)?.major?.minorWeekly ?? 0, basis: options.basis };
+  const award = p.service.majorContractService?.arbitrationAwards.find(row => row.season === year);
+  if (quote.kind === 'arbitration' && award && award.annual !== amount) throw new Error('Conflicting arbitration contract');
+  const ledger = p.service.majorContractService ??= newLedger();
+  if (isMajor && !ledger.majorContractSeasons.includes(year)) ledger.majorContractSeasons.push(year);
+  if (quote.kind === 'arbitration' && !award) ledger.arbitrationAwards.push({ season: year, annual: amount, basis: s.profileHistory?.kind === 'fast' ? 'bootstrap-estimate' : 'actual' });
+  contract.major = { ...terms, term: structuredClone(options.term) };
 }

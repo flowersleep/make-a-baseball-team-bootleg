@@ -4,7 +4,7 @@ import { profileWaiverSigningProblem } from './profile-waivers';
 import { distributionPlaces, pendingRookiePayroll, profileSigningRoom, profilePayrollBudget, profilePlannedPayroll } from './profile-organization';
 import { profileDomesticFaReserved } from './profile-free-agency';
 import { registrationProblemText } from './profile-registration';
-import { rules, leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
+import { rules, leagueFeatures, leagueProfile, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
 import { recordFaClass } from './faclass';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -47,6 +47,7 @@ import { DYNAMIC, handicap } from './dynamic';
 import { balanceBoost } from './dynasty';
 import { staysHome } from './abroad';
 import { profileMajorSigningQuote, profileServiceMarketOffer, recordProfileContract } from './profile-service-contracts';
+import { createProfileContractTerm, profileContractTermProblem, requireProfileContractTerm } from './profile-contract-term';
 import { addMajorReserve, majorReserveIds, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
 
 // ── Offers ───────────────────────────────────────────────────────────────────────────────────────
@@ -1047,6 +1048,15 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   if (problem) throw new Error(problem);
   const majorQuote = profileMajorSigningQuote(s, p, next, o.annual, o.years);
   const reinforce = t.demands.find((d) => d.kind === 'reinforce');
+  // Validate the explicit service contract before removing ownership or changing any ledger.
+  // Other profiles retain their original contract creation and mutation order below.
+  const preparedMajor = majorQuote ? (() => {
+    const accepted = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
+    const candidate = { ...p, service: structuredClone(p.service) };
+    recordProfileContract(s, candidate, accepted, next, date, majorQuote, { guarantee: true, basis: 'negotiated',
+      term: createProfileContractTerm({ signedOn: date, salaries: accepted.salaries, signingBonus: o.bonus }) });
+    return { accepted, service: candidate.service.majorContractService! };
+  })() : undefined;
   // Compensation is on last season's salary, read before the new contract replaces it.
   const salary = salaryIn(p, next - 1);
   const repeatCash = contractPolicy() && p.service.lastFreeAgencyAt !== undefined ? contractPolicy()!.fa.repeatCompensationMultiplier : 1;
@@ -1056,9 +1066,9 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   p.status = 'active';
   delete p.service.homeFree;
   s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
-  const accepted = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
-  if (majorQuote) {
-    recordProfileContract(s, p, accepted, next, date, majorQuote, { guarantee: true, basis: 'negotiated' });
+  const accepted = preparedMajor?.accepted ?? faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
+  if (preparedMajor) {
+    p.service.majorContractService = preparedMajor.service;
     addMajorReserve(s, teamId, [p.id]);
   }
   p.contract = accepted;
@@ -1403,6 +1413,22 @@ export function clubOptionsDue(s: LeagueState, teamId: TeamId, next: number) {
 function takeUpOption(s: LeagueState, p: Player, next: number) {
   const c = p.contract!;
   const x = c.fa!.extra!;
+  if (leagueProfile().serviceArbitration) {
+    const prior = requireProfileContractTerm(c), date = profileCalendarDate(s);
+    if (c.major!.kind !== 'major' || prior.lastSeason !== next - 1 || date < prior.signedOn ||
+        !Number.isInteger(x.years) || x.years < 1 || x.years > 2 || !Number.isFinite(x.annual) || x.annual < minimumSalaryFor(next)) {
+      throw new Error('Invalid explicit profile contract option');
+    }
+    const salaries = Array.from({ length: x.years }, (_, i) => ({ season: next + i, amount: x.annual }));
+    const term = createProfileContractTerm({ signedOn: date, salaries, signingBonus: 0 });
+    const accepted = { ...c, salaries: [...c.salaries, ...salaries], fa: { ...c.fa! },
+      major: { ...c.major!, signedOn: date, majorSalaryGuaranteed: true, term } };
+    delete accepted.fa.extra;
+    const problem = profileContractTermProblem(accepted);
+    if (problem) throw new Error(problem);
+    p.contract = accepted; // Actual exercise creates the new guaranteed years, without charging an old bonus again.
+    return;
+  }
   for (let i = 0; i < x.years; i++) c.salaries.push({ season: next + i, amount: x.annual });
   delete c.fa!.extra;
 }
@@ -1419,8 +1445,10 @@ export function settleClubOptions(s: LeagueState, keep: PlayerId[], ids: PlayerI
     const p = s.players[id]!;
     const x = p.contract!.fa!.extra!;
     if (keep.includes(id)) {
+      const explicitTerm = !!leagueProfile().serviceArbitration;
+      if (explicitTerm) takeUpOption(s, p, next); // Validate before adding a successful exercise message.
       (u.log ??= []).push({ year: next - 1, text: __i18n_k("league.fa.settleClubOptions.text.e324b51a", { name: p.name, years: x.years, eok: eok(x.annual) }) });
-      takeUpOption(s, p, next);
+      if (!explicitTerm) takeUpOption(s, p, next);
     } else {
       (u.log ??= []).push({ year: next - 1, text: __i18n_k("league.fa.settleClubOptions.text.73bad423", { name: p.name }) });
       dropOption(s, p, next);

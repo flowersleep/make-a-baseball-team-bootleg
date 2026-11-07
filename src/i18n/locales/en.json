@@ -11130,5 +11130,6 @@
   "port.profile.mlbFarm": "Triple-A",
   "port.profile.mlbFinal": "World Championship",
   "port.profile.unitThousandDollars": "1,000 USD",
-  "port.mlb.ownerEntryContribution": "Separate owner contribution for the expansion fee"
+  "port.mlb.ownerEntryContribution": "Separate owner contribution for the expansion fee",
+  "port.profile.contractTermsIncomplete": "This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup."
 }

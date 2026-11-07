@@ -646,3 +646,4 @@ profile.mlbFarm	트리플A	Triple-A	トリプルA
 profile.mlbFinal	세계 챔피언십	World Championship	世界チャンピオンシップ
 profile.unitThousandDollars	천 달러	1,000 USD	千ドル
 mlb.ownerEntryContribution	가입비 구단주 별도 출자	Separate owner contribution for the expansion fee	加盟費のオーナー別途出資
+profile.contractTermsIncomplete	선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.	選手契約の適用期間または金額の記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。

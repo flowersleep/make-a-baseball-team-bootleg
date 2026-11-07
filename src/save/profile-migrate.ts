@@ -39,6 +39,29 @@ const STEPS: readonly Step[] = [{
   // New default parks/weather apply to future simulation only. Keep every recorded result,
   // pending event, saved stadium edit and ledger entry; never reconstruct old park snapshots.
   apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v1', to: 'mlb-2026-v2',
+  apply(state) {
+    // Only an untouched empty bootstrap has no contract/history facts to recover. Populated v1
+    // snapshots lack explicit agreement terms; never infer them from mixed historical salary rows.
+    const initialKeys = new Set(['sim', 'seed', 'league', 'leagueVersion', 'era', 'year', 'phase', 'teams',
+      'players', 'rosters', 'schedule', 'next', 'scores', 'lines', 'arms', 'rotation', 'injuries', 'away',
+      'countedThrough', 'postseason', 'history', 'international', 'user', 'pending', 'offseason', 'futures']);
+    if (Object.keys(state).some(key => !initialKeys.has(key)) || state.phase !== 'offseason' || state.next !== 0 ||
+      state.user !== null || state.pending !== null || state.offseason !== null || state.futures !== null || state.countedThrough !== null) return false;
+    for (const key of ['players', 'lines', 'arms', 'rotation', 'injuries', 'away'] as const) {
+      if (!state[key] || typeof state[key] !== 'object' || Array.isArray(state[key]) || Object.keys(state[key]).length) return false;
+    }
+    for (const key of ['schedule', 'scores', 'postseason', 'history', 'international'] as const) {
+      if (!Array.isArray(state[key]) || state[key].length) return false;
+    }
+    return state.teams.length === 30 && new Set(state.teams.map(team => team.id)).size === 30 &&
+      Object.keys(state.rosters).length === 30 && state.teams.every(team => {
+        const roster = state.rosters[team.id];
+        return roster && Object.keys(roster).length === 3 && ['active', 'futures', 'third'].every(key =>
+          Array.isArray(roster[key as keyof typeof roster]) && roster[key as keyof typeof roster].length === 0);
+      });
+  },
 }];
 
 function pathFor(raw: unknown): Step[] | null {

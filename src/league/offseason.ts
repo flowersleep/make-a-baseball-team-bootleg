@@ -1,6 +1,7 @@
 import { openMlbDraftFromSlots, mlbProfileDraftSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
 import { profileServiceContractQuote, recordProfileContract } from './profile-service-contracts';
+import { createProfileContractTerm } from './profile-contract-term';
 import { refundFoundingDeposit } from './profile-founding';
 import { pendingProfileWaiver } from './profile-waivers';
 import { profileActivityBlocked } from './profile-registration';
@@ -557,9 +558,23 @@ export function freeAgentsFor(s: LeagueState, next: number): Player[] {
 /** Sets next season's pay for a player: keeps the last few salaries, development players stay development until they play. */
 export function setSalary(p: Player, next: number, amount: number, s?: LeagueState) {
   const quote = profileServiceContractQuote(s, p, next);
+  if (quote && p.contract?.major?.majorSalaryGuaranteed) {
+    const term = p.contract.major.term;
+    if (!term) throw new Error('Guaranteed renewal requires the recorded contract term');
+    const existing = term.salaries.find(row => row.season === next);
+    if (existing) {
+      if (existing.amount !== amount) throw new Error('Cannot replace an existing guaranteed salary');
+      return; // Preserve every remaining guaranteed year and its original bonus allocation.
+    }
+  }
   const kind = p.contract?.kind === 'development' && !lastRecord(p, next - 1)?.days ? 'development' : 'standard';
-  const contract: Contract = { teamId: p.teamId!, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(p.contract?.salaries ?? []).slice(-3), { season: next, amount }] };
-  if (quote) recordProfileContract(s!, p, contract, next, profileCalendarDate(s!), quote, { guarantee: false, basis: 'C1-T1-C2' });
+  const prior = p.contract?.salaries ?? [];
+  const contract: Contract = { teamId: p.teamId!, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(quote ? prior.filter(row => row.season !== next) : prior).slice(-3), { season: next, amount }] };
+  if (quote) {
+    const date = profileCalendarDate(s!);
+    recordProfileContract(s!, p, contract, next, date, quote, { guarantee: false, basis: 'C1-T1-C2',
+      term: createProfileContractTerm({ signedOn: date, salaries: [{ season: next, amount }], signingBonus: 0 }) });
+  }
   p.contract = contract;
 }
 

@@ -3,6 +3,7 @@ import { MLB_MINOR_PAY } from '../rules/profiles/mlb-contracts';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import type { LeagueState } from './state';
 import { profileOf } from '../rules/profile';
+import { profileContractAnnual, type ProfileContractTerm } from './profile-contract-term';
 
 export type ProfileMinorLevel = keyof typeof MLB_MINOR_PAY.championshipWeekly;
 export interface ProfileMinorPayroll {
@@ -19,6 +20,8 @@ export interface ProfileMajorContractTerms {
   minorAnnualMinimum: number;
   minorWeekly: number;
   basis: 'C1-T1-C2' | 'negotiated' | 'R1';
+  /** Required by the current service-contract profile; absent only in unsupported legacy snapshots. */
+  term?: ProfileContractTerm;
 }
 export interface ProfileMajorPayCalendar {
   year: number;
@@ -140,7 +143,7 @@ export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year:
     if (!terms || !metadata) throw new Error('Payroll forecast requires explicit major/minor contract and paid-calendar metadata');
     let major = 0, minor = 0;
     if (terms.kind === 'major') {
-      const annual = p.contract!.salaries.find(row => row.season === year)?.amount ?? options.quoteAnnual?.(p);
+      const annual = profileContractAnnual(p.contract, year) ?? options.quoteAnnual?.(p);
       if (annual === undefined || !Number.isFinite(annual) || annual < 0) throw new Error('Missing major contract annual rate');
       major = annual;
       if (!terms.majorSalaryGuaranteed && !active.has(p.id)) {

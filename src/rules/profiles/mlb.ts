@@ -28,7 +28,7 @@ export function mlbGameRules(context: GameRuleContext): LeagueGameRules {
 /** Deliberately not registered for production yet. Actual annual play must be verified first.
  * Every rule is independently declared; shared FUTURES/INJURY are the original growth model. */
 export const MLB_PROFILE: LeagueProfile = {
-  id: 'mlb', version: 'mlb-2026-v1', board: { ruleChanges: false },
+  id: 'mlb', version: 'mlb-2026-v2', board: { ruleChanges: false },
   rules: MLB_RULES, rulesOfYear: mlbRulesOfYear,
   money: { salaryCapFor: () => Infinity, minimumSalaryFor: () => 780,
     foreignNewCapUsd: () => Infinity, foreignTotalCapUsd: () => Infinity, foreignReplacements: () => Infinity, postingSeasons: () => 0 },

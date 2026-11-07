@@ -3,6 +3,7 @@ import { profileOf } from '../rules/profile';
 import { projectProfileMajorPayroll } from './profile-major-payroll';
 import { assessProfileCbt, settleProfileF1, type ProfileCbtAssessmentRow } from './profile-major-finance';
 import { renewSalary } from './contracts';
+import { profileGuaranteedContractAav } from './profile-contract-term';
 
 export interface ProfileFinanceEstimateBook {
   basis: 'F-est';
@@ -30,7 +31,7 @@ export function recordProfileHistoryFinanceEstimate(s: LeagueState, year: number
     const reserve = new Set(s.majorRoster?.reserve[team.id] ?? []);
     const charges: ProfileCbtAssessmentRow[] = projection.rows.filter(row => reserve.has(row.id)).map(row => {
       const contract = s.players[row.id]!.contract!, guarantee = contract.major?.majorSalaryGuaranteed;
-      const amount = guarantee ? (contract.salaries.reduce((sum, salary) => sum + salary.amount, 0) + contract.signingBonus) / contract.salaries.length : row.major + row.minor;
+      const amount = guarantee ? profileGuaranteedContractAav(contract, year)! : row.major + row.minor;
       return { id: `F-est:${year}:${row.id}`, playerId: row.id, clubId: team.id, year, amount, basis: 'contract-aav', evidenceId: `estimated-contract:${year}:${row.id}` };
     });
     const cbt = assessProfileCbt(profile.competitiveBalanceTax, year, team.id, s.teams.length, charges, club.consecutiveOverages);

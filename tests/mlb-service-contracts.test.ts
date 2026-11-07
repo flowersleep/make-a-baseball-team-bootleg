@@ -12,6 +12,7 @@ import { faPrice, profileFaSigningProblem, signTalk, type FaMarket, type FaTalk 
 import { buildNpbProfileFixture } from './fixtures/npb-profile-fixture';
 import type { LeagueState } from '../src/league/state';
 import type { Contract, Player } from '../src/model/types';
+import { createProfileContractTerm } from '../src/league/profile-contract-term';
 
 let restore: () => void;
 beforeEach(() => {
@@ -26,7 +27,9 @@ function fixture() {
   const p = Object.values(s.players)[0]! as Player & { profileMinorPayroll?: ProfileMinorPayroll; service: Player['service'] & { majorContractService?: ProfileMajorService } };
   p.birthday = '1998-01-01'; p.scouting.current = 60;
   p.service.creditedSeasons = 3; p.service.carriedDays = 0;
-  p.contract = { teamId: p.teamId!, kind: 'standard', signedIn: 2025, signingBonus: 0, salaries: [{ season: 2026, amount: 780 }] };
+  p.contract = { teamId: p.teamId!, kind: 'standard', signedIn: 2025, signingBonus: 0, salaries: [{ season: 2026, amount: 780 }],
+    major: { kind: 'major', signedOn: '2025-11-18', majorSalaryGuaranteed: false, minorAnnualMinimum: 127.1, minorWeekly: 0, basis: 'C1-T1-C2',
+      term: createProfileContractTerm({ signedOn: '2025-11-18', salaries: [{ season: 2026, amount: 780 }], signingBonus: 0 }) } };
   p.profileMinorPayroll = { level: 'AAA', firstSignedOn: '2018-07-15', firstSignedBasis: 'historical-S15' };
   s.majorRoster = { reserve: { [p.teamId!]: [p.id] } };
   return { s, p };
@@ -49,8 +52,8 @@ it('records accepted arbitration once and advances the next award only after tha
   initializeProfileServiceEstimate(s, p, 2027);
   const quote = profileServiceContractQuote(s, p, 2027)!;
   const contract: Contract = { teamId: p.teamId!, kind: 'standard', signedIn: 2026, signingBonus: 0, salaries: [{ season: 2027, amount: quote.annual }] };
-  recordProfileContract(s, p, contract, 2027, '2026-11-18', quote, { guarantee: false, basis: 'C1-T1-C2' });
-  recordProfileContract(s, p, contract, 2027, '2026-11-18', quote, { guarantee: false, basis: 'C1-T1-C2' });
+  recordProfileContract(s, p, contract, 2027, '2026-11-18', quote, { guarantee: false, basis: 'C1-T1-C2', term: createProfileContractTerm({ signedOn: '2026-11-18', salaries: contract.salaries, signingBonus: 0 }) });
+  recordProfileContract(s, p, contract, 2027, '2026-11-18', quote, { guarantee: false, basis: 'C1-T1-C2', term: createProfileContractTerm({ signedOn: '2026-11-18', salaries: contract.salaries, signingBonus: 0 }) });
   p.contract = contract;
   expect(p.service.majorContractService!.arbitrationAwards).toEqual([{ season: 2027, annual: 4_500, basis: 'actual' }]);
   expect(profileServiceContractQuote(s, p, 2027)).toMatchObject({ kind: 'guaranteed', annual: 4_500 });
@@ -68,6 +71,8 @@ it('keeps ownership/minor salary distinct from reserve salary and preserves know
   delete p.profileMinorPayroll;
   expect(() => profileServiceContractQuote(s, p, 2027)).toThrow('payroll level');
   p.contract!.salaries.push({ season: 2027, amount: 900 });
+  p.contract!.major!.majorSalaryGuaranteed = true;
+  p.contract!.major!.term = createProfileContractTerm({ signedOn: '2025-11-18', salaries: p.contract!.salaries, signingBonus: 0 });
   expect(profileServiceContractQuote(s, p, 2027)).toMatchObject({ kind: 'guaranteed', annual: 900 });
   p.profileMinorPayroll = metadata;
 });
@@ -121,6 +126,9 @@ it('rechecks 40-man room at actual FA acceptance and records a major guarantee o
   expect(s.majorRoster.reserve[to]).toEqual([p.id]);
   expect(p.contract!.major).toMatchObject({ kind: 'major', signedOn: '2026-11-05', majorSalaryGuaranteed: true, minorAnnualMinimum: 127.1 });
   expect(p.service.majorContractService!.majorContractSeasons).toEqual([2027]);
+  const acceptedState = structuredClone({ s, market });
+  expect(() => signTalk(s, market, talk, from, { ...offer, annual: offer.annual + 1 }, 1, 2027)).toThrow('existing guaranteed');
+  expect({ s, market }).toEqual(acceptedState);
 });
 
 it('separates minor budget forecasts from major commitments without double-counting guarantees', () => {
@@ -129,7 +137,8 @@ it('separates minor budget forecasts from major commitments without double-count
   const signing = createProfileMinorSigning(s, p, team, '2026-07-15', 0, 'AAA');
   p.contract = signing.contract; p.profileMinorPayroll = signing.minorPayroll;
   expect(projectProfileMajorPayroll(s, team, 2026)).toMatchObject({ major: 0, minor: signing.contract.salaries[0]!.amount, basis: 'contract-budget-projection' });
-  p.contract = { ...p.contract, salaries: [{ season: 2026, amount: 1_500 }], major: { kind: 'major', signedOn: '2025-11-18', majorSalaryGuaranteed: true, minorAnnualMinimum: 127.1, minorWeekly: 0, basis: 'negotiated' } };
+  p.contract = { ...p.contract, salaries: [{ season: 2026, amount: 1_500 }], major: { kind: 'major', signedOn: '2025-11-18', majorSalaryGuaranteed: true, minorAnnualMinimum: 127.1, minorWeekly: 0, basis: 'negotiated',
+    term: createProfileContractTerm({ signedOn: '2025-11-18', salaries: [{ season: 2026, amount: 1_500 }], signingBonus: 0 }) } };
   expect(projectProfileMajorPayroll(s, team, 2026)).toMatchObject({ major: 1_500, minor: 0 });
   p.contract.major!.majorSalaryGuaranteed = false;
   expect(projectProfileMajorPayroll(s, team, 2026)).toMatchObject({ major: 1_500, minor: 127.1 });

@@ -105,7 +105,7 @@ export function prepareProfileHistoryRosters(s: LeagueState, year: number, date:
       const p = s.players[id]!;
       if (p.contract?.major?.kind === 'major') continue;
       const plan = createProfileMajorPromotion(s, p, year, date);
-      recordProfileContract(s, p, plan.contract, year, date, plan.quote, { guarantee: plan.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2' });
+      recordProfileContract(s, p, plan.contract, year, date, plan.quote, { guarantee: plan.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: plan.contract.major!.term! });
       p.contract = plan.contract;
     }
   }
