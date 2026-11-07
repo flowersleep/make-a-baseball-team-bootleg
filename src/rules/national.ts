@@ -10,5 +10,6 @@ export interface LeagueNationalPolicy {
   odds: Record<EventKind, [Finish, number][]>;
   crowd: Record<EventKind, Partial<Record<Finish, number>>>;
   opponent: { replaceCountry: string; countryName: string; names: LeagueNames };
-  asia: { homeLeague: string; replaceGuest: 'npb' | 'cpbl' | 'abl'; guestLeague: string; guestLabel: string; guestClubs: () => string[]; strength: number; names: LeagueNames };
+  playerEligible?: (player: import('../model/types').Player, context: { kind: EventKind; onMajorReserve: boolean }) => boolean;
+  asia?: { homeLeague: string; replaceGuest: 'npb' | 'cpbl' | 'abl'; guestLeague: string; guestLabel: string; guestClubs: () => string[]; strength: number; names: LeagueNames };
 }

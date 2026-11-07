@@ -16,8 +16,9 @@ import type { Difficulty, ExpansionSettings } from '../../league/state';
 import { accentStyle } from '../display';
 import { money } from '../format';
 import { Help } from '../Help';
-import { COLORS, recommended, takenClubNames, ProfileAssignment, type FoundingForm } from '../NewGame';
+import { COLORS, recommended, takenClubNames, ProfileAssignment, ProfileBudgetPlans, type FoundingForm } from '../NewGame';
 import { existingTeams } from '../../league/clubs';
+import { mlbSelectionText, mlbCityNote } from '../mlb-selection';
 import { selectionText } from '../profile-selection';
 import { profileSettingsText } from '../profile-settings';
 import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from '../Settings';
@@ -65,8 +66,8 @@ export function NextNewGame({
   const name = f.name.trim() || rec.name;
   const short = f.short.trim() || rec.short;
   const parentName = f.parentName.trim() || (f.parentType === 'citizen' ? __i18n_k("ui.newGame.newGame.7afbb51f", { name: city.name }) : rec.parentName);
-  const displayName = f.leagueId !== 'npb' || f.name.trim() ? name : `${f.cityLabel(city)} ${selectionText('defaultNickname')}`;
-  const displayParent = f.leagueId !== 'npb' || f.parentName.trim() ? parentName : selectionText(f.parentType === 'citizen' ? 'defaultCityOwner' : 'defaultCompany', {city:f.cityLabel(city)});
+  const displayName = f.leagueId === 'kbo' || f.name.trim() ? name : `${f.cityLabel(city)} ${selectionText('defaultNickname')}`;
+  const displayParent = f.leagueId === 'kbo' || f.parentName.trim() ? parentName : selectionText(f.parentType === 'citizen' ? 'defaultCityOwner' : 'defaultCompany', {city:f.cityLabel(city)});
   const settings: ExpansionSettings = { ...f.settings, name, short, parentName };
   const b = budgetFor(settings);
   const problems = [name.length > 12 && __i18n_k("ui.newGame.newGame.problems.a750915c"), short.length > 4 && __i18n_k("ui.newGame.newGame.problems.5354cd82"), takenClubNames().includes(short) && __i18n_k("ui.newGame.newGame.problems.45ec712a"), f.leagueId !== 'kbo' && existingTeams().some((team) => team.name === name) && selectionText('nameDuplicate')].filter(Boolean) as string[];
@@ -212,21 +213,23 @@ export function NextNewGame({
             </div>
           </Row>
 
+          {f.leagueId === 'mlb' && <p class="muted small">{mlbCityNote()}</p>}
           <Row label={__i18n_t("ui.next.newGame.text.cf76b767")}>
             <ProfileAssignment form={f}/>
+            <ProfileBudgetPlans form={f}/>
             <div class="parent-grid">
               {money3.map(({ t, b: m, support }) => (
                 <button key={t} type="button" class="pick-card parent" title={PARENT_COMPANY_TYPES[t].summary} aria-pressed={t === parentNow} disabled={(locked.has('parentType') && t !== f.parentType) || (!!def?.legacy && t === 'namingRights')} onClick={() => f.setParentType(t)}>
                   <strong>{PARENT_COMPANY_TYPES[t].label}</strong>
-                  <span class="meter">
+                  <span class="meter" hidden={!!f.policy?.budgetPlans}>
                     <span>{__i18n_t("ui.next.newGame.text.94b7652e")}</span>
                     <Bar v={m.fund} max={maxFund} />
                   </span>
-                  <span class="meter">
+                  <span class="meter" hidden={!!f.policy?.budgetPlans}>
                     <span>{__i18n_t("ui.next.newGame.text.cbf383ec")}</span>
                     <Bar v={m.payrollBudget} max={maxPay} />
                   </span>
-                  <span class="meter">
+                  <span class="meter" hidden={!!f.policy?.budgetPlans}>
                     <span>{__i18n_t("ui.next.newGame.text.3397eb88")}</span>
                     <Bar v={support} max={maxSupport} />
                   </span>
@@ -286,7 +289,7 @@ export function NextNewGame({
           </Row>
 
           <details class="ng-more">
-            <summary>{f.leagueId === 'npb' ? selectionText('nextAdvancedSummary') : __i18n_t("ui.next.newGame.text.4fcb5176")}</summary>
+            <summary>{f.leagueId !== 'kbo' ? selectionText('nextAdvancedSummary') : __i18n_t("ui.next.newGame.text.4fcb5176")}</summary>
             <Row label={__i18n_t("ui.newGame.newGame.5b164a3b")}>
               <div class="parent-grid">
                 {(Object.keys(STADIUM_PLANS) as Stadium[]).map((k) => (
@@ -360,16 +363,16 @@ export function NextNewGame({
             </div>
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.7b2c5aa8")}</dt>
-              <dd>− {money(b.entryFee)}</dd>
+              <dd>{f.fundingPending ? '' : '− '}{money(b.entryFee)}</dd>
             </div>
-            <div>
+            {f.leagueId !== 'mlb' && <div>
               <dt>{__i18n_t("ui.next.newGame.text.63088f52")}</dt>
               <dd>− {money(b.developmentFund)}</dd>
-            </div>
-            {f.policy && <div><dt>{selectionText('depositLabel')}</dt><dd>− {money(b.deposit)}</dd></div>}
+            </div>}
+            {f.policy && b.deposit > 0 && <div><dt>{selectionText('depositLabel')}</dt><dd>− {money(b.deposit)}</dd></div>}
             <div class="total">
               <dt>{__i18n_t("ui.next.newGame.text.c6c82fe6")}</dt>
-              <dd class={left < 0 ? 'minus' : undefined}>{money(left)}</dd>
+              <dd class={!f.fundingPending && left < 0 ? 'minus' : undefined}>{f.fundingPending ? mlbSelectionText('pending') : money(left)}</dd>
             </div>
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.bf23ebc0")}</dt>
@@ -385,8 +388,9 @@ export function NextNewGame({
             </div>
           </dl>
           <p class="receipt-note">{__i18n_t("ui.next.newGame.text.307b2df9")}</p>
+          {f.fundingPending && <p class="notice">{mlbSelectionText('fundingPending')}</p>}
           {problems.length > 0 && <p class="notice">{problems[0]}</p>}
-          <button type="button" class="apply" disabled={problems.length > 0 || !!busy} onClick={() => onFound(settings, seed)}>
+          <button type="button" class="apply" disabled={problems.length > 0 || !!busy || f.fundingPending} onClick={() => onFound(settings, seed)}>
             {__i18n_t("ui.newGame.newGame.ab1bc6c2")}
           </button>
           {busy && (

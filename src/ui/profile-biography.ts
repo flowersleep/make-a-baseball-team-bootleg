@@ -1,4 +1,6 @@
-/** Known fictional Japanese biography strings only; user-edited/unknown names pass through. */
+/** Known fictional profile biography strings only; user-edited/unknown names pass through. */
+import { leagueProfile } from '../rules/profile';
+import type { Player } from '../model/types';
 import { getLocale, type Locale } from '../i18n';
 import data from '../i18n/profiles/npb.json';
 import national from '../i18n/profiles/npb-national.json';
@@ -9,6 +11,8 @@ import { npbUi } from './profile-copy';
 import { npbNameLabel } from '../rules/profiles/npb-names';
 
 export function profileBiographyText(text: string, locale: Locale = getLocale()): string {
+  const label = leagueProfile().names.biographyLabel;
+  if (label) return label(text, locale);
   if (!npbUi()) return text;
   const bio = data.biography;
   const labels = [bio.high, bio.college, bio.corporate, bio.note, bio.nationality,
@@ -21,7 +25,7 @@ export function profileBiographyText(text: string, locale: Locale = getLocale())
 }
 
 export function profilePathway(p: Parameters<typeof pathwayLabel>[0]): string {
-  return npbUi() && p.origin.kind !== 'foreign' ? profileBiographyText(p.origin.pathway) : pathwayLabel(p);
+  return (npbUi() || !!leagueProfile().names.biographyLabel) && p.origin.kind !== 'foreign' ? profileBiographyText(p.origin.pathway) : pathwayLabel(p);
 }
 
 export function profileEventName(id: string, fallback: string, locale: Locale = getLocale()): string {
@@ -38,6 +42,8 @@ export function profileEventName(id: string, fallback: string, locale: Locale = 
  * Unknown/custom names keep the original field-label shortening rule. */
 export function profileFieldName(name: string, locale: Locale = getLocale()): string {
   const short = (value: string) => value.length > 5 && value.includes(' ') ? value.split(' ').at(-1)! : value;
+  const adapter = leagueProfile().names.nameLabel;
+  if (adapter) { const value = adapter(name, locale); return value.length > 5 && value.includes('・') ? value.split('・').at(-1)! : short(value); }
   if (!npbUi() || name.split(' ').length !== 2) return short(name);
   const label = npbNameLabel(name, locale);
   if (label === name) return short(name);
@@ -49,4 +55,9 @@ export function profileNationalText(text: string, locale: Locale = getLocale()):
   if (!npbUi()) return text;
   const row = [national.country, national.opponent, national.guestLeague].find((label) => label.ko === text);
   return row ? fictionalText(row[locale], locale) : text;
+}
+
+/** Use saved multilingual identity when present; edited and legacy names retain their existing path. */
+export function profilePlayerName(player: Pick<Player, 'name' | 'origin'>, locale: Locale = getLocale()): string {
+  return leagueProfile().names.playerLabel?.(player, locale) ?? player.name;
 }

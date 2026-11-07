@@ -30,7 +30,7 @@ import { scenarioOf } from './scenarios';
 const money = (n: number) => __i18n_k("league.parent.money.db0fc332", { value: Math.round(n / 10000) });
 
 /** Support the owner approves in its first year (만 원), before difficulty. */
-export const baseSupport = (type: ParentCompanyType) => leagueProfile().founding?.budgets[type].support ?? PARENT.support[type];
+export const baseSupport = (type: ParentCompanyType, plan?: import('../rules/founding').FoundingFinancePlan) => leagueProfile().founding?.budgetPlans?.[plan ?? 'standard'].support ?? leagueProfile().founding?.budgets[type].support ?? PARENT.support[type];
 
 /** Goals for the coming season. A new club gets two lenient seasons. */
 export function setGoals(s: LeagueState, year: number): SeasonGoals | null {

@@ -5,7 +5,7 @@ import { kboClubs } from './kbo-clubs';
 
 /** Fictional competition model, not reproduced real Japan results or measured title probabilities.
  * Calendar/probability assumptions and the amateur Asian Games basis: NPB-NATIONAL-MODEL.md. */
-export const NPB_NATIONAL: LeagueNationalPolicy = {
+export const NPB_NATIONAL: LeagueNationalPolicy & { asia: NonNullable<LeagueNationalPolicy['asia']> } = {
   countryId: 'JPN', countryName: resources.country.ko, nationality: resources.country.ko,
   events: (event) => {
     if (event.legacyOnly) return null;

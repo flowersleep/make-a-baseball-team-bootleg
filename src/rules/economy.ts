@@ -1,6 +1,7 @@
 import type { ParentCompanyType } from '../club/types';
 /** Monetary policies use the profile's storage unit. Ratios and game AI remain shared. */
 export interface LeagueEconomyPolicy {
+  major?: { model: 'F1'; baselineAttendance: number; annualMerchandise: number; annualStaff: number; annualMaintenance: number; cashBenefits: number; minorBudgetIncludesPayroll: true; fixedOwnerSupport: true; neutralInterest: true; postseasonLeagueShare: number; visitorTravelPerGame: number };
   ticket: { price: number; baseYear: number; annualGrowth: number; growthUntil: number };
   marketing: { base: number; maximum: number; step: number };
   /** Club-owned rights, never presented as an equally distributed league pool. */

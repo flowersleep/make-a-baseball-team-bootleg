@@ -211,14 +211,14 @@ export function rivalTryout(s: LeagueState, year: number, teamId: TeamId, gm: Gm
   const chosen = [...released, ...pool].sort((a, b) => gmValue(b, next, gm) - gmValue(a, next, gm)).slice(0, north?.count ?? RIVAL.tryout);
   let signed = 0;
   for (const p of chosen) {
-    if (leagueProfile().founding && (profileSigningRoom(s, teamId, year) < 1 || profilePlannedPayroll(s, teamId, next) + (p.career.length ? renewSalary(p, next) : minimumSalaryFor(next)) > profilePayrollBudget(s, teamId))) break;
+    if (leagueProfile().founding && (profileSigningRoom(s, teamId, year) < 1 || profilePlannedPayroll(s, teamId, next) + (p.career.length ? renewSalary(p, next, s) : minimumSalaryFor(next)) > profilePayrollBudget(s, teamId))) break;
     p.proSince = Math.max(p.proSince, next);
     sign(s, p, teamId, {
       teamId,
       kind: 'standard',
       signedIn: year,
       signingBonus: 0,
-      salaries: [{ season: next, amount: p.career.length ? renewSalary(p, next) : minimumSalaryFor(next) }],
+      salaries: [{ season: next, amount: p.career.length ? renewSalary(p, next, s) : minimumSalaryFor(next) }],
     });
     signed++;
   }
@@ -353,7 +353,7 @@ export function rivalFill(s: LeagueState, next: number, club?: FoundingClub) {
     .filter((p): p is Player => !!p && !p.teamId && keepValue(p, next) >= F.minValue && ageIn(p, next) <= F.maxAge)
     .sort((a, b) => gmValue(b, next, tw.gm) - gmValue(a, next, tw.gm))
     .slice(0, room);
-  for (const p of pick) sign(s, p, tw.teamId, { teamId: tw.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] });
+  for (const p of pick) sign(s, p, tw.teamId, { teamId: tw.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next, s) }] });
   const taken = new Set(pick.map((p) => p.id));
   o.released = o.released.filter((id) => !taken.has(id));
 }

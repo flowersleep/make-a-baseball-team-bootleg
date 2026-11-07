@@ -240,7 +240,7 @@ export function yearlyGrant(s: LeagueState) {
   const h = handicap(s);
   const b = nextBudget(
     // 2.0.23: and the conditions added to the game (conditions.ts).
-    { support: baseSupport(u.settings.parentType) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
+    { support: baseSupport(u.settings.parentType, u.settings.financePlan) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
     u.budgetScale ?? 1,
     event,
   );
@@ -293,6 +293,7 @@ export function militaryDecision(s: LeagueState): Decision | null {
 /** The rookie's asking bonus: Draft Room's demand (slot of the pick blended with the slot his rank would get). */
 export function bonusAsk(p: Player, clubs?: number, heldSlot?: number): number {
   const slot = heldSlot ?? p.contract?.signingBonus ?? 0;
+  if (leagueProfile().draftPolicy?.firstRound === 'weighted-order-lottery') return slot;
   const policy = contractPolicy()?.salary.rookieBonus.negotiation;
   if (policy) {
     const rankSlot = slotBonus(p.amateur.draftRank, clubs ?? leagueProfile().clubs().length);
@@ -305,7 +306,7 @@ export function bonusAsk(p: Player, clubs?: number, heldSlot?: number): number {
 export function rookieBonusDecision(s: LeagueState, d: DraftState): Decision | null {
   const u = s.user!;
   const clubs = new Set(d.slots.map((x) => x.teamId)).size;
-  if (d.profile) {
+  if (d.profile || d.sequential) {
     const picks = heldDraftRights(s, u.teamId, d.year).filter((right) => right.kind === 'registered' && right.agreedBonus === undefined).map((right) => ({ id: right.id, slot: right.bonus, ask: bonusAsk(s.players[right.id]!, clubs, right.bonus) }));
     return picks.length ? { kind: 'rookieBonus', picks, final: false } : null;
   }
@@ -634,8 +635,9 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           : offer > 0 &&
             (() => {
               const unit = contractPolicy()?.salary.rookieBonus.negotiation.responseUnit ?? 100;
-              const res = draftContracts.respond({ id: p.id, intent: p.amateur.intent ?? null }, offer / unit, pick.ask / unit, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
-              if (res.result === 'counter') counters.push({ ...pick, ask: Math.round(res.counter! * unit) });
+              const sequential = leagueProfile().draftPolicy?.firstRound === 'weighted-order-lottery';
+              const res = draftContracts.respond({ id: p.id, intent: sequential ? p.origin.sourceAmateurIntent ?? null : p.amateur.intent ?? null }, offer / unit, pick.ask / unit, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
+              if (res.result === 'counter') counters.push({ ...pick, ask: sequential ? Math.round(res.counter! * unit * 1000) / 1000 : Math.round(res.counter! * unit) });
               return res.result === 'signed';
             })();
         if (signs) {
@@ -1097,7 +1099,7 @@ export function salariesDecision(s: LeagueState): Decision | null {
     if (profileDomesticFaReserved(p) || isForeign(p) || p.contract?.kind === 'development' || p.contract?.salaries.some((x) => x.season === next)) continue;
     if (p.proSince >= next) continue; // rookies are on the minimum
     const prev = salaryIn(p, next - 1);
-    const merit = renewSalary(p, next);
+    const merit = renewSalary(p, next, s);
     const war = lastWarOf(p, next - 1);
     const step = contractPolicy()?.salary.rounding.small ?? 100;
     const ask = Math.max(prev, Math.round((merit * (1 + Math.min(T.ask.max, T.ask.base + T.ask.perWar * Math.max(0, war)))) / step) * step);
@@ -1139,29 +1141,29 @@ function settleSalaries(s: LeagueState, d: Extract<Decision, { kind: 'salaries' 
         continue;
       }
       note(u, year, __i18n_k("league.userclub.settleSalaries.20d4d62f", { name: p.name }));
-      setSalary(p, next, row.merit);
+      setSalary(p, next, row.merit, s);
       continue;
     }
     const quoted = salaryOffer(row, choice);
     const offer = contractPolicy() ? Math.max(quoted, Math.ceil(renewalFloor(row.prev, next))) : quoted;
     if (offer >= row.ask) {
-      setSalary(p, next, offer);
+      setSalary(p, next, offer, s);
       continue;
     }
     const accept = (choice === 'freeze' ? T.acceptFreeze : T.acceptMerit) + easier;
     if (r() < accept) {
-      setSalary(p, next, offer);
+      setSalary(p, next, offer, s);
       continue;
     }
     // No agreement: an eligible player may go to arbitration; the committee usually sides with the merit figure.
     if (row.arbitration && r() < T.arbitrationChance) {
       const playerWins = (row.ask - row.merit) / Math.max(1, row.merit) <= T.arbitrationWithin && offer < row.merit;
       const amount = playerWins ? row.ask : offer;
-      setSalary(p, next, amount);
+      setSalary(p, next, amount, s);
       note(u, year, __i18n_k("league.userclub.settleSalaries.bf05ad03", { name: p.name, value: playerWins ? __i18n_k("league.userclub.settleSalaries.c37450d6") : __i18n_k("league.userclub.settleSalaries.58756112"), money: money(amount) }));
       continue;
     }
-    setSalary(p, next, offer);
+    setSalary(p, next, offer, s);
     if (row.ask >= 10000) note(u, year, __i18n_k("league.userclub.settleSalaries.e7c156c0", { name: p.name, money: money(offer), money2: money(row.ask) }));
   }
 }

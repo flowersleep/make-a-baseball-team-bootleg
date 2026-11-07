@@ -132,6 +132,7 @@ export function mlbBiographyLabel(text: string, locale: Locale): string {
 
 export const MLB_NAMES: LeagueNames = {
   pool: 'en-us', makeName: mlbName,
+  nameLabel: mlbNameLabel, playerLabel: mlbPlayerNameLabel, biographyLabel: mlbBiographyLabel,
   // The class already has its saved N1 identity. A historical label pass must not redraw its country/name.
   eraName: (name) => name,
   draftClass: (players, key) => {

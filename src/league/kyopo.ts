@@ -87,7 +87,7 @@ export function kyopoWinter(s: LeagueState, next: number) {
 }
 
 function signKyopo(s: LeagueState, p: Player, teamId: TeamId, next: number) {
-  sign(s, p, teamId, { teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: Math.max(minimumSalaryFor(next), renewSalary(p, next)) }] });
+  sign(s, p, teamId, { teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: Math.max(minimumSalaryFor(next), renewSalary(p, next, s)) }] });
 }
 
 /** A Korean player from Japan: a Japanese-league player's ability and record, a Korean name of his decade, and his

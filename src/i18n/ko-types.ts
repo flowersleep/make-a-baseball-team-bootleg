@@ -11126,5 +11126,9 @@ export const koSource = {
   "port.profile.npbLeague": "일본형 리그",
   "port.profile.npbFarm": "팜 리그",
   "port.profile.npbFinal": "일본 챔피언십",
-  "port.profile.unitManyen": "만 엔"
+  "port.profile.unitManyen": "만 엔",
+  "port.profile.mlbLeague": "미국형 리그",
+  "port.profile.mlbFarm": "트리플A",
+  "port.profile.mlbFinal": "세계 챔피언십",
+  "port.profile.unitThousandDollars": "천 달러"
 } as const;

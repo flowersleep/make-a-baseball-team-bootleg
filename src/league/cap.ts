@@ -35,7 +35,7 @@ export function capTotal(s: LeagueState, teamId: TeamId, year: number, opts: { e
     .map((p) => {
       // 2.0.73: the player the club named under the Larry Bird rule counts half (bird.ts).
       const pay = capPay(p, year);
-      return pay ? Math.round(pay * birdShare(s, p, year)) : opts.estimate ? renewSalary(p, year) + bonusShare(p, year) : 0;
+      return pay ? Math.round(pay * birdShare(s, p, year)) : opts.estimate ? renewSalary(p, year, s) + bonusShare(p, year) : 0;
     })
     .sort((a, b) => b - a);
   return pay.slice(0, C().topPlayers).reduce((a, b) => a + b, 0);

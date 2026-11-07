@@ -68,7 +68,7 @@ import { postRows, postTotals, type PostRow } from '../league/poststats';
 import { FASTBALL_LABELS, isKnuckleballer, PITCH_LABELS, VARIANT_LABELS, type FastballType, type PitchType } from '../league/pitches';
 import { LEGACY_START } from '../league/era';
 import type { ArmSlot, Tracking } from '../league/tracking';
-import { profileBiographyText, profilePathway } from './profile-biography';
+import { profileBiographyText, profilePathway, profilePlayerName } from './profile-biography';
 import { CareerStages, DevTable } from './CareerStages';
 import { backFrom, canReinstate, canVoluntary } from '../league/voluntary';
 import { checkFuturesOnly } from '../league/season';
@@ -869,11 +869,11 @@ export function PlayerPanel({
         {!next && closeButton}
         <div class={next ? 'profile-head pp-head' : 'profile-head'}>
           {/* 2.0.24 (the user's request): his uniform, the back with his name and number in the club's colour. */}
-          {wearing != null && <Jersey name={__i18n_displayText(p.name)} foreign={foreign} number={wearing} color={league.teams.find((t) => t.id === p.teamId)?.color ?? '#555'} />}
+          {wearing != null && <Jersey name={__i18n_displayText(profilePlayerName(p))} foreign={foreign} number={wearing} color={league.teams.find((t) => t.id === p.teamId)?.color ?? '#555'} />}
           <div class={next ? 'pp-id' : undefined}>
             {!next && subLine}
             <h2 id="player-name" tabIndex={-1} ref={heading}>
-              {__i18n_display(p.name)}
+              {__i18n_display(profilePlayerName(p))}
               {next && nickname && (
                 <span class="pp-nick" title={__i18n_displayText(nicknameWhy(p) ?? '')}>
                   “{__i18n_display(nickname)}”

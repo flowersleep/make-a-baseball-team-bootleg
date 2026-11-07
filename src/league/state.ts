@@ -368,6 +368,8 @@ export interface ForeignPoolEntry {
 }
 
 export interface DraftSlot {
+  slotValue?: number;
+  scheduledOn?: string;
   round?: number;
   priority?: boolean;
   development?: boolean;
@@ -397,6 +399,7 @@ export interface PickTrade {
 }
 
 export interface DraftState {
+  sequential?: import('./profile-mlb-draft').MlbSequentialDraftState;
   profile?: import('./profile-draft').ProfileDraftState;
   year: number;
   slots: DraftSlot[];
@@ -640,6 +643,7 @@ export type Promotion = 'afterFutures' | 'immediate';
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
 export interface ExpansionSettings {
+  financePlan?: import('../rules/founding').FoundingFinancePlan;
   profileAssignment?: { league: string; farmGroup: string; division?: string };
   name: string;
   short: string;
@@ -685,6 +689,10 @@ export interface FuturesSeason {
 export interface LeagueState {
   profilePosting?: import('./profile-posting').ProfilePostingState;
   profileCalendar?: import('./profile-calendar').ProfileCalendarState;
+  profileFinanceEstimates?: import('./profile-finance-estimates').ProfileFinanceEstimateBook;
+  profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
+  profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
+  profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;
   profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
   profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;
   profileDevelopmentRights?: import('./profile-development-rights').ProfileDevelopmentRight[];

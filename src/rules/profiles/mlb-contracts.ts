@@ -127,7 +127,7 @@ export const MLB_CONTRACTS: LeagueContractPolicy = {
   },
   fa: {
     salaryRankYears: 0, rankTies: 'shared', domesticCollegeCategories: [], collegeEntryFrom: 0,
-    annualCreditLimit: 172, repeatCompensationMultiplier: 0, externalLimitGrades: [],
+    annualCreditLimit: 172, repeatCompensationMultiplier: 0, externalLimitGrades: ['A', 'B', 'C'],
     overseasYears: 6, foreignEligibility: true, foundingCompensationExempt: false,
     price: { base: 0, perWar: 0, max: 45_000, min: 780, ageFrom: Infinity, perAge: 0 },
     // C2 starts at bonus zero; explicit later player offers remain actual negotiated records.

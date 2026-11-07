@@ -35,7 +35,7 @@ import { SaveSlots, type SaveSlotMode } from './SaveSlots';
 import { StorySettings } from './StorySettings';
 import { DisplaySettings } from './DisplaySettings';
 import { LanguagePicker } from './LanguagePicker';
-import { registerKept, registerNames } from '../i18n/runtime';
+import { registerKept, registerNames, setProfileNameLabel } from '../i18n/runtime';
 import { readableAccent } from './display';
 import { lastExport, noteExport, Settings } from './Settings';
 import { Manual } from './Manual';
@@ -153,6 +153,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
   }, [league]);
   // The calendar of the league on the page (1.6.0: a game may start before 2026).
   setEra(league ?? { league: leagueChoice ?? 'kbo' });
+  setProfileNameLabel(profileOf(league?.league ?? leagueChoice ?? 'kbo').names.nameLabel ?? null);
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   /** The founding screen shows the recovery choices (an autosave that would not open, or asked for). */

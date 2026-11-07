@@ -85,6 +85,8 @@ export interface ProfileFaDeclaration {
 }
 
 export interface Service {
+  /** Service-grade contract history; estimates are distinct from dated actual awards/payments. */
+  majorContractService?: import('../league/profile-service-contracts').ProfileMajorService;
   profileFaDeclaration?: ProfileFaDeclaration;
   /** Profile quota exemption begins in this season, after qualification was settled. */
   foreignDomesticFrom?: number;
@@ -119,6 +121,8 @@ export type ContractKind = 'rookie' | 'standard' | 'multiYear' | 'freeAgent' | '
 
 /** Money in 만 원. */
 export interface Contract {
+  /** Explicit major/minor salary terms, independent of the shared legacy contract kind. */
+  major?: import('../league/profile-major-payroll').ProfileMajorContractTerms;
   teamId: TeamId;
   kind: ContractKind;
   signedIn: number;
@@ -336,6 +340,8 @@ export interface Player {
   status: PlayerStatus;
   teamId: TeamId | null;
   contract: Contract | null;
+  /** D1 keeps non-playing lower levels only as paid-calendar metadata. */
+  profileMinorPayroll?: import('../league/profile-major-payroll').ProfileMinorPayroll;
   service: Service;
   hidden: HiddenAbility;
   scouting: ScoutingReport;

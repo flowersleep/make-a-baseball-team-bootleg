@@ -81,7 +81,7 @@ export function extensionOptions(s: LeagueState, id: PlayerId): ExtensionOption[
   const p = s.players[id]!;
   const start = startOf(s);
   const market = marketValue(p, start).annual;
-  const merit = renewSalary(p, start);
+  const merit = renewSalary(p, start, s);
   const toFa = faSeasons(p) - p.service.creditedSeasons;
   const E = EXTENSION;
   return E.years

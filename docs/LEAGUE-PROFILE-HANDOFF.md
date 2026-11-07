@@ -86,6 +86,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 거리 중심 재편과 4도시 승인을 받아 8단계 기초 자료·일정·40인/현역 명단 경계를 구현 중이다. 타입 검사와 빠른 438개 통과, KBO/SIM_VERSION/보호271파일 유지. 아직 MLB 창단·연간 완주 또는 8단계 완료가 아니며 실제 진행 연결을 계속한다. [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 참조.
 
+2026-11-07 추가: 8단계 계약·기본20R 실제달력·창단 표시 단위를 연결했다. 타입/번역 critical·major0, 빠른489통과/성능전용1건너뜀, 보호271파일·KBO/SIM_VERSION 유지. 실제 회계·확장·전체 완주는 미완료이며 초기 성능 측정으로 이어간다. [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 참조.
+
 ## 6. 남은 단계와 완료 조건
 
 ### 2단계: 남은 KBO 고정 부분을 프로필로 옮기기 (KBO 결과는 그대로)

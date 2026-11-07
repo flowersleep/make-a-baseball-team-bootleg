@@ -1,5 +1,8 @@
 import { createT0MinorPayrollCalendar, salaryT0MinorPlayer, type T0MinorPayrollCalendar, type T0MinorSeasonDates } from '../leagues/us/minor-payroll-calendar';
 import { MLB_MINOR_PAY } from '../rules/profiles/mlb-contracts';
+import type { Player, PlayerId, TeamId } from '../model/types';
+import type { LeagueState } from './state';
+import { profileOf } from '../rules/profile';
 
 export type ProfileMinorLevel = keyof typeof MLB_MINOR_PAY.championshipWeekly;
 export interface ProfileMinorPayroll {
@@ -115,4 +118,40 @@ export function settleProfilePayrollIntervals(rows: readonly ProfilePayrollInter
   }
   const teams = Object.fromEntries(Object.entries(raw).map(([teamId, amount]) => [teamId, nativeCents(amount)]));
   return { teams, total: nativeCents(Object.values(teams).reduce((sum, amount) => sum + amount, 0)), basis: 'dated-payroll-intervals' as const };
+}
+
+/** M-budget projection, not a payroll settlement. Major annual commitments and minor costs are
+ * intentionally separate: a guaranteed major salary is never counted twice as a minor salary.
+ * The original accepted market budget reserves the full major annual rate of every major contract,
+ * while a non-guaranteed lower assignment additionally reserves its contractual minor split rate. */
+export function projectProfileMajorPayroll(s: LeagueState, teamId: TeamId, year: number, options: {
+  without?: readonly PlayerId[];
+  calendar?: ProfileMajorPayCalendar;
+  quoteAnnual?: (player: Player) => number;
+} = {}) {
+  if (!profileOf(s.league ?? 'kbo').serviceArbitration) return undefined;
+  const calendar = options.calendar ?? createProfileMajorPayCalendar(year);
+  if (calendar.year !== year || !s.teams.some(team => team.id === teamId)) throw new Error('Invalid club payroll forecast');
+  const excluded = new Set(options.without ?? []), active = new Set(s.rosters[teamId]?.active ?? []);
+  const rows: { id: PlayerId; major: number; minor: number }[] = [];
+  for (const p of Object.values(s.players)) {
+    if (p.teamId !== teamId || p.status !== 'active' || excluded.has(p.id)) continue;
+    const terms = p.contract?.major, metadata = p.profileMinorPayroll;
+    if (!terms || !metadata) throw new Error('Payroll forecast requires explicit major/minor contract and paid-calendar metadata');
+    let major = 0, minor = 0;
+    if (terms.kind === 'major') {
+      const annual = p.contract!.salaries.find(row => row.season === year)?.amount ?? options.quoteAnnual?.(p);
+      if (annual === undefined || !Number.isFinite(annual) || annual < 0) throw new Error('Missing major contract annual rate');
+      major = annual;
+      if (!terms.majorSalaryGuaranteed && !active.has(p.id)) {
+        const period = calendar.minor.levels[metadata.level];
+        minor = Math.max(terms.minorAnnualMinimum, terms.minorWeekly * dayCount(period.paidSeasonOpening, period.paidSeasonClosing) / 7);
+      }
+    } else {
+      const firstSignedOn = metadata.firstSignedOn > terms.signedOn ? metadata.firstSignedOn : terms.signedOn;
+      minor = profileMinorPayProjection({ ...metadata, firstSignedOn }, year, calendar, terms.minorWeekly).amount;
+    }
+    rows.push({ id: p.id, major: nativeCents(major), minor: nativeCents(minor) });
+  }
+  return { year, teamId, major: nativeCents(rows.reduce((sum, row) => sum + row.major, 0)), minor: nativeCents(rows.reduce((sum, row) => sum + row.minor, 0)), rows, calendarBasis: calendar.basis, basis: 'contract-budget-projection' as const };
 }

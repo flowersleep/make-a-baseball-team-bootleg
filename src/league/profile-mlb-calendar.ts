@@ -1,0 +1,40 @@
+import type { LeagueState } from './state';
+import { mlbYearDates } from '../rules/profiles/mlb-calendar';
+import { aiDraftChoice, makePick, openProfileCalendarDraft } from './offseason';
+import { mlbRookieBonusDecision, prepareMlbDraftPlan, runMlbDraft, updateMlbUnsignedAcademics } from './profile-mlb-draft';
+import { processMlbCpuDraftAgreements } from './profile-mlb-draft-rights';
+import { processAgreedDraftRights } from './profile-draft-rights';
+
+/** July interruption within the same common daily loop. History generates only an evidence-bearing
+ * lottery plan; H1 players/contracts are retained. Live drafts preserve their two separate civil dates. */
+export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
+  const calendar = s.profileCalendar ??= { year: s.year, date, completed: [] };
+  if (s.pending) return false;
+  if (s.profileHistory?.kind === 'fast') return true;
+  const dates = mlbYearDates(s.year), key = `draft:${s.year}`;
+  if (s.profileHistory?.kind === 'simulated') {
+    if (date >= dates.draftOn && !calendar.completed.includes(key)) {
+      // The first recorded year has no actual previous standings. Never label an estimated lottery as actual.
+      if (s.history.some((summary) => summary.year === s.year - 1)) prepareMlbDraftPlan(s, s.year);
+      else calendar.completed.push(`draft-history-unavailable:${s.year}`);
+      calendar.completed.push(key);
+    }
+    return true;
+  }
+  updateMlbUnsignedAcademics(s, date);
+  if (date >= dates.draftOn && !calendar.completed.includes(key)) {
+    calendar.draft ??= openProfileCalendarDraft(s, s.year);
+    const draft = calendar.draft;
+    if (!draft.sequential || draft.year !== s.year) throw new Error('Sequential calendar draft does not match its year');
+    const result = runMlbDraft(s, draft, {
+      choose: (teamId, eligible, key) => aiDraftChoice(s, { ...draft, pool: eligible }, teamId, draft.next + 1, key),
+      commit: (player) => makePick(s, draft, player),
+      bonuses: () => mlbRookieBonusDecision(s, draft),
+    });
+    if (result === 'wait') return false;
+    if (result === 'done') calendar.completed.push(key);
+  }
+  processMlbCpuDraftAgreements(s, date);
+  processAgreedDraftRights(s, date);
+  return true;
+}

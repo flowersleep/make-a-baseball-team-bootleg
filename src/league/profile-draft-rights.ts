@@ -9,6 +9,9 @@ import { profilePlannedPayroll, profilePayrollBudget, profileSigningRoom } from 
 import type { DraftSlot, DraftState, LeagueState } from './state';
 
 export interface ProfileDraftRight {
+  system?: 'mlb';
+  response?: { on: string; offered: number; asked: number; result: 'signed' | 'counter' | 'refused'; counter?: number };
+  history?: { teamId: TeamId; draftYear: number; selectedOn: string; expiresOn: string; state: 'held' | 'signed' | 'expired'; bonus: number; refusedOn?: string }[];
   id: PlayerId;
   teamId: TeamId;
   draftYear: number;
@@ -29,6 +32,7 @@ export const heldDraftRights = (s: LeagueState, teamId: TeamId, year: number) =>
 
 /** Selection changes negotiation rights only: no contract, roster, salary or service credit. */
 export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot: DraftSlot, bonus: number): void {
+  if (d.sequential) { recordMlbDraftRight(s, d, p, slot, bonus); return; }
   if (!leagueProfile().draftPolicy || !leagueProfile().calendar) throw new Error('Draft rights need explicit draft and calendar policies');
   if (s.profileDraftRights?.[p.id]) throw new Error('Draft rights already exist for this prospect');
   if (p.teamId || p.contract) throw new Error('Cannot draft a contracted player');
@@ -39,9 +43,13 @@ export function recordDraftRight(s: LeagueState, d: DraftState, p: Player, slot:
 }
 
 /** Both automatic and manually retried rookie contracts start at the same reserve-publication event. */
-export const draftRightContractOpensOn = (right: Pick<ProfileDraftRight, 'draftYear'>) => profileYearDates(right.draftYear).reservePublishedOn;
+export const draftRightContractOpensOn = (right: Pick<ProfileDraftRight, 'draftYear'> & Partial<Pick<ProfileDraftRight, 'system' | 'selectedOn'>>) => {
+  if (right.system === 'mlb') { if (!right.selectedOn) throw new Error('MLB right needs its actual selection date'); return right.selectedOn; }
+  return profileYearDates(right.draftYear).reservePublishedOn;
+};
 
 export function draftRightSigningProblem(s: LeagueState, right: ProfileDraftRight, date: string): string | null {
+  if (right.system === 'mlb') return mlbDraftRightSigningProblem(s, right, date);
   if (right.state !== 'held' || date < right.selectedOn || date > right.expiresOn) return 'rights';
   if (date < draftRightContractOpensOn(right)) return 'notOpen';
   const p = s.players[right.id];
@@ -55,6 +63,7 @@ export function draftRightSigningProblem(s: LeagueState, right: ProfileDraftRigh
 
 /** All checks precede mutation. A held right is never abandoned merely because there is no slot today. */
 export function signDraftRight(s: LeagueState, right: ProfileDraftRight, date: string): boolean {
+  if (right.system === 'mlb') return signMlbDraftRight(s, right, date);
   if (draftRightSigningProblem(s, right, date)) return false;
   const p = s.players[right.id]!;
   p.status = 'active'; p.teamId = right.teamId;
@@ -86,3 +95,5 @@ export function processAgreedDraftRights(s: LeagueState, date: string): void {
     .sort((a, b) => a.draftYear - b.draftYear || a.teamId.localeCompare(b.teamId) || a.overall - b.overall || a.id.localeCompare(b.id));
   for (const right of ready) signDraftRight(s, right, date);
 }
+
+import { recordMlbDraftRight, mlbDraftRightSigningProblem, signMlbDraftRight } from './profile-mlb-draft-rights';

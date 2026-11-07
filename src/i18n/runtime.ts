@@ -27,6 +27,14 @@ import { fictionalText, fictionalStyle } from '../presentation/fictional-labels'
 const HINTS = paramHints as Record<string, Record<string, { ends?: string[]; one?: string[] }>>;
 
 type Target = Exclude<Locale, 'ko'>;
+let profileNameLabel: ((name: string, locale: Locale) => string) | null = null;
+/** Install a pure current-profile adapter, never a mutable name-to-player lookup.
+ * Switching back to the original shell also clears previously translated name caches. */
+export function setProfileNameLabel(adapter: typeof profileNameLabel) {
+  if (adapter === profileNameLabel) return;
+  profileNameLabel = adapter;
+  clearCaches();
+}
 const RESOURCES: Record<Target, Record<string, string>> = { en, ja };
 const KO = koSource as Record<string, string>;
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -158,6 +166,8 @@ const korean = (sur: Row, given: string, g: Row | undefined, lc: Target) => {
 };
 /** A person's name in the locale: Korean (surname + given) or foreign (each part from the generator's tables). */
 function personName(s: string, lc: Target): string | null {
+  const projected = profileNameLabel?.(s, lc);
+  if (projected && projected !== s) return projected;
   const c = col(lc);
   const isKnown = known.has(s);
   if (/^[가-힣]{2,4}$/.test(s)) {

@@ -4,12 +4,17 @@ import { fictionalText } from '../presentation/fictional-labels';
 import { getLocale } from '../i18n/index';
 import { display as __i18n_display, displayText as __i18n_displayText } from '../i18n/index';
 import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from './profile-founding-ui';
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { accentStyle } from './display';
 import { useDark, useUi } from './useDisplay';
 import { NextNewGame } from './next/NewGame';
 import { CITIES, candidateCities, cityById, REAL_CLUB_CITIES, type City } from '../club/cities';
 import { boardRulesAvailable, profileOf, type LeagueId } from '../rules/profile';
+import { RIVAL_ID } from '../league/rival';
+import { EXPANSION_ID } from '../league/expansion';
+import type { FoundingFinancePlan } from '../rules/founding';
+import { MLB_CITY_LABELS } from '../rules/profiles/mlb-cities';
+import { MlbAlignmentPreview, mlbSelectionText, mlbCityNote } from './mlb-selection';
 import { NPB_CITY_LABELS } from '../rules/profiles/npb-cities';
 import { selectionText } from './profile-selection';
 import { profileSettingsText } from './profile-settings';
@@ -79,6 +84,7 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
   const [cityId, setCityId] = useState(initialCity);
   const [majorLeague, setMajorLeague] = useState(policy?.leagues[0] ?? '');
   const [farmGroup, setFarmGroup] = useState(policy?.expansionFarmGroups[0] ?? '');
+  const [financePlan, setFinancePlan] = useState<FoundingFinancePlan>('standard');
   const [parentType, setParentType] = useState<ParentCompanyType>('conglomerate');
   const [parentName, setParentName] = useState('');
   const [stadium, setStadium] = useState<Stadium>('existing');
@@ -130,7 +136,7 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
   };
   setEra({league: leagueId, era: def?.era ?? 0});
   const city = cityById(cityId)!;
-  const cityLabel = (value: City, field: 'name' | 'stadium' = 'name') => leagueId === 'npb' ? NPB_CITY_LABELS[value.id]?.[field][getLocale()] ?? (field === 'name' ? value.name : value.stadium.name) : (field === 'name' ? value.name : value.stadium.name);
+  const cityLabel = (value: City, field: 'name' | 'stadium' = 'name') => (leagueId === 'npb' ? NPB_CITY_LABELS : leagueId === 'mlb' ? MLB_CITY_LABELS : {})[value.id]?.[field][getLocale()] ?? (field === 'name' ? value.name : value.stadium.name);
   // 1.9.2: the north's scenarios found the club in one of the north's cities.
   // 1.9.5: the legacy start leaves out the cities of the clubs history founds later (전주 — 쌍방울).
   const cities = locked.has('cityId') ? [city] : def?.north ? NORTH_CITIES : def?.legacy ? CITIES.filter((c) => !LEGACY_TAKEN_CITIES.includes(c.id)) : candidateCities();
@@ -142,6 +148,8 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
   setEra({league: leagueId, era: def?.era ?? 0});
   const y0 = startYear();
   const twelveFrom = promotion === 'immediate' ? y0 + 1 : y0 + 2;
+  const assignmentPreview = useMemo(() => policy?.resolveAssignments?.({cityId, seed:seed.trim() || initialSeed, firstTeamYear:twelveFrom, userId:EXPANSION_ID, companionId:RIVAL_ID}), [policy, cityId, seed, initialSeed, twelveFrom]);
+  const fundingPending = policy?.entryFeeFunding === 'pending';
   const twelveSetting: TwelveSetting = twelve.mode === 'year' ? { mode: 'year', year: Math.max(twelveFrom, twelve.year ?? twelveFrom + 2) } : twelve;
 
   const settings: ExpansionSettings = withScenario({
@@ -161,7 +169,8 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     ...(guide ? { tutorial: true } : {}),
     ...(autoPrep ? { autoPrep: true } : {}),
     ...(!policy?.simultaneousCompanion && twelveSetting.mode !== 'off' ? { twelve: twelveSetting } : {}),
-    ...(policy ? {profileAssignment: {league: majorLeague, farmGroup}} : {}),
+    ...(policy ? {profileAssignment: {league: assignmentPreview?.leagues[EXPANSION_ID] ?? majorLeague, farmGroup: assignmentPreview?.farms[EXPANSION_ID] ?? farmGroup}} : {}),
+    ...(policy?.budgetPlans ? {financePlan} : {}),
   }, scenario);
   const b = budgetFor(settings);
   const stars = difficultyStars(settings);
@@ -175,7 +184,7 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     !parentName.trim() && __i18n_k("ui.newGame.newGame.problems.628ec02e"),
   ].filter(Boolean) as string[];
 
-  return { leagueId, policy, boardAvailable, scenarios, majorLeague, setMajorLeague, farmGroup, setFarmGroup, cityLabel, dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
+  return { leagueId, policy, financePlan, setFinancePlan, assignmentPreview, fundingPending, boardAvailable, scenarios, majorLeague, setMajorLeague, farmGroup, setFarmGroup, cityLabel, dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
 }
 
 export type FoundingForm = ReturnType<typeof useFoundingForm>;
@@ -183,6 +192,7 @@ export type FoundingForm = ReturnType<typeof useFoundingForm>;
 /** Both founding layouts submit the same explicit league/farm assignment. */
 export function ProfileAssignment({form: f}: {form: FoundingForm}) {
   if (!f.policy) return null;
+  if (f.assignmentPreview) return <MlbAlignmentPreview snapshot={f.assignmentPreview} userName={f.name.trim() || `${f.cityLabel(f.city)} ${selectionText('defaultNickname')}`} />;
   return <fieldset class="fields" data-profile-assignment={f.leagueId}>
     <legend>{selectionText('assignment')}</legend>
     <label>{selectionText('assignment')}<select data-profile-league value={f.majorLeague} onChange={(event) => f.setMajorLeague(event.currentTarget.value)}>
@@ -192,6 +202,21 @@ export function ProfileAssignment({form: f}: {form: FoundingForm}) {
       {f.policy.expansionFarmGroups.map((id) => <option key={id} value={id}>{id === 'central' ? selectionText('centralFarm') : id === 'east' ? selectionText('east') : id}</option>)}
     </select></label>
     {f.policy.simultaneousCompanion && <p class="muted small">{selectionText('companion')}</p>}
+  </fieldset>;
+}
+
+/** Operating-plan values come only from the selected profile; company flavour stays independent. */
+export function ProfileBudgetPlans({form: f}: {form: FoundingForm}) {
+  if (!f.policy?.budgetPlans) return null;
+  return <fieldset class="fields" data-finance-plans>
+    <legend>{mlbSelectionText('financePlan')}</legend>
+    <div class="choice-grid">{(Object.keys(f.policy.budgetPlans) as FoundingFinancePlan[]).map((id) => {
+      const budget = f.policy!.budgetPlans![id];
+      return <button type="button" key={id} class="choice" data-finance-plan={id} aria-pressed={f.financePlan===id} onClick={()=>f.setFinancePlan(id)}>
+        <strong>{mlbSelectionText(id)}</strong><span>{mlbSelectionText('financeValues',{fund:money(budget.fund),payroll:money(budget.payroll),support:money(budget.support)})}</span>
+      </button>;
+    })}</div>
+    <p class="muted small">{mlbSelectionText('companyOnly')}</p>
   </fieldset>;
 }
 
@@ -257,7 +282,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
       <section class="quick-start" aria-labelledby="ng-quick">
         <h3 id="ng-quick">{__i18n_t("ui.newGame.newGame.4debda00")}</h3>
         <p class="muted small">{__i18n_t("ui.newGame.newGame.e5593665", { name: form.cityLabel(city) })}</p>
-        <button type="button" class="primary" disabled={!!busy} onClick={() => onFound({...recommended(city.id, city.name, color, name, short, parentName, leagueId), ...(settings.profileAssignment ? {profileAssignment:settings.profileAssignment} : {})}, seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.dcf783da")}</button>
+        <button type="button" class="primary" disabled={!!busy || form.fundingPending} onClick={() => onFound({...recommended(city.id, city.name, color, name, short, parentName, leagueId), ...(settings.profileAssignment ? {profileAssignment:settings.profileAssignment} : {}), ...(form.policy?.budgetPlans ? {financePlan:'standard'} : {})}, seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.dcf783da")}</button>
       </section>
       ))}
 
@@ -309,12 +334,13 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
           </>
         )}
         <p class="muted">
-          {__i18n_display(city.competition)}. {__i18n_display(city.note)}
+          {leagueId === 'mlb' ? mlbCityNote() : <>{__i18n_display(city.competition)}. {__i18n_display(city.note)}</>}
         </p>
       </section>
 
       <section class="form-block" aria-labelledby="ng-parent">
         <ProfileAssignment form={form}/>
+        <ProfileBudgetPlans form={form}/>
         <h3 id="ng-parent">{__i18n_t("ui.newGame.newGame.cf76b767")}</h3>
         <div class="choice-grid">
           {__i18n_display((Object.keys(PARENT_COMPANY_TYPES) as ParentCompanyType[]).map((t) => (
@@ -359,7 +385,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
       </section>
 
       <details class="form-block advanced">
-        <summary>{form.leagueId === 'npb' ? selectionText('advancedSummary') : __i18n_t("ui.newGame.newGame.e2301d27")}</summary>
+        <summary>{form.leagueId !== 'kbo' ? selectionText('advancedSummary') : __i18n_t("ui.newGame.newGame.e2301d27")}</summary>
       <section class="form-block" aria-labelledby="ng-stadium">
         <h3 id="ng-stadium">{__i18n_t("ui.newGame.newGame.5b164a3b")}</h3>
         <div class="choice-grid">
@@ -424,7 +450,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
           <div>
             <dt>{__i18n_t("ui.newGame.newGame.71274c51")}</dt>
             <dd>
-              {__i18n_display(money(b.entryFee))} · {__i18n_display(money(b.developmentFund))}
+              {leagueId === 'mlb' ? money(b.entryFee) : <>{__i18n_display(money(b.entryFee))} · {__i18n_display(money(b.developmentFund))}</>}
             </dd>
           </div>
         </dl>
@@ -437,9 +463,10 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
           </ul>
         </details>
         <p class="muted">{__i18n_t("ui.newGame.newGame.603e6670")}</p>
+        {form.fundingPending && <p class="notice">{mlbSelectionText('fundingPending')}</p>}
         {__i18n_display(problems.length > 0 && <p class="notice">{__i18n_display(problems[0])}</p>)}
         <div class="actions">
-          <button type="button" class="primary" disabled={problems.length > 0 || !!busy} onClick={() => onFound({ ...settings, name: name.trim(), short: short.trim(), parentName: parentName.trim() }, seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.ab1bc6c2")}</button>
+          <button type="button" class="primary" disabled={problems.length > 0 || !!busy || form.fundingPending} onClick={() => onFound({ ...settings, name: name.trim(), short: short.trim(), parentName: parentName.trim() }, seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.ab1bc6c2")}</button>
           <button type="button" class="link" disabled={!!busy} onClick={() => onSpectate(seed.trim() || initialSeed)}>{__i18n_t("ui.newGame.newGame.8a735d17")}</button>
         </div>
         {__i18n_display(busy && (

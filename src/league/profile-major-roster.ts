@@ -4,6 +4,7 @@ import type { LeagueState } from './state';
 import { offRoster } from './injuries';
 import { currentValue, isPitcher, keepValue, starterValue } from './players';
 import { profileActivityBlocked } from './profile-registration';
+import { profileCalendarDate } from './profile-calendar';
 import { getLocale } from '../i18n';
 import messages from '../i18n/profiles/mlb-roster.json';
 
@@ -48,10 +49,10 @@ export function majorReserveProblem(s: LeagueState, teamId: TeamId, ids: readonl
 
 /** D1 omits option years and the Korean ten-day re-registration delay. Actual absences still apply.
  * `twoWay` alone does not prove MLB two-way qualification, so pitcher roles count toward the cap. */
-export function majorRegistrationAvailable(s: LeagueState, teamId: TeamId, id: PlayerId): boolean {
+export function majorRegistrationAvailable(s: LeagueState, teamId: TeamId, id: PlayerId, date = profileCalendarDate(s)): boolean {
   if (!majorRosterPolicy(s)) return false;
   const p = s.players[id];
-  return !!p && p.teamId === teamId && p.status === 'active' && !offRoster(s, id) && !profileActivityBlocked(s, id);
+  return !!p && p.teamId === teamId && p.status === 'active' && (!p.profileMinorPayroll || p.profileMinorPayroll.firstSignedOn <= date) && !offRoster(s, id) && !profileActivityBlocked(s, id);
 }
 
 export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[], date: string, complete = false): MajorRosterProblem | null {
@@ -64,7 +65,7 @@ export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly
   if (new Set(ids).size !== ids.length || ids.some(id => !s.players[id] || s.players[id]!.teamId !== teamId)) return { kind: 'invalid' };
   if (ids.length > limits.active) return { kind: 'active', maximum: limits.active };
   if (ids.some(id => !reserve.includes(id))) return { kind: 'notReserved' };
-  if (ids.some(id => !majorRegistrationAvailable(s, teamId, id))) return { kind: 'unavailable' };
+  if (ids.some(id => !majorRegistrationAvailable(s, teamId, id, date))) return { kind: 'unavailable' };
   if (ids.filter(id => isPitcher(s.players[id]!)).length > limits.pitchers) return { kind: 'pitchers', maximum: limits.pitchers };
   if (complete && ids.length < limits.minimum) return { kind: 'incomplete', maximum: limits.minimum };
   return null;
@@ -83,7 +84,7 @@ export function filterMajorActive(s: LeagueState, teamId: TeamId, ranked: readon
   let pitchers = 0;
   for (const id of ranked) {
     if (chosen.length >= limits.active) break;
-    if (chosen.includes(id) || !reserved.has(id) || !majorRegistrationAvailable(s, teamId, id)) continue;
+    if (chosen.includes(id) || !reserved.has(id) || !majorRegistrationAvailable(s, teamId, id, date)) continue;
     const pitcher = isPitcher(s.players[id]!);
     if (pitcher && pitchers >= limits.pitchers) continue;
     chosen.push(id); if (pitcher) pitchers++;

@@ -24,7 +24,13 @@ export interface FoundingAssignmentRequest {
 }
 
 /** Shared founding flow inputs. Money is in the profile's storage unit. */
+export type FoundingFinancePlan = 'lean' | 'standard' | 'investment';
+export interface FoundingBudget { fund: number; payroll: number; developmentFund: number; support: number }
+
 export interface LeagueFoundingPolicy {
+  budgetPlans?: Readonly<Record<FoundingFinancePlan, FoundingBudget>>;
+  /** Pending is a deliberate blocker, never a negative opening-cash fallback. */
+  entryFeeFunding?: 'operating-cash' | 'owner-contribution' | 'pending';
   /** Optional automatic geography policy. A UI-supplied league is never trusted by this path. */
   resolveAssignments?: (request: FoundingAssignmentRequest) => ProfileClubAssignments;
   cities: () => City[];

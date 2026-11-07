@@ -47,7 +47,9 @@ const ABROAD_EVENTS: readonly EventKind[] = ['olympics', 'wbc'];
 function eligible(s: LeagueState, e: InternationalEvent, young: boolean): Player[] {
   const L = e.limit;
   return Object.values(s.players).filter((p) => {
-    if (isForeign(p) || leagueProfile().national && p.origin.nationality !== leagueProfile().national!.nationality) return false;
+    const policy = leagueProfile().national;
+    if ((isForeign(p) && !leagueProfile().majorRoster) || policy && p.origin.nationality !== policy.nationality) return false;
+    if (policy?.playerEligible && !policy.playerEligible(p, { kind: e.kind, onMajorReserve: !!p.teamId && !!s.majorRoster?.reserve[p.teamId]?.includes(p.id) })) return false;
     const home = (p.status === 'active' || p.status === 'military') && !!p.teamId;
     // 2.0.55 (the user's report: players long retired in the lineups of the games watched): a player abroad keeps that
     // status after his career there ends (mlb.ts), so only one still playing — not retired abroad, not past the age

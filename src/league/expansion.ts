@@ -124,7 +124,7 @@ export const STADIUM_PLANS = {
 
 export function budgetFor(settings: ExpansionSettings) {
   const policy = leagueProfile().founding;
-  const m = policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
+  const m = policy?.budgetPlans?.[settings.financePlan ?? 'standard'] ?? policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
   const city = cityById(settings.cityId)!;
   const k = DIFFICULTY_MONEY[settings.difficulty];
   const marketAdj = (city.market - 60) * (policy?.marketPayrollPerPoint ?? 400); // ±0.4억 per market point
@@ -196,6 +196,7 @@ const spend = (s: LeagueState, label: string, amount: number, capital = false) =
 
 export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (s.user) throw new Error('a club is already founded');
+  if (leagueProfile().founding?.entryFeeFunding === 'pending') throw new Error('MLB entry-fee funding decision is pending');
   const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID, { seed: s.seed, firstTeamYear: startYear() + (settings.promotion === 'immediate' ? 1 : 2) });
   const city = cityById(settings.cityId);
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
@@ -222,7 +223,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   s.teams.push(team);
   s.rosters[EXPANSION_ID] = emptyRoster();
   const b = budgetFor(settings);
-  s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
+  s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType, settings.financePlan) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
   if (settings.scenario) s.user.scenario = { status: 'active' };
   // 1.9.9: the board changes the rules by vote; in a legacy game only once the KBO's own history is played out.
   if (settings.board && boardRulesAvailable(s)) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
@@ -585,7 +586,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
   if (!d || d.kind !== input.kind) return __i18n_k("league.expansion.checkDecision.d443b36f");
   if (isAnnualInput(input)) return checkAnnual(s, d, input);
   const next = nextSeasonOf(s);
-  const payrollAfter = (ids: PlayerId[]) => projectedPayroll(s, u.teamId, next) + ids.reduce((a, id) => a + (salaryIn(s.players[id]!, next) || renewSalary(s.players[id]!, next)), 0);
+  const payrollAfter = (ids: PlayerId[]) => projectedPayroll(s, u.teamId, next) + ids.reduce((a, id) => a + (salaryIn(s.players[id]!, next) || renewSalary(s.players[id]!, next, s)), 0);
   switch (input.kind) {
     case 'naturalize':
       return input.answer === 'support' || input.answer === 'decline' ? null : __i18n_k("league.userclub.checkAnnual.db09d1ab");
@@ -701,7 +702,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
         const p = s.players[id]!;
         const first = startYear() + 1;
         p.proSince = Math.max(p.proSince, first);
-        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: first - 1, signingBonus: 0, salaries: [{ season: first, amount: p.career.length ? renewSalary(p, first) : minimumSalaryFor(first) }] });
+        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: first - 1, signingBonus: 0, salaries: [{ season: first, amount: p.career.length ? renewSalary(p, first, s) : minimumSalaryFor(first) }] });
       }
       // Unchosen amateurs leave; unchosen released pros stay retired.
       for (const id of (d as Extract<Decision, { kind: 'tryout' }>).candidates) if (!input.ids.includes(id) && s.players[id]?.status === 'amateur') delete s.players[id];
@@ -747,7 +748,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     case 'released':
       for (const id of input.ids) {
         const p = s.players[id]!;
-        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] });
+        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next, s) }] });
         noteMove(s, p, 'signReleased', null, u.teamId);
       }
       if (s.offseason) s.offseason.released = s.offseason.released.filter((id) => !input.ids.includes(id));
@@ -825,7 +826,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   }
   s.pending = null;
   if (s.offseason) advanceOffseason(s);
-  else if (['draftPick', 'developmentRights'].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
+  else if (['draftPick', 'developmentRights', ...(leagueProfile().majorRoster ? ['rookieBonus'] : [])].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */

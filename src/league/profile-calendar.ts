@@ -12,6 +12,7 @@ export interface ProfileCalendarState {
   draft?: DraftState;
   seriesEndedOn?: string;
   freeAgency?: ReturnType<typeof freeAgencyDates>;
+  sequentialFreeAgency?: ReturnType<typeof import('../rules/profiles/mlb-calendar').mlbFreeAgencyDates>;
 }
 
 export const calendarPolicy = () => leagueProfile().calendar;

@@ -11125,5 +11125,9 @@
   "port.profile.npbLeague": "Japanese-style league",
   "port.profile.npbFarm": "Farm league",
   "port.profile.npbFinal": "Japan Championship",
-  "port.profile.unitManyen": "10,000 JPY"
+  "port.profile.unitManyen": "10,000 JPY",
+  "port.profile.mlbLeague": "American-style league",
+  "port.profile.mlbFarm": "Triple-A",
+  "port.profile.mlbFinal": "World Championship",
+  "port.profile.unitThousandDollars": "1,000 USD"
 }

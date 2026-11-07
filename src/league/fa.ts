@@ -46,6 +46,8 @@ import { traitsOf } from './traits';
 import { DYNAMIC, handicap } from './dynamic';
 import { balanceBoost } from './dynasty';
 import { staysHome } from './abroad';
+import { profileMajorSigningQuote, profileServiceMarketOffer, recordProfileContract } from './profile-service-contracts';
+import { addMajorReserve, majorReserveIds, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
 
 // ── Offers ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -204,6 +206,8 @@ export function scaleOffer(o: FaOffer, g: number, next: number): FaOffer {
  * his age, incentives of about a tenth on top, the usual bonus share for the size.
  */
 export function faPrice(p: Player, next: number): FaOffer {
+  const serviceOffer = profileServiceMarketOffer(p, next);
+  if (serviceOffer) return serviceOffer;
   const P = contractPolicy()?.fa.price ?? FA.price;
   const war = recentWar(p);
   const age = ageIn(p, next);
@@ -641,7 +645,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
   const entering = !!u && next === u.firstTeamYear;
   const limit = externalLimit(home.length);
   const m: FaMarket = {
-    ...(contractPolicy() && s.profileCalendar?.freeAgency ? { openedOn: s.profileCalendar.freeAgency.negotiationsOpenOn } : {}),
+    ...(contractPolicy() && (s.profileCalendar?.sequentialFreeAgency ?? s.profileCalendar?.freeAgency) ? { openedOn: (s.profileCalendar!.sequentialFreeAgency ?? s.profileCalendar!.freeAgency)!.negotiationsOpenOn } : {}),
     year,
     round: 0,
     limit,
@@ -662,7 +666,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
     const war = recentWar(p);
     const greed = lerp(FA.greed, r()) + (war >= 4 ? 0.04 : 0);
     const ask = offerValue(price) * greed;
-    const foreign = isForeign(p);
+    const foreign = !majorRosterPolicy(s) && isForeign(p);
     const back = homeFreeAgent(p, next);
     const free = p.service.optionFree === year || foreign || back;
     const from = p.teamId ?? lastKboClub(s, p)!;
@@ -789,6 +793,12 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
   for (const id of Object.keys(proposed)) {
     const problem = profileWaiverSigningProblem(s, id, next, date);
     if (problem) return problem;
+  }
+  const majorPolicy = majorRosterPolicy(s);
+  if (majorPolicy) {
+    const reserve = majorReserveIds(s, teamId)!;
+    if (!s.majorRoster?.reserve[teamId]) return majorRosterProblemText({ kind: 'missingReserve' });
+    if (reserve.length + Object.keys(proposed).filter(id => !reserve.includes(id)).length > majorPolicy.reserveLimit) return majorRosterProblemText({ kind: 'reserve', maximum: majorPolicy.reserveLimit });
   }
   const owned = new Set(registeredIds(s, teamId));
   const incoming = Object.keys(proposed).filter((id) => !owned.has(id)).length;
@@ -1035,6 +1045,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   const date = faDate(m, day);
   const problem = profileFaSigningProblem(s, m, t, teamId, o, next, {}, date);
   if (problem) throw new Error(problem);
+  const majorQuote = profileMajorSigningQuote(s, p, next, o.annual, o.years);
   const reinforce = t.demands.find((d) => d.kind === 'reinforce');
   // Compensation is on last season's salary, read before the new contract replaces it.
   const salary = salaryIn(p, next - 1);
@@ -1045,7 +1056,12 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   p.status = 'active';
   delete p.service.homeFree;
   s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
-  p.contract = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined);
+  const accepted = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
+  if (majorQuote) {
+    recordProfileContract(s, p, accepted, next, date, majorQuote, { guarantee: true, basis: 'negotiated' });
+    addMajorReserve(s, teamId, [p.id]);
+  }
+  p.contract = accepted;
   delete p.service.profileFaDeclaration;
   // 2.0.74: a foreign player's deal counts in dollars against the foreign salary cap too (foreignfa.ts).
   if (t.foreign) p.contract = asForeignDeal(p.contract!, o);

@@ -529,7 +529,7 @@ export function processWaivers(s: LeagueState, date: string) {
 export function poolAsk(s: LeagueState, p: Player) {
   const season = s.phase === 'regular' ? s.year : s.year + 1;
   // 2.0.27: an unsigned free agent asks what he did in the market (×0.7), not a renewal salary.
-  const full = Math.max(minimumSalaryFor(season), renewSalary(p, season), p.life?.unsigned != null && season <= p.life.unsigned + 1 ? (p.life.unsignedAsk ?? 0) : 0);
+  const full = Math.max(minimumSalaryFor(season), renewSalary(p, season, s), p.life?.unsigned != null && season <= p.life.unsigned + 1 ? (p.life.unsignedAsk ?? 0) : 0);
   // 2.0.41: a veteran home from abroad asks for a free agent's money (abroadvets.ts).
   // 2.0.67: and a free agent home from abroad, the winter he is back (returnees.ts).
   const vet = (p.origin.abroadVet && !p.career.some((c) => !c.level)) || (p.mlb?.via === 'fa' && p.mlb.back !== undefined && season <= p.mlb.back + 1) ? abroadVetAsk(p, season) : 0;

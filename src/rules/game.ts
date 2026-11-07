@@ -15,6 +15,7 @@ export interface GameRuleContext {
 }
 
 export interface LeagueGameRules {
+  threeBatterMinimum?: boolean;
   maxInnings: number | null;
   ties: boolean;
   designatedHitter: boolean;
@@ -22,6 +23,7 @@ export interface LeagueGameRules {
 }
 
 export interface ResolvedGameRules {
+  threeBatterMinimum?: boolean;
   maxInnings: number | null;
   designatedHitter: boolean;
   ghostFrom?: number;
@@ -38,5 +40,6 @@ export function gameRules(context: GameRuleContext): ResolvedGameRules {
   const ghost = rule.ghostRunner;
   if (ghost && (!Number.isInteger(ghost.from) || ghost.from < regulation + 1 || ![1, 2, 3].includes(ghost.base) || !['regular', 'all'].includes(ghost.scope))) throw new Error('Invalid profile automatic runner');
   return { maxInnings: context.decisive || !rule.ties ? null : rule.maxInnings, designatedHitter: rule.designatedHitter,
+    ...(rule.threeBatterMinimum ? { threeBatterMinimum: true } : {}),
     ...(ghost && (ghost.scope === 'all' || context.phase === 'regular') ? { ghostFrom: ghost.from, ghostBase: ghost.base } : {}) };
 }

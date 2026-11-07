@@ -7168,7 +7168,7 @@
   "ui.mlb.text.1d6989b6": "まだ海外でのシーズンはありません。",
   "ui.mlb.text.602ac124": "NPB二軍",
   "ui.mlb.text.17a44873": "マイナー",
-  "ui.mlb.text.41479c1d": "3A",
+  "ui.mlb.text.41479c1d": "トリプルA",
   "ui.mlb.text.abaab60f": "NPB通算{n}シーズン",
   "ui.mlb.text.32bd3043": "MLB通算{n}シーズン",
   "ui.mlb.text.5779fc12": "海外成績は選手の能力と年齢からゲームが作った記録です。通算は一軍（MLB・NPB）の成績のみを数えます。",
@@ -11125,5 +11125,9 @@
   "port.profile.npbLeague": "日本型リーグ",
   "port.profile.npbFarm": "ファームリーグ",
   "port.profile.npbFinal": "日本チャンピオンシップ",
-  "port.profile.unitManyen": "万円"
+  "port.profile.unitManyen": "万円",
+  "port.profile.mlbLeague": "米国型リーグ",
+  "port.profile.mlbFarm": "トリプルA",
+  "port.profile.mlbFinal": "世界チャンピオンシップ",
+  "port.profile.unitThousandDollars": "千ドル"
 }

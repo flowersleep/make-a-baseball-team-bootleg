@@ -35,7 +35,7 @@ function declarationsBeforeDraft(s: LeagueState): boolean {
 
 /** Chosen only from fixed season dates, never from a mutable step, round or draft-completion flag. */
 export const profileOffseasonSteps = (s: LeagueState): readonly OffseasonStep[] =>
-  declarationsBeforeDraft(s) ? EARLY_PROFILE_OFFSEASON_STEPS : PROFILE_OFFSEASON_STEPS;
+  leagueProfile().calendar?.kind === 'mlb' ? MLB_OFFSEASON_STEPS : declarationsBeforeDraft(s) ? EARLY_PROFILE_OFFSEASON_STEPS : PROFILE_OFFSEASON_STEPS;
 
 /** Map a v1 numeric cursor by its old meaning; never replay an unprocessed round in the past.
  * The caller preserves/rejects the original save when a chronological checkpoint cannot be recovered. */
@@ -65,6 +65,7 @@ export function migrateProfileOffseasonStep(s: LeagueState): { step: number } | 
 
 export function initializeProfileOffseason(s: LeagueState): void {
   if (!leagueProfile().calendar) return;
+  if (leagueProfile().calendar?.kind === 'mlb') { initializeMlbOffseason(s); return; }
   const last = seasonEndDate(s);
   s.profileCalendar ??= { year: s.year, date: last, completed: [] };
   const calendar = s.profileCalendar;
@@ -83,6 +84,7 @@ export function advanceProfileOffseasonDate(s: LeagueState, date: string): boole
 
 export function prepareProfileOffseasonStep(s: LeagueState, step: OffseasonStep): void {
   if (!leagueProfile().calendar) return;
+  if (leagueProfile().calendar?.kind === 'mlb') { prepareMlbOffseasonStep(s, step); return; }
   initializeProfileOffseason(s);
   // A declaration is recorded when the market is prepared, within its existing legal window. New seasons
   // reach its opening day; a migrated still-open window may already be partway through it.
@@ -100,6 +102,7 @@ export function prepareProfileOffseasonStep(s: LeagueState, step: OffseasonStep)
 }
 
 function boundary(s: LeagueState, step: OffseasonStep): string | undefined {
+  if (leagueProfile().calendar?.kind === 'mlb') return mlbOffseasonBoundary(s, step);
   const dates = profileYearDates(s.offseason!.year);
   return step === 'freeAgency' && declarationsBeforeDraft(s) ? dates.draftOn
     : step === 'freeAgency' || step === 'faAfterDraft' ? dates.reserveDueOn
@@ -135,6 +138,7 @@ export function runProfileAdministrativeStep(s: LeagueState, step: OffseasonStep
 
 /** Fast history has no games; record its explicit reserve and contract dates without inventing activity. */
 export function settleProfileBootstrapDraft(s: LeagueState, year: number): void {
+  if (leagueProfile().calendar?.kind === 'mlb') throw new Error('MLB H1 history does not create live rookie selections or Japanese retention events');
   const dates = profileYearDates(year);
   // These are generated administrative actions, never invented games or service days.
   s.profileCalendar = { year, date: dates.developmentPublishedOn, completed: [`draft:${year}`] };
@@ -162,3 +166,5 @@ import { beginProfileGameDay } from './profile-game-calendar';
 import { developmentRenewalPolicy, openProfileDevelopmentRights, settleProfileDevelopmentRights } from './profile-development-rights';
 
 import { processProfilePostings } from './posting';
+
+import { MLB_OFFSEASON_STEPS, initializeMlbOffseason, prepareMlbOffseasonStep, mlbOffseasonBoundary } from './profile-mlb-offseason';

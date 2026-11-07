@@ -3,6 +3,9 @@ import { getLocale, type Locale } from '../i18n/index';
 import type { Team } from '../model/types';
 import catalog from './fictional-catalog.json';
 import overseasCatalog from '../rules/data/overseas-clubs.json';
+import { MLB_CLUBS, mlbClubName, mlbOwnerName, mlbParkName } from '../rules/profiles/mlb-clubs';
+import { MLB_CITIES, MLB_CITY_LABELS } from '../rules/profiles/mlb-cities';
+import mlbCatalog from '../i18n/profiles/mlb-catalog.json';
 import { NPB_CLUBS, npbClubName, npbOwnerName, npbParkName } from '../rules/profiles/npb-clubs';
 import { NPB_CITIES, NPB_CITY_LABELS } from '../rules/profiles/npb-cities';
 import foundingNames from '../i18n/profiles/npb-founding.json';
@@ -14,6 +17,14 @@ export interface FictionalLabel {
   originalColor?: string; color?: string;
 }
 export const FICTIONAL_CATALOG = catalog as FictionalLabel[];
+/** Shared-profile fields are separate from the frozen legacy catalog; known name overrides retain their IDs. */
+export const MLB_FICTIONAL_CATALOG: readonly FictionalLabel[] = MLB_CLUBS.flatMap((club) =>
+  (['name','short','company','stadium'] as const).map((field) => ({
+    id: field === 'name' ? club.catalogId ?? `overseas:${club.sourceId}` : `profile:${club.id}:${field}`,
+    group:'mlb-profile', field, clubId:club.id, aliases:[],
+    defaults:Object.fromEntries((['ko','en','ja'] as const).map((locale) => [locale,
+      field === 'name' ? mlbClubName(club,locale) : field === 'short' ? club.nickname[locale] : field === 'company' ? mlbOwnerName(club,locale) : mlbParkName(club,locale)])) as Record<Locale,string>,
+  })));
 export const DOMESTIC_CLUB_IDS = new Set(FICTIONAL_CATALOG.flatMap(row => row.clubId ? [row.clubId] : []));
 export const FICTIONAL_NAMES_KEY = 'baseball.display.fictional-names.v1';
 type Overrides = Record<string, string>;
@@ -53,6 +64,13 @@ function validate(input: unknown): Overrides {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 80 || /[\u0000-\u001f\u007f]/.test(value))
       throw new Error('표시 명칭은 1~80자의 한 줄로 입력해 주세요.');
     clean[id] = value.trim();
+  }
+  for (const row of MLB_FICTIONAL_CATALOG) {
+    const value = (input as Overrides)[row.id];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > 80 || /[\u0000-\u001f\u007f]/.test(value))
+      throw new Error('Invalid profile display name');
+    if (value.trim() !== row.defaults.ko) clean[row.id] = value.trim();
   }
   return clean;
 }
@@ -111,6 +129,30 @@ export function fictionalText(text: string, locale: Locale = 'ko', enabled = STE
 
 /** Typed team fields resolve shared ballpark names and ambiguous historic abbreviations by identity. */
 export function fictionalTeamView(team: Team, locale: Locale = getLocale()): Team {
+  const mlb = MLB_CLUBS.find((club) => club.id === team.id);
+  if (mlb) {
+    const field = (key: string, canonical: string, value: string, localized: string) => value === canonical ? overrides[key] ?? localized : value;
+    return {...team,
+      name:field(mlb.catalogId ?? `overseas:${mlb.sourceId}`,mlbClubName(mlb),team.name,mlbClubName(mlb,locale)),
+      short:field(`profile:${mlb.id}:short`,mlb.nickname.ko,team.short,mlb.nickname[locale]),
+      region:team.region === mlb.city.ko ? mlb.city[locale] : team.region,
+      parent:{...team.parent,name:field(`profile:${mlb.id}:company`,mlbOwnerName(mlb),team.parent.name,mlbOwnerName(mlb,locale))},
+      stadium:{...team.stadium,name:field(`profile:${mlb.id}:stadium`,mlbParkName(mlb),team.stadium.name,mlbParkName(mlb,locale))},
+    };
+  }
+  const mlbCity = team.kind === 'expansion' ? MLB_CITIES.find((city) => city.name === team.region) : undefined;
+  if (mlbCity) {
+    const local = MLB_CITY_LABELS[mlbCity.id]!, nicknames = [...mlbCatalog.companionNicknames,...MLB_CLUBS.map((club) => club.nickname)];
+    const nick = nicknames.find((row) => team.name === `${mlbCity.name} ${row.ko}`);
+    const company = MLB_CLUBS.find((club) => team.parent.name === mlbOwnerName(club));
+    const autoOwner = (key:'defaultCompany'|'defaultCityOwner') => foundingUi[key].ko.replace('{city}',mlbCity.name) === team.parent.name;
+    return {...team,
+      name:nick ? mlbCatalog.patterns.club[locale].replace('{city}',local.name[locale]).replace('{nickname}',nick[locale]) : team.name,
+      short:team.short === mlbCity.name.slice(0,4) ? local.name[locale] : team.short, region:local.name[locale],
+      parent:{...team.parent,name:company ? mlbOwnerName(company,locale) : autoOwner('defaultCompany') ? foundingUi.defaultCompany[locale].replace('{city}',local.name[locale]) : autoOwner('defaultCityOwner') ? foundingUi.defaultCityOwner[locale].replace('{city}',local.name[locale]) : team.parent.name},
+      stadium:{...team.stadium,name:team.stadium.name === mlbCity.stadium.name ? local.stadium[locale] : team.stadium.name},
+    };
+  }
   const npb = NPB_CLUBS.find((club) => club.id === team.id);
   if (npb) return { ...team,
     name: team.name === npbClubName(npb) ? overrides[npb.catalogId] ?? npbClubName(npb, locale) : team.name,
@@ -143,7 +185,7 @@ export function fictionalTeamView(team: Team, locale: Locale = getLocale()): Tea
   return { ...team, name: field('name', team.name), short: field('short', team.short), color: fictionalColor(team.color), parent: { ...team.parent, name: field('company', team.parent.name) }, stadium: { ...team.stadium, name: field('stadium', team.stadium.name) } };
 }
 export function fictionalLeagueView<T extends { teams: Team[] }>(state: T): T {
-  return STEAM_DISTRIBUTION || state.teams.some((team) => NPB_CLUBS.some((club) => club.id === team.id)) ? { ...state, teams: state.teams.map(team => fictionalTeamView(team)) } : state;
+  return STEAM_DISTRIBUTION || state.teams.some((team) => NPB_CLUBS.some((club) => club.id === team.id) || MLB_CLUBS.some((club) => club.id === team.id)) ? { ...state, teams: state.teams.map(team => fictionalTeamView(team)) } : state;
 }
 
 /** Colour projection of the supplied fictional domestic palette; stored club colours are not changed. */

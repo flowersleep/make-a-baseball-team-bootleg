@@ -80,7 +80,7 @@ function rogueWinter(s: LeagueState, year: number): string[] {
     .sort((a, b) => currentValue(b) - currentValue(a))
     .slice(0, featureOpen('extension', next) ? ROGUE.extensions : 0);
   for (const p of old) {
-    const annual = Math.round((Math.max(renewSalary(p, next), salaryIn(p, year)) * ROGUE.extensionRaise) / 1000) * 1000;
+    const annual = Math.round((Math.max(renewSalary(p, next, s), salaryIn(p, year)) * ROGUE.extensionRaise) / 1000) * 1000;
     p.contract = { teamId: me, kind: 'multiYear', signedIn: year, signingBonus: 0, salaries: Array.from({ length: ROGUE.extensionYears }, (_, i) => ({ season: next + i, amount: annual })) };
     done.push(__i18n_k("league.rogue.rogueWinter.6a8b4952", { name: p.name, ageIn: ageIn(p, next), extensionYears: ROGUE.extensionYears, value: Math.round(annual / 10_000) }));
   }

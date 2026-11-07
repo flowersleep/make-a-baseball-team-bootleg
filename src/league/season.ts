@@ -444,7 +444,7 @@ export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: str
   const park = s.teams.find((t) => t.id === homeId)?.stadium.park ?? parkFactor(homeId);
   // 1.9.9: the board's game rules (board.ts), the 승부치기 in the regular season only.
   const resolved = gameRules(profileGameContext(s, { year: s.year, homeId, awayId, phase: s.phase === 'postseason' ? 'postseason' : 'regular', legacyMaxInnings: maxInnings, decisive }));
-  const three = boardValue('threeBatter', s.year) === 1;
+  const three = resolved.threeBatterMinimum === true || boardValue('threeBatter', s.year) === 1;
   // 2.0.1: the batted-ball stream, apart from the game's so the plays stay as they were drawn.
   const balls = rng(`${s.seed}|balls|${id}`);
   // 2.0.2: the home park's fences (layout.ts).
