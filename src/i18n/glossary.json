@@ -1,5 +1,5 @@
 {
-  "_note": "Terms checked by scripts/i18n-check.mjs: when the Korean source contains `ko` (or matches `koRe`), the translation should contain one of `en` / `ja` (English: case-insensitive, from a word start). `skipIf` lists Korean contexts where the term means something else. Keep entries unambiguous.",
+  "_note": "Terms checked by scripts/i18n-check.mjs: when the Korean source contains `ko` (or matches `koRe`), the translation should contain one of `en` / `ja` (English: case-insensitive, from a word start). `skipIf` lists Korean contexts where the term means something else. Keep entries unambiguous. `es` lists the Spanish terms for C9 (docs/SPANISH-LOCALE-PLAN.md); i18n-check reads them once es is a display locale (ES0).",
   "terms": [
     {
       "ko": "단장",
@@ -15,6 +15,10 @@
       "skipIf": [
         "응원단장",
         "단장님 말씀"
+      ],
+      "es": [
+        "gerente general",
+        "GM"
       ]
     },
     {
@@ -26,6 +30,9 @@
       ],
       "ja": [
         "監督"
+      ],
+      "es": [
+        "mánager"
       ]
     },
     {
@@ -37,6 +44,10 @@
       "ja": [
         "二軍",
         "フューチャーズ"
+      ],
+      "es": [
+        "Futures",
+        "ligas menores"
       ]
     },
     {
@@ -49,6 +60,10 @@
       "ja": [
         "育成選手",
         "育成"
+      ],
+      "es": [
+        "jugador de desarrollo",
+        "jugadores de desarrollo"
       ]
     },
     {
@@ -61,6 +76,10 @@
       "ja": [
         "外国人選手",
         "外国人"
+      ],
+      "es": [
+        "jugador extranjero",
+        "jugadores extranjeros"
       ]
     },
     {
@@ -70,6 +89,10 @@
       ],
       "ja": [
         "防御率"
+      ],
+      "es": [
+        "efectividad",
+        "PCL"
       ]
     },
     {
@@ -84,7 +107,12 @@
       "ja": [
         "打率"
       ],
-      "koRe": "(?<![장출])타율"
+      "koRe": "(?<![장출])타율",
+      "es": [
+        "promedio de bateo",
+        "AVG",
+        "promedio"
+      ]
     },
     {
       "ko": "출루율",
@@ -94,6 +122,10 @@
       ],
       "ja": [
         "出塁率"
+      ],
+      "es": [
+        "porcentaje de embasarse",
+        "OBP"
       ]
     },
     {
@@ -104,6 +136,10 @@
       ],
       "ja": [
         "長打率"
+      ],
+      "es": [
+        "slugging",
+        "SLG"
       ]
     },
     {
@@ -117,6 +153,11 @@
       "ja": [
         "四球",
         "四死球"
+      ],
+      "es": [
+        "base por bolas",
+        "bases por bolas",
+        "BB"
       ]
     },
     {
@@ -136,6 +177,11 @@
       "ja": [
         "三振",
         "奪三振"
+      ],
+      "es": [
+        "ponche",
+        "ponches",
+        "K"
       ]
     },
     {
@@ -147,6 +193,10 @@
       ],
       "ja": [
         "ホールド"
+      ],
+      "es": [
+        "hold",
+        "holds"
       ]
     },
     {
@@ -161,6 +211,11 @@
       ],
       "skipIf": [
         "블론세이브"
+      ],
+      "es": [
+        "salvamento",
+        "salvamentos",
+        "SV"
       ]
     },
     {
@@ -173,6 +228,11 @@
       "ja": [
         "セーブ失敗",
         "ブローンセーブ"
+      ],
+      "es": [
+        "salvamento desperdiciado",
+        "salvamentos desperdiciados",
+        "BS"
       ]
     },
     {
@@ -184,6 +244,10 @@
       ],
       "ja": [
         "サヨナラ"
+      ],
+      "es": [
+        "dejar en el terreno",
+        "walk-off"
       ]
     },
     {
@@ -193,6 +257,9 @@
       ],
       "ja": [
         "韓国シリーズ"
+      ],
+      "es": [
+        "Serie de Corea"
       ]
     },
     {
@@ -204,6 +271,9 @@
       ],
       "ja": [
         "戦力均衡税"
+      ],
+      "es": [
+        "impuesto de equilibrio competitivo"
       ]
     },
     {
@@ -216,6 +286,9 @@
         "サラリーキャップ",
         "上限",
         "キャップ"
+      ],
+      "es": [
+        "tope salarial"
       ]
     },
     {
@@ -227,6 +300,9 @@
       ],
       "ja": [
         "ポスティング"
+      ],
+      "es": [
+        "posteo"
       ]
     },
     {
@@ -239,6 +315,9 @@
       ],
       "ja": [
         "アジア枠"
+      ],
+      "es": [
+        "cupo asiático"
       ]
     },
     {
@@ -251,6 +330,9 @@
       ],
       "skipIf": [
         "상무이사"
+      ],
+      "es": [
+        "Sangmu"
       ]
     },
     {
@@ -262,6 +344,10 @@
       "ja": [
         "指名打者",
         "DH"
+      ],
+      "es": [
+        "bateador designado",
+        "BD"
       ]
     },
     {
@@ -278,6 +364,9 @@
       ],
       "skipIf": [
         "대타자"
+      ],
+      "es": [
+        "bateador emergente"
       ]
     },
     {
@@ -290,6 +379,9 @@
       ],
       "ja": [
         "代走"
+      ],
+      "es": [
+        "corredor emergente"
       ]
     },
     {
@@ -307,6 +399,9 @@
         "リリーフ",
         "中継ぎ",
         "継投"
+      ],
+      "es": [
+        "bullpen"
       ]
     },
     {
@@ -322,6 +417,10 @@
       "ja": [
         "降板",
         "KO"
+      ],
+      "es": [
+        "sacado del juego",
+        "retirado del juego"
       ]
     },
     {
@@ -333,6 +432,9 @@
       ],
       "ja": [
         "契約金"
+      ],
+      "es": [
+        "bono por firmar"
       ]
     },
     {
@@ -342,6 +444,9 @@
       ],
       "ja": [
         "調停"
+      ],
+      "es": [
+        "arbitraje salarial"
       ]
     },
     {
@@ -353,6 +458,9 @@
       "ja": [
         "人的補償",
         "補償選手"
+      ],
+      "es": [
+        "jugador de compensación"
       ]
     },
     {
@@ -362,6 +470,9 @@
       ],
       "ja": [
         "2次ドラフト"
+      ],
+      "es": [
+        "draft secundario"
       ]
     },
     {
@@ -371,6 +482,9 @@
       ],
       "ja": [
         "殿堂"
+      ],
+      "es": [
+        "Salón de la Fama"
       ]
     },
     {
@@ -386,6 +500,10 @@
       ],
       "ja": [
         "永久欠番"
+      ],
+      "es": [
+        "número retirado",
+        "números retirados"
       ]
     },
     {
@@ -395,6 +513,9 @@
       ],
       "ja": [
         "ゴールデングラブ"
+      ],
+      "es": [
+        "Guante de Oro"
       ]
     },
     {
@@ -404,6 +525,9 @@
       ],
       "ja": [
         "トミー・ジョン"
+      ],
+      "es": [
+        "Tommy John"
       ]
     }
   ]

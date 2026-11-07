@@ -112,6 +112,17 @@
 
 ## 4. 단계
 
+### 4.0 진행 상황 (2026-11-07, Claude가 먼저 진행한 것)
+
+| 단계 | 상태 | 커밋 | 남은 것 |
+|---|---|---|---|
+| CF 게임 글꼴 | 끝남 | `0a7f5d2`, `27ce979` | 데스크톱 패키징 화면 점검(ko·en·ja) |
+| C2a 서번트 무료 화면 | 끝남 | `948a5d1` | 볼카운트별 결과·구종×카운트 득점 가치(카운트별 합계 기록이 필요, C2b와 함께) |
+| C7 3D 중계 | 일부 | `71afeb7` | R1은 "움직이지 않은 표시는 다시 쓰지 않음"으로 대신했고 R5는 끝남. R2·R3·R4·R6·R7 남음 |
+| C9 ES1 용어집·문체 | 끝남 | (이 커밋) | ES0은 리그 프로필 병합 뒤(`docs/SPANISH-LOCALE-PLAN.md`) |
+
+- 기존 브라우저 스모크(`tests/browser/smoke.mjs`)는 이 브랜치와 기준 브랜치 모두에서 첫 화면(리그 선택)에서 멈춥니다. 리그 선택 화면이 생긴 뒤 스모크가 따라가지 못한 기존 문제이므로 C0에서 고칩니다.
+
 ### C0: 기준 맞추기
 
 - 리그 프로필 작업이 11단계까지 끝나고 `main`에 병합되면, `club-content`를 `main` 위로 옮깁니다(rebase 또는 merge, 사용자 결정). 충돌은 `src/match/vendor/stadium.js`, `VENDOR_NOTES.txt`와 생성 파일(`src/i18n/locales/*.json`, `ko-types.ts`, `desktop/messages.json`: 3장 7번처럼 다시 만듦)뿐이어야 합니다.
@@ -285,7 +296,7 @@
 ```
 작업 폴더: C:\Users\ywoo0\Documents\Codex\2026-10-25\new-chat\work\port-project-content (브랜치 club-content)
 docs/CLUB-CONTENT-HANDOFF.md를 끝까지 읽고, 규칙을 지키며 진행해 주세요.
-리그 프로필 작업이 main에 병합되기 전이면 C2a, C7, CF(게임 글꼴)와 스페인어 계획의 ES0·ES1만 진행하고, 병합된 뒤에는 C0부터 C9까지 순서대로 진행해 주세요. C9는 docs/SPANISH-LOCALE-PLAN.md를 따릅니다.
+리그 프로필 작업이 main에 병합되기 전이면 C7의 남은 최적화(R2·R3·R4·R6·R7)만 진행하고(C2a, CF, C7의 R1·R5, ES1은 끝남, 4.0장), 병합된 뒤에는 C0부터 C9까지 순서대로 진행해 주세요. C9는 docs/SPANISH-LOCALE-PLAN.md를 따릅니다.
 - 새 문구는 src/i18n/content-messages.tsv에 ko/en/ja로 넣고(C9 뒤에는 es까지) npm run i18n:guard를 통과시키세요.
 - 결과가 바뀌는 단계(C1·C2b·C3~C6)는 기능 플래그로 꺼 둔 채 개발하고, C8에서 SIM_VERSION을 한 번에 올리세요.
 - 단계마다 커밋, 단계 끝 전체 테스트, docs/CLUB-CONTENT-STEP<n>.md 보고서를 쓰고 다음 단계로 넘어가세요.
