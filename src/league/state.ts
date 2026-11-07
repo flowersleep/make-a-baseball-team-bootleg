@@ -212,6 +212,7 @@ export interface SeasonSummary {
 
 /** A choice the game waits for before it can go on. Only the user's club ever raises one. */
 export type Decision =
+  | import('./profile-board-state').ProfileBoardDecision
   | { kind: 'tryout'; candidates: PlayerId[]; max: number }
   /** 1.9.8: `eligible` — a territorial (1차) pick: only these (the region's high-school players) may be taken. */
   | { kind: 'draftPick'; overall: number; label: string; eligible?: PlayerId[]; nomination?: { attempt: number }; development?: boolean; canPass?: boolean }

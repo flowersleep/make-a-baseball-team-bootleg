@@ -1,3 +1,5 @@
+import { hasProfileBoard } from '../league/profile-board-meeting';
+import { ProfileBoardOptions } from './ProfileBoard';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t, getLocale } from '../i18n/index';
 /* The settings tab (V0.13): everything the player sets in one place — display, the game, the clubs' names,
    saves, AI articles and what the game is. Display and AI settings stay in this browser; the game and the
@@ -610,6 +612,7 @@ function RuleEditor({ league, busy, onAct }: { league: LeagueState; busy: boolea
 
 /** 1.9.9: the board on or off (from the coming winter), the rules it changed and its votes. */
 function BoardOptions({ league, busy, onAct }: { league: LeagueState; busy: boolean; onAct: (a: Action) => void }) {
+  if (hasProfileBoard(league)) return <ProfileBoardOptions league={league} busy={busy} onAct={onAct} />;
   if (!boardRulesAvailable(league)) return <p class="muted small">{profileSettingsText('fixedRules')}</p>;
   const b = league.board;
   const on = !!b?.on;

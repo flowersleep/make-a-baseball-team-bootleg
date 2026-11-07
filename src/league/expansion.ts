@@ -1,3 +1,4 @@
+import { hasProfileBoard, profileBoardDecision, resolveProfileBoard } from './profile-board-meeting';
 import { recordOwnerFundedEntry } from './profile-entry-funding';
 import { openProfileFoundingCash } from './profile-cash-state';
 import { createProfileMinorSigning } from './profile-service-contracts';
@@ -231,7 +232,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType, settings.financePlan) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
   if (settings.scenario) s.user.scenario = { status: 'active' };
   // 1.9.9: the board changes the rules by vote; in a legacy game only once the KBO's own history is played out.
-  if (settings.board && boardRulesAvailable(s)) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
+  if (settings.board && (boardRulesAvailable(s) || hasProfileBoard(s))) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
   // 1.8.1, scenario 돌아온 탕아: SSG has moved to its dome in 청라, leaving 문학 to us (game fiction).
   if (settings.scenario === 'prodigal') {
     const ssg = s.teams.find((t) => t.id === 'ssg');
@@ -411,7 +412,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
   switch (step) {
     case 'board':
       // 1.9.9: the winter's board meeting, when it meets and our club is in the first team.
-      return boardDecision(s, o.year);
+      return hasProfileBoard(s) ? profileBoardDecision(s, o.year) : boardDecision(s, o.year);
     case 'military':
       return militaryDecision(s);
     case 'international':
@@ -587,6 +588,7 @@ export type DecisionInput =
   | { kind: 'rivalProtect'; ids: PlayerId[] }
   /** 1.9.9: our vote on each motion, and the motion we put (an index into the options), if any. */
   | { kind: 'board'; votes: BoardVote[]; own: number | null }
+  | { kind: 'profileBoard'; votes: BoardVote[]; own: number | null }
   | AnnualInput;
 
 const isAnnualInput = (input: DecisionInput): input is AnnualInput => isAnnual(input.kind);
@@ -620,8 +622,9 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
       if (input.ids.length > dd.max) return __i18n_k("league.expansion.checkDecision.3c960698", { max: dd.max });
       return null;
     }
+    case 'profileBoard':
     case 'board': {
-      const dd = d as Extract<Decision, { kind: 'board' }>;
+      const dd = d as Extract<Decision, { kind: 'board' | 'profileBoard' }>;
       if (input.votes.length !== dd.motions.length || input.votes.some((v) => v !== 'yes' && v !== 'no' && v !== 'abstain')) return __i18n_k("league.expansion.text.8e93d31b");
       if (input.own != null && !dd.options[input.own]) return __i18n_k("league.expansion.text.9d756aea");
       return null;
@@ -791,6 +794,9 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
       resolveRival(s, d as Extract<Decision, { kind: 'rival' }>, input.settings);
       if (input.move && input.settings && s.twelve) moveToClub(s, s.twelve.teamId, s.twelve.founded, input.settings, s.twelve.firstTeam);
       break;
+    case 'profileBoard':
+      resolveProfileBoard(s, d as Extract<Decision, { kind: 'profileBoard' }>, input.votes, input.own);
+      break;
     case 'board':
       resolveBoard(s, d as Extract<Decision, { kind: 'board' }>, input.votes, input.own);
       break;
@@ -958,6 +964,8 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
   const best = (ids: PlayerId[], n: number) => [...ids].sort((a, b) => keepValue(s.players[b]!, next) - keepValue(s.players[a]!, next)).slice(0, Math.max(0, n));
   switch (d.kind) {
     case 'rule5Return': return { kind: 'rule5Return', accept: canAcceptProfileRule5Return(s, d.id) };
+    case 'profileBoard':
+      return { kind: 'profileBoard', votes: d.expected.map(row => row[s.user!.teamId] ?? 'abstain'), own: null };
     case 'board':
       return { kind: 'board', votes: autoBoard(s, d), own: null };
     case 'tryout':

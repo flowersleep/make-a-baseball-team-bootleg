@@ -1,3 +1,4 @@
+import { hasProfileBoard, setProfileBoardOn, setProfileRule } from './profile-board-meeting';
 import { answerOffer, setNotForSale, setTradeBlock } from './offers';
 import { setTrainingPlan, type Intensity } from './drills';
 import { extendStaff, fireStaff } from './staffdeals';
@@ -172,6 +173,7 @@ export type Action =
   | { kind: 'position'; id: PlayerId; position: Position }
   /** 2.0.13 (board.ts): with the board off, a league rule set by hand from the coming season. */
   | { kind: 'leagueRule'; item: BoardItem; value: number }
+  | { kind: 'profileRule'; item: string; value: number }
   /** The club's own doping test on one of our players (V0.12). */
   | { kind: 'inspect'; id: PlayerId }
   /** 1.2.0: a drive for our All-Star candidates' fan ballots. */
@@ -236,7 +238,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -337,7 +339,8 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       renameClubs(s.teams, action.labels);
       break;
     case 'board':
-      setBoardOn(s, action.on);
+      if (hasProfileBoard(s)) setProfileBoardOn(s, action.on);
+      else setBoardOn(s, action.on);
       break;
     case 'difficulty': {
       const u = s.user;
@@ -501,6 +504,9 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'position':
       movePosition(s, action.id, action.position);
+      break;
+    case 'profileRule':
+      setProfileRule(s, action.item, action.value);
       break;
     case 'leagueRule':
       setRule(s, action.item, action.value);

@@ -1,3 +1,4 @@
+import { hasProfileBoard } from '../league/profile-board-meeting';
 import { Icon } from '../presentation/Icon';
 import { DifficultyStars } from '../presentation/DifficultyStars';
 import { fictionalText } from '../presentation/fictional-labels';
@@ -70,7 +71,7 @@ export function recommended(cityId: string, cityName: string, color: string, nam
 /** 2.0.62: the founding form's state and what follows from it, for the legacy page and the new one alike. */
 export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo') {
   const profile = profileOf(leagueId);
-  const boardAvailable = boardRulesAvailable({ league: leagueId });
+  const boardAvailable = boardRulesAvailable({ league: leagueId }) || hasProfileBoard({ league: leagueId });
   const policy = profile.founding;
   const scenarios = foundingScenarioChoices(leagueId);
   setEra({league: leagueId});

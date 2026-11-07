@@ -14,6 +14,7 @@ it('builds an independent rule view without altering a base profile or applying 
   const npb = applyProfileBoardRules(NPB_PROFILE, changes, 2028);
   expect(npb.registration!.foreign).toMatchObject({ registered: 6, expansionRegistered: 7, game: 4 });
   expect(npb.rules.freeAgency.seasonsHighSchool).toBe(7);
+  expect(npb.rules.freeAgency.seasonsCollege).toBe(6);
   expect(NPB_PROFILE.registration!.foreign.registered).toBe(5);
   const mlb = applyProfileBoardRules(MLB_PROFILE, [{ from: 2028, item: 'cap', value: 110 }, { from: 2028, item: 'abs', value: 2 }]);
   expect(mlb.competitiveBalanceTax!.threshold).toBe(268_400);
@@ -26,7 +27,7 @@ it('retains deferred motions in the catalogue with a closed voting window', () =
   for (const league of ['npb', 'mlb'] as const) expect(profileBoardCatalogue(league)).toHaveLength(AGENDA[league].length);
   for (const item of profileBoardCatalogue('mlb').filter(item => ['qualifyingOffer', 'expansion', 'shiftBan'].includes(item.id)))
     for (const year of [1957, 2026, 2100]) expect(inWindow(item, year)).toBe(false);
-  expect(inWindow(profileBoardCatalogue('mlb').find(item => item.id === 'cbRounds')!, 2026)).toBe(true);
+  expect(inWindow(profileBoardCatalogue('mlb').find(item => item.id === 'cbRounds')!, 2026)).toBe(false);
 });
 
 it('reads current profile values and independent historical defaults', () => {

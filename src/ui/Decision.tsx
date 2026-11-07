@@ -1,3 +1,4 @@
+import { ProfileBoardBody } from './ProfileBoard';
 import { canAcceptProfileRule5Return } from '../league/profile-rule5-return';
 import { draftMessage, draftPolicy, requireNpbDraftPolicy } from '../league/profile-draft';
 import { currentProfileDraft, profileYearDates } from '../league/profile-calendar';
@@ -108,6 +109,7 @@ const TITLES: Record<DecisionT['kind'], string> = {
   fantasyPick: __i18n_k("ui.decision.tITLES.fantasyPick.bc92c419"),
   postEntry: __i18n_t("ui.decision.text.2bfab379"),
   board: __i18n_t("ui.decision.text.b736056d"),
+  profileBoard: __i18n_t("ui.decision.text.b736056d"),
   devFall: __i18n_k("ui.decision.text.f285e071"),
   devAbl: __i18n_k("ui.decision.text.37d4233b"),
   relocate: __i18n_t("ui.decision.text.cdbe2c7a"),
@@ -617,9 +619,10 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
         return { kind: 'relocate', answer: (choices.pick ?? (d.stage === 'propose' ? 'refuse' : d.temp ? 'temporary' : 'drop')) as 'accept' | 'refuse' | 'temporary' | 'drop' };
       case 'merger':
         return { kind: 'merger', vote: (choices.pick ?? 'no') as 'yes' | 'no' };
+      case 'profileBoard':
       case 'board':
         // 1.9.9: our vote on each motion (as our interest says until changed) and the motion we put, if any.
-        return { kind: 'board', votes: d.motions.map((_, i) => (choices[`m${i}`] ?? d.expected[i]![league.user!.teamId] ?? 'abstain') as BoardVote), own: choices.own && choices.own !== 'none' ? Number(choices.own) : null };
+        return { kind: d.kind, votes: d.motions.map((_, i) => (choices[`m${i}`] ?? d.expected[i]![league.user!.teamId] ?? 'abstain') as BoardVote), own: choices.own && choices.own !== 'none' ? Number(choices.own) : null };
       case 'returnee':
         // 2.0.78: and those whose rights we keep another year.
         return { kind: 'returnee', ids: [...selected], hold: d.rows.map((r) => r.id).filter((id) => !selected.has(id) && choices[`hold:${id}`] === '1') };
@@ -697,6 +700,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       case 'merger':
         setChoices({ pick: a.vote });
         break;
+      case 'profileBoard':
       case 'board':
         setChoices(Object.fromEntries([...a.votes.map((v, i) => [`m${i}`, v]), ['own', a.own == null ? 'none' : String(a.own)]]));
         break;
@@ -1614,6 +1618,9 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       );
       break;
     }
+    case 'profileBoard':
+      body = <ProfileBoardBody league={league} decision={d} choices={choices} choose={choose} />;
+      break;
     case 'board': {
       // 1.9.9: each motion with the clubs' expected votes (the committee's mood), our vote; then a motion of our own.
       const me = league.user!.teamId;

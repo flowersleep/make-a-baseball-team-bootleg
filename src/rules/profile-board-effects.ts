@@ -1,10 +1,16 @@
 import type { LeagueProfile } from './profile';
+import { mlbContractQuote } from './profiles/mlb-contracts';
+import { AGENDA } from '../content/board/agenda';
+import { PROFILE_BOARD_DEFERRED, profileBoardValues } from './profile-board';
 import { applyProfileBoardGame, savedProfileBoardValue, type ProfileBoardChange } from './profile-board';
 
 /** Build a transient view from existing BoardChange records. The base profile and
  * saved records remain untouched; callers cache this view for their era context. */
 export function applyProfileBoardRules(base: LeagueProfile, changes: readonly ProfileBoardChange[], year = Infinity): LeagueProfile {
-  if (base.id === 'kbo' || !changes.some(row => row.from <= year)) return base;
+  if (base.id === 'kbo') return base;
+  const catalogue = AGENDA[base.id], deferred = PROFILE_BOARD_DEFERRED[base.id];
+  changes = changes.filter(row => Number.isInteger(row.from) && !deferred[row.item] && catalogue.some(item => item.id === row.item && profileBoardValues(base, item, row.from).includes(row.value)));
+  if (!changes.some(row => row.from <= year)) return base;
   const value = (item: string) => savedProfileBoardValue(changes, item, year);
   let out = base;
   const put = (patch: Partial<LeagueProfile>) => { out = { ...out, ...patch }; };
@@ -12,7 +18,10 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
     const domestic = value('faDomestic'), overseas = value('faOverseas');
     if (domestic !== undefined || overseas !== undefined) {
       const fa = { ...base.rules.freeAgency };
-      if (domestic !== undefined) { fa.seasonsHighSchool = domestic || Infinity; fa.seasonsCollege = domestic || Infinity; }
+      if (domestic !== undefined) {
+        fa.seasonsHighSchool = domestic || Infinity;
+        fa.seasonsCollege = domestic ? Math.max(1, domestic - (base.rules.freeAgency.seasonsHighSchool - base.rules.freeAgency.seasonsCollege)) : Infinity;
+      }
       if (overseas !== undefined) fa.seasonsOverseas = overseas || Infinity;
       put({ rules: { ...out.rules, freeAgency: fa }, ...(base.contracts && overseas !== undefined
         ? { contracts: { ...base.contracts, fa: { ...base.contracts.fa, overseasYears: overseas || Infinity } } } : {}) });
@@ -35,6 +44,11 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
         active: { ...base.draftPolicy.active, ...(active === undefined ? {} : { firstYear: active ? -Infinity : Infinity }) } } });
     }
   } else {
+    const fa = value('reserveClause') === 1 ? Infinity : value('faSeasons');
+    if (fa !== undefined && base.serviceArbitration) put({ serviceArbitration: { ...base.serviceArbitration,
+      freeAgencyYears: fa, quote: input => mlbContractQuote(input, fa) }, rules: { ...out.rules,
+      freeAgency: { ...out.rules.freeAgency, seasonsHighSchool: fa, seasonsCollege: fa, seasonsOverseas: fa } },
+      ...(out.contracts ? { contracts: { ...out.contracts, fa: { ...out.contracts.fa, overseasYears: fa } } } : {}) });
     const abs = value('abs');
     if (abs !== undefined && [0, 1, 2].includes(abs)) put({ umpiring: { absLevel: abs as 0 | 1 | 2 } });
     const cap = value('cap');
@@ -50,5 +64,27 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
   // cannot change a game still being played in the old season.
   if (changes.some(row => ['centralDH', 'alDH', 'universalDH', 'extras', 'ghostRunner'].includes(row.item)))
     put({ game: context => applyProfileBoardGame(base, context, changes, base.game(context)) });
+  if (out !== base) {
+    const saved = changes;
+    out = { ...out, rulesOfYear: (season, history) => {
+      const original = base.rulesOfYear(season, history);
+      const at = (item: string) => savedProfileBoardValue(saved, item, season);
+      let result = original;
+      const fa = at(base.id === 'npb' ? 'faDomestic' : 'faSeasons');
+      if (fa !== undefined) result = { ...result, freeAgencySeasons: fa || Infinity };
+      if (base.id === 'npb') {
+        const foreign = at('foreignActive'), development = at('developmentRoster'), active = at('activeDraft'), extras = at('extras');
+        if (foreign !== undefined) result = { ...result, foreign: { ...result.foreign, hold: foreign } };
+        if (development !== undefined) result = { ...result, development: development > 0 };
+        if (active !== undefined) result = { ...result, secondDraft: active === 1 };
+        if (extras !== undefined) result = { ...result, extraInnings: extras === 0 ? 12 : null };
+      } else {
+        const roster = at('rosterLimit');
+        if (roster !== undefined) result = { ...result, firstTeam: { registered: roster, active: roster } };
+        if (at('reserveClause') === 1) result = { ...result, freeAgencySeasons: Infinity };
+      }
+      return result;
+    } };
+  }
   return out;
 }

@@ -17,6 +17,7 @@ import { PitchSequence } from '../src/match/PitchSequence';
 import { parkFor } from '../src/match/view-model';
 import { tracePresentation } from '../src/match/trace-adapter';
 import labels from '../src/i18n/profiles/npb-relay.json';
+import { installProfileBoard, profileBoardState } from '../src/league/profile-board-state';
 
 /** Explicit observation fixture, not a simulated full game or a KBO save relabelled as NPB. */
 function observed() {
@@ -122,6 +123,20 @@ it('labels no-DH pitcher plate appearances only with domestic date/home rules pl
   expect(relayFacts(s, id, frame, false).pitcherAtBat).toBeUndefined();
   box.date = '2026-09-01'; s.scores[0]!.date = box.date; box.pit[1] = [];
   expect(relayFacts(s, id, frame, false).pitcherAtBat).toBeUndefined();
+});
+
+it('uses the recorded match year and its own board, independently of the ambient save', () => {
+  const { s, id, frame, b, box } = observed();
+  installProfileBoard(s, { on: true, since: 2025, changes: [{ from: 2027, item: 'centralDH', value: 0 }], log: [] });
+  setEra({ league: 'npb', year: 2030, board: { changes: [{ from: 2025, item: 'centralDH', value: 1 }] } });
+  const before = JSON.stringify(s);
+  expect(relayFacts(s, id, frame, false).pitcherAtBat).toBe(b);
+  expect(JSON.stringify(s)).toBe(before);
+  box.date = '2027-09-01'; s.scores[0]!.date = box.date;
+  expect(relayFacts(s, id, frame, false).pitcherAtBat).toBe(b);
+  profileBoardState(s)!.changes = [{ from: 2027, item: 'centralDH', value: 1 }];
+  expect(relayFacts(s, id, frame, false).pitcherAtBat).toBeUndefined();
+  expect(profileOf('npb').game({ year: 2026, homeId: box.home, awayId: box.away, homeLeague: 'central', phase: 'regular' }).designatedHitter).toBe(true);
 });
 
 it.each([1, 2, 3] as const)('uses actual placed-runner identities at base %i without making a running path', (base) => {

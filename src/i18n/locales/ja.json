@@ -11245,5 +11245,6 @@
   "port.mlb.market.guide": "新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。",
   "port.mlb.release.rule5": "ルール5指名選手は返還手続きを利用してください。",
   "port.mlb.release.confirm": "{name}選手を自由契約にしますか？40人枠の選手は先にウェイバーを経ます。獲得球団がない場合、残りの給与約{cost}を従来の支払日に支払います。",
-  "port.mlb.pool.budget": "この契約を結ぶための年俸予算が不足しています。"
+  "port.mlb.pool.budget": "この契約を結ぶための年俸予算が不足しています。",
+  "port.board.sideName": "リーグ{number}"
 }

@@ -116,12 +116,12 @@ it('requires explicit profile support and preserves KBO manual and historical bo
   expect(boardMeets(s, 2026)).toBe(true);
 });
 
-it('does not enable board governance when a direct NPB founding request contains the old default', () => {
+it('enables the new Japanese board only on an explicit founding request, without entering the Korean board', () => {
   const s = buildNpbProfileFixture().snapshot!.state as LeagueState;
   foundClub(s, { name: 'Board Test', short: 'BT', color: '#6255a4', cityId: NPB_CITIES[0]!.id,
     parentType: 'midsize', parentName: 'Test', stadium: 'existing', promotion: 'immediate', difficulty: 'normal', scenario: null,
     board: true, profileAssignment: { league: 'central', farmGroup: 'east' } });
   expect(s.teams).toHaveLength(14);
-  expect(s.board).toBeUndefined();
+  expect(s.board).toEqual({ on: true, since: 2026, changes: [], log: [] });
   expect(boardMeets(s, 2026)).toBe(false);
 });

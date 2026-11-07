@@ -71,7 +71,7 @@ export function mlbFortyManMinorMinimum(hasMajorService: boolean, subsequentMajo
 
 /** Pure quote only: no player mutation, invented service, or random negotiation draw.
  * A multi-year guarantee is preserved; FA market prices are not subject to the former club's tender floor. */
-export function mlbContractQuote(input: ServiceContractInput): ServiceContractQuote {
+export function mlbContractQuote(input: ServiceContractInput, freeAgencyYears = 6): ServiceContractQuote {
   mlbMarketSalary(input.publicGrade); mlbContractYears(input.age);
   if (!Number.isSafeInteger(input.serviceDays) || input.serviceDays < 0 || typeof input.onReserve !== 'boolean' ||
     input.arbitrationAwards !== undefined && (!Number.isSafeInteger(input.arbitrationAwards) || input.arbitrationAwards < 0) ||
@@ -83,7 +83,7 @@ export function mlbContractQuote(input: ServiceContractInput): ServiceContractQu
     return { kind: 'minor', annual: input.minorAnnualSalary, years: 1, minorAnnualMinimum };
   }
   const market = mlbMarketSalary(input.publicGrade);
-  if (input.serviceDays >= 6 * 172) return { kind: 'freeAgent', annual: market, years: mlbContractYears(input.age), minorAnnualMinimum };
+  if (input.serviceDays >= freeAgencyYears * 172) return { kind: 'freeAgent', annual: market, years: mlbContractYears(input.age), minorAnnualMinimum };
   const eligible = input.serviceDays >= 3 * 172;
   // C4 keeps the final ordinary arbitration fraction after the first three awards. No Super Two.
   if (eligible && input.arbitrationAwards === undefined) throw new Error('MLB arbitration requires recorded award participation');

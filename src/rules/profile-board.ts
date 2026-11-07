@@ -10,6 +10,8 @@ export interface ProfileBoardChange { from: number; item: string; value: number;
  * keeping votes with no implemented effect off the meeting agenda. */
 export const PROFILE_BOARD_DEFERRED: Readonly<Record<BoardLeague, Readonly<Record<string, string>>>> = {
   npb: {
+    draftMethod: 'Reverse-order first-round consumer is being connected in B3.',
+    climax: 'Final-only postseason consumer is being connected in B3.',
     reverseNomination: 'No pre-draft direct amateur signing path.',
     amateurOverseasBan: 'No returning-amateur eligibility record.',
     farmExpansion: 'Independent farm clubs are outside the approved affiliated-only scope.',
@@ -17,6 +19,11 @@ export const PROFILE_BOARD_DEFERRED: Readonly<Record<BoardLeague, Readonly<Recor
     interleague: 'The approved 143-game schedule has a fixed interleague allocation.',
   },
   mlb: {
+    cbRounds: 'Supplemental selection consumer is being connected in B3.',
+    ppi: 'Saved prospect and supplemental selection consumers are being connected in B3.',
+    draftRounds: 'Saved draft-plan policy is being connected in B3.',
+    lottery: 'Saved draft-plan policy is being connected in B3.',
+    amateurDraft: 'Historical amateur acquisition is being connected in B4.',
     internationalDraft: 'The approved simple international market has no draft order.',
     qualifyingOffer: 'The simplified profile explicitly excludes qualifying offers.',
     salaryFloor: 'No payroll-floor enforcement or distribution rule.',
@@ -71,6 +78,13 @@ export function profileBoardDefault(profile: LeagueProfile, item: AgendaItem, ye
   }
   const value = defaultFor(item, year);
   return value === 'profile' ? 0 : value;
+}
+
+/** Keep the accepted profile default selectable even when the generic agenda
+ * starts at another value (Japanese posting eligibility and development slots). */
+export function profileBoardValues(profile: LeagueProfile, item: AgendaItem, year: number, historical = false): readonly number[] {
+  const initial = profileBoardDefault(profile, item, year, historical);
+  return Number.isFinite(initial) && !item.values.includes(initial) ? [...item.values, initial].sort((a, b) => a - b) : item.values;
 }
 
 /** Match-scoped rules: no profile lookup during a pitch and no alteration of the

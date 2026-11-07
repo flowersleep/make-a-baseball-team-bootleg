@@ -3,7 +3,8 @@ import type { StoredBox } from '../league/boxscore';
 import type { GameScore } from '../league/standings';
 import type { PitchFrame } from '../league/pitchfeed';
 import type { ParkLayout } from '../league/layout';
-import { profileOf, type LeagueId } from '../rules/profile';
+import { baseProfileOf, type LeagueId } from '../rules/profile';
+import { applyProfileBoardRules } from '../rules/profile-board-effects';
 import type { GameRuleContext } from '../rules/game';
 import labels from '../i18n/profiles/npb-relay.json';
 
@@ -13,7 +14,7 @@ export const relayText = (key: keyof typeof labels, locale: RelayLocale, values:
 
 /** Explicit identity and immutable profile fallback, independent of the ambient era currently being displayed. */
 export function relayRendererContext(s: Pick<LeagueState, 'league' | 'leagueVersion'>) {
-  const leagueId: LeagueId = s.league ?? 'kbo', profile = profileOf(leagueId);
+  const leagueId: LeagueId = s.league ?? 'kbo', profile = baseProfileOf(leagueId);
   return { leagueId, identity: `${leagueId}:${s.leagueVersion ?? profile.version}`, fallbackLayout: profile.clubData.neutralLayout() };
 }
 
@@ -75,7 +76,7 @@ export function recordedPlacement(frame: PitchFrame): RelayFacts['placed'] {
 export function relayFacts(s: LeagueState, id: string, frame: PitchFrame, ended: boolean): RelayFacts {
   const box = relayDomesticBox(s, id);
   if (!box) return { currentParkOnly: false };
-  const profile = profileOf('npb');
+  const profile = baseProfileOf('npb');
   const series = savedSeries(s).find((item) => item.games.some((g) => sameScore(g, box)));
   const rows: { phase: GameRuleContext['phase']; scores: readonly GameScore[] }[] = [
     { phase: 'postseason', scores: series?.games ?? [] }, { phase: 'regular', scores: s.scores },
@@ -94,11 +95,13 @@ export function relayFacts(s: LeagueState, id: string, frame: PitchFrame, ended:
   if (advantage) facts.advantage = advantage;
   const play = s.pbp?.[id]?.[frame.play], year = Number(box.date.slice(0, 4));
   const homeLeague = profile.founding?.baseLeagues[box.home] ?? s.profileAssignments?.leagues[box.home];
-  if (stored && play?.k === 'pa' && Number.isInteger(year) && homeLeague && profile.board?.ruleChanges === false) {
+  if (stored && play?.k === 'pa' && Number.isInteger(year) && homeLeague) {
     const side = play.top ? 0 : 1;
     // A pitcher's player.role alone cannot establish a pitcher batting without a DH (e.g. a two-way DH).
     const recordedPitcher = box.bat[side].some((row) => row[0] === play.b && row[1].split(':').at(-1) === 'P') && box.pit[side].some((row) => row[0] === play.b);
-    if (recordedPitcher && !profile.game({ year, homeId: box.home, awayId: box.away, homeLeague, phase: stored.phase }).designatedHitter) facts.pitcherAtBat = play.b;
+    // The saved match's league/year owns the rules, even while another save is displayed.
+    if (recordedPitcher && !applyProfileBoardRules(profile, s.board?.changes ?? [], year)
+      .game({ year, homeId: box.home, awayId: box.away, homeLeague, phase: stored.phase }).designatedHitter) facts.pitcherAtBat = play.b;
   }
   return facts;
 }

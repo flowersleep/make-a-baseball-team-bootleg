@@ -34,7 +34,8 @@ import type { LeagueNames } from './names';
    would keep the first league's numbers after another league is loaded. */
 import type { YearRules } from './history';
 import type { LeagueCurrency } from './currency';
-import { leagueId, setBoardPolicyReader } from '../league/era';
+import { leagueId, profileBoardContext, profileBoardRevision, setBoardPolicyReader } from '../league/era';
+import { applyProfileBoardRules } from './profile-board-effects';
 import type { ELEVEN_CLUB_SCHEDULE, TWELVE_CLUB_SCHEDULE } from './kbo2026';
 import type { LeagueRules, ExpansionTerms } from './types';
 export type { LeagueRules, ExpansionTerms } from './types';
@@ -138,7 +139,7 @@ export const isLeagueId = (x: unknown): x is LeagueId => typeof x === 'string' &
 export const availableLeagues = (): LeagueId[] => LEAGUE_IDS.filter((id) => builtProfile(id));
 
 /** A league's profile; a league this build cannot play is an error, never a silent fallback to the KBO. */
-export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
+export function baseProfileOf(id: LeagueId = 'kbo'): LeagueProfile {
   const p = builtProfile(id);
   if (!p) throw new Error(`League profile not available: ${id}`);
   if (p.contracts?.requiredSalaryModel === 'service-grade' &&
@@ -148,14 +149,28 @@ export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
   return p;
 }
 
+let boardView: { base: LeagueProfile; revision: number; view: LeagueProfile } | undefined;
+/** Reuse a transient rule view for an action/era; no per-pitch allocation. */
+export function profileOf(id: LeagueId = 'kbo'): LeagueProfile {
+  const base = baseProfileOf(id);
+  if (id === 'kbo' || id !== leagueId() || !base.board?.agenda) return base;
+  const revision = profileBoardRevision();
+  if (boardView?.base === base && boardView.revision === revision) return boardView.view;
+  const context = profileBoardContext();
+  const view = applyProfileBoardRules(base, context.changes, context.season);
+  boardView = { base, revision, view };
+  return view;
+}
+
 /** The profile of the league in force (era.ts). */
 export const leagueProfile = () => profileOf(leagueId());
 /** Manual rule editing and automatic board votes require an explicitly supported profile policy. */
 export const boardRulesAvailable = (from?: { league?: LeagueId }): boolean =>
+  (from?.league ?? (from ? 'kbo' : leagueId())) === 'kbo' &&
   (from ? profileOf(from.league ?? 'kbo') : leagueProfile()).board?.ruleChanges === true;
 // era owns the saved context and has no runtime import of profile.ts. The lazy reader avoids that cycle
 // while also observing scoped test profiles and switching loaded games without a cached capability.
-setBoardPolicyReader((id) => profileOf(id).board?.ruleChanges === true);
+setBoardPolicyReader((id) => id === 'kbo' && baseProfileOf(id).board?.ruleChanges === true);
 /** The rules' numbers of the league in force. */
 export const rules = () => leagueProfile().rules;
 /** The expansion club's terms in the league in force. */

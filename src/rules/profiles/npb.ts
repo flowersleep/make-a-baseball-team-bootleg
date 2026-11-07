@@ -42,7 +42,7 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
  * growth/injury model, not Korean roster rules. Availability is controlled by the build registry. */
 export const NPB_PROFILE: LeagueProfile = {
   id: 'npb',
-  board: { ruleChanges: false },
+  board: { ruleChanges: true, agenda: 'npb' },
   version: 'npb-2026-v3',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,

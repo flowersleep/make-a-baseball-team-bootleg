@@ -1,3 +1,4 @@
+import { hasProfileBoard, holdProfileBoardMeeting } from './profile-board-meeting';
 import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
 import { profileCalendarDate } from './profile-calendar';
@@ -1153,7 +1154,8 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
     switch (step) {
       case 'board':
         // 1.9.9: the winter's board meeting (board.ts), when our club did not hold it through its decision.
-        if (boardMeets(s, year) && !o.boardHeld) holdMeeting(s, year, committeeMotions(s, year));
+        if (hasProfileBoard(s)) { if (!o.boardHeld) holdProfileBoardMeeting(s, year); }
+        else if (boardMeets(s, year) && !o.boardHeld) holdMeeting(s, year, committeeMotions(s, year));
         o.boardHeld = true;
         break;
       case 'international':

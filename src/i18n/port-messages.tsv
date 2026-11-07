@@ -761,3 +761,4 @@ mlb.market.guide	신인 계약·국제계약·웨이버를 이 화면에서 관�
 mlb.release.rule5	룰 5 지명 선수는 반환 절차를 이용해 주세요.	Use the return procedure for a Rule 5 selection.	ルール5指名選手は返還手続きを利用してください。
 mlb.release.confirm	{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.	Release {name}? Players on the 40-man roster go through waivers first. If unclaimed, approximately {cost} in remaining salary is paid on the existing schedule.	{name}選手を自由契約にしますか？40人枠の選手は先にウェイバーを経ます。獲得球団がない場合、残りの給与約{cost}を従来の支払日に支払います。
 mlb.pool.budget	이 계약을 체결할 연봉 예산이 부족합니다.	There is not enough payroll budget for this contract.	この契約を結ぶための年俸予算が不足しています。
+board.sideName	리그 {number}	League {number}	リーグ{number}
