@@ -40,6 +40,7 @@ export function competitionTables<T extends StandingRow>(rows: readonly T[], sch
   };
   return schedule.leagues.flatMap((league, index) => {
     const name = competitionLeagueLabel(league.id, index, locale);
+    if (format.style !== 'legacy' && format.leagueChampionsOnly) return [{ id: league.id, leagueId: league.id, title: name, rows: table(league.divisions.flat()), cut: 1 }];
     if (format.style !== 'mlb12') return [{ id: league.id, leagueId: league.id, title: name, rows: table(league.divisions.flat()), cut: 3 }];
     const divisions = league.divisions.map((ids, n) => ({ id: `${league.id}-${n}`, leagueId: league.id,
       title: competitionText('division', { league: name, number: n + 1 }, locale), rows: table(ids), cut: 1 }));

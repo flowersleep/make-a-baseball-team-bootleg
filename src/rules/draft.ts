@@ -1,6 +1,7 @@
 /** Optional shared draft method. Missing policy keeps the original Korean draft untouched. */
 export interface SimultaneousDraftPolicy {
   firstRound: 'simultaneous-repeat-lottery';
+  firstRoundMode?: 'reverse';
   normalRounds: number;
   countedMaximum: number;
   extraRoundsAfterPass: boolean;

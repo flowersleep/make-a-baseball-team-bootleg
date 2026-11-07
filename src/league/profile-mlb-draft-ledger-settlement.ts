@@ -26,7 +26,7 @@ export function assessMlbLedgerPool(book: MlbDraftLedger, year: number, teamId: 
       sources.push({ pickId: pick.pickId, status: o.status });
     }
   }
-  const result = evaluateFinalMlbDraftPool({ assignedPicks, results }), id = mlbAssessmentId(year, teamId);
+  const result = evaluateFinalMlbDraftPool({ assignedPicks, results, rounds: plan.request.policy?.rounds }), id = mlbAssessmentId(year, teamId);
   const existing = ownMlbLedgerValue(plan.assessments, teamId);
   if (existing) {
     if (existing.id !== id || existing.assessedOn !== date || existing.policyVersion !== plan.request.policyVersion ||

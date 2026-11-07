@@ -1,3 +1,4 @@
+import { profileDraftLabel } from '../league/profile-draft-label';
 import { ProfileBoardBody } from './ProfileBoard';
 import { canAcceptProfileRule5Return } from '../league/profile-rule5-return';
 import { draftMessage, draftPolicy, requireNpbDraftPolicy } from '../league/profile-draft';
@@ -745,7 +746,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       const mine = Object.values(league.players).filter((p) => (p.teamId === u.teamId || league.profileDraftRights?.[p.id]?.teamId === u.teamId) && p.origin.draftYear === draft.year && (p.origin.overallPick || p.origin.territorial));
       body = (
         <>
-          <p>{__i18n_rich("ui.decision.decision.0a4eef4a", { value: draft.year + 1, label: d.label, overall: d.overall, length: draft.pool.length, length2: mine.length, value2: ' ', value3: <span class="muted">{__i18n_display(mine.map((p) => p.name).join(', ') || __i18n_k("ui.decision.decision.d58fa73a"))}</span> })}</p>
+          <p>{__i18n_rich("ui.decision.decision.0a4eef4a", { value: draft.year + 1, label: profileDraftLabel(d.label), overall: d.overall, length: draft.pool.length, length2: mine.length, value2: ' ', value3: <span class="muted">{__i18n_display(mine.map((p) => p.name).join(', ') || __i18n_k("ui.decision.decision.d58fa73a"))}</span> })}</p>
           {d.nomination && <p class="notice">{adminText('nomination', { attempt: d.nomination.attempt + 1 })}</p>}
           {d.development && <p class="notice">{adminText('developmentDraft')}</p>}
           {d.eligible ? <p class="notice">{__i18n_t("ui.decision.text.262e41d5", { n: d.eligible.length })}</p> : !newUi && <p class="muted">{__i18n_t("ui.decision.decision.bd4cd855")}</p>}

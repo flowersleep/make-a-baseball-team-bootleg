@@ -1,4 +1,5 @@
 import type { LeagueProfile } from './profile';
+import type { SimultaneousDraftPolicy } from './draft';
 import { mlbContractQuote } from './profiles/mlb-contracts';
 import { AGENDA } from '../content/board/agenda';
 import { PROFILE_BOARD_DEFERRED, profileBoardValues } from './profile-board';
@@ -30,6 +31,11 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
     if (foreign !== undefined && base.registration) put({ registration: { ...base.registration,
       foreign: { ...base.registration.foreign, registered: foreign,
         expansionRegistered: foreign + (base.registration.foreign.expansionRegistered - base.registration.foreign.registered) } } });
+    if (value('draftMethod') !== undefined && base.draftPolicy?.firstRound === 'simultaneous-repeat-lottery')
+      put({ draftPolicy: { ...base.draftPolicy, ...(value('draftMethod') === 1 ? { firstRoundMode: 'reverse' as const } : {}) } });
+    if (value('climax') !== undefined && base.postseason.style === 'climax')
+      put({ postseason: { ...base.postseason, ...(value('climax') === 0 ? { leagueChampionsOnly: true as const } : {}) },
+        rules: { ...out.rules, league: { ...out.rules.league, postseasonClubs: value('climax') === 0 ? 2 : 6 } } });
     const posting = value('postingSeasons');
     if (posting !== undefined && base.rules.posting) put({ rules: { ...out.rules, posting: { ...base.rules.posting, seasons: posting } },
       money: { ...out.money, postingSeasons: () => posting } });
@@ -38,7 +44,7 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
       salary: { ...out.contracts.salary, reduction: { ...out.contracts.salary.reduction, atOrBelow: reduction / 100 } } } });
     if (base.draftPolicy?.firstRound === 'simultaneous-repeat-lottery') {
       const development = value('developmentRoster'), active = value('activeDraft');
-      if (development !== undefined || active !== undefined) put({ draftPolicy: { ...base.draftPolicy,
+      if (development !== undefined || active !== undefined) put({ draftPolicy: { ...(out.draftPolicy as SimultaneousDraftPolicy),
         development: { ...base.draftPolicy.development, ...(development === undefined ? {} : { organizationTarget: development,
           rounds: development === 0 ? 0 : base.draftPolicy.development.rounds }) },
         active: { ...base.draftPolicy.active, ...(active === undefined ? {} : { firstYear: active ? -Infinity : Infinity }) } } });
@@ -49,6 +55,12 @@ export function applyProfileBoardRules(base: LeagueProfile, changes: readonly Pr
       freeAgencyYears: fa, quote: input => mlbContractQuote(input, fa) }, rules: { ...out.rules,
       freeAgency: { ...out.rules.freeAgency, seasonsHighSchool: fa, seasonsCollege: fa, seasonsOverseas: fa } },
       ...(out.contracts ? { contracts: { ...out.contracts, fa: { ...out.contracts.fa, overseasYears: fa } } } : {}) });
+    if (base.draftPolicy?.firstRound === 'weighted-order-lottery') {
+      const rounds = value('draftRounds'), lottery = value('lottery');
+      if (rounds !== undefined || lottery !== undefined) put({ draftPolicy: { ...base.draftPolicy,
+        ...(rounds === undefined ? {} : { normalRounds: rounds }),
+        lottery: { ...base.draftPolicy.lottery, ...(lottery === undefined ? {} : { picks: lottery }) } } });
+    }
     const abs = value('abs');
     if (abs !== undefined && [0, 1, 2].includes(abs)) put({ umpiring: { absLevel: abs as 0 | 1 | 2 } });
     const cap = value('cap');

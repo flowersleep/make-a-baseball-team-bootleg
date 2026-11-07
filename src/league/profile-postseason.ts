@@ -23,6 +23,7 @@ export function drawProfilePostseason(year: number, date: string, table: Standin
     const ids = league.divisions.flat();
     const ranked = table.filter((r) => ids.includes(r.teamId)).map((r) => r.teamId);
     if (new Set(ranked).size !== ids.length) throw new Error('Postseason standings do not cover the league');
+    if (format.leagueChampionsOnly) return ranked.slice(0, 1);
     if (format.style === 'climax') {
       if (ranked.length < 3) throw new Error('Climax postseason needs three qualifiers per league');
       return ranked.slice(0, 3);
@@ -31,6 +32,18 @@ export function drawProfilePostseason(year: number, date: string, table: Standin
     const winners = league.divisions.map((d) => ranked.find((id) => d.includes(id))!);
     return [...ranked.filter((id) => winners.includes(id)), ...ranked.filter((id) => !winners.includes(id)).slice(0, 6 - winners.length)];
   });
+  if (format.leagueChampionsOnly) {
+    const finalists = groups.flat().sort((a, b) => table.findIndex(r => r.teamId === a) - table.findIndex(r => r.teamId === b));
+    if (format.style === 'climax' && format.finalFirstHomeLeague) {
+      const side = format.finalFirstHomeLeague[year % 2 === 0 ? 'even' : 'odd'];
+      const home = groups[schedule.leagues.findIndex(league => league.id === side)]?.[0];
+      if (!home) throw new Error('Missing final home league');
+      finalists.sort((a, b) => Number(b === home) - Number(a === home));
+    }
+    return { year, mode: 'two', style: format.style === 'climax' ? 'npb' : 'mlb12', profileFormat: true,
+      profileLeagueIds: schedule.leagues.map(league => league.id), stage: format.style === 'climax' ? 2 : 3,
+      seeds: groups.flat(), live: [series('ks', finalists[0]!, finalists[1]!, format.final, date)], done: false };
+  }
   const opening = groups.flatMap((seeds) => format.style === 'climax'
     ? [series('semipo', seeds[1]!, seeds[2]!, format.first, date)]
     : [series('wildcard', seeds[2]!, seeds[5]!, format.wildcard, date), series('wildcard', seeds[3]!, seeds[4]!, format.wildcard, date)]);
@@ -38,6 +51,7 @@ export function drawProfilePostseason(year: number, date: string, table: Standin
 }
 
 export function advanceProfilePostseason(b: Bracket, ended: LiveSeries[], table: StandingRow[], format: Format): LiveSeries[] | null {
+  if (format.leagueChampionsOnly) return null;
   const end = ended.reduce((last, x) => x.date > last ? x.date : last, '');
   const date = addDays(end, format.roundRestDays);
   const winnerAgainst = (id: string) => {

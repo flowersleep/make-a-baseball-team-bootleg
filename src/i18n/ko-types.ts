@@ -11247,5 +11247,6 @@ export const koSource = {
   "port.mlb.release.rule5": "룰 5 지명 선수는 반환 절차를 이용해 주세요.",
   "port.mlb.release.confirm": "{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.",
   "port.mlb.pool.budget": "이 계약을 체결할 연봉 예산이 부족합니다.",
-  "port.board.sideName": "리그 {number}"
+  "port.board.sideName": "리그 {number}",
+  "port.board.finalOnlyNote": "각 리그 정규시즌 1위가 최종 시리즈에서 만납니다."
 } as const;

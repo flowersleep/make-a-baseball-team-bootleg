@@ -1,3 +1,6 @@
+import { votedMlbDraftPolicy, newProfileBoardPicks } from './profile-board-draft';
+import { mlbPlanPolicy, type MlbBoardDraftPick } from '../rules/profiles/mlb-draft-policy';
+import { assembleMlbDraftEntitlements } from '../rules/profiles/mlb-draft-entitlements';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
 import { mlbDraftOrder, MLB_DRAFT, type MlbDraftLottery, type MlbDraftOrderRequest, type MlbDraftPick } from '../rules/profiles/mlb-draft';
@@ -29,6 +32,7 @@ export interface MlbAmateurRecords {
   }>;
 }
 export interface MlbSavedDraftPlan {
+  boardPicks?: MlbBoardDraftPick[];
   version: 1;
   year: number;
   sourceSeason: number;
@@ -44,7 +48,7 @@ export function prepareMlbDraftPlan(s: LeagueState, year: number): MlbSavedDraft
   requireSequential();
   const saved = s.profileMlbDraftPlans?.[year];
   if (saved) {
-    if (saved.version !== 1 || saved.year !== year || saved.lottery.winners.length !== 6 || saved.picks.length !== saved.request.baseOrder.length * 20) throw new Error('Invalid saved MLB draft plan');
+    if (saved.version !== 1 || saved.year !== year || saved.lottery.winners.length !== mlbPlanPolicy(saved.request.policy).lotteryPicks || saved.picks.length !== saved.request.baseOrder.length * mlbPlanPolicy(saved.request.policy).rounds) throw new Error('Invalid saved MLB draft plan');
     return saved;
   }
   const summary = s.history.find((row) => row.year === year - 1);
@@ -76,8 +80,11 @@ export function prepareMlbDraftPlan(s: LeagueState, year: number): MlbSavedDraft
   // The earlier approved preparation priority remains in rounds 2–20; CONTINUE replaces only R1 with 7/8.
   const baseOrder = [...(priority ?? []), ...nonPlayoffOrder, ...playoffOrder];
   if (baseOrder.length !== participants.length || baseOrder.some((id) => !participants.includes(id))) throw new Error('MLB historical draft participants do not match current organizations');
-  const request: MlbDraftOrderRequest = { seed: `${s.seed}|mlb-draft|${year}`, baseOrder, nonPlayoffOrder, ...(priority ? { expansionPriority: priority } : {}) };
+  const policy = votedMlbDraftPolicy(s, year);
+  const request: MlbDraftOrderRequest = { ...(policy ? { policy } : {}), seed: `${s.seed}|mlb-draft|${year}`, baseOrder, nonPlayoffOrder, ...(priority ? { expansionPriority: priority } : {}) };
   const plan: MlbSavedDraftPlan = { version: 1, year, sourceSeason: summary.year, basis: 'recorded-standings-and-postseason', request, ...mlbDraftOrder(request), tiedDraws };
+  const boardPicks = newProfileBoardPicks(s, year, participants);
+  if (boardPicks.length) plan.boardPicks = boardPicks;
   (s.profileMlbDraftPlans ??= {})[year] = plan;
   return plan;
 }
@@ -93,16 +100,25 @@ export function mlbProfileDraftSlots(s: LeagueState, year: number): DraftSlot[] 
     }
     const next = registerMlbLedgerPlan(ledger, {
       basis: 'live', policyVersion: 'mlb-section-6-v1', registeredOn, year, lottery: plan.lottery,
-      baseOrder: plan.request.baseOrder, basePicks: plan.picks, priorYearBasis: ledger.years[year - 1] ? 'live' : 'history-only',
+      baseOrder: plan.request.baseOrder, basePicks: plan.picks,
+      ...(plan.request.policy ? { policy: plan.request.policy } : {}), ...(plan.boardPicks ? { boardPicks: plan.boardPicks } : {}), priorYearBasis: ledger.years[year - 1] ? 'live' : 'history-only',
     });
     s.profileMlbDraftLedger = next;
     const registered = next.years[year]!;
     return registered.order.map(id => {
       const pick = registered.picks[id]!;
-      return { teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: pick.scheduledOn, ledgerPickId: id };
+      return { teamId: pick.teamId, round: pick.round, label: mlbPickLabel(pick), slotValue: pick.slot, scheduledOn: pick.scheduledOn, ledgerPickId: id };
     });
   }
-  return plan.picks.map((pick) => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) }));
+  const picks = plan.boardPicks?.length ? assembleMlbDraftEntitlements({ year, basePicks: plan.picks, baseOrder: plan.request.baseOrder,
+    lottery: plan.lottery, policy: plan.request.policy, boardPicks: plan.boardPicks, compensations: [], forfeitures: [] }).picks : plan.picks;
+  return picks.map((pick) => ({ teamId: pick.teamId, round: pick.round, label: mlbPickLabel(pick), slotValue: pick.slot,
+    scheduledOn: mlbDraftRoundDate(year, pick.round, undefined, plan.request.policy?.rounds) }));
+}
+
+function mlbPickLabel(pick: MlbDraftPick & { selectionKind?: string }): string {
+  const tag = pick.selectionKind === 'cb-a' ? 'CB-A' : pick.selectionKind === 'cb-b' ? 'CB-B' : pick.selectionKind === 'ppi' ? 'PPI' : '';
+  return `${pick.round}R${tag ? ` · ${tag}` : ''}`;
 }
 
 /** Opening consumes the already-saved plan. A load or UI rerender cannot draw a new lottery. */
@@ -149,7 +165,7 @@ export function openMlbDraft(s: LeagueState, year: number, request: MlbDraftOrde
 }
 function generateMlbDraft(
   s: LeagueState, year: number, request: MlbDraftOrderRequest, plan: { lottery: MlbDraftLottery; picks: MlbDraftPick[] },
-  slots = plan.picks.map((pick): DraftSlot => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round) })),
+  slots = plan.picks.map((pick): DraftSlot => ({ teamId: pick.teamId, round: pick.round, label: `${pick.round}R`, slotValue: pick.slot, scheduledOn: mlbDraftRoundDate(year, pick.round, undefined, request.policy?.rounds) })),
 ): DraftState {
   requireSequential();
   const dates = mlbYearDates(year);

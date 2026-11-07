@@ -1,4 +1,5 @@
 import { mlbDraftSlot } from './mlb-draft';
+import { mlbPlanPolicy } from './mlb-draft-policy';
 
 /** BOARD PLAN section 6: the single 75% fee and one ordinary first-round forfeiture replace
  * the real graduated penalties. Slot removal and the late-round exemption remain 2026 rules.
@@ -25,6 +26,7 @@ export type MlbFinalDraftPoolResult =
   | { pickId: string; status: 'unsigned' | 'passed'; actualBonusUSD?: never };
 
 export interface MlbFinalDraftPoolInput {
+  rounds?: number;
   /** Complete actual entitlement list for this club. Already forfeited/deleted rights are absent. */
   assignedPicks: readonly MlbAssignedDraftPoolPick[];
   /** Exactly one final result per assigned ID. Pending/unresolved outcomes are not accepted. */
@@ -69,17 +71,18 @@ function safeNumber(value: bigint, name: string): number {
 /** Pure final evaluation. It neither creates picks nor calls the detailed-US penalty evaluator. */
 export function evaluateFinalMlbDraftPool(input: MlbFinalDraftPoolInput): MlbFinalDraftPoolAssessment {
   if (!input || !Array.isArray(input.assignedPicks) || !Array.isArray(input.results)) throw new Error('Incomplete MLB draft pool input');
+  const rounds = mlbPlanPolicy({ rounds: input.rounds ?? MLB_DRAFT_POOL.rounds, lotteryPicks: 6 }).rounds;
   const assigned = new Map<string, MlbAssignedDraftPoolPick>(), positions = new Set<number>();
   for (const pick of input.assignedPicks) {
     if (!pick) throw new Error('Invalid MLB draft pool assigned pick');
     identifier(pick.pickId);
     integer(pick.overall, 'overall position', 1);
     integer(pick.round, 'round', 1);
-    if (pick.round > MLB_DRAFT_POOL.rounds) throw new Error('Invalid MLB draft pool round');
+    if (pick.round > rounds) throw new Error('Invalid MLB draft pool round');
     integer(pick.slotUSD, 'slot USD');
     // The existing slot accessor returns USD thousands. Round only this documented conversion
     // of an integer-dollar reference; caller-supplied amounts are never rounded or repaired.
-    const expectedSlotUSD = Math.round(mlbDraftSlot(pick.overall, pick.round) * 1_000);
+    const expectedSlotUSD = Math.round(mlbDraftSlot(pick.overall, pick.round, rounds) * 1_000);
     if (!Number.isSafeInteger(expectedSlotUSD) || pick.slotUSD !== expectedSlotUSD) throw new Error('MLB draft pool slot does not match the assigned pick');
     if (assigned.has(pick.pickId) || positions.has(pick.overall)) throw new Error('Duplicate MLB draft pool assigned pick');
     assigned.set(pick.pickId, pick); positions.add(pick.overall);

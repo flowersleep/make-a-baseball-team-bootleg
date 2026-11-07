@@ -91,6 +91,11 @@ export function profileBoardFacts(s: LeagueState, year: number, ids = firstTeamI
   const overCap = clubs.filter(c => c.traits.has('overCap')).length;
   const causes: ProfileBoardFacts['causes'] = {
     unionMotion: .7, bargaining: .7,
+    prospectsHeld: (() => {
+      const rows = s.profileBoardProspects?.[year]?.rows ?? [];
+      const held = new Set(rows.filter(row => row.openingOn && !row.onOpeningRoster).map(row => row.teamId)).size;
+      return held >= 3 ? bound(held / Math.max(3, raw.length / 3)) : 0;
+    })(),
     bottomRepeat: bottom(0) && bottom(0) === bottom(1) ? 1 : 0,
     smallMarketDrought: bound(drought / Math.max(1, small.length)),
     benchVeterans: bound(sum(raw.map(c => c.bench)) / Math.max(1, raw.length * 5)),

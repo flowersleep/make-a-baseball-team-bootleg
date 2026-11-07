@@ -11246,5 +11246,6 @@
   "port.mlb.release.rule5": "Use the return procedure for a Rule 5 selection.",
   "port.mlb.release.confirm": "Release {name}? Players on the 40-man roster go through waivers first. If unclaimed, approximately {cost} in remaining salary is paid on the existing schedule.",
   "port.mlb.pool.budget": "There is not enough payroll budget for this contract.",
-  "port.board.sideName": "League {number}"
+  "port.board.sideName": "League {number}",
+  "port.board.finalOnlyNote": "The regular-season winner of each league advances directly to the final series."
 }

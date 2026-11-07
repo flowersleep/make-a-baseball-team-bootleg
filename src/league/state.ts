@@ -697,6 +697,7 @@ export interface LeagueState {
   profileCash?: import('./profile-cash-runtime').ProfileCashRuntime;
   profileAnnualCbt?: Record<number, import('./profile-annual-cbt').ProfileAnnualCbt>;
   profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
+  profileBoardProspects?: Record<number, import('./profile-board-prospects').ProfileBoardProspects>;
   profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
   profileMlbDraftLedger?: import('./profile-mlb-draft-ledger').MlbDraftLedger;
   profileMlbRule5?: Record<number, import('../leagues/us/rule5-session').USRule5Session>;

@@ -18,7 +18,7 @@ export function profileBracketView(s: LeagueState, b: Bracket, locale: Locale = 
   const format = leagueProfile().postseason;
   if (format.style === 'legacy') throw new Error('A profile bracket needs a profile postseason format');
   const schedule = profileCompetitionSchedule(s)!;
-  const count = format.style === 'mlb12' ? 6 : 3;
+  const count = format.leagueChampionsOnly ? 1 : format.style === 'mlb12' ? 6 : 3;
   const groups = [b.seeds.slice(0, count), b.seeds.slice(count, count * 2)];
   const leagueLabel = (index: number) => competitionLeagueLabel(b.profileLeagueIds?.[index] ?? schedule.leagues[index]!.id, index, locale);
   const side = (id: string | undefined, fallback = ''): BracketSide => {
@@ -26,7 +26,7 @@ export function profileBracketView(s: LeagueState, b: Bracket, locale: Locale = 
     const index = b.seeds.indexOf(id), group = Math.floor(index / count), seed = index % count + 1;
     if (index < 0) return { teamId: id, label: fallback };
     const parts = [competitionText('seed', { league: leagueLabel(group), number: seed }, locale)];
-    if (format.style === 'mlb12') {
+    if (format.style === 'mlb12' && !format.leagueChampionsOnly) {
       const divisions = schedule.leagues[group]!.divisions;
       const division = divisions.findIndex((ids) => ids.includes(id));
       parts.push(seed <= divisions.length ? competitionText('divisionWinner', { number: division + 1 }, locale) : competitionText('wildcardQualifier', {}, locale));
@@ -64,7 +64,9 @@ export function profileBracketView(s: LeagueState, b: Bracket, locale: Locale = 
   const rounds: BracketRound[] = [];
   const add = (round: SeriesResult['round'], series: BracketSeries[]) => rounds.push({ round, label: profileRoundLabel(round, locale), series,
     state: series.every((x) => x.state === 'done') ? 'done' : series.some((x) => x.state === 'live') ? 'live' : 'waiting' });
-  if (format.style === 'mlb12') {
+  if (format.leagueChampionsOnly) {
+    // Both regular-season league leaders go directly to the same final-series card.
+  } else if (format.style === 'mlb12') {
     add('wildcard', groups.flatMap((seeds) => [[seeds[2]!, seeds[5]!], [seeds[3]!, seeds[4]!]].map(([high, low]) => card('wildcard', side(high), side(low), [high!, low!], format.wildcard))));
     add('semipo', groups.flatMap((seeds, group) => [
       card('semipo', side(seeds[0]), path('wildcard', [seeds[3]!, seeds[4]!], group, 2), [seeds[0]!, seeds[3]!, seeds[4]!], format.division),
@@ -76,7 +78,7 @@ export function profileBracketView(s: LeagueState, b: Bracket, locale: Locale = 
     add('semipo', groups.map((seeds) => card('semipo', side(seeds[1]), side(seeds[2]), seeds.slice(1), format.first)));
     add('po', groups.map((seeds, group) => card('po', side(seeds[0]), path('semipo', seeds.slice(1), group, 1), seeds, format.leagueFinal)));
   }
-  const finalists = groups.map((seeds, group) => side(winner('po', seeds), competitionText('leagueChampion', { league: leagueLabel(group) }, locale)));
+  const finalists = groups.map((seeds, group) => side(format.leagueChampionsOnly ? seeds[0] : winner('po', seeds), competitionText('leagueChampion', { league: leagueLabel(group) }, locale)));
   add('ks', [card('ks', finalists[0]!, finalists[1]!, b.seeds, format.final)]);
   const champion = completed.find((x) => x.round === 'ks')?.winner ?? null;
   const me = s.user?.teamId;

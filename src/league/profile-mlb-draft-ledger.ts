@@ -44,8 +44,8 @@ function assertMlbLedgerYear(year: MlbLedgerYear, key: string): void {
       const pick = ownMlbLedgerValue(year.picks, id);
       if (!pick || pick.pickId !== id || pick.draftYear !== year.year || pick.overall !== index + 1 || !pick.outcome ||
           !['scheduled', 'selected', 'passed', 'signed', 'expired'].includes(pick.outcome.status)) ledgerError('pick identity');
-      if (!dates.has(pick.round)) dates.set(pick.round, mlbDraftRoundDate(year.year, pick.round));
-      if (pick.slot !== mlbDraftSlot(pick.overall, pick.round) || pick.slotUSD !== Math.round(pick.slot * 1000) ||
+      if (!dates.has(pick.round)) dates.set(pick.round, mlbDraftRoundDate(year.year, pick.round, undefined, year.request.policy?.rounds));
+      if (pick.slot !== mlbDraftSlot(pick.overall, pick.round, year.request.policy?.rounds) || pick.slotUSD !== Math.round(pick.slot * 1000) ||
           pick.scheduledOn !== dates.get(pick.round)) ledgerError('pick slot/date');
       const o = pick.outcome;
       if (o.status === 'passed' && o.resolvedOn !== pick.scheduledOn) ledgerError('pass date');
@@ -168,7 +168,7 @@ export function registerMlbLedgerPlan(book: MlbDraftLedger, request: MlbLedgerPl
     return book;
   }
   const next: MlbDraftLedger = { ...book, years: { ...book.years }, compensations: { ...book.compensations }, forfeitures: { ...book.forfeitures } };
-  const picks = assembled.picks.map(pick => ({ ...pick, draftYear: request.year, scheduledOn: mlbDraftRoundDate(request.year, pick.round),
+  const picks = assembled.picks.map(pick => ({ ...pick, draftYear: request.year, scheduledOn: mlbDraftRoundDate(request.year, pick.round, undefined, request.policy?.rounds),
     slotUSD: Math.round(pick.slot * 1000), outcome: { status: 'scheduled' } as const }));
   next.years[request.year] = { basis: 'live', year: request.year, planId, request: structuredClone(request), order: picks.map(pick => pick.pickId),
     picks: Object.fromEntries(picks.map(pick => [pick.pickId, pick])), consumedCompensationIds: assembled.consumedCompensationIds,

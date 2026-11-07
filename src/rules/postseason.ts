@@ -16,8 +16,8 @@ export interface SeriesRules {
 
 export type ProfilePostseason =
   | { style: 'legacy' }
-  | { style: 'climax'; first: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number;
+  | { style: 'climax'; leagueChampionsOnly?: true; first: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number;
       enhancedLeagueFinal?: { gamesBehindAtLeast: number; challengerPercentageBelow: number; series: SeriesRules };
       /** League hosting games 1/2/6/7, independent of the two champions' records. */
       finalFirstHomeLeague?: { even: string; odd: string } }
-  | { style: 'mlb12'; wildcard: SeriesRules; division: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number };
+  | { style: 'mlb12'; leagueChampionsOnly?: true; wildcard: SeriesRules; division: SeriesRules; leagueFinal: SeriesRules; final: SeriesRules; roundRestDays: number; finalRestDays: number };

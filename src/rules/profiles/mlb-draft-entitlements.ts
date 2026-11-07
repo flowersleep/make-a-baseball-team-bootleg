@@ -1,8 +1,10 @@
 import { MLB_DRAFT, mlbDraftSlot, type MlbDraftLottery, type MlbDraftPick, type MlbLotteryEntry } from './mlb-draft';
 
+import { mlbPlanPolicy, mlbBoardPickId, type MlbVotedDraftPolicy, type MlbBoardDraftPick } from './mlb-draft-policy';
+
 /** Identifies an awarded selection, independently of its changing overall position or selected player. */
 export type MlbPickId = string;
-export type MlbDraftSelectionKind = 'ordinary' | 'unsigned-compensation';
+export type MlbDraftSelectionKind = 'ordinary' | 'unsigned-compensation' | MlbBoardDraftPick['kind'];
 
 /** Eligibility/expiry are established by the caller's ledger, not inferred from a current player. */
 export interface MlbUnsignedCompensationInput {
@@ -30,6 +32,7 @@ export interface MlbEntitledDraftPick extends MlbDraftPick {
   pickId: MlbPickId;
   selectionKind: MlbDraftSelectionKind;
   sourceCompensationId?: string;
+  sourceBoardId?: string;
 }
 
 export interface MlbReadonlyDraftLottery {
@@ -41,6 +44,8 @@ export interface MlbReadonlyDraftLottery {
 }
 
 export interface MlbDraftEntitlementsRequest {
+  readonly policy?: MlbVotedDraftPolicy;
+  readonly boardPicks?: readonly MlbBoardDraftPick[];
   readonly year: number;
   /** The complete ordinary order already produced by mlbDraftOrder or preserved in a saved plan. */
   readonly basePicks: readonly Readonly<MlbDraftPick>[];
@@ -66,8 +71,8 @@ const calendarYear = (value: unknown): value is number => positiveInteger(value)
 const lexical = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 function invalid(detail: string): never { throw new Error(`Invalid MLB draft entitlements: ${detail}`); }
 
-export function ordinaryMlbPickId(year: number, teamId: string, round: number): MlbPickId {
-  if (!calendarYear(year) || !nonempty(teamId) || !positiveInteger(round) || round > MLB_DRAFT.normalRounds) invalid('ordinary pick identity');
+export function ordinaryMlbPickId(year: number, teamId: string, round: number, rounds = MLB_DRAFT.normalRounds): MlbPickId {
+  if (!calendarYear(year) || !nonempty(teamId) || !positiveInteger(round) || round > mlbPlanPolicy({ rounds, lotteryPicks: 6 }).rounds) invalid('ordinary pick identity');
   return `mlb-pick:v1:${year}:ordinary:${encodeURIComponent(teamId)}:${round}`;
 }
 
@@ -77,10 +82,10 @@ export function compensatoryMlbPickId(year: number, sourcePickId: MlbPickId): Ml
 }
 
 /** Validate recorded rolls by arithmetic only. Never call a random generator or replace the draw. */
-function validateLottery(lottery: MlbReadonlyDraftLottery, clubs: ReadonlySet<string>): void {
+function validateLottery(lottery: MlbReadonlyDraftLottery, clubs: ReadonlySet<string>, picks: number): void {
   if (!lottery || lottery.version !== 1 || !nonempty(lottery.seed) || !Array.isArray(lottery.entries) || !Array.isArray(lottery.winners) || !Array.isArray(lottery.rolls)) invalid('saved lottery');
   const permittedCount = clubs.size === 30 ? [18] : [18, 20];
-  if (!permittedCount.includes(lottery.entries.length) || lottery.winners.length !== MLB_DRAFT.lottery.picks || lottery.rolls.length !== MLB_DRAFT.lottery.picks) invalid('saved lottery size');
+  if (!permittedCount.includes(lottery.entries.length) || lottery.winners.length !== picks || lottery.rolls.length !== picks) invalid('saved lottery size');
   const ids = new Set<string>();
   for (const entry of lottery.entries) {
     if (!entry || !nonempty(entry.teamId) || !clubs.has(entry.teamId) || ids.has(entry.teamId) || !Number.isFinite(entry.weight) || entry.weight < 0) invalid('saved lottery entry');
@@ -102,15 +107,16 @@ function validateLottery(lottery: MlbReadonlyDraftLottery, clubs: ReadonlySet<st
 
 function validateBase(request: MlbDraftEntitlementsRequest): Map<number, Map<string, number>> {
   if (!request || !calendarYear(request.year) || !Array.isArray(request.baseOrder) || !Array.isArray(request.basePicks) || !Array.isArray(request.compensations) || !Array.isArray(request.forfeitures)) invalid('request');
+  const policy = mlbPlanPolicy(request.policy);
   const clubs = new Set(request.baseOrder), count = request.baseOrder.length;
-  if (![30, 32].includes(count) || clubs.size !== count || request.baseOrder.some(id => !nonempty(id)) || request.basePicks.length !== count * MLB_DRAFT.normalRounds) invalid('ordinary order size');
-  validateLottery(request.lottery, clubs);
+  if (![30, 32].includes(count) || clubs.size !== count || request.baseOrder.some(id => !nonempty(id)) || request.basePicks.length !== count * policy.rounds) invalid('ordinary order size');
+  validateLottery(request.lottery, clubs, policy.lotteryPicks);
   const orderByRound = new Map<number, Map<string, number>>();
-  for (let round = 1; round <= MLB_DRAFT.normalRounds; round++) {
+  for (let round = 1; round <= policy.rounds; round++) {
     const ranks = new Map<string, number>();
     for (let index = 0; index < count; index++) {
       const position = (round - 1) * count + index, pick = request.basePicks[position];
-      if (!pick || !clubs.has(pick.teamId) || ranks.has(pick.teamId) || pick.round !== round || pick.roundPick !== index + 1 || pick.overall !== position + 1 || pick.slot !== mlbDraftSlot(position + 1, round)) invalid('ordinary pick');
+      if (!pick || !clubs.has(pick.teamId) || ranks.has(pick.teamId) || pick.round !== round || pick.roundPick !== index + 1 || pick.overall !== position + 1 || pick.slot !== mlbDraftSlot(position + 1, round, policy.rounds)) invalid('ordinary pick');
       if (round > 1 && pick.teamId !== request.baseOrder[index]) invalid('later-round order');
       ranks.set(pick.teamId, index);
     }
@@ -118,7 +124,7 @@ function validateBase(request: MlbDraftEntitlementsRequest): Map<number, Map<str
   }
   const actualFirst = request.basePicks.slice(0, count).map(pick => pick.teamId);
   const eligible = request.lottery.entries.map(entry => entry.teamId);
-  const priority = count === 32 && eligible.length === 18 ? actualFirst.slice(MLB_DRAFT.lottery.picks, MLB_DRAFT.lottery.picks + 2) : [];
+  const priority = count === 32 && eligible.length === 18 ? actualFirst.slice(policy.lotteryPicks, policy.lotteryPicks + 2) : [];
   if (priority.some((id, index) => eligible.includes(id) || id !== request.baseOrder[index])) invalid('expansion lottery placement');
   const expectedFirst = [
     ...request.lottery.winners,
@@ -130,10 +136,25 @@ function validateBase(request: MlbDraftEntitlementsRequest): Map<number, Map<str
   return orderByRound;
 }
 
-/** Apply only established §6 entitlements to a saved ordinary order. No player/state writes, taxes,
- * eligibility assumptions, CB/PPI selections, current-year redraws or extra random calls occur here. */
+/** Assemble established rights and explicitly awarded board picks. No player/state
+ * writes, eligibility decisions, redraws or extra random calls occur here. */
 export function assembleMlbDraftEntitlements(request: MlbDraftEntitlementsRequest): MlbDraftEntitlements {
-  const orderByRound = validateBase(request), clubs = new Set(request.baseOrder);
+  const orderByRound = validateBase(request), clubs = new Set(request.baseOrder), policy = mlbPlanPolicy(request.policy);
+  const boardPicks = request.boardPicks ?? [], boardIds = new Set<string>(), cbClubs = new Set<string>(), ppiClubs = new Set<string>(), ppiPlayers = new Set<string>();
+  if (!Array.isArray(boardPicks)) invalid('board rights');
+  for (const pick of boardPicks) {
+    if (!pick || !['cb-a', 'cb-b', 'ppi'].includes(pick.kind) || !clubs.has(pick.teamId) || !nonempty(pick.sourceId)) invalid('board right');
+    const id = mlbBoardPickId(request.year, pick);
+    if (boardIds.has(id)) invalid('duplicate board right');
+    if (pick.kind === 'ppi') {
+      if (ppiClubs.has(pick.teamId) || ppiPlayers.has(pick.sourceId)) invalid('duplicate PPI award');
+      ppiClubs.add(pick.teamId); ppiPlayers.add(pick.sourceId);
+    } else {
+      if (cbClubs.has(pick.teamId) || pick.sourceId !== pick.teamId) invalid('duplicate or mismatched CB award');
+      cbClubs.add(pick.teamId);
+    }
+    boardIds.add(id);
+  }
   const rightIds = new Set<string>(), sourcePicks = new Set<MlbPickId>();
   for (const right of request.compensations) {
     if (!right || !nonempty(right.id) || rightIds.has(right.id) || !nonempty(right.sourcePickId) || sourcePicks.has(right.sourcePickId) ||
@@ -150,17 +171,17 @@ export function assembleMlbDraftEntitlements(request: MlbDraftEntitlementsReques
   }
 
   const picks: MlbEntitledDraftPick[] = [], consumedCompensationIds: string[] = [], consumedForfeitureIds: string[] = [];
-  for (let round = 1; round <= MLB_DRAFT.normalRounds; round++) {
+  for (let round = 1; round <= policy.rounds; round++) {
     let roundPick = 0;
-    const append = (teamId: string, pickId: MlbPickId, selectionKind: MlbDraftSelectionKind, sourceCompensationId?: string) => {
+    const append = (teamId: string, pickId: MlbPickId, selectionKind: MlbDraftSelectionKind, sourceCompensationId?: string, sourceBoardId?: string) => {
       const overall = picks.length + 1;
-      picks.push({ teamId, round, roundPick: ++roundPick, overall, slot: mlbDraftSlot(overall, round), pickId, selectionKind,
-        ...(sourceCompensationId === undefined ? {} : { sourceCompensationId }) });
+      picks.push({ teamId, round, roundPick: ++roundPick, overall, slot: mlbDraftSlot(overall, round, policy.rounds), pickId, selectionKind,
+        ...(sourceCompensationId === undefined ? {} : { sourceCompensationId }), ...(sourceBoardId === undefined ? {} : { sourceBoardId }) });
     };
     for (const pick of request.basePicks.filter(pick => pick.round === round)) {
       const forfeiture = round === 1 ? forfeitByTeam.get(pick.teamId) : undefined;
       if (forfeiture) { consumedForfeitureIds.push(forfeiture.id); continue; }
-      append(pick.teamId, ordinaryMlbPickId(request.year, pick.teamId, round), 'ordinary');
+      append(pick.teamId, ordinaryMlbPickId(request.year, pick.teamId, round, policy.rounds), 'ordinary');
     }
     const ranks = orderByRound.get(round)!;
     const extra = request.compensations.filter(right => right.sourceRound === round).sort((a, b) =>
@@ -168,6 +189,11 @@ export function assembleMlbDraftEntitlements(request: MlbDraftEntitlementsReques
     for (const right of extra) {
       append(right.recipient, compensatoryMlbPickId(request.year, right.sourcePickId), 'unsigned-compensation', right.id);
       consumedCompensationIds.push(right.id);
+    }
+    // Existing same-round unsigned compensation stays first, then PPI and CB.
+    for (const kind of round === 1 ? ['ppi', 'cb-a'] : round === 2 ? ['cb-b'] : []) {
+      for (const pick of boardPicks.filter(p => p.kind === kind))
+        append(pick.teamId, mlbBoardPickId(request.year, pick), pick.kind, undefined, pick.sourceId);
     }
   }
   return {

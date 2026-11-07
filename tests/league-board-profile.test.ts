@@ -27,7 +27,7 @@ it('retains deferred motions in the catalogue with a closed voting window', () =
   for (const league of ['npb', 'mlb'] as const) expect(profileBoardCatalogue(league)).toHaveLength(AGENDA[league].length);
   for (const item of profileBoardCatalogue('mlb').filter(item => ['qualifyingOffer', 'expansion', 'shiftBan'].includes(item.id)))
     for (const year of [1957, 2026, 2100]) expect(inWindow(item, year)).toBe(false);
-  expect(inWindow(profileBoardCatalogue('mlb').find(item => item.id === 'cbRounds')!, 2026)).toBe(false);
+  expect(inWindow(profileBoardCatalogue('mlb').find(item => item.id === 'cbRounds')!, 2026)).toBe(true);
 });
 
 it('reads current profile values and independent historical defaults', () => {

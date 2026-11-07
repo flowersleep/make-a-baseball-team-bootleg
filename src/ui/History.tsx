@@ -1,4 +1,5 @@
 import { getLocale, display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
+import { profileDraftLabel } from '../league/profile-draft-label';
 import { startYear } from '../league/era';
 import { HALL_VOTE, type HallVoteRow } from '../league/hallvote';
 import { offenseLabel, type Offense } from '../league/scandals';
@@ -651,7 +652,7 @@ function Drafts({ league, onPlayer }: { league: LeagueState; onPlayer: (id: stri
               <tr key={x.id} class={x.teamId === me ? 'mine' : undefined}>
                 <td class="num">
                   {x.territorial ? '' : (x.second ?? x.overall)}
-                  {x.label && <span class="muted small"> {x.territorial ? x.label : x.second ? __i18n_t("ui.history.text.c6ce788b", { label: x.label }) : x.label}</span>}
+                  {x.label && <span class="muted small"> {x.territorial ? x.label : x.second ? __i18n_t("ui.history.text.c6ce788b", { label: profileDraftLabel(x.label) }) : profileDraftLabel(x.label)}</span>}
                 </td>
                 <td>{x.club}</td>
                 <td>

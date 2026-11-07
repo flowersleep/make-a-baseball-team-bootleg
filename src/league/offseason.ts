@@ -1,3 +1,4 @@
+import { closeProfileBoardProspects } from './profile-board-prospects';
 import { hasProfileBoard, holdProfileBoardMeeting } from './profile-board-meeting';
 import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
@@ -214,6 +215,7 @@ export function closeSeason(s: LeagueState) {
   const summary = s.history[s.history.length - 1]!;
   seasonAlert(s, s.year);
   summary.awards = computeAwards(s, s.year, summary.table, summary.champion);
+  if (s.league === 'mlb') closeProfileBoardProspects(s);
   awardHonours(s, s.year, summary.awards);
   nicknameWinter(s, s.year);
   awardAlert(s, s.year, summary.awards);

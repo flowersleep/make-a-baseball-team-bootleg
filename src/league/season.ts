@@ -12,6 +12,7 @@ import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, p
 import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
 import { pitchedProfileFarmToday } from './profile-farm';
+import { snapshotProfileBoardProspects, noteProfileBoardOpeningRoster } from './profile-board-prospects';
 import { k as __i18n_k } from '../i18n/index';
 /* The regular season, one game day at a time: registered days, games, injuries and roster moves. */
 import { recordVenues } from './venues';
@@ -140,6 +141,7 @@ export function startSeason(s: LeagueState) {
   // Only registration changes in this batch; ownership stays fixed until later daily events.
   const openingOwnership = createMajorOwnershipIndex(s);
   for (const id of firstTeamIds(s)) setActive(s, id, chooseActive(s, id, openingOwnership ? { ownership: openingOwnership } : undefined), undefined, openingOwnership);
+  if (s.league === 'mlb') snapshotProfileBoardProspects(s);
   // 2.0.39: the season's moods over money (a walk year, a big deal just signed, pay far over his play).
   seasonMoods(s);
   // The foreign players' salary cap: the season's books open with their guaranteed money (V0.7.8).
@@ -684,6 +686,7 @@ export function playDay(s: LeagueState): boolean {
       postpone(s, sky, date);
       continue;
     }
+    if (s.league === 'mlb') { noteProfileBoardOpeningRoster(s, g.home, date); noteProfileBoardOpeningRoster(s, g.away, date); }
     // 2.0.59: a suspended game finished today, before the day's game: the whole of it was drawn on its first day.
     const kept = isResumed(g.id) ? s.suspendedGames?.[g.id] : undefined;
     if (kept) delete s.suspendedGames![g.id];

@@ -46,18 +46,19 @@ export function profileDraftSlots(s: LeagueState | null, year: number, order: Te
   const groups = [policy.prioritySide, 1 - policy.prioritySide].map((n) => clubs.filter((id) => side(id) === n));
   const later = Array.from({ length: Math.max(...groups.map((group) => group.length)) }, (_, i) => groups.map((group) => group[i]).filter((id): id is string => !!id)).flat();
   const priority = priorityTeams.filter((id) => clubs.includes(id));
-  const slots: DraftSlot[] = [...priority, ...later.filter((id) => !priority.includes(id))].map((teamId) => ({ teamId, label: '1R', round: 1, ...(priority.includes(teamId) ? { priority: true } : {}) }));
+  const firstOrder = policy.firstRoundMode === 'reverse' ? clubs : later;
+  const slots: DraftSlot[] = [...priority, ...firstOrder.filter((id) => !priority.includes(id))].map((teamId) => ({ teamId, label: '1R', round: 1, ...(priority.includes(teamId) ? { priority: true } : {}) }));
   for (let round = 2; round <= policy.normalRounds; round++) for (const teamId of round % 2 === 0 ? later : [...later].reverse()) slots.push({ teamId, label: `${round}R`, round });
   return slots;
 }
 
 export function openProfileDraft(slots: DraftSlot[]): ProfileDraftState {
-  requireNpbDraftPolicy();
+  const policy = requireNpbDraftPolicy();
   const firstSlots = slots.filter((slot) => slot.round === 1);
   const clubs = firstSlots.map((slot) => slot.teamId);
   const order = slots.filter((slot) => slot.round === 2).map((slot) => slot.teamId);
   if (!clubs.length || new Set(clubs).size !== clubs.length) throw new Error('Profile draft needs one first-round slot per club');
-  return { phase: 'first', clubs, order: order.length ? order : clubs, first: { attempt: 0, clubs: firstSlots.filter((slot) => !slot.priority).map((slot) => slot.teamId), nominations: {}, awarded: {}, draws: [] }, passed: [], counted: 0, selections: {}, developmentPassed: [], developmentOpened: false };
+  return { phase: policy.firstRoundMode === 'reverse' ? 'regular' : 'first', clubs, order: order.length ? order : clubs, first: { attempt: 0, clubs: firstSlots.filter((slot) => !slot.priority).map((slot) => slot.teamId), nominations: {}, awarded: {}, draws: [] }, passed: [], counted: 0, selections: {}, developmentPassed: [], developmentOpened: false };
 }
 
 export function draftCountsTowardTotal(player: Player): boolean {
@@ -178,9 +179,12 @@ export function runProfileRegular(s: LeagueState, d: DraftState, handlers: Profi
     if (!eligible.length) break;
     if (slot.teamId === s.user?.teamId) return offerDecision(s, d, eligible);
     const guaranteedPlaces = registeredIds(s, slot.teamId).length - retentionCandidates(s, slot.teamId, d.year).length;
-    if (guaranteedPlaces + distributionPlaces(s, slot.teamId, d.year) + pendingRookiePlaces(s, slot.teamId, d.year) >= leagueProfile().rules.league.rosterLimit) { passProfilePick(d); continue; }
+    if (slot.round !== 1 && guaranteedPlaces + distributionPlaces(s, slot.teamId, d.year) + pendingRookiePlaces(s, slot.teamId, d.year) >= leagueProfile().rules.league.rosterLimit) { passProfilePick(d); continue; }
     const p = handlers.choose(slot.teamId, eligible, `regular|${slot.round}|${slot.teamId}`);
-    if (!p) { passProfilePick(d); continue; }
+    if (!p) {
+      if (slot.round === 1) throw new Error('No eligible first-round prospect');
+      passProfilePick(d); continue;
+    }
     handlers.commit(p);
   }
   d.slots = d.slots.slice(0, d.next);

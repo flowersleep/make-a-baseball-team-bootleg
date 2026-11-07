@@ -1,4 +1,5 @@
 import { rng } from '../../draftroom';
+import { mlbPlanPolicy, type MlbVotedDraftPolicy } from './mlb-draft-policy';
 import reference from '../../leagues/us/data/draft-slots-2026.json';
 import { US_EXPANDED_LOTTERY_WEIGHTS_20, US_OFFICIAL_LOTTERY_WEIGHTS_18 } from '../../leagues/us/amateur-rules';
 import type { SequentialDraftPolicy } from '../draft';
@@ -24,12 +25,13 @@ export function mlbLotteryEntries(nonPlayoffOrder: readonly string[]): MlbLotter
 }
 
 /** Independent seeded draw, stored verbatim by the caller. Never consumes the KBO/game RNG. */
-export function drawMlbDraftLottery(seed: string, entries: readonly MlbLotteryEntry[]): MlbDraftLottery {
+export function drawMlbDraftLottery(seed: string, entries: readonly MlbLotteryEntry[], picks = MLB_DRAFT.lottery.picks): MlbDraftLottery {
   if (!seed || new Set(entries.map((e) => e.teamId)).size !== entries.length || entries.some((e) => !e.teamId || !Number.isFinite(e.weight) || e.weight < 0)) throw new Error('Invalid MLB draft lottery');
+  mlbPlanPolicy({ rounds: 20, lotteryPicks: picks });
   const remaining = entries.filter((e) => e.weight > 0).map((e) => ({ ...e }));
-  if (remaining.length < MLB_DRAFT.lottery.picks || !Number.isFinite(remaining.reduce((sum, e) => sum + e.weight, 0))) throw new Error('Insufficient MLB lottery candidates');
+  if (remaining.length < picks || !Number.isFinite(remaining.reduce((sum, e) => sum + e.weight, 0))) throw new Error('Insufficient MLB lottery candidates');
   const random = rng(`${seed}|mlb-profile-draft-lottery-v1`), winners: string[] = [], rolls: number[] = [];
-  for (let pick = 0; pick < MLB_DRAFT.lottery.picks; pick++) {
+  for (let pick = 0; pick < picks; pick++) {
     const roll = random(), total = remaining.reduce((sum, entry) => sum + entry.weight, 0);
     let cursor = roll * total, selected = remaining.length - 1;
     for (let index = 0; index < remaining.length; index++) {
@@ -42,14 +44,15 @@ export function drawMlbDraftLottery(seed: string, entries: readonly MlbLotteryEn
 }
 
 /** Official slot assigned to rounds 1–10, in native USD thousands; no rounding away USD100. */
-export function mlbDraftSlot(overall: number, round: number): number {
-  if (!Number.isSafeInteger(overall) || overall < 1 || !Number.isSafeInteger(round) || round < 1 || round > MLB_DRAFT.normalRounds) throw new Error('Invalid MLB draft pick');
+export function mlbDraftSlot(overall: number, round: number, rounds = MLB_DRAFT.normalRounds): number {
+  if (!Number.isSafeInteger(overall) || overall < 1 || !Number.isSafeInteger(round) || round < 1 || round > mlbPlanPolicy({ rounds, lotteryPicks: 6 }).rounds) throw new Error('Invalid MLB draft pick');
   return round > MLB_DRAFT.slots.rounds ? 0 : reference.slots[Math.min(overall, reference.slots.length) - 1]! / 1000;
 }
 
 export interface MlbDraftOrderRequest {
+  policy?: MlbVotedDraftPolicy;
   seed: string;
-  /** Complete caller-resolved order for rounds 2–20, including any explicit expansion placement. */
+  /** Complete caller-resolved order after round one, including explicit expansion placement. */
   baseOrder: readonly string[];
   /** Non-postseason clubs only, worst first, excluding the two priority clubs in their first draft. */
   nonPlayoffOrder: readonly string[];
@@ -58,23 +61,25 @@ export interface MlbDraftOrderRequest {
 }
 export interface MlbDraftPick { teamId: string; round: number; roundPick: number; overall: number; slot: number }
 
-/** Standard 20 rounds only. Supplemental selections are outside this helper; it does not decide their eligibility or create them. */
+/** The ordinary rounds (20 unless voted otherwise). Supplemental selections are
+ * outside this helper; it does not decide their eligibility or create them. */
 export function mlbDraftOrder(request: MlbDraftOrderRequest): { lottery: MlbDraftLottery; picks: MlbDraftPick[] } {
   const { baseOrder, nonPlayoffOrder, seed } = request;
+  const policy = mlbPlanPolicy(request.policy);
   const priority: readonly string[] = request.expansionPriority ?? [];
   if (![30, 32].includes(baseOrder.length) || new Set(baseOrder).size !== baseOrder.length || baseOrder.some((id) => !id) ||
       priority.length !== 0 && (baseOrder.length !== 32 || new Set(priority).size !== 2) ||
       priority.some((id) => !baseOrder.includes(id) || nonPlayoffOrder.includes(id)) ||
       nonPlayoffOrder.some((id) => !baseOrder.includes(id)) || nonPlayoffOrder.length !== baseOrder.length - 12 - priority.length) throw new Error('Invalid MLB draft order');
-  const lottery = drawMlbDraftLottery(seed, mlbLotteryEntries(nonPlayoffOrder));
+  const lottery = drawMlbDraftLottery(seed, mlbLotteryEntries(nonPlayoffOrder), policy.lotteryPicks);
   const first = [...lottery.winners, ...priority, ...nonPlayoffOrder.filter((id) => !lottery.winners.includes(id)), ...baseOrder.filter((id) => !nonPlayoffOrder.includes(id) && !priority.includes(id))];
   if (first.length !== baseOrder.length || new Set(first).size !== baseOrder.length) throw new Error('Incomplete MLB first round');
   const picks: MlbDraftPick[] = [];
-  for (let round = 1; round <= MLB_DRAFT.normalRounds; round++) {
+  for (let round = 1; round <= policy.rounds; round++) {
     const order = round === 1 ? first : baseOrder;
     order.forEach((teamId, index) => {
       const overall = picks.length + 1;
-      picks.push({ teamId, round, roundPick: index + 1, overall, slot: mlbDraftSlot(overall, round) });
+      picks.push({ teamId, round, roundPick: index + 1, overall, slot: mlbDraftSlot(overall, round, policy.rounds) });
     });
   }
   return { lottery, picks };
