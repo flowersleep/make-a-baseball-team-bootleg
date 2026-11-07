@@ -259,6 +259,7 @@ export type Decision =
   | { kind: 'faCompensation'; fa: PlayerId; grade: 'A' | 'B'; to: TeamId; list: PlayerId[]; withPlayer: number; cashOnly: number }
   | { kind: 'salaries'; rows: SalaryRow[] }
   | { kind: 'secondSubmit'; candidates: PlayerId[]; minimum: number; maximum: number }
+  | { kind: 'rule5Return'; id: PlayerId }
   | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number; rule5?: true }
   | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean; rule5?: 'major' | 'minor' }
   | { kind: 'foreignRenew'; rows: { id: PlayerId; ask: number; war: number; leaving: boolean }[] }

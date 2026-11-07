@@ -11,6 +11,7 @@ import { calendarPolicy, profileAcquisitionDate, profileCalendarDate } from './p
 import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
 import { draftRightActionDate, signDraftRight } from './profile-draft-rights';
 import { signProfileInternational } from './profile-mlb-international';
+import { requestProfileRule5Return } from './profile-rule5-return';
 import { claimProfileMlbDfa } from './profile-mlb-dfa';
 import { validateUSWaiverCalendar, type USWaiverCalendar } from '../leagues/us/waiver-calendar';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
@@ -124,6 +125,7 @@ export type Action =
   /** 2.0.48 (trade.ts): one of ours to a development contract in the winter. */
   | { kind: 'toDevelopment'; id: PlayerId }
   | { kind: 'signPool'; id: PlayerId }
+  | { kind: 'rule5ReturnRequest'; id: PlayerId }
   | { kind: 'waiverClaim'; id: PlayerId }
   | { kind: 'waiverWithdraw'; id: PlayerId }
   | { kind: 'profileWaiverCalendar'; calendar: USWaiverCalendar }
@@ -420,6 +422,10 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'toDevelopment':
       makeDevelopment(s, action.id);
+      break;
+    case 'rule5ReturnRequest':
+      if (s.user?.teamId !== s.players[action.id]?.teamId) throw new Error('Rule 5 return requires current ownership');
+      requestProfileRule5Return(s, action.id);
       break;
     case 'waiverClaim':
       if (s.user) {

@@ -29,6 +29,7 @@ export function createProfileCashRuntime(id:string,openedOn:string,openings:read
 export function runtimeAcquisitionCash(book:ProfileCashRuntime,clubId:string) {
   return profileAcquisitionCash(book.cash,Object.values(book.payroll),clubId,0,Object.values(book.minor));
 }
+const cashClubExists = (book: ProfileCashRuntime, id: string) => Object.hasOwn(book.cash.clubs, id);
 function monthRow(book:ProfileCashRuntime,clubId:string,date:string,balance:number) {
   const month=date.slice(0,7),key=`${month}:${clubId}`;
   return book.months[key] ??= {month,clubId,openedOn:date,through:date,openingCents:balance,inflowCents:0,outflowCents:0,closingCents:balance,availableCents:runtimeAcquisitionCash(book,clubId)};
@@ -87,6 +88,7 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
   const {year,monthEnd,payday}=profileCashDate(date);
   const clubs=Object.entries(book.cash.clubs).filter(([,row])=>row.opening.source.kind!=='restricted-minor-operations').map(([id])=>id);
   for(const id of clubs) if(!plans[id]) throw new Error('Every cash club requires an operating plan');
+  for (const row of observed) if (row.rule5Share && !cashClubExists(book, row.rule5Share.returningClub)) throw new Error('Rule 5 salary payer has no cash account');
   // Prepare the complete financial day before adoption. Immutable interval tails are shared.
   const cash = book.cash;
   const due = Object.values(book.scheduledPayments ?? {}).filter(payment => payment.date === date);

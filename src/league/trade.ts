@@ -410,6 +410,7 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active') return __i18n_k("league.trade.canRelease.60e00321");
+  if (s.league === 'mlb' && s.profileMlbRule5Holds?.[id]?.salaryShare && s.profileMlbRule5Holds[id]!.salaryShare!.through >= profileCalendarDate(s)) return __i18n_k('port.mlb.return.transfer');
   if (pendingProfilePosting(s, id)) return waiverText('posting');
   if (waiverPolicy()) {
     if (pendingProfileWaiver(s, id)) return waiverText('pending');

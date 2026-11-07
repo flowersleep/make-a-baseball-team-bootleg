@@ -561,7 +561,10 @@ setOffseasonHooks({ begin: yearlyGrant, draftSlots, decide, rookies: rookieBonus
 
 // ── Resolving decisions ──────────────────────────────────────────────────────────────────────────
 
+import { answerProfileRule5Return, canAcceptProfileRule5Return } from './profile-rule5-return';
+
 export type DecisionInput =
+  | { kind: 'rule5Return'; accept: boolean }
   | { kind: 'tryout'; ids: PlayerId[] }
   | { kind: 'draftPick'; id: PlayerId | null; pass?: boolean; prefer?: import('./offseason').DraftPrefer } // null: let the scouts pick (2.0.60: under the priority)
   /** 판타지 드래프트 (1.6.0): a player, or null for the scouts' pick; `autoUntil` hands our picks to the scouts through that round. */
@@ -597,6 +600,10 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
   const d = s.pending;
   const u = user(s);
   if (!d || d.kind !== input.kind) return __i18n_k("league.expansion.checkDecision.d443b36f");
+  if (input.kind === 'rule5Return') {
+    if (d.kind !== 'rule5Return' || typeof input.accept !== 'boolean' || s.profileMlbRule5Holds?.[d.id]?.from !== u.teamId) return __i18n_k('port.mlb.return.unavailable');
+    return !input.accept || canAcceptProfileRule5Return(s, d.id) ? null : __i18n_k('port.mlb.return.capacity');
+  }
   if (isAnnualInput(input)) return checkAnnual(s, d, input);
   const next = nextSeasonOf(s);
   const payrollAfter = (ids: PlayerId[]) => projectedPayroll(s, u.teamId, next) + ids.reduce((a, id) => a + (salaryIn(s.players[id]!, next) || renewSalary(s.players[id]!, next, s)), 0);
@@ -710,6 +717,9 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     return;
   }
   switch (input.kind) {
+    case 'rule5Return':
+      answerProfileRule5Return(s, (d as Extract<Decision, { kind: 'rule5Return' }>).id, input.accept);
+      break;
     case 'tryout': {
       for (const id of input.ids) {
         const p = s.players[id]!;
@@ -850,7 +860,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   }
   s.pending = null;
   if (s.offseason) advanceOffseason(s);
-  else if (['draftPick', 'developmentRights', ...(leagueProfile().majorRoster ? ['rookieBonus'] : [])].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
+  else if (['draftPick', 'rule5Return', 'developmentRights', ...(leagueProfile().majorRoster ? ['rookieBonus'] : [])].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */
@@ -947,6 +957,7 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
   const next = nextSeasonOf(s);
   const best = (ids: PlayerId[], n: number) => [...ids].sort((a, b) => keepValue(s.players[b]!, next) - keepValue(s.players[a]!, next)).slice(0, Math.max(0, n));
   switch (d.kind) {
+    case 'rule5Return': return { kind: 'rule5Return', accept: canAcceptProfileRule5Return(s, d.id) };
     case 'board':
       return { kind: 'board', votes: autoBoard(s, d), own: null };
     case 'tryout':

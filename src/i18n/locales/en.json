@@ -11230,5 +11230,16 @@
   "port.content.lboard.ui.ppi": "Promotion pick",
   "port.mlb.trade.pending": "A player with a pending waiver procedure cannot be traded.",
   "port.mlb.trade.rule5": "The receiving club needs an active-roster place for the Rule 5 player.",
-  "port.mlb.trade.cash": "The paying club has insufficient acquisition cash available."
+  "port.mlb.trade.cash": "The paying club has insufficient acquisition cash available.",
+  "port.mlb.return.title": "Rule 5 player returns",
+  "port.mlb.return.unavailable": "This player cannot enter the return procedure now.",
+  "port.mlb.return.trial": "At least 15 recorded camp or active-roster trial days are required.",
+  "port.mlb.return.evidence": "The player is injured or prior salary evidence is unavailable.",
+  "port.mlb.return.capacity": "Check the return fee, payroll budget and organizational roster space.",
+  "port.mlb.return.request": "Request return waivers",
+  "port.mlb.return.accept": "Accept return",
+  "port.mlb.return.decline": "Decline return",
+  "port.mlb.return.offer": "{club} offers to return {name}. The return fee is {fee}.",
+  "port.mlb.return.salary": "The existing contract remains in force. Salary is split between the original club and the returning club.",
+  "port.mlb.return.transfer": "This version does not support another transfer of a contract with shared return salary."
 }

@@ -11231,5 +11231,16 @@ export const koSource = {
   "port.content.lboard.ui.ppi": "승격 보상",
   "port.mlb.trade.pending": "웨이버 절차가 진행 중인 선수는 트레이드할 수 없습니다.",
   "port.mlb.trade.rule5": "룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.",
-  "port.mlb.trade.cash": "현금 지급 구단의 영입 가용액이 부족합니다."
+  "port.mlb.trade.cash": "현금 지급 구단의 영입 가용액이 부족합니다.",
+  "port.mlb.return.title": "룰 5 선수 반환",
+  "port.mlb.return.unavailable": "이 선수의 반환 절차를 지금 진행할 수 없습니다.",
+  "port.mlb.return.trial": "실제로 참가한 캠프·현역 활동이 15일 이상 필요합니다.",
+  "port.mlb.return.evidence": "부상 상태이거나 이전 급여 증빙을 확인할 수 없습니다.",
+  "port.mlb.return.capacity": "반환료·급여 예산과 조직 정원을 확인해 주세요.",
+  "port.mlb.return.request": "반환 웨이버 신청",
+  "port.mlb.return.accept": "반환 수락",
+  "port.mlb.return.decline": "반환 거절",
+  "port.mlb.return.offer": "{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.",
+  "port.mlb.return.salary": "기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.",
+  "port.mlb.return.transfer": "반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다."
 } as const;

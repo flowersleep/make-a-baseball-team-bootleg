@@ -56,6 +56,7 @@ import { leagueProfile } from '../rules/profile';
 import { profileCalendarDate } from '../league/profile-calendar';
 import { profileDevelopmentReentry, profileDevelopmentAsk } from '../league/profile-development';
 import { waiverPolicy, profileWaiverParticipation } from '../league/profile-waivers';
+import { ProfileRule5Returns } from './ProfileRule5Returns';
 import { HeldRookieRights, ProfileInternationalMarket, ProfileMlbDfaWaivers, ProfileWaivers } from './ProfileMarketAdmin';
 import { profileAdminText as adminText } from './profile-admin';
 
@@ -511,6 +512,7 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
   return (
     <>
       {profile && <HeldRookieRights league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {profile && <ProfileRule5Returns league={league} onPlayer={onPlayer} onAct={onAct} />}
       {profile && <ProfileMlbDfaWaivers league={league} onPlayer={onPlayer} onAct={onAct} />}
       {profile && <ProfileInternationalMarket league={league} onPlayer={onPlayer} onAct={onAct} />}
       <p class="muted">{profile ? adminText('developmentGuide') : __i18n_t("ui.market.release.7d952a9b")}</p>

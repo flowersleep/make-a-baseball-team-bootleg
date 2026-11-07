@@ -1,3 +1,4 @@
+import { validateUSRule5SalaryShare } from '../leagues/us/rule5-return-salary';
 import { assertProfileCashBookSemantics } from './profile-cash-validation';
 import { profileCashDate } from './profile-cash-calendar';
 import { minorOperatingAccountId } from './profile-minor-operating-account';
@@ -61,8 +62,21 @@ export function profileCashRuntimeProblem(raw:unknown):string|null {
         for(const segment of player.segments) {
           const start=profileCashDate(segment.from),end=profileCashDate(segment.through);
           if(start.year!==payroll.year||end.year!==payroll.year||segment.from<payroll.openedOn||segment.through>payrollThrough||segment.from>segment.through||segment.from<=previous||segment.assignment.playerId!==id||!Number.isFinite(segment.dailyNative)||segment.dailyNative<=0||!['major','minor'].includes(segment.cost)) fail('Invalid observed payroll interval');
-          const key=`${segment.assignment.teamId}:${segment.cost}`;
-          calculated[key]=(calculated[key] ?? 0)+days(segment.from,segment.through)*segment.dailyNative;previous=segment.through;
+          const share=segment.assignment.rule5Share, allocations=segment.allocations;
+          if(share) {
+            validateUSRule5SalaryShare(share);
+            if(share.playerId!==id||share.originalClub!==segment.assignment.teamId||segment.assignment.contractKind!=='major'||
+                segment.from<share.from||segment.through>share.through||!Array.isArray(allocations)||!allocations.length||allocations.length>2||
+                new Set(allocations.map(row=>row.clubId)).size!==allocations.length||allocations.some(row=>
+                  ![share.originalClub,share.returningClub].includes(row.clubId)||!book.cash.clubs[row.clubId]||!Number.isFinite(row.dailyNative)||row.dailyNative<=0)||
+                Math.abs(allocations.reduce((sum,row)=>sum+row.dailyNative,0)-segment.dailyNative)>Math.max(1,segment.dailyNative)*1e-10)
+              fail('Invalid Rule 5 salary allocation');
+          } else if(allocations!==undefined) fail('Salary allocation has no return evidence');
+          for(const allocation of allocations ?? [{clubId:segment.assignment.teamId,dailyNative:segment.dailyNative}]) {
+            const key=`${allocation.clubId}:${segment.cost}`;
+            calculated[key]=(calculated[key] ?? 0)+days(segment.from,segment.through)*allocation.dailyNative;
+          }
+          previous=segment.through;
         }
         if(Object.keys(calculated).length!==Object.keys(player.totals).length) fail('Payroll interval totals incomplete');
         for(const [key,total] of Object.entries(player.totals)) {

@@ -1,3 +1,4 @@
+import { profileRule5ReturnSaveProblem } from '../league/profile-rule5-return-validation';
 import { k } from '../i18n';
 import { isLeagueId, profileOf } from '../rules/profile';
 import { profileContractTermProblem } from '../league/profile-contract-term';
@@ -37,7 +38,7 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
       }
     }
   }
-  if (state.league === 'mlb' && state.leagueVersion === 'mlb-2026-v3' && profileSavedFinanceProblem(raw, profile)) {
+  if (state.league === 'mlb' && state.leagueVersion === 'mlb-2026-v3' && (profileSavedFinanceProblem(raw, profile) || profileRule5ReturnSaveProblem(raw))) {
     return { problem: 'damaged', message: k('port.profile.financeHistoryIncomplete') };
   }
   return null;

@@ -5,13 +5,18 @@ export interface ProfileMlbRule5Hold {
   from: TeamId;
   to: TeamId;
   selectedOn: string;
+  originalWeekly?: number;
+  trialDates?: string[];
+  restrictionEndedOn?: string;
+  returnNotice?: import('./profile-rule5-return').ProfileRule5ReturnNotice;
+  salaryShare?: import('./profile-rule5-payroll').ProfileRule5SalaryShare;
 }
 
 /** The first season's full restriction is independent of the 90-day minimum. Injury-list
  * credit is excluded, using actual registered days on the existing annual/season lines. */
 export function profileRule5RequiresActive(s: LeagueState, id: PlayerId, date: string): boolean {
   const hold = s.profileMlbRule5Holds?.[id], player = s.players[id];
-  if (!hold || !player || player.teamId !== hold.to || player.status !== 'active') return false;
+  if (!hold || hold.restrictionEndedOn || !player || player.teamId !== hold.to || player.status !== 'active') return false;
   const first = Number(hold.selectedOn.slice(0, 4)) + 1, year = Number(date.slice(0, 4));
   if (year <= first) return year === first;
   const prior = player.career.filter(row => !row.level && row.year >= first && row.year < year)

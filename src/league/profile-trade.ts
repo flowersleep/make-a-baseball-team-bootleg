@@ -35,6 +35,7 @@ export function profileTradeProblem(s: LeagueState, a: TeamId, b: TeamId, give: 
       get.some(id => s.players[id]?.teamId !== b || s.players[id]?.status !== 'active') || !Number.isFinite(cash)) {
     return majorRosterProblemText({ kind: 'invalid' });
   }
+  if (ids.some(id => { const share = s.profileMlbRule5Holds?.[id]?.salaryShare; return share && share.through >= profileAcquisitionDate(s); })) return k('port.mlb.return.transfer');
   if (ids.some(id => pendingMlbDfa(s, id))) return k('port.mlb.trade.pending');
   const policy = majorRosterPolicy(s);
   if (s.majorRoster && policy) {
@@ -64,8 +65,8 @@ export function executeProfileTrade(s: LeagueState, a: TeamId, b: TeamId, give: 
   const problem = profileTradeProblem(s, a, b, give, get, cash);
   if (problem) throw new Error(problem);
   const plans = s.majorRoster ? tradePlan(s, a, b, give, get) : [];
+  if (s.profileCash && s.user) assertProfileCashMirror(s.profileCash.cash, s.user.teamId, s.user.fund);
   if (cash && s.profileCash) {
-    if (s.user) assertProfileCashMirror(s.profileCash.cash, s.user.teamId, s.user.fund);
     const date = profileAcquisitionDate(s), id = `trade:${date}:${s.profileCash.cash.revision}`;
     applyProfileRuntimePayment(s.profileCash, {
       id, basis: 'actual', kind: 'payment', date, accountingYear: Number(date.slice(0, 4)),
@@ -77,7 +78,7 @@ export function executeProfileTrade(s: LeagueState, a: TeamId, b: TeamId, give: 
   for (const [ids, to] of [[give, b], [get, a]] as const) for (const id of ids) {
     movePlayer(s, s.players[id]!, to);
     const hold = s.profileMlbRule5Holds?.[id];
-    if (hold) hold.to = to;
+    if (hold && !hold.restrictionEndedOn) hold.to = to;
   }
   for (const side of plans) {
     s.majorRoster!.reserve[side.club] = side.reserve;

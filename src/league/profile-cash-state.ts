@@ -73,6 +73,8 @@ export function openProfileFoundingCash(s: LeagueState, date: string): void {
   }
   runtime.cash = staged;
 }
+import { copyProfileRule5SalaryShare, sameProfileRule5SalaryShare } from './profile-rule5-payroll';
+
 const observedPayroll = new WeakMap<Player, { signedOn: string; firstSeason: number; lastSeason: number; row: Readonly<ProfilePayrollObservation> }>();
 /** Current ownership and signed contract facts only. An expired agreement is not a new renewal. */
 export function observeProfilePayroll(s:LeagueState,date:string,ownership?:MajorOwnershipIndex):ProfilePayrollObservation[] {
@@ -92,17 +94,20 @@ export function observeProfilePayroll(s:LeagueState,date:string,ownership?:Major
     const level = terms.kind==='major' && inMajors?(preparation?'reserve':'major'):metadata.level;
     const majorAnnual = terms.kind==='major'?annual:0;
     const employment = s.injuries[p.id]?'injured':inMajors&&!preparation?'active':'training';
+    const sharing = s.profileMlbRule5Holds?.[id]?.salaryShare;
+    const rule5Share = sharing && sharing.from <= date && date <= sharing.through ? sharing : undefined;
     const saved = observedPayroll.get(p), last = saved?.row;
     // All facts are observed live, including same-object edits and injuries. A frozen scalar
     // observation can also be the accrual interval's evidence without copying it every day.
     if (saved && last && saved.signedOn === term.signedOn && saved.firstSeason === term.firstSeason && saved.lastSeason === term.lastSeason &&
         last.playerId === p.id && last.teamId === p.teamId && last.level === level && last.firstSignedOn === firstSignedOn &&
         last.contractKind === terms.kind && last.majorAnnual === majorAnnual && last.minorAnnual === terms.minorAnnualMinimum &&
-        last.minorWeekly === terms.minorWeekly && last.majorSalaryGuaranteed === terms.majorSalaryGuaranteed && last.employment === employment) rows.push(last);
+        last.minorWeekly === terms.minorWeekly && last.majorSalaryGuaranteed === terms.majorSalaryGuaranteed && last.employment === employment && sameProfileRule5SalaryShare(last.rule5Share, rule5Share)) rows.push(last);
     else {
       const row = Object.freeze({playerId:p.id,contractRef:`${p.id}:${term.signedOn}:${term.firstSeason}:${term.lastSeason}`,teamId:p.teamId,
         level,firstSignedOn,contractKind:terms.kind,majorAnnual,minorAnnual:terms.minorAnnualMinimum,
-        minorWeekly:terms.minorWeekly,majorSalaryGuaranteed:terms.majorSalaryGuaranteed,employment});
+        minorWeekly:terms.minorWeekly,majorSalaryGuaranteed:terms.majorSalaryGuaranteed,employment,
+        ...(rule5Share ? { rule5Share: copyProfileRule5SalaryShare(rule5Share) } : {})});
       observedPayroll.set(p, { signedOn: term.signedOn, firstSeason: term.firstSeason, lastSeason: term.lastSeason, row });
       rows.push(row);
     }

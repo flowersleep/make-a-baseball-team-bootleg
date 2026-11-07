@@ -91,6 +91,7 @@ function signingPool(s: LeagueState, session: USRule5Session, club: TeamId): Pla
   if (major && (projectProfileMajorPayroll(s, club, next, { quoteAnnual: p => renewSalary(p, next, s) })?.major ?? Infinity) + minimum >
       profilePayrollBudget(s, club)) return [];
   return availableUSRule5Candidates(session, club).map(row => s.players[row.id]!)
+    .filter(p => p && !(s.profileMlbRule5Holds?.[p.id]?.salaryShare && s.profileMlbRule5Holds[p.id]!.salaryShare!.through >= session.date))
     .filter(p => p?.contract?.major?.kind === 'minor' && p.status === 'active' && p.teamId === session.candidates[p.id]?.clubId)
     .sort((a, b) => keepValue(b, next) - keepValue(a, next) || a.id.localeCompare(b.id));
 }
@@ -114,7 +115,7 @@ export function pickProfileRule5(s: LeagueState, session: USRule5Session, club: 
   s.rosters[club]!.futures.push(id);
   if (major) {
     addMajorReserve(s, club, [id]);
-    (s.profileMlbRule5Holds ??= {})[id] = { from, to: club, selectedOn: session.date };
+    (s.profileMlbRule5Holds ??= {})[id] = { from, to: club, selectedOn: session.date, originalWeekly: p.contract.major!.minorWeekly };
   }
   Object.assign(session, prepared);
   syncProfileCashMirror(s);

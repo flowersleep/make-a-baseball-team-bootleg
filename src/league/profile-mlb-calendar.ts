@@ -1,3 +1,4 @@
+import { processProfileRule5Returns } from './profile-rule5-return';
 import { createMlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
 import type { LeagueState } from './state';
 import { mlbYearDates } from '../rules/profiles/mlb-calendar';
@@ -27,6 +28,7 @@ export function runMlbCalendarDraft(s: LeagueState, date: string): boolean {
     }
     return true;
   }
+  if (!processProfileRule5Returns(s, date)) return false;
   reviewProfileMlbTenders(s, date);
   reviewProfileMlbOpeningRoster(s, date);
   runProfileInternational(s, date);

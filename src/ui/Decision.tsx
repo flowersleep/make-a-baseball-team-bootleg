@@ -1,3 +1,4 @@
+import { canAcceptProfileRule5Return } from '../league/profile-rule5-return';
 import { draftMessage, draftPolicy, requireNpbDraftPolicy } from '../league/profile-draft';
 import { currentProfileDraft, profileYearDates } from '../league/profile-calendar';
 import { profileSigningRoom } from '../league/profile-organization';
@@ -86,6 +87,7 @@ const TITLES: Record<DecisionT['kind'], string> = {
   faCompensation: __i18n_k("ui.decision.tITLES.faCompensation.f44acc34"),
   salaries: __i18n_k("ui.decision.tITLES.salaries.d8bea6b5"),
   secondSubmit: draftMessage('submitTitle'),
+  rule5Return: __i18n_k('port.mlb.return.title'),
   secondProtect: __i18n_k("ui.decision.tITLES.secondProtect.66fc3475"),
   secondPick: __i18n_k("ui.decision.tITLES.secondPick.7021a262"),
   foreignRenew: __i18n_k("ui.decision.tITLES.foreignRenew.bcddbf3b"),
@@ -536,6 +538,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
     switch (d.kind) {
       case 'draftPick':
       case 'fantasyPick':
+      case 'rule5Return':
         return null;
       case 'meddle':
         return { kind: 'meddle', answer: (choices.pick ?? 'obey') as 'obey' | 'refuse' };
@@ -1157,6 +1160,14 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       );
       break;
     }
+    case 'rule5Return':
+      body = <>
+        <p>{__i18n_t('port.mlb.return.offer', { club: shortName(league, league.profileMlbRule5Holds![d.id]!.to),
+          name: league.players[d.id]?.name ?? d.id, fee: money(50) })}</p>
+        <p>{__i18n_t('port.mlb.return.salary')}</p>
+        {!canAcceptProfileRule5Return(league, d.id) && <p class="notice">{__i18n_t('port.mlb.return.capacity')}</p>}
+      </>;
+      break;
     case 'secondProtect':
       body = (
         <>
@@ -1985,6 +1996,12 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
             <button type="button" onClick={() => onSubmit({ kind: 'fantasyPick', id: null, autoUntil: 10 })}>{__i18n_t("ui.decision.decision.4f929425")}</button>
           ))}
           <button type="button" onClick={() => onSubmit({ kind: 'fantasyPick', id: null, autoUntil: d.rounds })}>{__i18n_t("ui.decision.decision.5d21ee8a")}</button>
+        </>
+      ) : d.kind === 'rule5Return' ? (
+        <>
+          <button type="button" class="primary" disabled={!canAcceptProfileRule5Return(league, d.id)}
+            onClick={() => onSubmit({ kind: 'rule5Return', accept: true })}>{__i18n_t('port.mlb.return.accept')}</button>
+          <button type="button" onClick={() => onSubmit({ kind: 'rule5Return', accept: false })}>{__i18n_t('port.mlb.return.decline')}</button>
         </>
       ) : d.kind === 'secondPick' ? (
         <>

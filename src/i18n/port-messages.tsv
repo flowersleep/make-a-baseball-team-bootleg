@@ -746,3 +746,14 @@ content.lboard.ui.ppi	승격 보상	Promotion pick	昇格補償
 mlb.trade.pending	웨이버 절차가 진행 중인 선수는 트레이드할 수 없습니다.	A player with a pending waiver procedure cannot be traded.	ウェイバー手続き中の選手はトレードできません。
 mlb.trade.rule5	룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.	The receiving club needs an active-roster place for the Rule 5 player.	ルール5選手の出場選手登録を維持する枠が必要です。
 mlb.trade.cash	현금 지급 구단의 영입 가용액이 부족합니다.	The paying club has insufficient acquisition cash available.	支払い側球団の補強可能資金が不足しています。
+mlb.return.title	룰 5 선수 반환	Rule 5 player returns	ルール5選手の返還
+mlb.return.unavailable	이 선수의 반환 절차를 지금 진행할 수 없습니다.	This player cannot enter the return procedure now.	この選手の返還手続きは現在行えません。
+mlb.return.trial	실제로 참가한 캠프·현역 활동이 15일 이상 필요합니다.	At least 15 recorded camp or active-roster trial days are required.	実際に参加したキャンプ・出場選手登録の試行期間が15日以上必要です。
+mlb.return.evidence	부상 상태이거나 이전 급여 증빙을 확인할 수 없습니다.	The player is injured or prior salary evidence is unavailable.	選手が負傷中か、以前の給与記録を確認できません。
+mlb.return.capacity	반환료·급여 예산과 조직 정원을 확인해 주세요.	Check the return fee, payroll budget and organizational roster space.	返還料・年俸予算と組織の選手枠を確認してください。
+mlb.return.request	반환 웨이버 신청	Request return waivers	返還ウェイバーを申請
+mlb.return.accept	반환 수락	Accept return	返還を受け入れる
+mlb.return.decline	반환 거절	Decline return	返還を断る
+mlb.return.offer	{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.	{club} offers to return {name}. The return fee is {fee}.	{club}から{name}選手の返還の申し出がありました。返還料は{fee}です。
+mlb.return.salary	기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.	The existing contract remains in force. Salary is split between the original club and the returning club.	既存の契約を維持し、元の球団の給与負担額と返還元球団の差額を分けて支払います。
+mlb.return.transfer	반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다.	This version does not support another transfer of a contract with shared return salary.	返還給与を分担する契約の再移籍は、このバージョンでは対応していません。

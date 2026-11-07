@@ -1,3 +1,4 @@
+import { openProfileRule5ReturnNotice } from './profile-rule5-return';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
@@ -23,7 +24,8 @@ export interface ProfileMlbDfa {
   from: TeamId;
   designatedOn: string;
   bulletin: ReturnType<typeof createUSWaiverBulletin>;
-  status: 'pending' | 'outrighted' | 'claimed';
+  status: 'pending' | 'outrighted' | 'claimed' | 'return-offered' | 'returned';
+  rule5Return?: true;
   claims: TeamId[];
   guaranteed: boolean;
   resolvedOn?: string;
@@ -31,11 +33,12 @@ export interface ProfileMlbDfa {
 }
 
 const pendingCache = new WeakMap<LeagueState, Set<PlayerId>>();
+export function invalidateProfileMlbDfa(s: LeagueState): void { pendingCache.delete(s); }
 export function pendingMlbDfa(s: LeagueState, id: PlayerId): boolean {
   if (!s.profileMlbDfa?.length) return false;
   let pending = pendingCache.get(s);
   if (!pending) {
-    pending = new Set(s.profileMlbDfa.filter(row => row.status === 'pending').map(row => row.playerId));
+    pending = new Set(s.profileMlbDfa.filter(row => row.status === 'pending' || row.status === 'return-offered').map(row => row.playerId));
     pendingCache.set(s, pending);
   }
   return pending.has(id);
@@ -51,6 +54,7 @@ export function mlbDfaCandidates(s: LeagueState, teamId: TeamId, date: string, p
   return (s.majorRoster?.reserve[teamId] ?? []).map(id => s.players[id]!).filter(p =>
     p && p.teamId === teamId && p.status === 'active' && p.contract?.major?.kind === 'major' &&
     (!active.has(p.id) || pitcher && p.role === 'RP' && !rotation.has(p.id)) &&
+    !(s.profileMlbRule5Holds?.[p.id]?.salaryShare && s.profileMlbRule5Holds[p.id]!.salaryShare!.through >= date) &&
     !s.injuries[p.id] && !prior.has(p.id) && isPitcher(p) === pitcher &&
     !profileRule5RequiresActive(s, p.id, date) && profileServiceDays(p, service) < 3 * service.serviceDaysPerYear)
     .sort((a, b) => keepValue(a, s.year) - keepValue(b, s.year) || a.id.localeCompare(b.id));
@@ -69,7 +73,8 @@ export function designateProfileMlbPlayers(s: LeagueState, teamId: TeamId, date:
   if (!players.length) return;
   const bulletin = prepareBulletin(s, date);
   const reserve = s.majorRoster!.reserve[teamId]!;
-  if (new Set(players.map(p => p.id)).size !== players.length || players.some(p => !reserve.includes(p.id) || pendingMlbDfa(s, p.id))) {
+  if (new Set(players.map(p => p.id)).size !== players.length || players.some(p => !reserve.includes(p.id) || pendingMlbDfa(s, p.id) ||
+      !!(s.profileMlbRule5Holds?.[p.id]?.salaryShare && s.profileMlbRule5Holds[p.id]!.salaryShare!.through >= date))) {
     throw new Error('Invalid DFA reserve transaction');
   }
   const ids = new Set(players.map(p => p.id)), roster = s.rosters[teamId]!;
@@ -139,7 +144,11 @@ export function settleProfileMlbDfa(s: LeagueState, date: string): void {
     const to = priority.order.find(club => row.claims.includes(club) && canClaimProfileMlbDfa(s, row, club, date));
     row.resolvedOn = date;
     pendingCache.delete(s);
-    if (!to) { row.status = 'outrighted'; continue; }
+    if (!to) {
+      row.status = row.rule5Return ? 'return-offered' : 'outrighted';
+      if (row.rule5Return) openProfileRule5ReturnNotice(s, row.playerId, row.id, date);
+      continue;
+    }
     const p = s.players[row.playerId]!;
     const from = s.rosters[row.from]!;
     from.third = from.third.filter(id => id !== p.id);
@@ -147,6 +156,8 @@ export function settleProfileMlbDfa(s: LeagueState, date: string): void {
     p.contract!.teamId = to;
     s.rosters[to]!.futures.push(p.id);
     s.majorRoster!.reserve[to]!.push(p.id);
+    const hold = s.profileMlbRule5Holds?.[p.id];
+    if (hold && !hold.restrictionEndedOn) hold.to = to;
     row.status = 'claimed';
     row.to = to;
     noteMove(s, p, 'waiver', row.from, to, undefined, date);
