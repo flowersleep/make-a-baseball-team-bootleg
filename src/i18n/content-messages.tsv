@@ -94,7 +94,7 @@ content.savant.releasePoint	릴리스 포인트·팔 각도	Release Point & Arm 
 content.savant.veloDistribution	구속 분포(구종별)	Velocity Distribution (by Pitch)	球速分布（球種別）
 content.savant.battedBallProfile	타구 유형(땅볼·라인드라이브·뜬공·팝업, 당겨침·밀어침)	Batted Ball Profile (GB, LD, FB, PU; Pull & Oppo)	打球タイプ（ゴロ・ライナー・フライ・ポップ、引っ張り・流し打ち）
 content.savant.expectedVsActual	기대 성적 대 실제(xwOBA–wOBA, 시즌·월별)	Expected vs. Actual (xwOBA–wOBA, by Season & Month)	期待値と実績（xwOBA–wOBA、シーズン・月別）
-content.savant.rollingWoba	최근 50타석 이동 xwOBA	Rolling xwOBA (Last 50 PA)	直近50打席の移動xwOBA
+content.savant.rollingWoba	최근 10경기 흐름(wOBA)	Last 10 Games (wOBA)	直近10試合の推移（wOBA）
 content.savant.countSplits	볼카운트별 결과	Results by Count	カウント別成績
 content.savant.pitchRunValueByCount	구종×카운트 득점 가치	Run Value by Pitch & Count	球種×カウント別得点価値
 content.savant.leaderboards	리그 리더보드(지표 선택, 정렬)	League Leaderboards (Pick a Metric, Sort)	リーグリーダーボード（指標選択・並べ替え）
@@ -278,3 +278,35 @@ content.scenario.club.portland.name	포틀랜드 팀버라인스	Portland Timber
 content.scenario.club.portland.short	팀버라인스	Timberlines	ティンバーラインズ
 content.scenario.club.charlotte.name	샬럿 크라운스	Charlotte Crowns	シャーロット・クラウンズ
 content.scenario.club.charlotte.short	크라운스	Crowns	クラウンズ
+content.savant.ui.batted	타구 유형 {year}	Batted Ball Profile {year}	打球タイプ {year}
+content.savant.ui.gb	땅볼	Ground balls	ゴロ
+content.savant.ui.ld	라인드라이브	Line drives	ライナー
+content.savant.ui.fb	뜬공	Fly balls	フライ
+content.savant.ui.pu	팝업	Pop-ups	ポップフライ
+content.savant.ui.pull	당겨침	Pull	引っ張り
+content.savant.ui.cent	가운데	Center	センター方向
+content.savant.ui.oppo	밀어침	Opposite field	流し打ち
+content.savant.ui.battedNote	인플레이 타구 {n}개 기준입니다. 회색 눈금은 리그 정규 선수의 평균입니다.	Based on {n} balls in play. The grey tick is the league regulars’ average.	インプレー打球{n}個に基づきます。灰色の目盛りはリーグ規定到達選手の平均です。
+content.savant.ui.expected	기대 성적 대 실제	Expected vs. Actual	期待値と実績
+content.savant.ui.actual	실제 wOBA	Actual wOBA	実際のwOBA
+content.savant.ui.expectedNote	두 막대가 벌어질수록 운이 작용했다는 뜻입니다. 기대치가 실제보다 높으면 반등을 기대할 수 있습니다. 30타석 이상인 시즌만 보입니다.	The wider the gap, the more luck played a part. An expected value above the actual one points to a rebound. Seasons with 30 or more PA only.	2本の棒の差が大きいほど運が影響しています。期待値が実績より高ければ反発が期待できます。30打席以上のシーズンのみ表示します。
+content.savant.ui.release	릴리스·익스텐션	Release & Extension	リリース・エクステンション
+content.savant.ui.releaseHeight	릴리스 높이	Release height	リリースの高さ
+content.savant.ui.extension	익스텐션	Extension	エクステンション
+content.savant.ui.armAngle	팔 각도	Arm angle	腕の角度
+content.savant.ui.velo	직구 평균 구속	Average fastball velocity	直球の平均球速
+content.savant.ui.perceived	체감 구속	Perceived velocity	体感球速
+content.savant.ui.leagueAvg	리그 평균 {value}	League average {value}	リーグ平均 {value}
+content.savant.ui.releaseNote	체감 구속은 익스텐션이 리그 평균보다 1m 길 때 약 9km/h 빠르게 느껴진다는 가정으로 계산합니다.	Perceived velocity assumes each metre of extension beyond the league average plays about 9 km/h faster.	体感球速は、エクステンションがリーグ平均より1m長いと約9km/h速く感じるという仮定で計算します。
+content.savant.ui.veloDist	구종별 구속 분포	Velocity Distribution by Pitch	球種別球速分布
+content.savant.ui.veloNote	평균 구속을 중심으로 그린 분포입니다. 구종 사이 간격이 클수록 타자의 타이밍을 뺏기 쉽습니다.	Each curve is centred on the pitch’s average velocity. Wider gaps between pitches make timing harder for hitters.	平均球速を中心にした分布です。球種間の差が大きいほど打者のタイミングを外しやすくなります。
+content.savant.ui.lastGames	최근 10경기 흐름	Last 10 Games	直近10試合の推移
+content.savant.ui.lastGamesNote	막대는 경기별 wOBA, 선은 10경기 누적 wOBA입니다.	Bars are each game’s wOBA; the line is the running wOBA over the ten games.	棒は試合ごとのwOBA、線は10試合の累積wOBAです。
+content.savant.ui.leaderboard	리그 리더보드	League Leaderboard	リーグリーダーボード
+content.savant.ui.metric	지표	Metric	指標
+content.savant.ui.rank	순위	Rank	順位
+content.savant.ui.player	선수	Player	選手
+content.savant.ui.club	구단	Club	球団
+content.savant.ui.value	값	Value	値
+content.savant.ui.leaderNote	구단 경기 수의 두 배 이상 타석(투수는 아웃)을 채운 선수만 순위에 듭니다. 상위 10명과 이 선수를 보여 줍니다.	Only players with at least two PA (pitchers: two outs) per club game are ranked. Shows the top ten and this player.	球団試合数の2倍以上の打席（投手はアウト）に達した選手のみ順位に入ります。上位10人とこの選手を表示します。
+content.savant.ui.noData	아직 기록이 없습니다.	No data yet.	まだ記録がありません。

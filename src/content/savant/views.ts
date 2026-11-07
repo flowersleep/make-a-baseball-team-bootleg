@@ -44,15 +44,17 @@ export const SAVANT_VIEWS: readonly SavantView[] = [
   { id: 'headToHead', group: 'overview', kind: 'table', label: k('port.content.savant.headToHead'), gate: base, source: ['matchups'], who: 'both' },
   { id: 'arsenal', group: 'pitching', kind: 'table', label: k('port.content.savant.arsenal'), gate: base, source: ['tracking.trackingOf'], who: 'pit' },
 
-  // New, from data the engine has (C2a)
+  // New, from data the engine has (C2a). Drawn in ui/SavantExtra.tsx (league/savant-extra.ts) except the two by
+  // count, which need count-level totals the lines do not keep yet (`count.totals`, written without random numbers
+  // with C2b's measured data).
   { id: 'movementChart', group: 'pitching', kind: 'scatter', label: k('port.content.savant.movementChart'), gate: free, source: ['tracking.trackingOf'], who: 'pit' },
   { id: 'releasePoint', group: 'pitching', kind: 'scatter', label: k('port.content.savant.releasePoint'), gate: free, source: ['tracking.armAngle', 'tracking.trackingOf'], who: 'pit' },
   { id: 'veloDistribution', group: 'pitching', kind: 'distribution', label: k('port.content.savant.veloDistribution'), gate: free, source: ['tracking.trackingOf'], who: 'pit' },
   { id: 'battedBallProfile', group: 'batting', kind: 'distribution', label: k('port.content.savant.battedBallProfile'), gate: free, source: ['battedball'], who: 'both' },
   { id: 'expectedVsActual', group: 'batting', kind: 'timeline', label: k('port.content.savant.expectedVsActual'), gate: free, source: ['savant.xwobaOf'], who: 'both' },
   { id: 'rollingWoba', group: 'batting', kind: 'timeline', label: k('port.content.savant.rollingWoba'), gate: free, source: ['gamelog'], who: 'bat' },
-  { id: 'countSplits', group: 'batting', kind: 'table', label: k('port.content.savant.countSplits'), gate: free, source: ['pitchfeed'], who: 'both' },
-  { id: 'pitchRunValueByCount', group: 'pitching', kind: 'heatmap', label: k('port.content.savant.pitchRunValueByCount'), gate: free, source: ['runvalue', 'pitchfeed'], who: 'pit' },
+  { id: 'countSplits', group: 'batting', kind: 'table', label: k('port.content.savant.countSplits'), gate: free, source: ['pitchfeed'], needs: ['count.totals'], who: 'both' },
+  { id: 'pitchRunValueByCount', group: 'pitching', kind: 'heatmap', label: k('port.content.savant.pitchRunValueByCount'), gate: free, source: ['runvalue', 'pitchfeed'], needs: ['count.totals'], who: 'pit' },
   { id: 'leaderboards', group: 'overview', kind: 'table', label: k('port.content.savant.leaderboards'), gate: free, source: ['savant.percentilesOf'], who: 'both' },
 
   // Measured data (C2b): equipment opens them

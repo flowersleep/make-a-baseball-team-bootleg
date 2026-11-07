@@ -16,6 +16,8 @@ import { hashUnit } from '../draftroom';
 import type { LeagueState } from '../league/state';
 import { shortName } from '../league/views';
 import { hitterOuterZones, hitterZones, pitcherOuterZones, pitcherZones } from '../league/zones';
+import { t as __content_t } from '../i18n/index';
+import { BattedProfileCard, ExpectedCard, LastGamesCard, LeaderboardCard, ReleaseCardView, VeloDistributionCard } from './SavantExtra';
 
 const BAT_LABEL = (): Record<PercentileKey, string> => ({
   xwoba: 'xwOBA',
@@ -124,6 +126,9 @@ const inkOn = (hex: string) => {
   const y = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   return y > 150 ? '#1b1b1b' : '#fff';
 };
+const pitchColour = (t: string) => PITCH_COLOR[t] ?? '#999';
+/** Labels for the leaderboard's measures: the pitcher's against-labels where they differ. */
+const leaderLabel = (pitcher: boolean) => (k: PercentileKey) => (pitcher ? PIT_LABEL()[k] : undefined) ?? BAT_LABEL()[k];
 const pitchName = (t: string) => __i18n_displayText((FASTBALL_LABELS as Record<string, string>)[t] ?? PITCH_LABELS[t as PitchType] ?? t);
 
 /** A pitcher's mix by season: one bar a season, his average velocity beside it. */
@@ -356,6 +361,13 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
         {pitcher && values?.pitches && values.usage && card(__i18n_t("ui.savant.text.11bd01bb", { year: league.year }), <Usage league={league} id={id} pitches={values.pitches} usage={values.usage} />)}
         {pitcher && card(__i18n_t("ui.savant.text.80252fe7"), <Movement league={league} id={id} />)}
         {pitcher && card(__i18n_t("ui.savant.text.1ab9d4af"), <Mix league={league} id={id} />, undefined, true)}
+        {/* 2.0.78 (club-content C2a): the extra pages from data the game keeps. */}
+        {card(__content_t('port.content.savant.ui.batted', { year: league.year }), <BattedProfileCard league={league} id={id} pitcher={pitcher} />)}
+        {!pitcher && card(__content_t('port.content.savant.ui.expected'), <ExpectedCard league={league} id={id} />)}
+        {!pitcher && card(__content_t('port.content.savant.ui.lastGames'), <LastGamesCard league={league} id={id} />)}
+        {pitcher && card(__content_t('port.content.savant.ui.release'), <ReleaseCardView league={league} id={id} />)}
+        {pitcher && card(__content_t('port.content.savant.ui.veloDist'), <VeloDistributionCard league={league} id={id} colour={pitchColour} name={pitchName} />)}
+        {card(__content_t('port.content.savant.ui.leaderboard'), <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />, undefined, true)}
       </div>
     );
   }
@@ -397,6 +409,26 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
           <Mix league={league} id={id} />
         </>
       )}
+      <h4>{__content_t('port.content.savant.ui.batted', { year: league.year })}</h4>
+      <BattedProfileCard league={league} id={id} pitcher={pitcher} />
+      {!pitcher && (
+        <>
+          <h4>{__content_t('port.content.savant.ui.expected')}</h4>
+          <ExpectedCard league={league} id={id} />
+          <h4>{__content_t('port.content.savant.ui.lastGames')}</h4>
+          <LastGamesCard league={league} id={id} />
+        </>
+      )}
+      {pitcher && (
+        <>
+          <h4>{__content_t('port.content.savant.ui.release')}</h4>
+          <ReleaseCardView league={league} id={id} />
+          <h4>{__content_t('port.content.savant.ui.veloDist')}</h4>
+          <VeloDistributionCard league={league} id={id} colour={pitchColour} name={pitchName} />
+        </>
+      )}
+      <h4>{__content_t('port.content.savant.ui.leaderboard')}</h4>
+      <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />
     </div>
   );
 }

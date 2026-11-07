@@ -78,7 +78,7 @@ export function pitDetail(q: PitTotals) {
 }
 
 /** The most games a first-team club has played this season (the regulars' bar moves with it). */
-function teamGames(s: LeagueState) {
+export function teamGames(s: LeagueState) {
   const n: Record<string, number> = {};
   for (const g of s.scores) {
     n[g.home] = (n[g.home] ?? 0) + 1;
@@ -109,7 +109,7 @@ export interface Percentile {
   pct: number;
 }
 
-interface Metric<T> {
+export interface Metric<T> {
   key: PercentileKey;
   of: (x: T) => number | null;
   /** Lower is better (strikeouts for a hitter, contact against a pitcher). */
@@ -120,11 +120,11 @@ interface Metric<T> {
 const three = (v: number) => v.toFixed(3).replace(/^0/, '');
 const one = (v: number) => v.toFixed(1);
 
-interface BatRow {
+export interface BatRow {
   p: Player;
   b: BatTotals;
 }
-interface PitRow {
+export interface PitRow {
   p: Player;
   q: PitTotals;
 }
@@ -153,6 +153,10 @@ const PIT: Metric<PitRow>[] = [
   { key: 'gb', of: (x) => battedRates(x.q.bip)?.gb ?? null, fmt: one },
   { key: 'velo', of: (x) => averageVelocity(x.p), fmt: (v) => String(Math.round(v)) },
 ];
+
+/** 2.0.78 (club-content C2a): the leaderboards read the same measures. */
+export const BAT_METRICS: readonly Metric<BatRow>[] = BAT;
+export const PIT_METRICS: readonly Metric<PitRow>[] = PIT;
 
 function rank<T>(pool: T[], me: T, metrics: Metric<T>[]): Percentile[] {
   const out: Percentile[] = [];
