@@ -100,6 +100,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 8단계 현금·지명 원장 기초6파일과 집중64/빠른613검사·타입·번역critical0/major0 통과. 실제 runtime/저장 연결 전이며KBO/NPB/SIM_VERSION 유지. F1 지급 주기는 결과에 크게 영향을 주어 C-month/C-season 질문 대기, 독립 연결 작업은 계속한다. [STEP8](LEAGUE-PROFILE-STEP8.md), [현금 지급일 비교표](MLB-CASH-DATES-PROPOSAL.md) 참조.
 
+2026-11-07 추가: 8단계 최초 약정/옵션 CBT 평가의 독립 계산3파일을 추가했다. 집중36/필수 빠른636통과·타입/번역critical0/major0·보호271 불변. 실제 세금 소비자/양도/중도 단년 연결은 후속이며 F1 주기 선택을 기다린다. [STEP8](LEAGUE-PROFILE-STEP8.md) 참조.
+
 ## 6. 남은 단계와 완료 조건
 
 ### 2단계: 남은 KBO 고정 부분을 프로필로 옮기기 (KBO 결과는 그대로)
