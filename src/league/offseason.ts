@@ -88,6 +88,7 @@ import { staffEdge, staffRating } from './staff';
 import { gmDraftWeights, gmOf, sidesOf } from './twelve';
 import { closeRivalry } from './rivalry';
 import { facilityAging, facilityGrowth } from './facilities';
+import { settleProfileAnnualCbt } from './profile-annual-cbt';
 import { declineOf, growTools, matureAge, traitsOf } from './traits';
 import { heroInterview } from './interviews';
 import { applyCombine } from './combine';
@@ -184,6 +185,7 @@ export function closeSeason(s: LeagueState) {
   }
   s[farmLevel().seasonKey] = null;
   payIncentives(s, s.year);
+  settleProfileAnnualCbt(s);
   applyDemotionCuts(s, s.year);
   judgeStarterPromises(s, s.year);
   settleCap(s, s.year);

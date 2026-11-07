@@ -510,7 +510,7 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
     const text = __i18n_k("ui.market.release.text.fb352fa8", { name: eulreul(p.name), value: league.phase === 'regular' ? __i18n_k("ui.market.release.text.33e70ae8") : '', money: money(cost.now + later) });
     const profileText = profile ? profileWaiverParticipation(profileCalendarDate(league)) && p.contract?.kind !== 'development' && p.contract?.salaries.some((row) => row.season === Number(profileCalendarDate(league).slice(0, 4)))
       ? adminText('releaseWaiverConfirm', { name: p.name }) : adminText('releaseFreeConfirm', { name: p.name, cost: money(cost.now + later) }) : text;
-    if (window.confirm(profileText)) onAct({ kind: 'release', id: p.id });
+    if (window.confirm(mlb ? __i18n_t('port.mlb.release.confirm', { name: p.name, cost: money(cost.now + later) }) : profileText)) onAct({ kind: 'release', id: p.id });
   };
   return (
     <>

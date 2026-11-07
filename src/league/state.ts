@@ -694,6 +694,7 @@ export interface LeagueState {
   profileEntryFunding?: Record<TeamId, import('./profile-entry-funding').ProfileEntryFundingReceipt>;
   profileFinanceEstimates?: import('./profile-finance-estimates').ProfileFinanceEstimateBook;
   profileCash?: import('./profile-cash-runtime').ProfileCashRuntime;
+  profileAnnualCbt?: Record<number, import('./profile-annual-cbt').ProfileAnnualCbt>;
   profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
   profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
   profileMlbDraftLedger?: import('./profile-mlb-draft-ledger').MlbDraftLedger;
@@ -702,6 +703,7 @@ export interface LeagueState {
   profileMlbInternational?: Record<number, import('./profile-mlb-international').ProfileMlbInternational>;
   profileMlbMinimumPromotions?: { date: string; teamId: TeamId; playerId: PlayerId; reason?: 'active-roster-minimum' }[];
   profileMlbDfa?: import('./profile-mlb-dfa').ProfileMlbDfa[];
+  profileMlbReleases?: import('./profile-mlb-release').ProfileMlbRelease[];
   profileMlbWaiverCalendar?: import('../leagues/us/waiver-calendar').USWaiverCalendar;
   profileMlbNonTenders?: Record<number, import('./profile-mlb-tender').ProfileMlbNonTender[]>;
   profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;

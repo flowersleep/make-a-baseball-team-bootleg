@@ -1,4 +1,6 @@
 import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
+import { profileMlbPoolAsk, profileMlbPoolProblem, signProfileMlbPool } from './profile-mlb-pool';
+import { profileMlbReleaseCost, profileMlbReleaseProblem, requestProfileMlbRelease } from './profile-mlb-release';
 import { executeProfileTrade, profileTradeProblem } from './profile-trade';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
@@ -401,6 +403,7 @@ const seasonShareLeft = (s: LeagueState) => {
 
 /** What the club still owes when it lets him go: the rest of this season's pay and any later guaranteed seasons. */
 export function releaseCost(s: LeagueState, p: Player) {
+  if (s.league === 'mlb') return profileMlbReleaseCost(s, p);
   const now = Math.round(salaryIn(p, s.year) * seasonShareLeft(s));
   const later = (p.contract?.salaries ?? []).filter((x) => x.season > s.year);
   return { now, later: later.map((x) => ({ season: x.season, amount: x.amount })) };
@@ -411,6 +414,7 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active') return __i18n_k("league.trade.canRelease.60e00321");
   if (s.league === 'mlb' && s.profileMlbRule5Holds?.[id]?.salaryShare && s.profileMlbRule5Holds[id]!.salaryShare!.through >= profileCalendarDate(s)) return __i18n_k('port.mlb.return.transfer');
+  if (s.league === 'mlb') return profileMlbReleaseProblem(s, p);
   if (pendingProfilePosting(s, id)) return waiverText('posting');
   if (waiverPolicy()) {
     if (pendingProfileWaiver(s, id)) return waiverText('pending');
@@ -477,6 +481,7 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
   if (problem) throw new Error(problem);
   const u = s.user!;
   const p = s.players[id]!;
+  if (s.league === 'mlb') { requestProfileMlbRelease(s, p); return; }
   const waiverDate = waiverPolicy() ? profileCalendarDate(s) : undefined;
   if (waiverDate && p.contract?.kind !== 'development' && profileWaiverParticipation(waiverDate) && p.contract?.salaries.some((row) => row.season === Number(waiverDate.slice(0, 4)))) {
     postProfileWaiver(s, id, waiverDate);
@@ -559,6 +564,7 @@ export function processWaivers(s: LeagueState, date: string) {
 
 /** Unattached players' asking salary for the rest of this season (or next season after it). */
 export function poolAsk(s: LeagueState, p: Player) {
+  if (s.league === 'mlb') return profileMlbPoolAsk(s, p);
   const season = s.phase === 'regular' ? s.year : s.year + 1;
   // 2.0.27: an unsigned free agent asks what he did in the market (×0.7), not a renewal salary.
   const full = Math.max(minimumSalaryFor(season), renewSalary(p, season, s), p.life?.unsigned != null && season <= p.life.unsigned + 1 ? (p.life.unsignedAsk ?? 0) : 0);
@@ -584,6 +590,7 @@ export function canSignFromPool(s: LeagueState, id: PlayerId): string | null {
   // 2.0.27: a free agent nobody signed waits for the season to open (no signing him right after the market).
   if (winter && p.life?.unsigned != null && p.life.unsigned === s.offseason?.year) return __i18n_k("league.trade.text.0e5d0da3");
   if ((s.pending && !winter) || s.pending?.kind === 'roster' || s.phase === 'postseason') return __i18n_k("league.trade.canSignFromPool.f547701d");
+  if (s.league === 'mlb') return profileMlbPoolProblem(s, p);
   if (registeredIds(s, u.teamId).length >= rosterLimit(s.phase === 'regular' ? s.year : s.year + 1)) return __i18n_k("league.trade.canSignFromPool.c4dade95");
   return null;
 }
@@ -596,6 +603,12 @@ export function signFromPool(s: LeagueState, id: PlayerId) {
   const season = s.phase === 'regular' ? s.year : s.year + 1;
   // 2.0.43 (user report): an unattached arrival (a veteran home from abroad, a kyopo player, a returnee) waits in the pool
   // as a free agent; signed, he is one of ours like anyone else — without this he could not be registered or play.
+  if (s.league === 'mlb') {
+    signProfileMlbPool(s, p);
+    logTransaction(s, __i18n_k('league.trade.signFromPool.31de607d', { shortOf: shortOf(s, u.teamId), name: p.name }), [p.id]);
+    moveNews(s, { type: 'pool', teamId: u.teamId, id, salary: p.contract!.salaries[0]!.amount });
+    return;
+  }
   p.status = 'active';
   p.teamId = u.teamId;
   p.contract = { teamId: u.teamId, kind: 'standard', signedIn: s.year, signingBonus: 0, salaries: [{ season, amount: poolAsk(s, p) }] };

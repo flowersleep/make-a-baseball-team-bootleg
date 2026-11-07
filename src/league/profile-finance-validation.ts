@@ -1,3 +1,6 @@
+import type { LeagueState } from './state';
+import { profileAnnualCbtProblem } from './profile-annual-cbt';
+import { profileMlbReleaseBookProblem } from './profile-mlb-release';
 import type { LeagueProfile } from '../rules/profile';
 import type { ProfileFinanceEstimateBook } from './profile-finance-estimates';
 import { assessProfileCbt, settleProfileF1 } from './profile-major-finance';
@@ -147,6 +150,10 @@ export function profileSavedFinanceProblem(raw: unknown, profile: LeagueProfile)
   if(raw.profileCash!==undefined) {
     const cashProblem=profileCashRuntimeProblem(raw.profileCash);
     if(cashProblem) return cashProblem;
+    const releaseProblem = profileMlbReleaseBookProblem(raw as unknown as LeagueState);
+    if (releaseProblem) return releaseProblem;
+    const taxProblem = profileAnnualCbtProblem(raw as unknown as LeagueState);
+    if (taxProblem) return taxProblem;
     const actual=raw.profileCash as unknown as import('./profile-cash-runtime').ProfileCashRuntime;
     if (raw.profileMlbDraftLedger !== undefined) {
       const draftProblem = profileDraftCashProblem(raw.profileMlbDraftLedger as MlbDraftLedger, actual.cash);

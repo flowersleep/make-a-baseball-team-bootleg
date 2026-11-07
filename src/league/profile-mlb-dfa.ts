@@ -1,3 +1,5 @@
+import { finishProfileMlbRelease } from './profile-mlb-release';
+import { profileAcquisitionDate } from './profile-calendar';
 import { openProfileRule5ReturnNotice } from './profile-rule5-return';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
@@ -24,7 +26,8 @@ export interface ProfileMlbDfa {
   from: TeamId;
   designatedOn: string;
   bulletin: ReturnType<typeof createUSWaiverBulletin>;
-  status: 'pending' | 'outrighted' | 'claimed' | 'return-offered' | 'returned';
+  status: 'pending' | 'outrighted' | 'claimed' | 'return-offered' | 'returned' | 'released';
+  release?: true;
   rule5Return?: true;
   claims: TeamId[];
   guaranteed: boolean;
@@ -60,18 +63,18 @@ export function mlbDfaCandidates(s: LeagueState, teamId: TeamId, date: string, p
     .sort((a, b) => keepValue(a, s.year) - keepValue(b, s.year) || a.id.localeCompare(b.id));
 }
 
-function prepareBulletin(s: LeagueState, date: string) {
+function prepareBulletin(s: LeagueState, date: string, kind: 'outright' | 'release') {
   const year = Number(date.slice(0, 4));
   const seasons = [year - 1, year, year + 1].map(season => {
     const calendar = profileFixedMajorPayCalendar(season);
     return { majorOpening: calendar.majorOpening, majorClosing: calendar.majorClosing, voluntaryReportDate: addCalendarDays(calendar.majorOpening, -33) };
   });
-  return createUSWaiverBulletin(s.profileMlbWaiverCalendar ?? defaultUSWaiverCalendar(), date, 'outright', seasons);
+  return createUSWaiverBulletin(s.profileMlbWaiverCalendar ?? defaultUSWaiverCalendar(), date, kind, seasons);
 }
 
-export function designateProfileMlbPlayers(s: LeagueState, teamId: TeamId, date: string, players: Player[]): void {
+export function designateProfileMlbPlayers(s: LeagueState, teamId: TeamId, date: string, players: Player[], kind: 'outright' | 'release' = 'outright'): void {
   if (!players.length) return;
-  const bulletin = prepareBulletin(s, date);
+  const bulletin = prepareBulletin(s, date, kind);
   const reserve = s.majorRoster!.reserve[teamId]!;
   if (new Set(players.map(p => p.id)).size !== players.length || players.some(p => !reserve.includes(p.id) || pendingMlbDfa(s, p.id) ||
       !!(s.profileMlbRule5Holds?.[p.id]?.salaryShare && s.profileMlbRule5Holds[p.id]!.salaryShare!.through >= date))) {
@@ -84,7 +87,7 @@ export function designateProfileMlbPlayers(s: LeagueState, teamId: TeamId, date:
   roster.third = [...roster.third.filter(id => !ids.has(id)), ...ids];
   for (const p of players) (s.profileMlbDfa ??= []).push({
     id: `dfa:${date}:${p.id}`, playerId: p.id, from: teamId, designatedOn: date, bulletin,
-    status: 'pending', claims: [], guaranteed: p.contract?.major?.majorSalaryGuaranteed === true,
+    status: 'pending', ...(kind === 'release' ? { release: true as const } : {}), claims: [], guaranteed: p.contract?.major?.majorSalaryGuaranteed === true,
   });
   pendingCache.delete(s);
 }
@@ -145,6 +148,11 @@ export function settleProfileMlbDfa(s: LeagueState, date: string): void {
     row.resolvedOn = date;
     pendingCache.delete(s);
     if (!to) {
+      if (row.release) {
+        finishProfileMlbRelease(s, s.players[row.playerId]!, profileAcquisitionDate(s));
+        row.status = 'released';
+        continue;
+      }
       row.status = row.rule5Return ? 'return-offered' : 'outrighted';
       if (row.rule5Return) openProfileRule5ReturnNotice(s, row.playerId, row.id, date);
       continue;

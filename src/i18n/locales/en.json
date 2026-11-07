@@ -11242,5 +11242,8 @@
   "port.mlb.return.offer": "{club} offers to return {name}. The return fee is {fee}.",
   "port.mlb.return.salary": "The existing contract remains in force. Salary is split between the original club and the returning club.",
   "port.mlb.return.transfer": "This version does not support another transfer of a contract with shared return salary.",
-  "port.mlb.market.guide": "Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality."
+  "port.mlb.market.guide": "Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality.",
+  "port.mlb.release.rule5": "Use the return procedure for a Rule 5 selection.",
+  "port.mlb.release.confirm": "Release {name}? Players on the 40-man roster go through waivers first. If unclaimed, approximately {cost} in remaining salary is paid on the existing schedule.",
+  "port.mlb.pool.budget": "There is not enough payroll budget for this contract."
 }

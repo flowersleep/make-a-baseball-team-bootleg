@@ -11243,5 +11243,8 @@ export const koSource = {
   "port.mlb.return.offer": "{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.",
   "port.mlb.return.salary": "기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.",
   "port.mlb.return.transfer": "반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다.",
-  "port.mlb.market.guide": "신인 계약·국제계약·웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다."
+  "port.mlb.market.guide": "신인 계약·국제계약·웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다.",
+  "port.mlb.release.rule5": "룰 5 지명 선수는 반환 절차를 이용해 주세요.",
+  "port.mlb.release.confirm": "{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.",
+  "port.mlb.pool.budget": "이 계약을 체결할 연봉 예산이 부족합니다."
 } as const;
