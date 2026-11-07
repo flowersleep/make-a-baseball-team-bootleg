@@ -743,3 +743,6 @@ content.lboard.ui.unionRefused	{item}: 선수협이 동의하지 않아 무산�
 content.lboard.ui.cbA	경쟁균형 A	Balance round A	戦力均衡A
 content.lboard.ui.cbB	경쟁균형 B	Balance round B	戦力均衡B
 content.lboard.ui.ppi	승격 보상	Promotion pick	昇格補償
+mlb.trade.pending	웨이버 절차가 진행 중인 선수는 트레이드할 수 없습니다.	A player with a pending waiver procedure cannot be traded.	ウェイバー手続き中の選手はトレードできません。
+mlb.trade.rule5	룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.	The receiving club needs an active-roster place for the Rule 5 player.	ルール5選手の出場選手登録を維持する枠が必要です。
+mlb.trade.cash	현금 지급 구단의 영입 가용액이 부족합니다.	The paying club has insufficient acquisition cash available.	支払い側球団の補強可能資金が不足しています。

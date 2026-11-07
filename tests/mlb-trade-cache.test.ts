@@ -8,6 +8,7 @@ import { registerProfileForTest } from '../src/rules/profile';
 import { MLB_PROFILE } from '../src/rules/profiles/mlb';
 import { setEra } from '../src/league/era';
 import { createHistoryState } from '../src/league/history';
+import { executeProfileTrade, profileTradeProblem } from '../src/league/profile-trade';
 import { movePlayer } from '../src/league/market';
 import { moveNews } from '../src/league/movenews';
 import * as nfs from '../src/league/nfs';
@@ -53,7 +54,7 @@ function referenceDeal(kind: 'uncached' | 'missing-invalidation' | 'missing-cont
   const javascript = transpileModule(body, { compilerOptions: { target: ScriptTarget.ES2022, module: ModuleKind.None } }).outputText;
   const dependencies = {
     firstTeamIds, clubStrategy, createClubStrategyContext, TRADES, aiNotForSale: nfs.aiNotForSale, tradableOf, spotOf, ageIn,
-    currentValue, tradeValue, planFactor, planGuard, movePlayer, logTransaction, __i18n_k: k,
+    currentValue, tradeValue, planFactor, planGuard, movePlayer, executeProfileTrade, profileTradeProblem, logTransaction, __i18n_k: k,
     shortOf: (s: LeagueState, id: TeamId | null) => s.teams.find(team => team.id === id)?.short ?? '-', moveNews,
   };
   return new Function(...Object.keys(dependencies), `${javascript}\nreturn aiDeadlineDeals;`)(...Object.values(dependencies)) as Deal;

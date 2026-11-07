@@ -1,4 +1,5 @@
 import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
+import { executeProfileTrade, profileTradeProblem } from './profile-trade';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* Moving players during the year (V0.5, RULES.md §5–6): trades until July 31 and after the season,
@@ -165,6 +166,8 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   // 2.0.42: we may give up to 100억; we receive up to 20억.
   const cash = tradeCashTerms();
   for (const [c, max] of [[cashOut, cash.userMax], [cashIn, cash.max]] as const) if (c < 0 || c > max || c % cash.step) return no(__i18n_k("league.trade.checkTrade.4dd15c6d", { eok: eok(cash.step), eok2: eok(max) }));
+  const profileProblem = profileTradeProblem(s, u.teamId, teamId, give, get, cashOut - cashIn);
+  if (profileProblem) return no(profileProblem);
   if (cashOut > u.fund) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
   const ownPicks = tradablePicks(s, u.teamId),
     theirPicks = tradablePicks(s, teamId);
@@ -219,7 +222,7 @@ function settleExtras(s: LeagueState, a: TeamId, b: TeamId, cash: number, picksA
   const u = s.user;
   if (!cash || !u || (a !== u.teamId && b !== u.teamId)) return;
   const paid = a === u.teamId ? cash : -cash;
-  u.fund -= paid;
+  if (!s.profileCash) u.fund -= paid;
   u.ledger.push({ year: s.year, label: __i18n_k("league.trade.settleExtras.label.9cdddca7", { shortOf: shortOf(s, a === u.teamId ? b : a) }), amount: -paid });
 }
 
@@ -236,9 +239,11 @@ export function makeTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get:
     (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.makeTrade.text.7e960f8d", { shortOf: shortOf(s, teamId) }) });
     return false;
   }
-  for (const id of give) movePlayer(s, s.players[id]!, teamId);
-  for (const id of get) movePlayer(s, s.players[id]!, u.teamId);
   const cash = (extras.cashOut ?? 0) - (extras.cashIn ?? 0);
+  if (!executeProfileTrade(s, u.teamId, teamId, give, get, cash)) {
+    for (const id of give) movePlayer(s, s.players[id]!, teamId);
+    for (const id of get) movePlayer(s, s.players[id]!, u.teamId);
+  }
   settleExtras(s, u.teamId, teamId, cash, extras.picksOut ?? [], extras.picksIn ?? []);
   const side = (ids: PlayerId[], money: number, picks: number[]) => [ids.map((id) => s.players[id]!.name).join('·'), extrasText(s, money, picks)].filter(Boolean).join(' + ');
   const text = __i18n_k("league.trade.makeTrade.text.9842018b", { shortOf: shortOf(s, u.teamId), side: side(give, Math.max(0, cash), extras.picksOut ?? []), shortOf2: shortOf(s, teamId), side2: side(get, Math.max(0, -cash), extras.picksIn ?? []) });
@@ -310,8 +315,11 @@ export function aiDeadlineDeals(s: LeagueState, r: () => number) {
       .filter((x) => x.v >= price && tradeValue(s, target.p) * planFactor(s, plan, target.p) >= tradeValue(s, x.p) * 0.9)
       .sort((x, y) => x.v - y.v)[0];
     if (!young || planGuard(s, target.b, seller, [target.p], [young.p]) || planGuard(s, a, plan, [young.p], [target.p])) continue;
-    movePlayer(s, young.p, target.b);
-    movePlayer(s, target.p, a);
+    if (profileTradeProblem(s, a, target.b, [young.p.id], [target.p.id])) continue;
+    if (!executeProfileTrade(s, a, target.b, [young.p.id], [target.p.id])) {
+      movePlayer(s, young.p, target.b);
+      movePlayer(s, target.p, a);
+    }
     keptCache?.clear();
     strategyContext = undefined;
     logTransaction(s, __i18n_k("league.trade.aiDeadlineDeals.90e644f3", { shortOf: shortOf(s, a), name: young.p.name, shortOf2: shortOf(s, target.b), name2: target.p.name }), [young.p.id, target.p.id]);
@@ -372,8 +380,11 @@ export function aiTrades(s: LeagueState, r: () => number) {
         cash = Math.sign(gap) * Math.min(terms.max, Math.round((Math.abs(gap) / TRADES.cash.perEok) * (leagueProfile().economy?.trade.cashValueUnit ?? 10000) / terms.step) * terms.step);
       }
     }
-    movePlayer(s, fromA, b);
-    movePlayer(s, fromB.p, a);
+    if (profileTradeProblem(s, a, b, [fromA.id], [fromB.p.id], cash)) continue;
+    if (!executeProfileTrade(s, a, b, [fromA.id], [fromB.p.id], cash)) {
+      movePlayer(s, fromA, b);
+      movePlayer(s, fromB.p, a);
+    }
     settleExtras(s, a, b, cash, picksA, picksB);
     const side = (name: string, money: number, picks: number[]) => [name, extrasText(s, money, picks)].filter(Boolean).join(' + ');
     logTransaction(s, __i18n_k("league.trade.aiTrades.9842018b", { shortOf: shortOf(s, a), side: side(fromA.name, Math.max(0, cash), picksA), shortOf2: shortOf(s, b), side2: side(fromB.p.name, Math.max(0, -cash), picksB) }), [fromA.id, fromB.p.id]);

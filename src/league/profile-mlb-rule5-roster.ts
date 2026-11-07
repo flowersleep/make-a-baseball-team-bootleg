@@ -14,7 +14,7 @@ export function profileRule5RequiresActive(s: LeagueState, id: PlayerId, date: s
   if (!hold || !player || player.teamId !== hold.to || player.status !== 'active') return false;
   const first = Number(hold.selectedOn.slice(0, 4)) + 1, year = Number(date.slice(0, 4));
   if (year <= first) return year === first;
-  const prior = player.career.filter(row => !row.level && row.year >= first && row.year < year && row.teamId === hold.to)
+  const prior = player.career.filter(row => !row.level && row.year >= first && row.year < year)
     .reduce((total, row) => total + (row.registeredDays ?? row.days), 0);
   const current = s.phase === 'regular' && s.year === year ? s.lines[id]?.registeredDays ?? s.lines[id]?.days ?? 0 : 0;
   return prior + current < 90;

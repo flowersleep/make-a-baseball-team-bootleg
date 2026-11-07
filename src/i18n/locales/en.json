@@ -11227,5 +11227,8 @@
   "port.content.lboard.ui.unionRefused": "{item}: the players' association refused, so it falls",
   "port.content.lboard.ui.cbA": "Balance round A",
   "port.content.lboard.ui.cbB": "Balance round B",
-  "port.content.lboard.ui.ppi": "Promotion pick"
+  "port.content.lboard.ui.ppi": "Promotion pick",
+  "port.mlb.trade.pending": "A player with a pending waiver procedure cannot be traded.",
+  "port.mlb.trade.rule5": "The receiving club needs an active-roster place for the Rule 5 player.",
+  "port.mlb.trade.cash": "The paying club has insufficient acquisition cash available."
 }

@@ -11228,5 +11228,8 @@ export const koSource = {
   "port.content.lboard.ui.unionRefused": "{item}: 선수협이 동의하지 않아 무산됐습니다",
   "port.content.lboard.ui.cbA": "경쟁균형 A",
   "port.content.lboard.ui.cbB": "경쟁균형 B",
-  "port.content.lboard.ui.ppi": "승격 보상"
+  "port.content.lboard.ui.ppi": "승격 보상",
+  "port.mlb.trade.pending": "웨이버 절차가 진행 중인 선수는 트레이드할 수 없습니다.",
+  "port.mlb.trade.rule5": "룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.",
+  "port.mlb.trade.cash": "현금 지급 구단의 영입 가용액이 부족합니다."
 } as const;

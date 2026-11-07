@@ -11227,5 +11227,8 @@
   "port.content.lboard.ui.unionRefused": "{item}：選手会が同意せず、不成立になりました",
   "port.content.lboard.ui.cbA": "戦力均衡A",
   "port.content.lboard.ui.cbB": "戦力均衡B",
-  "port.content.lboard.ui.ppi": "昇格補償"
+  "port.content.lboard.ui.ppi": "昇格補償",
+  "port.mlb.trade.pending": "ウェイバー手続き中の選手はトレードできません。",
+  "port.mlb.trade.rule5": "ルール5選手の出場選手登録を維持する枠が必要です。",
+  "port.mlb.trade.cash": "支払い側球団の補強可能資金が不足しています。"
 }
