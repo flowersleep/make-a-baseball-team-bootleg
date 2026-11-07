@@ -21,8 +21,8 @@ export const MLB_FOUNDING: LeagueFoundingPolicy = {
   companionNames: () => ({ nicknames: MLB_CLUBS.map(club => club.nickname.ko), companies: MLB_CLUBS.map(club => mlbOwnerName(club)) }),
   budgetPlans: MLB_FOUNDING_BUDGETS,
   budgets: { conglomerate: MLB_FOUNDING_BUDGETS.standard, midsize: MLB_FOUNDING_BUDGETS.standard, namingRights: MLB_FOUNDING_BUDGETS.standard, citizen: MLB_FOUNDING_BUDGETS.standard },
-  // The relationship between the $2.2bn fee and operating capital requires the pending user decision.
-  entryFeeFunding: 'pending',
+  // Approved separate owner contribution: the selected operating plan stays intact.
+  entryFeeFunding: 'owner-contribution',
   marketPayrollPerPoint: 0, stadiumPayrollAdjustment: 0, difficultyPayrollScale: 175_000,
   depositReturnAfter: 0,
   // MLB's three-round eligibility/protection procedure is dispatched separately from NPB distribution.

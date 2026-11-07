@@ -5,10 +5,11 @@ import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calend
 import { profileActivityBlocked } from './profile-registration';
 import { profileGameContext } from './profile-founding';
 import { profileStandings } from './profile-standings';
-import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText } from './profile-major-roster';
+import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText, majorReserveIds } from './profile-major-roster';
 import { noteProfileDemotions, profileDevelopmentProblem, profileRegistration, promoteProfileDevelopment, registrationDate } from './profile-registration';
 import { gameRules } from '../rules/game';
 import { farmLevel } from './farm';
+import { pitchedProfileFarmToday } from './profile-farm';
 import { k as __i18n_k } from '../i18n/index';
 /* The regular season, one game day at a time: registered days, games, injuries and roster moves. */
 import { recordVenues } from './venues';
@@ -31,7 +32,7 @@ import { gameMoments, milestone } from './milestones';
 import { gameNews, milestoneNews, monthNews } from './news';
 import { parkFactor } from './clubs';
 import { assignSquads, futuresPreference, futuresSquad, makeFuturesLeague } from './futures';
-import { chooseActive, firstTeamSize, matchInputs, pinnedIds } from './manager';
+import { available, cardFor, chooseActive, firstTeamSize, managerLean, matchInputs, pinnedIds, rotationFor } from './manager';
 import { eunneun } from './josa';
 import { noteEligibility } from './postentry';
 import { assignUnifiedLeagues } from './unified';
@@ -59,7 +60,7 @@ import { brokerDay } from './broker';
 import { openBooks } from './finance';
 import { rosterLimit } from './offseason';
 import { finishEvent, marchEvents, nationalTeamBack, nationalTeamCalls, nationalTeamLeaves, takeNationalWatch } from './national';
-import { currentValue, isForeign } from './players';
+import { currentValue, isForeign, isPitcher } from './players';
 import { makeSchedule } from './schedule';
 import { addTiebreaker, isTiebreaker } from './tiebreak';
 import { legacySeason } from './legacy1982';
@@ -393,9 +394,8 @@ export function record(s: LeagueState, box: TeamBox, date: string, lines: Record
   if (box.vs && lines === s.lines) addMeetings(s, box.vs);
 }
 
-/** Injured players leave the first team; recovered ones come back when they are better than the weakest. */
-function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
-  // A first-team player back from the injured list or the national team is recalled at once.
+/** Clear expired records using the original recovery date, without drawing a new duration. */
+function recoverInjuries(s: LeagueState, date: string): Set<TeamId> {
   const back = new Set<TeamId>();
   for (const [id, inj] of Object.entries(s.injuries))
     if (inj.until <= date) {
@@ -403,6 +403,13 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
       const p = s.players[id];
       if (inj.onList && p?.teamId) back.add(p.teamId);
     }
+  return back;
+}
+
+/** Injured players leave the first team; recovered ones come back when they are better than the weakest. */
+function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
+  // A first-team player back from the injured list or the national team is recalled at once.
+  const back = recoverInjuries(s, date);
   for (const [id, until] of Object.entries(s.away))
     if (until < date) {
       delete s.away[id];
@@ -430,13 +437,41 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
   if (reshuffle) for (const t of s.teams) if (s.rosters[t.id] && t.id !== manual) assignSquads(s, t.id);
 }
 
+/** A day-to-day knock can leave an otherwise legal active roster without nine available hitters.
+ * CPU clubs may recall only healthy players already on their reserve list; manual lists stand.
+ * Reject an impossible selection before committing roster, calendar or match cursors. */
+function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string): void {
+  if (!majorRosterPolicy(s)) return;
+  const readyToday = (id: PlayerId) => available(s, id) && (!farmLevel().emergencyRegisteredPitcher || !pitchedProfileFarmToday(s, id, date));
+  const playable = (ids: PlayerId[]) => {
+    const gameIds = ids.filter(id => !farmLevel().emergencyRegisteredPitcher || !pitchedProfileFarmToday(s, id, date));
+    const ready = gameIds.map(id => s.players[id]!).filter(p => available(s, p.id));
+    // A healthy reliever cannot start while every member of the selected rotation is hurt.
+    const rotation = rotationFor(s, gameIds, managerLean(s, teamId).prefer, cardFor(s, { teamId })?.rotation);
+    return rotation.some(p => available(s, p.id)) && ready.filter(p => !isPitcher(p) || p.twoWay).length >= 9;
+  };
+  if (playable(s.rosters[teamId]!.active)) return;
+  if (!(s.user?.teamId === teamId && s.user.entry === 'manual')) {
+    const healthy = majorReserveIds(s, teamId)!.filter(readyToday);
+    const ideal = chooseActive(s, teamId, { from: healthy, date });
+    if (!majorActiveProblem(s, teamId, ideal, date, true) && playable(ideal)) {
+      setActive(s, teamId, ideal, date);
+      return;
+    }
+  }
+  throw new Error(majorRosterProblemText({ kind: 'unavailable' }));
+}
+
 function gameRng(s: LeagueState, id: string) {
   return rng(`${s.seed}|game|${id}`);
 }
 
 export function playGame(s: LeagueState, homeId: TeamId, awayId: TeamId, id: string, date: string, maxInnings: number | null, log?: PlayEvent[], rain?: { inning: number; top: boolean } | null, decisive = false, homeTieClinches = false): GameOut | null {
-  const { home: home0, away: away0 } = matchInputs(s, date, { teamId: homeId }, { teamId: awayId });
+  // A failed input must not advance the starter rotation before the user fixes the roster.
+  const draft = majorRosterPolicy(s) ? { ...s, rotation: { ...s.rotation } } : s;
+  const { home: home0, away: away0 } = matchInputs(draft, date, { teamId: homeId }, { teamId: awayId });
   if (!home0 || !away0) return null;
+  if (draft !== s) s.rotation = draft.rotation;
   // 2.0.22: a side that came from another city for this series plays its first game tired (travel.ts).
   const trip = travelCost(s, id, homeId, awayId);
   const home = tired(home0, trip.home),
@@ -486,57 +521,78 @@ export function playDay(s: LeagueState): boolean {
   }
   const date = s.schedule[s.next]!.date;
   if (!beginProfileSeasonDay(s, date)) return false;
-  // A national team named today may need the user's word on his players first (V0.12): the day waits.
-  if (nationalTeamCalls(s, date)) return false;
-  countDays(s, date);
-  // The user's players back from training abroad, and what happened off the field today (V0.10).
-  finishTrips(s, date);
-  lifeDay(s, date);
-  // 2.0.36: what goes round on social media (viral.ts).
-  viralDay(s, date);
-  // Our former-player manager and coaches (1.4.0).
-  alumniDay(s, date);
-  // 2.0.6: twins on the first team together, a manager's struggling son.
-  familyDay(s, date);
-  // Now and then something worse (V0.12): the club answers before the next day.
-  scandalDay(s, date);
-  // 2.0.36: 문책성 2군행 (discipline.ts).
-  disciplineDay(s, date);
-  // 2.0.36: the dugout's and the front office's own trouble (stafftrouble.ts).
-  staffTroubleDay(s, date);
-  // Scenario 재기 (1.6.0): the owner calls.
-  meddleDay(s, date);
-  // 2.0.41: a broker's offer, or an old deal coming out (broker.ts).
-  brokerDay(s, date);
-  returnFromService(s, date);
-  nationalTeamAway(s, date);
-  nationalTeamBack(s, date);
-  if (!calendarPolicy()) processWaivers(s, date);
-  marketEvents(s, date);
-  // 2.0.18: stand-ins for foreign players out six weeks or more (tempforeign.ts).
-  tempForeignDay(s, date);
-  // 2.0.59: a typhoon through our city (weather.ts).
-  typhoonDay(s, date);
-  // The All-Star voting and game (1.2.0), the draft combine (1.3.0).
-  allStarDay(s, date);
-  combineDay(s, date, () => applyCombine(s.seed, s.year, draftClass(s.seed, s.year, s.unified)));
-  // 1.7.0: the draft class in the papers (draftlog.ts).
-  draftWatchDay(s, date);
-  // 1.7.0: foreigners in their first season who fail to adapt (adapt.ts).
-  adaptDay(s, date);
-  // 1.7.0: now and then a silly injury off the field (freak.ts).
-  freakDay(s, date);
-  const day = s.next;
-  // The first game day of a month: last month's story.
-  if (day > 0 && s.schedule[day - 1]!.date.slice(5, 7) !== date.slice(5, 7)) {
-    monthNews(s, date);
-    // 2.0.66 (the user's request): the coaches' month on our futures and reserve players (farmreport.ts).
-    farmMonth(s, s.schedule[day - 1]!.date.slice(0, 7), date);
-    // 2.0.70 (the user's request): the KBO's June test of the official ball (ball.ts).
-    ballTest(s, date);
+  const majorDay = !!majorRosterPolicy(s);
+  if (majorDay) for (const teamId of recoverInjuries(s, date)) {
+    // Preserve the existing CPU recall on recovery; the user's manual list still stands.
+    if (!(s.user?.teamId === teamId && s.user.entry === 'manual') && firstTeamIds(s).includes(teamId)) {
+      setActive(s, teamId, chooseActive(s, teamId, { date }), date);
+    }
+  }
+  // Check every club still playing today before daily events; a manual correction can retry
+  // without any games or day-level effects having run. Recheck below after new daily injuries.
+  if (majorDay) for (let i = s.next; i < s.schedule.length && s.schedule[i]!.date === date; i++) {
+    prepareMajorGameRoster(s, s.schedule[i]!.home, date);
+    prepareMajorGameRoster(s, s.schedule[i]!.away, date);
+  }
+  const day = majorDay ? s.schedule.findIndex(g => g.date === date) : s.next;
+  const preparedKey = `regular-day:${date}`;
+  if (!majorDay || !s.profileCalendar?.completed.includes(preparedKey)) {
+    // A national team named today may need the user's word on his players first (V0.12): the day waits.
+    if (nationalTeamCalls(s, date)) return false;
+    countDays(s, date);
+    // The user's players back from training abroad, and what happened off the field today (V0.10).
+    finishTrips(s, date);
+    lifeDay(s, date);
+    // 2.0.36: what goes round on social media (viral.ts).
+    viralDay(s, date);
+    // Our former-player manager and coaches (1.4.0).
+    alumniDay(s, date);
+    // 2.0.6: twins on the first team together, a manager's struggling son.
+    familyDay(s, date);
+    // Now and then something worse (V0.12): the club answers before the next day.
+    scandalDay(s, date);
+    // 2.0.36: 문책성 2군행 (discipline.ts).
+    disciplineDay(s, date);
+    // 2.0.36: the dugout's and the front office's own trouble (stafftrouble.ts).
+    staffTroubleDay(s, date);
+    // Scenario 재기 (1.6.0): the owner calls.
+    meddleDay(s, date);
+    // 2.0.41: a broker's offer, or an old deal coming out (broker.ts).
+    brokerDay(s, date);
+    returnFromService(s, date);
+    nationalTeamAway(s, date);
+    nationalTeamBack(s, date);
+    if (!calendarPolicy()) processWaivers(s, date);
+    marketEvents(s, date);
+    // 2.0.18: stand-ins for foreign players out six weeks or more (tempforeign.ts).
+    tempForeignDay(s, date);
+    // 2.0.59: a typhoon through our city (weather.ts).
+    typhoonDay(s, date);
+    // The All-Star voting and game (1.2.0), the draft combine (1.3.0).
+    allStarDay(s, date);
+    combineDay(s, date, () => applyCombine(s.seed, s.year, draftClass(s.seed, s.year, s.unified)));
+    // 1.7.0: the draft class in the papers (draftlog.ts).
+    draftWatchDay(s, date);
+    // 1.7.0: foreigners in their first season who fail to adapt (adapt.ts).
+    adaptDay(s, date);
+    // 1.7.0: now and then a silly injury off the field (freak.ts).
+    freakDay(s, date);
+    // The first game day of a month: last month's story.
+    if (day > 0 && s.schedule[day - 1]!.date.slice(5, 7) !== date.slice(5, 7)) {
+      monthNews(s, date);
+      // 2.0.66 (the user's request): the coaches' month on our futures and reserve players (farmreport.ts).
+      farmMonth(s, s.schedule[day - 1]!.date.slice(0, 7), date);
+      // 2.0.70 (the user's request): the KBO's June test of the official ball (ball.ts).
+      ballTest(s, date);
+    }
+    if (majorDay) s.profileCalendar!.completed.push(preparedKey);
   }
   while (s.next < s.schedule.length && s.schedule[s.next]!.date === date) {
     const g = s.schedule[s.next]!;
+    if (majorDay) {
+      prepareMajorGameRoster(s, g.home, date);
+      prepareMajorGameRoster(s, g.away, date);
+    }
     // 2.0.59: rain, a heat wave or snow calls it off: it goes to the end of the season (weather.ts).
     const sky = isTiebreaker(g.id) ? null : weatherFor(s, g);
     if (sky) {
@@ -559,6 +615,7 @@ export function playDay(s: LeagueState): boolean {
       suspend(s, out, log, date);
       continue;
     }
+    if (!out && majorDay) throw new Error(majorRosterProblemText({ kind: 'unavailable' }));
     s.next++;
     if (!out) continue;
     if (out.called) calledGameNote(s, out, g, date);

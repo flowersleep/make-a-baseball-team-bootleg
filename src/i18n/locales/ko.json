@@ -11129,5 +11129,6 @@
   "port.profile.mlbLeague": "미국형 리그",
   "port.profile.mlbFarm": "트리플A",
   "port.profile.mlbFinal": "세계 챔피언십",
-  "port.profile.unitThousandDollars": "천 달러"
+  "port.profile.unitThousandDollars": "천 달러",
+  "port.mlb.ownerEntryContribution": "가입비 구단주 별도 출자"
 }

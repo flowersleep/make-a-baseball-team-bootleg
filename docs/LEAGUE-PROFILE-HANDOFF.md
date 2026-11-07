@@ -88,6 +88,8 @@ LEAGUE_CACHE=1 npx vitest run tests/<파일>   # 일부만 빠르게 다시 돌�
 
 2026-11-07 추가: 8단계 계약·기본20R 실제달력·창단 표시 단위를 연결했다. 타입/번역 critical·major0, 빠른489통과/성능전용1건너뜀, 보호271파일·KBO/SIM_VERSION 유지. 실제 회계·확장·전체 완주는 미완료이며 초기 성능 측정으로 이어간다. [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md) 참조.
 
+2026-11-07 성능 초과 체크포인트: 8단계 가입비 별도출자·경기 누락 방지·승인 종료일까지 일정 배치를 연결하고 이사회 정본을 복사했다. 타입/번역 통과·빠른508통과/성능전용1건너뜀·KBO/SIM_VERSION/보호271파일 불변. 미국형 정규2,592/AAA2,400 완주 후 첫 유효 성능비교는 KBO 대비6.764배로4배를 초과했다. 조기 중단 해석을 정정하고 CONTINUE2.4/ROADMAP8에 따라 저장 형식·규칙·난수와4배 기준을 유지하며 병목 계측·최적화를 계속한다. 기본 계약·드래프트와 이후 MLB/NPB 이사회는 아직 미완료다. [LEAGUE-PROFILE-STEP8.md](LEAGUE-PROFILE-STEP8.md)와 [정본](LEAGUE-BOARD-PLAN.md) 참조.
+
 ## 6. 남은 단계와 완료 조건
 
 ### 2단계: 남은 KBO 고정 부분을 프로필로 옮기기 (KBO 결과는 그대로)

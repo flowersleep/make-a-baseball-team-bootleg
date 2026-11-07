@@ -11129,5 +11129,6 @@
   "port.profile.mlbLeague": "米国型リーグ",
   "port.profile.mlbFarm": "トリプルA",
   "port.profile.mlbFinal": "世界チャンピオンシップ",
-  "port.profile.unitThousandDollars": "千ドル"
+  "port.profile.unitThousandDollars": "千ドル",
+  "port.mlb.ownerEntryContribution": "加盟費のオーナー別途出資"
 }

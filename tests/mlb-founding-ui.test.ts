@@ -55,7 +55,9 @@ it.each(['ko','en','ja'] as const)('uses the same automatic preview and budget c
   display.ui=ui;const view=NewGame({seed:'same-preview-seed',leagueId:'mlb',busy:null,onFound:vi.fn(),onSpectate:vi.fn()});
   const rendered=ui==='new'?NextNewGame((view as Node).props as unknown as Parameters<typeof NextNewGame>[0]):view;
   expect(nodes(rendered).some(node=>node.type===ProfileAssignment)).toBe(true);expect(nodes(rendered).some(node=>node.type===ProfileBudgetPlans)).toBe(true);
-  expect(text(rendered)).toContain(mlbSelectionText('fundingPending'));
+  expect(text(rendered)).not.toContain(mlbSelectionText('fundingPending'));
+  expect(text(rendered)).toContain(mlbSelectionText('ownerPaid'));
+  expect(f.fundingPending).toBe(false);
   expect(text(rendered)).not.toContain('퓨처스');expect(text(rendered)).not.toContain('12구단 라이벌');
  }
 });

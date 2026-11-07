@@ -3,11 +3,11 @@ import { MLB_PROFILE, mlbGameRules } from '../src/rules/profiles/mlb';
 import { registerProfileForTest, profileOf, availableLeagues } from '../src/rules/profile';
 import { setEra } from '../src/league/era';
 import { gameRules } from '../src/rules/game';
-import { budgetFor, foundClub } from '../src/league/expansion';
+import { budgetFor } from '../src/league/expansion';
 import { baseSupport } from '../src/league/parent';
 import { eventsIn } from '../src/league/international';
 import { foundingAssignments } from '../src/league/profile-founding';
-import type { ExpansionSettings, LeagueState } from '../src/league/state';
+import type { ExpansionSettings } from '../src/league/state';
 
 let restore: () => void;
 beforeEach(() => { restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' }); });
@@ -36,15 +36,12 @@ it('uses automatic runners only in regular/AAA games and applies the explicit th
   expect(mlbGameRules({ ...context, phase: 'regular' }).ties).toBe(false);
 });
 
-it('selects the approved operating plan independently from company type without spending an unresolved entry fee', () => {
+it('selects the approved operating plan independently from company type while the owner funds the entry fee separately', () => {
   expect(budgetFor(settings)).toMatchObject({ fund: 70_000, payrollBudget: 125_000, entryFee: 2_200_000 });
   expect(budgetFor({ ...settings, financePlan: 'lean', parentType: 'conglomerate' })).toMatchObject({ fund: 40_000, payrollBudget: 75_000 });
   expect(budgetFor({ ...settings, financePlan: 'investment' })).toMatchObject({ fund: 100_000, payrollBudget: 175_000 });
   expect(baseSupport('citizen', 'investment')).toBe(50_000);
-  const state = { user: null } as LeagueState;
-  const before = structuredClone(state);
-  expect(() => foundClub(state, settings)).toThrow('funding decision is pending');
-  expect(state).toEqual(before);
+  expect(MLB_PROFILE.founding!.entryFeeFunding).toBe('owner-contribution');
 });
 
 it('persists the city-derived leagues and does not select Asian-only national events for the USA', () => {

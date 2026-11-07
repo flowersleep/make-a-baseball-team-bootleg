@@ -40,7 +40,7 @@ export function mlbFarmSchedule(teamIds: string[], _year: number, _seed: string,
     games: 150, leagues: groups.map((group) => ({ id: group.id, divisions: [group.teamIds] })), interleague: { kind: 'mixed' },
     opponents: teamIds.length === 30 ? { kind: 'fixtures', fixtures: historicalFixtures }
       : { kind: 'matrix', counts: teamIds.map((a) => teamIds.map((b) => a !== b && groupOf.get(a) === groupOf.get(b) ? 10 : 0)),
-        calendar: { opening: '04-01', closing: '09-20', offWeekdays: [], breaks: [] } },
+        calendar: { opening: '04-01', closing: '09-20', distribution: 'spread-over-window', offWeekdays: [], breaks: [] } },
   };
   validateSchedule(shape, teamIds);
   return shape;

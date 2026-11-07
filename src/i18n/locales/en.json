@@ -11129,5 +11129,6 @@
   "port.profile.mlbLeague": "American-style league",
   "port.profile.mlbFarm": "Triple-A",
   "port.profile.mlbFinal": "World Championship",
-  "port.profile.unitThousandDollars": "1,000 USD"
+  "port.profile.unitThousandDollars": "1,000 USD",
+  "port.mlb.ownerEntryContribution": "Separate owner contribution for the expansion fee"
 }

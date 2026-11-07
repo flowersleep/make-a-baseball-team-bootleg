@@ -55,9 +55,9 @@
     "ja": "翌年はトリプルAで準備し、その翌年からメジャーに参加します。"
   },
   "fees": {
-    "ko": "가입 비용 {fee}. 기존 30구단에 균등 배분한 내역을 기록하며 실제 수입으로 계산하지 않습니다.",
-    "en": "Expansion fee: {fee}. Equal shares for the 30 existing clubs are recorded without treating them as revenue.",
-    "ja": "加盟費{fee}。既存30球団への均等配分を記録し、実収入には計上しません。"
+    "ko": "가입 비용 {fee}는 구단주가 별도로 출자합니다. 선택한 운영 현금은 유지됩니다. 기존 30구단의 균등 배분은 기록만 남기고 수입으로 계산하지 않습니다.",
+    "en": "The owner separately funds the {fee} expansion fee. Your selected operating cash stays intact. Equal shares for the 30 existing clubs are recorded without counting as income.",
+    "ja": "加盟費{fee}はオーナーが別途出資します。選択した運営現金は維持されます。既存30球団への均等配分は記録のみとし、収入には計上しません。"
   },
   "farm": {
     "ko": "트리플A",
@@ -168,5 +168,10 @@
     "ko": "미국형 공통 프로필 구단",
     "en": "American shared-profile clubs",
     "ja": "米国型共通プロフィールの球団"
+  },
+  "ownerPaid": {
+    "ko": "구단주 별도 부담",
+    "en": "Paid separately by the owner",
+    "ja": "オーナーが別途負担"
   }
 }

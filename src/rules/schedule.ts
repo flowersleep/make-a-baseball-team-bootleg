@@ -33,6 +33,8 @@ export interface ScheduleRequest {
 export interface ScheduleCalendar {
   opening: string; // MM-DD, repeated in the requested year
   closing?: string; // optional MM-DD deadline, never silently extend an explicit calendar
+  /** Opt-in date placement across both endpoints; pairing and random draws stay unchanged. */
+  distribution?: 'spread-over-window';
   offWeekdays: number[]; // UTC, 0 = Sunday
   breaks: { from: string; through: string }[]; // MM-DD, inclusive
 }
@@ -75,5 +77,6 @@ export function validateSchedule(shape: LeagueSchedule, ids: string[]): void {
   });
   const monthDay = (value: string) => /^\d{2}-\d{2}$/.test(value) && new Date(`2000-${value}T00:00:00Z`).toISOString().slice(5, 10) === value;
   if (!monthDay(calendar.opening) || (calendar.closing !== undefined && (!monthDay(calendar.closing) || calendar.closing < calendar.opening)) || calendar.offWeekdays.length >= 7 || calendar.offWeekdays.some((x) => !Number.isInteger(x) || x < 0 || x > 6) || calendar.breaks.some((b) => !monthDay(b.from) || !monthDay(b.through) || b.from > b.through)) throw new Error('Invalid schedule calendar');
+  if (calendar.distribution !== undefined && (calendar.distribution !== 'spread-over-window' || calendar.closing === undefined || shape.interleague.kind !== 'mixed')) throw new Error('Spread schedule requires a closing date and mixed interleague');
   if (shape.interleague.kind === 'window' && (!monthDay(shape.interleague.from) || !monthDay(shape.interleague.through) || shape.interleague.from > shape.interleague.through)) throw new Error('Invalid interleague window');
 }

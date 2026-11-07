@@ -1,3 +1,4 @@
+import { recordOwnerFundedEntry } from './profile-entry-funding';
 import { foreignOwnershipRoom } from './profile-registration';
 import { profileDistributionDecision, submitProfileDistribution } from './profile-distribution';
 import { foundingAssignments, foundingSavedMessage } from './profile-founding';
@@ -247,13 +248,15 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (settings.scenario === 'unified' || settings.scenario === 'unifiedFree') foundNorthClubs(s, y0, firstTeamYear, settings.cityId, settings.twelve && settings.twelve.mode !== 'off' ? NORTH_AI_CLUBS - 1 : NORTH_AI_CLUBS);
   // A citizen club is founded by the mayor elected in June 2026 (parent.ts).
   if (settings.parentType === 'citizen') s.user.mayor = electMayor(s, y0);
-  spend(s, __i18n_k("league.expansion.foundClub.b77f9a73"), b.entryFee, true);
+  if (leagueProfile().founding?.entryFeeFunding === 'owner-contribution') recordOwnerFundedEntry(s, EXPANSION_ID, foundingDate());
+  else spend(s, __i18n_k("league.expansion.foundClub.b77f9a73"), b.entryFee, true);
   spend(s, __i18n_k("league.expansion.foundClub.db42ddad"), b.developmentFund, true);
   const founding = leagueProfile().founding;
   if (founding) {
     spend(s, foundingSavedMessage('deposit'), b.deposit, true);
     s.user.foundingDeposit = { amount: b.deposit, paidIn: y0, returnIn: y0 + founding.depositReturnAfter };
     if (founding.simultaneousCompanion) foundRival(s, { ...suggestRival(s, y0), format: 'two' }, y0, firstTeamYear);
+    if (founding.entryFeeFunding === 'owner-contribution' && s.twelve) recordOwnerFundedEntry(s, s.twelve.teamId, foundingDate());
   } else s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.6c985efe", { value: b.deposit / 10000 }), amount: 0 });
   if (plan.opens) s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.4fa11646", { label: plan.label, opens: plan.opens }), amount: 0 });
   // 1.6.0, scenario 강철야구: the first squad is retired players and players nobody drafted, and a bigger tryout.

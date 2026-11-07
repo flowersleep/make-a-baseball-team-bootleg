@@ -51,7 +51,9 @@ it('keeps 175 owned contracts separate from 40 reserve members and initializes w
   expect(majorOrganizationIds(s, home)).toHaveLength(175);
   const reserve = initializeMajorReserve(s, home, '2026-04-01')!;
   expect(reserve).toHaveLength(40);
-  expect(reserve.filter(id => !isPitcher(s.players[id]!)).length).toBeGreaterThanOrEqual(14);
+  expect(reserve.filter(id => !isPitcher(s.players[id]!))).toHaveLength(20);
+  expect(reserve.filter(id => isPitcher(s.players[id]!))).toHaveLength(20);
+  expect(reserve.slice(0, 26)).toEqual(selectMajorActive(s, home, '2026-04-01'));
   const before = structuredClone(s.majorRoster);
   s.players[reserve[0]!]!.scouting.current = 20;
   expect(initializeMajorReserve(s, home, '2026-04-02')).toEqual(reserve);
@@ -171,4 +173,30 @@ it('allows an immediate legal recall in the common manual roster UI and rejects 
   expect(canMove(s, recall, 'active')).toBeNull();
   const outside = Object.keys(s.players).find(id => !s.majorRoster!.reserve[home]!.includes(id))!;
   expect(canMove(s, outside, 'active')).not.toBeNull();
+});
+
+
+it('preserves an existing legal 26-pitcher/14-hitter reserve list without turning initial balance into a quota', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  const pitchers = Object.values(s.players).filter(isPitcher).slice(0, 26).map(p => p.id);
+  const hitters = Object.values(s.players).filter(p => !isPitcher(p)).slice(0, 14).map(p => p.id);
+  const existing = [...pitchers, ...hitters];
+  s.majorRoster = { reserve: { [home]: [...existing] } };
+  expect(majorReserveProblem(s, home, existing)).toBeNull();
+  expect(initializeMajorReserve(s, home, '2026-04-01')).toEqual(existing);
+  expect(initializeMajorReserve(s, home, '2026-09-01')).toEqual(existing);
+  expect(s.majorRoster.reserve[home]).toEqual(existing);
+  const regular = selectMajorActive(s, home, '2026-04-01')!;
+  const september = selectMajorActive(s, home, '2026-09-01')!;
+  expect(regular).toHaveLength(26); expect(regular.filter(id => isPitcher(s.players[id]!))).toHaveLength(13);
+  expect(september).toHaveLength(28); expect(september.filter(id => isPitcher(s.players[id]!))).toHaveLength(14);
+});
+
+it('uses remaining owned players when the initial source pool cannot meet its preferred half-and-half mix', () => {
+  const s = fixture(96), home = s.teams[0]!.id; // 80 pitchers, 16 hitters: legal ownership, uneven depth.
+  const reserve = initializeMajorReserve(s, home, '2026-04-01')!;
+  expect(reserve).toHaveLength(40);
+  expect(reserve.filter(id => isPitcher(s.players[id]!))).toHaveLength(24);
+  expect(reserve.filter(id => !isPitcher(s.players[id]!))).toHaveLength(16);
+  expect(majorReserveProblem(s, home, reserve)).toBeNull();
 });

@@ -450,7 +450,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
           <div>
             <dt>{__i18n_t("ui.newGame.newGame.71274c51")}</dt>
             <dd>
-              {leagueId === 'mlb' ? money(b.entryFee) : <>{__i18n_display(money(b.entryFee))} · {__i18n_display(money(b.developmentFund))}</>}
+              {leagueId === 'mlb' ? <>{money(b.entryFee)} · {mlbSelectionText('ownerPaid')}</> : <>{__i18n_display(money(b.entryFee))} · {__i18n_display(money(b.developmentFund))}</>}
             </dd>
           </div>
         </dl>

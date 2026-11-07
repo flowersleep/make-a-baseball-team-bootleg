@@ -79,7 +79,8 @@ export function NextNewGame({
   const list = homes === 'shared' ? f.shared : f.cities;
   const maxPop = Math.max(...[...f.cities, ...f.shared].map((c) => c.population));
   const parentNow = def?.legacy && f.parentType === 'namingRights' ? 'conglomerate' : f.parentType;
-  const left = b.fund - b.entryFee - b.developmentFund - (f.policy ? b.deposit : 0);
+  const ownerPaysEntry = f.policy?.entryFeeFunding === 'owner-contribution';
+  const left = b.fund - (ownerPaysEntry ? 0 : b.entryFee) - b.developmentFund - (f.policy ? b.deposit : 0);
   const eraYear = (era: number | undefined) => 2026 + (era ?? 0);
   const pick = (id: ScenarioId | null) => f.pickScenario(id);
   return (
@@ -363,7 +364,7 @@ export function NextNewGame({
             </div>
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.7b2c5aa8")}</dt>
-              <dd>{f.fundingPending ? '' : '− '}{money(b.entryFee)}</dd>
+              <dd>{f.fundingPending || ownerPaysEntry ? '' : '− '}{money(b.entryFee)}{ownerPaysEntry ? ` · ${mlbSelectionText('ownerPaid')}` : ''}</dd>
             </div>
             {f.leagueId !== 'mlb' && <div>
               <dt>{__i18n_t("ui.next.newGame.text.63088f52")}</dt>

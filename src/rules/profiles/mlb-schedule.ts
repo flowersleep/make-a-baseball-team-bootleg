@@ -4,7 +4,7 @@ import { validateSchedule, type LeagueSchedule, type ScheduleCalendar, type Sche
 
 /** Approved D1 template for the fictional expansion. Historical fixtures retain their original dates. */
 export const MLB_EXPANDED_CALENDAR: ScheduleCalendar = {
-  opening: '03-26', closing: '09-27', offWeekdays: [], breaks: [{ from: '07-13', through: '07-16' }],
+  opening: '03-26', closing: '09-27', distribution: 'spread-over-window', offWeekdays: [], breaks: [{ from: '07-13', through: '07-16' }],
 };
 
 const historicalFixtures: readonly ScheduleFixture[] = Object.freeze(historical.games.map((row) => {

@@ -130,10 +130,22 @@ export function initializeMajorReserve(s: LeagueState, teamId: TeamId, date: str
   const owned = majorOrganizationIds(s, teamId)!;
   const initial = selectFromPool(s, teamId, owned, date);
   const remaining = publicOrder(s, owned).sort((a, b) => keepValue(b, s.year) - keepValue(a, s.year) || a.id.localeCompare(b.id));
-  // Do not fill every spare reserve place with pitchers and make the approved September
-  // 28/14 list impossible. This protects the required hitter count, not an extra foreign quota.
-  const septemberHitters = policy.september.active - policy.september.pitchers;
-  for (const p of remaining) if (!isPitcher(p) && !initial.includes(p.id) && initial.filter(id => !isPitcher(s.players[id]!)).length < septemberHitters && initial.length < policy.reserveLimit) initial.push(p.id);
+  // Reuse the source CPU's balanced-depth preference at initial construction only. Project
+  // the 13/26 active mix onto 40 places (20/20), preserving the initial active selection and
+  // each role's existing public keep/current order. This is not a reserve-roster legal quota.
+  const preferredPitchers = Math.floor(policy.reserveLimit * policy.regular.pitchers / policy.regular.active);
+  const preferredHitters = policy.reserveLimit - preferredPitchers;
+  let pitchers = initial.filter(id => isPitcher(s.players[id]!)).length;
+  let hitters = initial.length - pitchers;
+  for (const p of remaining) {
+    if (initial.length >= policy.reserveLimit || initial.includes(p.id)) continue;
+    const pitcher = isPitcher(p);
+    if (pitcher ? pitchers >= preferredPitchers : hitters >= preferredHitters) continue;
+    initial.push(p.id);
+    if (pitcher) pitchers++; else hitters++;
+  }
+  // A thin source pool can still initialize legally; the preference never rejects or releases
+  // an owned player, and the existing-list early return above never rebalances saved rights.
   for (const p of remaining) if (initial.length < policy.reserveLimit && !initial.includes(p.id)) initial.push(p.id);
   const problem = majorReserveProblem(s, teamId, initial);
   if (problem) throw new Error(majorRosterProblemText(problem));

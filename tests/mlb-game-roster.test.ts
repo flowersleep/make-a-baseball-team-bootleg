@@ -1,0 +1,148 @@
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { registerProfileForTest } from '../src/rules/profile';
+import { MLB_PROFILE } from '../src/rules/profiles/mlb';
+import { setEra } from '../src/league/era';
+import { buildMlbPerfFixture } from './fixtures/mlb-perf-fixture';
+import { playDay, playGame } from '../src/league/season';
+import { available, managerLean, rotationFor } from '../src/league/manager';
+import { isPitcher } from '../src/league/players';
+import { majorActiveProblem, majorRosterProblemText } from '../src/league/profile-major-roster';
+import { movePlayer } from '../src/league/entry';
+import { makeSave, parseSave, serializeSave } from '../src/save/format';
+import { loadSave } from './helpers';
+import type { LeagueState } from '../src/league/state';
+import * as injuries from '../src/league/injuries';
+import * as life from '../src/league/life';
+
+let restore: () => void;
+let base: LeagueState;
+beforeAll(() => {
+  restore = registerProfileForTest(MLB_PROFILE); setEra({ league: 'mlb' });
+  base = buildMlbPerfFixture(30); base.phase = 'regular';
+  // Controlled availability case: exactly thirteen batting-eligible hitters, no two-way cover.
+  for (const p of Object.values(base.players)) p.twoWay = false;
+  base.profileCalendar = { year: 2026, date: '2026-06-18', closedThrough: '2026-06-17', completed: [] };
+  base.marketDone = ['2026-trades'];
+  const [a, b, c, d] = ['mlb-chn', 'mlb-ari', 'mlb-pit', 'mlb-col'];
+  base.schedule = [
+    { id: '2026-regression-1', date: '2026-06-18', home: a!, away: b! },
+    { id: '2026-regression-2', date: '2026-06-18', home: c!, away: d! },
+    { id: '2026-regression-3', date: '2026-06-19', home: a!, away: c! },
+    { id: '2026-regression-4', date: '2026-06-19', home: b!, away: d! },
+  ];
+}, 30_000);
+beforeEach(() => setEra({ league: 'mlb' }));
+afterEach(() => vi.restoreAllMocks());
+afterAll(() => { setEra(null); restore(); });
+
+function bruiseFive(s: LeagueState, teamId: string): string[] {
+  const bats = s.rosters[teamId]!.active.filter(id => !isPitcher(s.players[id]!));
+  expect(bats).toHaveLength(13);
+  const hurt = bats.slice(0, 5);
+  for (const id of hurt) s.injuries[id] = { until: '2026-06-23', days: 5, part: 'test bruise', onList: false, dtd: true };
+  expect(bats.filter(id => available(s, id))).toHaveLength(8);
+  return hurt;
+}
+function manual(s: LeagueState, teamId: string): void {
+  s.user = { ...loadSave('2.0.76').user!, teamId, entry: 'manual', firstTeamYear: 2026 };
+}
+function repairManually(s: LeagueState, teamId: string, hurt: string[]): void {
+  const callup = s.majorRoster!.reserve[teamId]!.find(id => !s.rosters[teamId]!.active.includes(id) && !isPitcher(s.players[id]!) && available(s, id))!;
+  movePlayer(s, hurt[0]!, 'futures');
+  movePlayer(s, callup, 'active');
+}
+
+it('plays both dates when five DTD hitters leave only eight ready and five healthy reserve hitters exist', () => {
+  const s = structuredClone(base), home = s.schedule[0]!.home;
+  const healthyBats = s.majorRoster!.reserve[home]!.filter(id => !s.rosters[home]!.active.includes(id) && !isPitcher(s.players[id]!));
+  // Preserve the real generated reserve list; this fixture has enough existing 40-man depth.
+  expect(healthyBats.length).toBeGreaterThanOrEqual(5);
+  const hurt = bruiseFive(s, home), reserve = structuredClone(s.majorRoster), players = Object.keys(s.players);
+  const contracts = Object.fromEntries(Object.values(s.players).map(p => [p.id, structuredClone(p.contract)]));
+  const originalInjury = injuries.rollInjuries;
+  const fielded: string[] = [];
+  vi.spyOn(injuries, 'rollInjuries').mockImplementation((...args) => { if (args[1].teamId === home) fielded.push(...args[1].batting.map(row => row.id)); originalInjury(...args); });
+  playDay(s); playDay(s);
+  expect(s.next).toBe(4); expect(s.scores.map(g => g.id)).toEqual(s.schedule.map(g => g.id));
+  expect(fielded.some(id => healthyBats.includes(id))).toBe(true);
+  expect(fielded.some(id => hurt.includes(id))).toBe(false);
+  expect(majorActiveProblem(s, home, s.rosters[home]!.active, '2026-06-19', true)).toBeNull();
+  expect(s.majorRoster).toEqual(reserve); expect(Object.keys(s.players)).toEqual(players);
+  expect(Object.fromEntries(Object.values(s.players).map(p => [p.id, p.contract]))).toEqual(contracts);
+});
+
+it('leaves a manual roster and game cursor unchanged until a legal user move, then resumes the same date', () => {
+  const s = structuredClone(base), home = s.schedule[0]!.home;
+  manual(s, home); const hurt = bruiseFive(s, home), roster = structuredClone(s.rosters[home]);
+  const dayEvents = vi.spyOn(life, 'lifeDay');
+  expect(() => playDay(s)).toThrow(majorRosterProblemText({ kind: 'unavailable' }));
+  expect(s.rosters[home]).toEqual(roster); expect(s.next).toBe(0); expect(s.scores).toEqual([]);
+  expect(s.rotation).toEqual({}); expect(s.countedThrough).toBeNull(); expect(dayEvents).not.toHaveBeenCalled();
+  expect(s.profileCalendar!.closedThrough).toBe('2026-06-17');
+  repairManually(s, home, hurt);
+  playDay(s);
+  expect(s.next).toBe(2); expect(s.scores).toHaveLength(2); expect(dayEvents).toHaveBeenCalledTimes(1);
+  expect(s.profileCalendar!.closedThrough).toBe('2026-06-18');
+});
+
+it('persists a partially played day and never repeats daily events, completed games or rotations after save/load', () => {
+  const s = structuredClone(base), user = s.schedule[1]!.home;
+  manual(s, user);
+  const dayEvents = vi.spyOn(life, 'lifeDay');
+  const original = injuries.rollInjuries;
+  let hurt: string[] = [];
+  vi.spyOn(injuries, 'rollInjuries').mockImplementation((...args) => {
+    original(...args);
+    if (!hurt.length) hurt = bruiseFive(args[0], user);
+  });
+  expect(() => playDay(s)).toThrow(majorRosterProblemText({ kind: 'unavailable' }));
+  expect(s.next).toBe(1); expect(s.scores).toHaveLength(1);
+  expect(s.profileCalendar!.completed).toContain('regular-day:2026-06-18');
+  expect(s.profileCalendar!.closedThrough).toBe('2026-06-17');
+  const score = structuredClone(s.scores[0]), firstRotations = Object.fromEntries([s.schedule[0]!.home, s.schedule[0]!.away].map(id => [id, s.rotation[id]]));
+  expect(s.rotation[user]).toBeUndefined(); expect(dayEvents).toHaveBeenCalledTimes(1);
+  const loaded = parseSave(serializeSave(makeSave(s.seed, [], { at: { year: s.year, phase: 'regularSeason' }, state: s }))).snapshot!.state as LeagueState;
+  repairManually(loaded, user, hurt);
+  playDay(loaded);
+  expect(loaded.next).toBe(2); expect(loaded.scores).toHaveLength(2); expect(loaded.scores[0]).toEqual(score);
+  expect(Object.fromEntries([loaded.schedule[0]!.home, loaded.schedule[0]!.away].map(id => [id, loaded.rotation[id]]))).toEqual(firstRotations);
+  expect(dayEvents).toHaveBeenCalledTimes(1);
+  expect(loaded.profileCalendar!.closedThrough).toBe('2026-06-18');
+  expect(loaded.profileCalendar!.completed.filter(key => key === 'regular-day:2026-06-18')).toHaveLength(1);
+});
+
+it('does not commit starter rotation when an unexpected match-input failure reaches playGame', () => {
+  const s = structuredClone(base), [home, away] = s.teams.map(t => t.id);
+  bruiseFive(s, home!);
+  expect(playGame(s, home!, away!, 'unplayable', '2026-06-18', null)).toBeNull();
+  expect(s.rotation).toEqual({}); expect(s.next).toBe(0); expect(s.scores).toEqual([]);
+});
+
+it('reselects a CPU rotation when all five chosen starters are hurt even though healthy relievers remain', () => {
+  const s = structuredClone(base), home = s.schedule[0]!.home;
+  const rotation = rotationFor(s, s.rosters[home]!.active, managerLean(s, home).prefer);
+  expect(rotation).toHaveLength(5);
+  for (const p of rotation) s.injuries[p.id] = { until: '2026-06-23', days: 5, part: 'test bruise', onList: false, dtd: true };
+  expect(s.rosters[home]!.active.some(id => isPitcher(s.players[id]!) && available(s, id))).toBe(true);
+  playDay(s);
+  expect(s.next).toBe(2); expect(s.scores).toHaveLength(2);
+  expect(rotationFor(s, s.rosters[home]!.active, managerLean(s, home).prefer).some(p => available(s, p.id))).toBe(true);
+});
+
+it.each(['2026-06-18', '2026-06-17'])('clears an injury expiring on %s before a manual availability check without changing the roster', until => {
+  const s = structuredClone(base), home = s.schedule[0]!.home;
+  manual(s, home); const hurt = bruiseFive(s, home);
+  s.injuries[hurt[0]!]!.until = until;
+  const active = [...s.rosters[home]!.active];
+  const original = injuries.rollInjuries;
+  const participants: string[] = [];
+  vi.spyOn(injuries, 'rollInjuries').mockImplementation((...args) => {
+    if (args[1].teamId === home) participants.push(...args[1].batting.map(row => row.id));
+    original(...args);
+  });
+  playDay(s);
+  expect(s.next).toBe(2); expect(s.scores).toHaveLength(2);
+  expect(participants).toContain(hurt[0]);
+  expect(s.rosters[home]!.active).toEqual(active);
+  expect(s.injuries[hurt[0]!]).toBeUndefined();
+});
