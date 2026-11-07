@@ -1,6 +1,7 @@
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { profileOf } from '../rules/profile';
 import type { LeagueState } from './state';
+import { indexedMajorOwnership, type MajorOwnershipIndex } from './profile-major-ownership';
 import { offRoster } from './injuries';
 import { currentValue, isPitcher, keepValue, starterValue } from './players';
 import { profileActivityBlocked } from './profile-registration';
@@ -37,10 +38,10 @@ export function majorReserveIds(s: LeagueState, teamId: TeamId): PlayerId[] | un
   return [...(s.majorRoster?.reserve[teamId] ?? [])];
 }
 
-export function majorReserveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[]): MajorRosterProblem | null {
+export function majorReserveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[], ownership?: MajorOwnershipIndex): MajorRosterProblem | null {
   const policy = majorRosterPolicy(s);
   if (!policy) return null;
-  const owned = new Set(majorOrganizationIds(s, teamId)!);
+  const owned = ownership ? indexedMajorOwnership(s, teamId, ownership) : new Set(majorOrganizationIds(s, teamId)!);
   if (!s.teams.some(t => t.id === teamId) || new Set(ids).size !== ids.length || ids.some(id => !owned.has(id))) return { kind: 'invalid' };
   if (owned.size > policy.organizationLimit) return { kind: 'organization', maximum: policy.organizationLimit };
   if (ids.length > policy.reserveLimit) return { kind: 'reserve', maximum: policy.reserveLimit };
@@ -55,12 +56,12 @@ export function majorRegistrationAvailable(s: LeagueState, teamId: TeamId, id: P
   return !!p && p.teamId === teamId && p.status === 'active' && (!p.profileMinorPayroll || p.profileMinorPayroll.firstSignedOn <= date) && !offRoster(s, id) && !profileActivityBlocked(s, id);
 }
 
-export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[], date: string, complete = false): MajorRosterProblem | null {
+export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly PlayerId[], date: string, complete = false, ownership?: MajorOwnershipIndex): MajorRosterProblem | null {
   const limits = majorRosterLimits(s, date);
   if (!limits) return null;
   if (!s.majorRoster?.reserve[teamId]) return { kind: 'missingReserve' };
   const reserve = s.majorRoster.reserve[teamId];
-  const reserveProblem = majorReserveProblem(s, teamId, reserve);
+  const reserveProblem = majorReserveProblem(s, teamId, reserve, ownership);
   if (reserveProblem) return reserveProblem;
   if (new Set(ids).size !== ids.length || ids.some(id => !s.players[id] || s.players[id]!.teamId !== teamId)) return { kind: 'invalid' };
   if (ids.length > limits.active) return { kind: 'active', maximum: limits.active };
@@ -72,12 +73,12 @@ export function majorActiveProblem(s: LeagueState, teamId: TeamId, ids: readonly
 }
 
 /** Callers can preserve their current public-ranking order; no hidden skills or RNG are consulted. */
-export function filterMajorActive(s: LeagueState, teamId: TeamId, ranked: readonly PlayerId[], date: string): PlayerId[] {
+export function filterMajorActive(s: LeagueState, teamId: TeamId, ranked: readonly PlayerId[], date: string, ownership?: MajorOwnershipIndex): PlayerId[] {
   const limits = majorRosterLimits(s, date);
   if (!limits) return [...ranked];
   const reserve = s.majorRoster?.reserve[teamId];
   if (!reserve) throw new Error(majorRosterProblemText({ kind: 'missingReserve' }));
-  const problem = majorReserveProblem(s, teamId, reserve);
+  const problem = majorReserveProblem(s, teamId, reserve, ownership);
   if (problem) throw new Error(majorRosterProblemText(problem));
   const reserved = new Set(reserve);
   const chosen: PlayerId[] = [];

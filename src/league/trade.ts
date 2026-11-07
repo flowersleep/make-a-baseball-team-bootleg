@@ -24,7 +24,7 @@ import { crossing } from './rivalry';
 import { farewell } from './life';
 import { OFFSEASON, TRADES, DIFFICULTY } from './tuning';
 import { moveNews } from './movenews';
-import { cashFactor, clubStrategy, pickFactor, planFactor, planGuard, planReasons, spotOf } from './strategy';
+import { cashFactor, clubStrategy, createClubStrategyContext, pickFactor, planFactor, planGuard, planReasons, spotOf } from './strategy';
 import { capRoom, chargeForeign, slotForeigners } from './foreigncap';
 import { failedToAdapt } from './adapt';
 import { firstTeamSize, foreignSlots } from './manager';
@@ -271,10 +271,19 @@ export const tradableOf = (s: LeagueState, teamId: TeamId) =>
  */
 export function aiDeadlineDeals(s: LeagueState, r: () => number) {
   const clubs = firstTeamIds(s).filter((id) => id !== s.user?.teamId && s.rosters[id]);
-  const plans = new Map(clubs.map((id) => [id, clubStrategy(s, id)]));
+  let strategyContext = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+  const plans = new Map(clubs.map((id) => [id, strategyContext ? clubStrategy(s, id, strategyContext) : clubStrategy(s, id)]));
   const sellers = clubs.filter((id) => plans.get(id)!.mode === 'rebuild');
   // 2.0.46: neither side gives up a player it keeps not for sale (nfs.ts).
-  const keptBy = (id: TeamId) => new Set(aiNotForSale(s, id));
+  // MLB's larger organization repeats this lookup for every candidate. The cache lives only
+  // until the next completed trade; the original KBO path still calculates each request.
+  const keptCache = s.league === 'mlb' ? new Map<TeamId, Set<PlayerId>>() : null;
+  const keptBy = (id: TeamId) => {
+    if (!keptCache) return new Set(aiNotForSale(s, id));
+    let kept = keptCache.get(id);
+    if (!kept) { kept = new Set(aiNotForSale(s, id, strategyContext ??= createClubStrategyContext(s))); keptCache.set(id, kept); }
+    return kept;
+  };
   let made = 0;
   for (const a of clubs.filter((id) => plans.get(id)!.mode === 'contend')) {
     if (made >= TRADES.ai.deadline || !sellers.length || r() > TRADES.ai.chance) continue;
@@ -297,6 +306,8 @@ export function aiDeadlineDeals(s: LeagueState, r: () => number) {
     if (!young || planGuard(s, target.b, seller, [target.p], [young.p]) || planGuard(s, a, plan, [young.p], [target.p])) continue;
     movePlayer(s, young.p, target.b);
     movePlayer(s, target.p, a);
+    keptCache?.clear();
+    strategyContext = undefined;
     logTransaction(s, __i18n_k("league.trade.aiDeadlineDeals.90e644f3", { shortOf: shortOf(s, a), name: young.p.name, shortOf2: shortOf(s, target.b), name2: target.p.name }), [young.p.id, target.p.id]);
     moveNews(s, { type: 'trade', a, b: target.b, fromA: [young.p.id], fromB: [target.p.id], cash: 0, picksA: [], picksB: [] });
     made++;

@@ -22,6 +22,7 @@ import { noteProfileDemotions, profileActivityBlocked, profileDevelopmentProblem
 import { settleProfileRegistrationDays } from './season';
 import { pendingProfileWaiver, waiverText } from './profile-waivers';
 import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText } from './profile-major-roster';
+import type { MajorOwnershipIndex } from './profile-major-ownership';
 
 export const REREGISTER_DAYS = 10;
 /** The fewest players the general manager may leave on the first team (game assumption). */
@@ -112,7 +113,7 @@ export function registerPlayer(s: LeagueState, id: PlayerId) {
 }
 
 /** The general manager's first team in manual mode: players who cannot play are replaced by the best available. */
-export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]) => PlayerId | undefined) {
+export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]) => PlayerId | undefined, ownership?: MajorOwnershipIndex) {
   const u = s.user!;
   const r = s.rosters[u.teamId]!;
   const size = firstTeamSize(s, u.teamId);
@@ -123,7 +124,7 @@ export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]
   while (r.active.length < (majorRosterLimits(s, today(s))?.minimum ?? Math.min(size, MIN_FIRST_TEAM))) {
     const candidates = [...r[farmLevel().rosterKey], ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!))
       .filter((id) => !profileRegistration() || (registrationAvailable(s, id, today(s)) && !profileRosterProblem(s, u.teamId, [...r.active, id], 'registered', today(s))));
-    const legal = majorRosterPolicy(s) ? candidates.filter(id => !majorActiveProblem(s, u.teamId, [...r.active, id], today(s))) : candidates;
+    const legal = majorRosterPolicy(s) ? candidates.filter(id => !majorActiveProblem(s, u.teamId, [...r.active, id], today(s), false, ownership)) : candidates;
     const next = pick(legal);
     if (!next) break;
     moveTo(s, next, 'active');

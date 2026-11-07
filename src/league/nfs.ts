@@ -8,7 +8,7 @@
 import type { PlayerId, TeamId } from '../model/types';
 import { ageIn, currentValue, futureValue, isForeign } from './players';
 import { registeredIds, type LeagueState } from './state';
-import { clubStrategy } from './strategy';
+import { clubStrategy, type ClubStrategyContext } from './strategy';
 
 export const AI_NFS = { count: 3, youngAge: 25 };
 
@@ -17,7 +17,7 @@ export const notForSale = (s: LeagueState): PlayerId[] => (s.user?.notForSale ??
 export const isNotForSale = (s: LeagueState, id: PlayerId) => notForSale(s).includes(id);
 
 /** An AI club's not-for-sale players (2.0.46), by its plan. */
-export function aiNotForSale(s: LeagueState, teamId: TeamId): PlayerId[] {
+export function aiNotForSale(s: LeagueState, teamId: TeamId, context?: ClubStrategyContext): PlayerId[] {
   if (teamId === s.user?.teamId || !s.rosters[teamId]) return [];
   const ps = registeredIds(s, teamId)
     .map((id) => s.players[id]!)
@@ -25,7 +25,7 @@ export function aiNotForSale(s: LeagueState, teamId: TeamId): PlayerId[] {
   const by = (f: (p: (typeof ps)[number]) => number) => (a: (typeof ps)[number], b: (typeof ps)[number]) => f(b) - f(a) || a.id.localeCompare(b.id);
   const now = [...ps].sort(by(currentValue));
   const young = ps.filter((p) => ageIn(p, s.year) <= AI_NFS.youngAge).sort(by(futureValue));
-  const mode = clubStrategy(s, teamId).mode;
+  const mode = (context ? clubStrategy(s, teamId, context) : clubStrategy(s, teamId)).mode;
   const kept =
     mode === 'contend'
       ? now.slice(0, AI_NFS.count)

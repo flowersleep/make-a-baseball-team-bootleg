@@ -1,4 +1,5 @@
 import { pitchedProfileFarmToday } from './profile-farm';
+import type { MajorOwnershipIndex } from './profile-major-ownership';
 import { farmLevel } from './farm';
 import { rulesFor } from '../rules/history';
 import { gameRules, type GameRuleContext } from '../rules/game';
@@ -65,7 +66,7 @@ type Prefer = (p: Player) => number;
 const none: Prefer = () => 0;
 
 /** Choose the first-team roster: 13–14 pitchers (5 starters), two catchers, the best of the rest. */
-export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: number; pitchers?: number; from?: PlayerId[]; vetted?: boolean; date?: string; scope?: RegistrationScope }): PlayerId[] {
+export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: number; pitchers?: number; from?: PlayerId[]; vetted?: boolean; date?: string; scope?: RegistrationScope; ownership?: MajorOwnershipIndex }): PlayerId[] {
   const major = majorRosterLimits(s, opts?.date ?? registrationDate(s));
   const size = major ? Math.min(opts?.size ?? major.active, major.active) : opts?.size ?? firstTeamSize(s, teamId);
   const pitchersWanted = major ? Math.min(opts?.pitchers ?? major.pitchers, major.pitchers) : opts?.pitchers ?? (size >= 29 ? 14 : 13);
@@ -106,7 +107,7 @@ export function chooseActive(s: LeagueState, teamId: TeamId, opts?: { size?: num
   for (const p of hitters.filter((x) => x.position === 'C').slice(0, 2)) if (!bats.includes(p)) bats.push(p);
   for (const p of hitters) if (arms.length + bats.length < size && !bats.includes(p)) bats.push(p);
   const chosen = [...arms, ...bats].map((p) => p.id);
-  if (major) return filterMajorActive(s, teamId, [...chosen, ...pool.map(p => p.id)], opts?.date ?? registrationDate(s)).slice(0, size);
+  if (major) return filterMajorActive(s, teamId, [...chosen, ...pool.map(p => p.id)], opts?.date ?? registrationDate(s), opts?.ownership).slice(0, size);
   return profileRegistration() ? filterProfileRoster(s, teamId, [...chosen, ...pool.map((p) => p.id)], opts?.scope ?? 'registered', opts?.date, opts?.vetted, size) : chosen;
 }
 

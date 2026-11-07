@@ -5,6 +5,7 @@ import { NPB_PROFILE } from '../src/rules/profiles/npb';
 import { MLB_MAJOR_ROSTER, MLB_RULES, mlbRulesOfYear } from '../src/rules/profiles/mlb-rules';
 import { registerProfileForTest } from '../src/rules/profile';
 import { isPitcher } from '../src/league/players';
+import { createMajorOwnershipIndex } from '../src/league/profile-major-ownership';
 import { chooseActive, firstTeamSize } from '../src/league/manager';
 import { canMove } from '../src/league/entry';
 import { checkEntry, chooseEntry } from '../src/league/postentry';
@@ -199,4 +200,47 @@ it('uses remaining owned players when the initial source pool cannot meet its pr
   expect(reserve.filter(id => isPitcher(s.players[id]!))).toHaveLength(24);
   expect(reserve.filter(id => !isPitcher(s.players[id]!))).toHaveLength(16);
   expect(majorReserveProblem(s, home, reserve)).toBeNull();
+});
+
+it('shares only ownership in a roster batch while injuries and reserve choices stay live', () => {
+  const s = fixture(), home = s.teams[0]!.id;
+  initializeMajorReserve(s, home, '2026-04-01');
+  const before = JSON.stringify(s), ownership = createMajorOwnershipIndex(s)!;
+  expect(JSON.stringify(s)).toBe(before);
+  const active = chooseActive(s, home, { date: '2026-04-01' });
+  expect(chooseActive(s, home, { date: '2026-04-01', ownership })).toEqual(active);
+  expect(majorActiveProblem(s, home, active, '2026-04-01', true, ownership)).toBeNull();
+  s.injuries[active[0]!] = { until: '2026-04-10', days: 9, part: 'test bruise', onList: true };
+  expect(majorActiveProblem(s, home, active, '2026-04-01', true, ownership)).toEqual(majorActiveProblem(s, home, active, '2026-04-01', true));
+  expect(chooseActive(s, home, { date: '2026-04-01', ownership })).toEqual(chooseActive(s, home, { date: '2026-04-01' }));
+  expect(chooseActive(s, home, { date: '2026-04-01', ownership })).not.toContain(active[0]);
+  s.majorRoster!.reserve[home] = s.majorRoster!.reserve[home]!.filter(id => id !== active[1]);
+  expect(majorActiveProblem(s, home, [active[1]!], '2026-04-01', false, ownership)?.kind).toBe('notReserved');
+});
+
+it('rebuilds ownership after transfers and refuses an index from another state or collection', () => {
+  const s = fixture(), home = s.teams[0]!.id, away = s.teams[1]!.id;
+  const reserve = initializeMajorReserve(s, home, '2026-04-01')!;
+  const original = createMajorOwnershipIndex(s)!;
+  s.players[reserve[0]!]!.teamId = away;
+  const afterTransfer = createMajorOwnershipIndex(s)!;
+  expect(majorReserveProblem(s, home, reserve, afterTransfer)).toEqual(majorReserveProblem(s, home, reserve));
+  expect(majorReserveProblem(s, home, reserve, afterTransfer)?.kind).toBe('invalid');
+  expect(majorReserveProblem(s, away, [reserve[0]!], afterTransfer)).toBeNull();
+  const clone = structuredClone(s);
+  expect(() => majorReserveProblem(clone, away, [reserve[0]!], afterTransfer)).toThrow('different state');
+  s.players = { ...s.players };
+  expect(() => majorReserveProblem(s, home, reserve, original)).toThrow('different state');
+});
+
+it('keeps all ownership admission outcomes equal and bypasses indexing for KBO', () => {
+  for (const count of [39, 175, 176]) {
+    const s = fixture(count), home = s.teams[0]!.id, ids = Object.keys(s.players);
+    const ownership = createMajorOwnershipIndex(s)!;
+    for (const list of [ids.slice(0, 39), ids.slice(0, 40), ids.slice(0, 41), [ids[0]!, ids[0]!], ['missing']]) {
+      expect(majorReserveProblem(s, home, list, ownership)).toEqual(majorReserveProblem(s, home, list));
+    }
+    delete s.league;
+    expect(createMajorOwnershipIndex(s)).toBeUndefined();
+  }
 });

@@ -14,7 +14,7 @@ import { leagueProfile, salaryCapFor } from '../rules/profile';
 import { capTotal } from './cap';
 import { salaryIn } from './contracts';
 import { ageIn, currentValue, futureValue, isForeign, isPitcher } from './players';
-import { standings } from './standings';
+import { standings, type StandingRow } from './standings';
 import { firstTeamIds, orgPlayers, registeredIds, type LeagueState } from './state';
 import { STRATEGY as S } from './tuning';
 
@@ -41,7 +41,7 @@ export interface ClubStrategy {
 }
 
 /** A club's best few at a spot (public grade now). */
-function coreAt(players: Player[], spot: Spot): number {
+function coreAt(players: readonly Player[], spot: Spot): number {
   const xs = players
     .filter((p) => spotOf(p) === spot)
     .map(currentValue)
@@ -52,11 +52,36 @@ function coreAt(players: Player[], spot: Spot): number {
 
 const domestic = (s: LeagueState, teamId: TeamId) => orgPlayers(s, teamId).filter((p) => p.status === 'active' && !isForeign(p));
 
-/** Where the club stands: its rank this season (or last) and how far it is from the postseason line. */
-function standing(s: LeagueState, teamId: TeamId): { rank: number; clubs: number; behind: number; share: number } {
-  const ids = firstTeamIds(s, s.year);
+/** Opt-in snapshot for one synchronous transaction batch. It must be discarded after a player
+ * moves, a contract/rating changes, a score is added, or the calendar/phase changes. Never saved. */
+export interface ClubStrategyContext {
+  readonly state: LeagueState;
+  readonly year: number;
+  readonly phase: LeagueState['phase'];
+  readonly ids: TeamId[];
+  readonly players: ReadonlyMap<TeamId, readonly Player[]>;
+  readonly league: Readonly<Record<Spot, number>>;
+  readonly playing: boolean;
+  readonly table: StandingRow[];
+}
+
+export function createClubStrategyContext(s: LeagueState): ClubStrategyContext {
+  const ids = firstTeamIds(s, s.year), clubs = ids.filter(id => s.rosters[id]);
+  const players = new Map(clubs.map(id => [id, domestic(s, id)]));
+  const spots: Spot[] = ['SP', 'RP', 'C', 'IF', 'OF'];
+  // Keep the original spot/club iteration and floating-point addition order exactly.
+  const league = Object.fromEntries(spots.map(k => [k, clubs.reduce((a, id) => a + coreAt(players.get(id)!, k), 0) / Math.max(1, clubs.length)])) as Record<Spot, number>;
   const playing = s.phase === 'regular' && s.scores.length > 0;
-  const base = playing ? profileStandings(s) : (s.history.at(-1)?.table ?? []);
+  const table = playing ? profileStandings(s) : (s.history.at(-1)?.table ?? []);
+  return { state: s, year: s.year, phase: s.phase, ids, players, league, playing, table };
+}
+
+
+/** Where the club stands: its rank this season (or last) and how far it is from the postseason line. */
+function standing(s: LeagueState, teamId: TeamId, context?: ClubStrategyContext): { rank: number; clubs: number; behind: number; share: number } {
+  const ids = context ? context.ids : firstTeamIds(s, s.year);
+  const playing = context ? context.playing : s.phase === 'regular' && s.scores.length > 0;
+  const base = context ? context.table : playing ? profileStandings(s) : (s.history.at(-1)?.table ?? []);
   const own = profileClubTable(s, teamId, base);
   const rows = own ?? base;
   const row = rows.find((r) => r.teamId === teamId);
@@ -67,13 +92,14 @@ function standing(s: LeagueState, teamId: TeamId): { rank: number; clubs: number
   return { rank: row.rank, clubs: rows.length, behind, share };
 }
 
-export function clubStrategy(s: LeagueState, teamId: TeamId): ClubStrategy {
-  const players = domestic(s, teamId);
+export function clubStrategy(s: LeagueState, teamId: TeamId, context?: ClubStrategyContext): ClubStrategy {
+  if (context && (context.state !== s || context.year !== s.year || context.phase !== s.phase || !context.players.has(teamId))) throw new Error('Invalid club strategy context');
+  const players = context ? context.players.get(teamId)! : domestic(s, teamId);
   const next = s.phase === 'regular' || s.phase === 'postseason' ? s.year : s.year + 1;
   // Needs: the spots where this club's core trails the league's average core the most.
   const clubs = firstTeamIds(s, s.year).filter((id) => s.rosters[id]);
   const spots: Spot[] = ['SP', 'RP', 'C', 'IF', 'OF'];
-  const league = Object.fromEntries(spots.map((k) => [k, clubs.reduce((a, id) => a + coreAt(domestic(s, id), k), 0) / Math.max(1, clubs.length)])) as Record<Spot, number>;
+  const league = context?.league ?? Object.fromEntries(spots.map((k) => [k, clubs.reduce((a, id) => a + coreAt(domestic(s, id), k), 0) / Math.max(1, clubs.length)])) as Record<Spot, number>;
   const needs = spots
     .map((k) => ({ k, gap: league[k] - coreAt(players, k) }))
     .filter((x) => x.gap >= S.needGap)
@@ -82,7 +108,7 @@ export function clubStrategy(s: LeagueState, teamId: TeamId): ClubStrategy {
   const core = [...players].sort((a, b) => currentValue(b) - currentValue(a)).slice(0, 20);
   const age = core.length ? core.reduce((a, p) => a + ageIn(p, next), 0) / core.length : 27;
   const room = salaryCapFor(next) - capTotal(s, teamId, next);
-  const st = standing(s, teamId);
+  const st = context ? standing(s, teamId, context) : standing(s, teamId);
   let mode: ClubMode = 'balanced';
   let why = __i18n_k("league.strategy.clubStrategy.why.a630e0a2");
   // Early in the season a club goes by last year; later by where it stands now.

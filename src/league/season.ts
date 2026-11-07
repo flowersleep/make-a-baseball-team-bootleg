@@ -1,4 +1,5 @@
 import { leagueProfile, rules } from '../rules/profile';
+import { createMajorOwnershipIndex, type MajorOwnershipIndex } from './profile-major-ownership';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
 import { profileSigningRoom } from './profile-organization';
 import { beginProfileGameDay, finishProfileGameDay } from './profile-game-calendar';
@@ -134,7 +135,9 @@ export function startSeason(s: LeagueState) {
   // A dated profile programme can continue through spring games and opening day.
   if (calendarPolicy()) syncProfileTrips(s, profileCalendarDate(s));
   else finishTrips(s, s.schedule[0]?.date ?? `${s.year}-03-01`);
-  for (const id of firstTeamIds(s)) setActive(s, id, chooseActive(s, id));
+  // Only registration changes in this batch; ownership stays fixed until later daily events.
+  const openingOwnership = createMajorOwnershipIndex(s);
+  for (const id of firstTeamIds(s)) setActive(s, id, chooseActive(s, id, openingOwnership ? { ownership: openingOwnership } : undefined), undefined, openingOwnership);
   // 2.0.39: the season's moods over money (a walk year, a big deal just signed, pay far over his play).
   seasonMoods(s);
   // The foreign players' salary cap: the season's books open with their guaranteed money (V0.7.8).
@@ -254,8 +257,8 @@ export function keepPinnedUp(s: LeagueState) {
   if (pinnedIds(s).some((id) => ideal.includes(id) && !r.active.includes(id))) setActive(s, u.teamId, ideal);
 }
 
-function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[], date = registrationDate(s)) {
-  const problem = majorActiveProblem(s, teamId, active, date);
+function setActive(s: LeagueState, teamId: TeamId, active: PlayerId[], date = registrationDate(s), ownership?: MajorOwnershipIndex) {
+  const problem = majorActiveProblem(s, teamId, active, date, false, ownership);
   if (problem) throw new Error(majorRosterProblemText(problem));
   settleProfileRegistrationDays(s, date);
   noteProfileDemotions(s, teamId, active, date);
@@ -417,6 +420,8 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
       if (p?.teamId) back.add(p.teamId);
     }
   const manual = s.user?.entry === 'manual' ? s.user.teamId : null;
+  // Called after any end-of-day waiver transfers. This batch changes registration, not ownership.
+  const ownership = createMajorOwnershipIndex(s);
   for (const teamId of firstTeamIds(s)) {
     const r = s.rosters[teamId]!;
     const major = majorRosterLimits(s, date);
@@ -426,13 +431,13 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
       // The general manager's roster stands; only players who cannot play are replaced — and (2.0.41) a first team
       // left short by a 문책성 2군행 (discipline.ts) is filled back to the minimum.
       if (hurt || r.active.length < (major?.minimum ?? Math.min(firstTeamSize(s, teamId), MIN_FIRST_TEAM))) {
-        const ideal = chooseActive(s, teamId);
-        manualReplacements(s, (candidates) => ideal.find((id) => candidates.includes(id)) ?? candidates[0]);
+        const ideal = chooseActive(s, teamId, ownership ? { ownership } : undefined);
+        manualReplacements(s, (candidates) => ideal.find((id) => candidates.includes(id)) ?? candidates[0], ownership);
       }
       continue;
     }
     if (reshuffle) convertDevelopment(s, teamId, date);
-    if (hurt || reshuffle || resize) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() || major ? { date } : undefined), date);
+    if (hurt || reshuffle || resize) setActive(s, teamId, chooseActive(s, teamId, profileRegistration() || major ? { date, ...(ownership ? { ownership } : {}) } : undefined), date, ownership);
   }
   if (reshuffle) for (const t of s.teams) if (s.rosters[t.id] && t.id !== manual) assignSquads(s, t.id);
 }
@@ -440,7 +445,7 @@ function maintainRosters(s: LeagueState, date: string, reshuffle: boolean) {
 /** A day-to-day knock can leave an otherwise legal active roster without nine available hitters.
  * CPU clubs may recall only healthy players already on their reserve list; manual lists stand.
  * Reject an impossible selection before committing roster, calendar or match cursors. */
-function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string): void {
+function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string, ownership?: MajorOwnershipIndex): void {
   if (!majorRosterPolicy(s)) return;
   const readyToday = (id: PlayerId) => available(s, id) && (!farmLevel().emergencyRegisteredPitcher || !pitchedProfileFarmToday(s, id, date));
   const playable = (ids: PlayerId[]) => {
@@ -453,9 +458,9 @@ function prepareMajorGameRoster(s: LeagueState, teamId: TeamId, date: string): v
   if (playable(s.rosters[teamId]!.active)) return;
   if (!(s.user?.teamId === teamId && s.user.entry === 'manual')) {
     const healthy = majorReserveIds(s, teamId)!.filter(readyToday);
-    const ideal = chooseActive(s, teamId, { from: healthy, date });
-    if (!majorActiveProblem(s, teamId, ideal, date, true) && playable(ideal)) {
-      setActive(s, teamId, ideal, date);
+    const ideal = chooseActive(s, teamId, { from: healthy, date, ownership });
+    if (!majorActiveProblem(s, teamId, ideal, date, true, ownership) && playable(ideal)) {
+      setActive(s, teamId, ideal, date, ownership);
       return;
     }
   }
@@ -522,17 +527,18 @@ export function playDay(s: LeagueState): boolean {
   const date = s.schedule[s.next]!.date;
   if (!beginProfileSeasonDay(s, date)) return false;
   const majorDay = !!majorRosterPolicy(s);
+  const preflightOwnership = createMajorOwnershipIndex(s); // Previous idle-day transfers have already finished.
   if (majorDay) for (const teamId of recoverInjuries(s, date)) {
     // Preserve the existing CPU recall on recovery; the user's manual list still stands.
     if (!(s.user?.teamId === teamId && s.user.entry === 'manual') && firstTeamIds(s).includes(teamId)) {
-      setActive(s, teamId, chooseActive(s, teamId, { date }), date);
+      setActive(s, teamId, chooseActive(s, teamId, { date, ownership: preflightOwnership }), date, preflightOwnership);
     }
   }
   // Check every club still playing today before daily events; a manual correction can retry
   // without any games or day-level effects having run. Recheck below after new daily injuries.
   if (majorDay) for (let i = s.next; i < s.schedule.length && s.schedule[i]!.date === date; i++) {
-    prepareMajorGameRoster(s, s.schedule[i]!.home, date);
-    prepareMajorGameRoster(s, s.schedule[i]!.away, date);
+    prepareMajorGameRoster(s, s.schedule[i]!.home, date, preflightOwnership);
+    prepareMajorGameRoster(s, s.schedule[i]!.away, date, preflightOwnership);
   }
   const day = majorDay ? s.schedule.findIndex(g => g.date === date) : s.next;
   const preparedKey = `regular-day:${date}`;
@@ -587,11 +593,13 @@ export function playDay(s: LeagueState): boolean {
     }
     if (majorDay) s.profileCalendar!.completed.push(preparedKey);
   }
+  // Daily events may trade, sign or release players; never reuse the preflight ownership here.
+  const gameOwnership = createMajorOwnershipIndex(s);
   while (s.next < s.schedule.length && s.schedule[s.next]!.date === date) {
     const g = s.schedule[s.next]!;
     if (majorDay) {
-      prepareMajorGameRoster(s, g.home, date);
-      prepareMajorGameRoster(s, g.away, date);
+      prepareMajorGameRoster(s, g.home, date, gameOwnership);
+      prepareMajorGameRoster(s, g.away, date, gameOwnership);
     }
     // 2.0.59: rain, a heat wave or snow calls it off: it goes to the end of the season (weather.ts).
     const sky = isTiebreaker(g.id) ? null : weatherFor(s, g);
