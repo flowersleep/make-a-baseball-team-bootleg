@@ -501,7 +501,7 @@ function supported() {
   } catch (e) { return false; }
 }
 
-const SHADOW_SIZE = 2048;
+// C7: the render call chooses shadow resolution; other callers keep the original defaults.
 /* 奥行きの範囲。**scene.far で場面ごとに変えられる。**
  *
  * ずっと 1400m の決め打ちだった。球場だけを描いていたころはそれで足りたが、
@@ -553,6 +553,8 @@ function projector(cam, aspect) {
  * } */
 function render(scene, w, h, o) {
   const opt = o || {};
+  const SHADOW_SIZE = opt.shadowSize === 1024 ? 1024 : 2048;
+  const bloom = opt.bloom !== false, dof = opt.dof !== false;
   const cv = opt.canvas || document.createElement('canvas');
   cv.width = w; cv.height = h;
   const gl = cv.getContext('webgl2', {
@@ -565,13 +567,13 @@ function render(scene, w, h, o) {
      **使えないと、照明もスコアボードも滲まない**（既に白で潰れているので）。 */
   const hdr = !!gl.getExtension('EXT_color_buffer_float');
   const CF = hdr ? gl.RGBA16F : gl.RGBA8;
-  const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 4);
+  const samples = Math.min(opt.samples === 2 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES) || 4);
 
   const prog = compile(gl, VS, FS);
   const sProg = compile(gl, SHADOW_VS, SHADOW_FS);
   const skyProg = compile(gl, SKY_VS, SKY_FS);
-  const brightProg = compile(gl, QUAD_VS, BRIGHT_FS);
-  const blurProg = compile(gl, QUAD_VS, BLUR_FS);
+  const brightProg = bloom ? compile(gl, QUAD_VS, BRIGHT_FS) : null;
+  const blurProg = bloom || dof ? compile(gl, QUAD_VS, BLUR_FS) : null;
   const postProg = compile(gl, QUAD_VS, POST_FS);
 
   function tex2d(tw, th, fmt, filt) {
@@ -609,11 +611,11 @@ function render(scene, w, h, o) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTex, 0);
 
   const bw = Math.max(2, w >> 1), bh = Math.max(2, h >> 1);
-  const brightTex = tex2d(bw, bh, CF, gl.LINEAR), brightFb = fbOf(brightTex);
-  const blurTex = tex2d(bw, bh, CF, gl.LINEAR), blurFb = fbOf(blurTex);
-  const blur2Tex = tex2d(bw, bh, CF, gl.LINEAR), blur2Fb = fbOf(blur2Tex);
-  const dofTex = tex2d(bw, bh, CF, gl.LINEAR), dofFb = fbOf(dofTex);
-  const dof2Tex = tex2d(bw, bh, CF, gl.LINEAR), dof2Fb = fbOf(dof2Tex);
+  const brightTex = bloom ? tex2d(bw, bh, CF, gl.LINEAR) : null, brightFb = bloom ? fbOf(brightTex) : null;
+  const blurTex = bloom ? tex2d(bw, bh, CF, gl.LINEAR) : null, blurFb = bloom ? fbOf(blurTex) : null;
+  const blur2Tex = bloom ? tex2d(bw, bh, CF, gl.LINEAR) : null, blur2Fb = bloom ? fbOf(blur2Tex) : null;
+  const dofTex = dof ? tex2d(bw, bh, CF, gl.LINEAR) : null, dofFb = dof ? fbOf(dofTex) : null;
+  const dof2Tex = dof ? tex2d(bw, bh, CF, gl.LINEAR) : null, dof2Fb = dof ? fbOf(dof2Tex) : null;
 
   /* 影の地図 */
   const shTex = gl.createTexture();
@@ -765,6 +767,7 @@ function render(scene, w, h, o) {
   /* --- 滲み（明るい所を抜いて、ぼかす） --- */
   gl.disable(gl.DEPTH_TEST);
   gl.viewport(0, 0, bw, bh);
+  if (bloom) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, brightFb);
   gl.useProgram(brightProg);
   gl.activeTexture(gl.TEXTURE0);
@@ -772,10 +775,11 @@ function render(scene, w, h, o) {
   gl.uniform1i(gl.getUniformLocation(brightProg, 'uSrc'), 0);
   gl.uniform1f(gl.getUniformLocation(brightProg, 'uThresh'), scene.bloomThresh || 1.7);
   drawQuad(brightProg);
+  }
 
-  gl.useProgram(blurProg);
-  gl.uniform1i(gl.getUniformLocation(blurProg, 'uSrc'), 0);
+  if (bloom || dof) { gl.useProgram(blurProg); gl.uniform1i(gl.getUniformLocation(blurProg, 'uSrc'), 0); }
   /* 奥をぼかす用に、画そのものも半分の大きさで2回ぼかしておく */
+  if (dof) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, dofFb);
   gl.bindTexture(gl.TEXTURE_2D, sceneTex);
   gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 1 / bw, 0);
@@ -785,6 +789,8 @@ function render(scene, w, h, o) {
   gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 0, 1 / bh);
   drawQuad(blurProg);
 
+  }
+  if (bloom) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, blurFb);
   gl.bindTexture(gl.TEXTURE_2D, brightTex);
   gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 1 / bw, 0);
@@ -794,24 +800,25 @@ function render(scene, w, h, o) {
   gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 0, 1 / bh);
   drawQuad(blurProg);
 
+  }
   /* --- 仕上げ（隅の陰り・滲み・露出・色・四隅・粒） --- */
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, w, h);
   gl.useProgram(postProg);
   function pu(n2) { return gl.getUniformLocation(postProg, n2); }
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, blur2Tex);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, blur2Tex || sceneTex);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, depthTex);
-  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dof2Tex);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, dof2Tex || sceneTex);
   gl.uniform1i(pu('uSrc'), 0); gl.uniform1i(pu('uBloom'), 1); gl.uniform1i(pu('uDepth'), 2);
   gl.uniform1i(pu('uBlur'), 3);
   gl.uniform1f(pu('uDofNear'), scene.dofNear === undefined ? 165 : scene.dofNear);
   gl.uniform1f(pu('uDofFar'), scene.dofFar === undefined ? 430 : scene.dofFar);
-  gl.uniform1f(pu('uDofAmt'), scene.dof === undefined ? 0.38 : scene.dof);
+  gl.uniform1f(pu('uDofAmt'), dof ? (scene.dof === undefined ? 0.38 : scene.dof) : 0);
   gl.uniform2f(pu('uPix'), 1 / w, 1 / h);
   gl.uniform1f(pu('uNear'), NEAR); gl.uniform1f(pu('uFar'), zFar);
   gl.uniform1f(pu('uExposure'), scene.exposure === undefined ? 1 : scene.exposure);
-  gl.uniform1f(pu('uBloomAmt'), hdr ? (scene.bloom === undefined ? 0.5 : scene.bloom) : 0.25);
+  gl.uniform1f(pu('uBloomAmt'), bloom ? (hdr ? (scene.bloom === undefined ? 0.5 : scene.bloom) : 0.25) : 0);
   gl.uniform1f(pu('uAoAmt'), scene.ao === undefined ? 0.85 : scene.ao);
   gl.uniform1f(pu('uVig'), scene.vig === undefined ? 0.22 : scene.vig);
   gl.uniform1f(pu('uGrain'), scene.grain === undefined ? 0.012 : scene.grain);

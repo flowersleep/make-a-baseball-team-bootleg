@@ -9,6 +9,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
+if (process.argv[2] === '--relay') { await import('../tests/browser/relay-perf.mjs'); process.exit(0); }
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const url = pathToFileURL(join(root, 'dist', 'index.html')).href;
 const rate = Number(process.argv[2] ?? 4);

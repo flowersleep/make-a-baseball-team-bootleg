@@ -594,6 +594,8 @@ function build(sh, pal, o) {
    置き場所は1か所で決める。**塗る絵とWebGLで別々に持つと、必ず片方だけ直る。** */
 function camParams(kind, sh) {
   const d = sh ? sh.cf : 122;
+  if (kind === 'centerfield') return { eye: [0, 18, d * 0.9], target: [0, 1.2, 8], fov: 37 };
+  if (kind === 'infield') return { eye: [-52, 42, -35], target: [0, 0, 30], fov: 48 };
   if (kind === 'wide') {
     return { eye: [0, 175, -1.15 * d - 30], target: [0, 0, d * 0.34], fov: 42 };
   }

@@ -66,9 +66,9 @@ function render(o) {
   if (!P.stadium || !P.stadium.parkImage || !P.parkBuild) return '';
   const url = P.stadium.parkImage({
     park: opt.park, parkId: opt.parkId | 0,
-    timeOfDay: opt.timeOfDay || 'night', cam: 'lineup', w: W, h: H });
-  if (!url) return '';
-  const proj = P.stadium.projectorFor(opt.park, opt.parkId | 0, 'lineup', W / H);
+    timeOfDay: opt.timeOfDay || 'night', cam: opt.cam || 'lineup', w: opt.w || W, h: opt.h || H, quality: opt.quality, crowd: opt.crowd });
+
+  const proj = P.stadium.projectorFor(opt.park, opt.parkId | 0, opt.cam || 'lineup', W / H);
 
   let marks = '';
   let track = '';
@@ -144,7 +144,8 @@ function render(o) {
 
   return '<div class="card flCard"><h3>' + '경기장' + '</h3>' +
     '<div class="fLive" style="aspect-ratio:' + W + ' / ' + H + '">' +
-      '<img class="flBg" src="' + url + '" alt="" aria-hidden="true">' +
+      '<svg class="flPlaceholder" viewBox="0 0 1200 747" aria-hidden="true"><rect width="1200" height="747" fill="#234e38"/><path d="M600 640L200 240Q600 80 1000 240Z" fill="#3b7850"/><path d="M600 610L460 470L600 330L740 470Z" fill="#a37c50"/></svg>' +
+      '<img class="flBg" ' + (url ? 'src="' + url + '"' : 'hidden') + ' alt="" aria-hidden="true">' +
       track + marks +
     '</div>' +
     (opt.note ? '<div class="flNote">' + esc(opt.note) + '</div>' : '') +

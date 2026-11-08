@@ -11530,5 +11530,18 @@ export const koSource = {
   "port.content.lboard.ui.cbB": "경쟁균형 B",
   "port.content.lboard.ui.ppi": "승격 보상",
   "port.content.savant.ui.countUnavailable": "이 저장에는 볼카운트별 집계 기록이 없습니다. 재구성한 중계로 통계를 만들지 않습니다.",
-  "port.content.savant.ui.releasePlot": "가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다."
+  "port.content.savant.ui.releasePlot": "가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다.",
+  "port.content.relay.quality": "중계 화질",
+  "port.content.relay.quality.auto": "기기 성능에 맞춤",
+  "port.content.relay.quality.low": "낮은 화질",
+  "port.content.relay.quality.medium": "표준 화질",
+  "port.content.relay.quality.high": "높은 화질",
+  "port.content.relay.camera": "중계 시점",
+  "port.content.relay.camera.lineup": "구장 전체",
+  "port.content.relay.camera.centerfield": "중견수 뒤",
+  "port.content.relay.camera.infield": "내야 시점",
+  "port.content.relay.trajectory": "구종 특성에 따른 궤적 비교 · 실제 투구 궤적이 아닌 연출",
+  "port.content.relay.seasonLine": "{name} · 현재 {year} 시즌 · 타율 {average} · 홈런 {hr} · 타점 {rbi}",
+  "port.content.relay.pitchCount": "{count}구",
+  "port.content.relay.pitchNumber": "투구 순번"
 } as const;

@@ -11529,5 +11529,18 @@
   "port.content.lboard.ui.cbB": "Balance round B",
   "port.content.lboard.ui.ppi": "Promotion pick",
   "port.content.savant.ui.countUnavailable": "This save has no count-by-count totals. Reconstructed commentary is not used to create statistics.",
-  "port.content.savant.ui.releasePlot": "Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average."
+  "port.content.savant.ui.releasePlot": "Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average.",
+  "port.content.relay.quality": "Relay quality",
+  "port.content.relay.quality.auto": "Match device",
+  "port.content.relay.quality.low": "Low quality",
+  "port.content.relay.quality.medium": "Standard quality",
+  "port.content.relay.quality.high": "High quality",
+  "port.content.relay.camera": "Camera",
+  "port.content.relay.camera.lineup": "Full field",
+  "port.content.relay.camera.centerfield": "Center field",
+  "port.content.relay.camera.infield": "Infield view",
+  "port.content.relay.trajectory": "Pitch-shape comparison · illustrated, not a recorded flight path",
+  "port.content.relay.seasonLine": "{name} · Current {year} season · AVG {average} · HR {hr} · RBI {rbi}",
+  "port.content.relay.pitchCount": "Pitches: {count}",
+  "port.content.relay.pitchNumber": "Pitch #"
 }

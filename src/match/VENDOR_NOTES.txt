@@ -14,7 +14,8 @@ Adaptations:
 - Source ParkLayout (all 5/19 fence and wall points) used by geometry queries without downsampling.
 - Render cache includes full shape so edited source parks refresh correctly.
 - Field labels translated; controls use text, no borrowed icon glyphs.
-- No target font assets. All match text uses the project's Pretendard font module.
+- No target font assets. Match text uses the project's CF font tokens (IBM Plex Sans KR / Noto Sans JP,
+  Do Hyeon, IBM Plex Mono, with Pretendard fallback), as adopted in CLUB-CONTENT-HANDOFF.md.
 - New source engine trace supplies actual defender assignments, chosen fielder, runner identities and resolved base-to-base/home/out movements, with no extra RNG draws.
 - Old saved games have no such trace: the field explicitly marks missing identities/movement; they are not guessed.
 - Renderer consumes source trace for named runners, substitutions, steals, caught stealing, wild pitches and placed runners. Geometric interpolation connects recorded endpoints; tag locations/throw routes are never invented.
@@ -34,3 +35,15 @@ club-content C7 (2026-11-07), stadium.js parkImage only:
 - field_live.js place(): a mark whose position has not changed is not written again (same picture, fewer style writes).
 - field_live.js animate(): frames are not drawn while the page is hidden; the existing deadline still draws the final frame, so markers are never left hidden.
 - FieldStage.tsx (ours, not vendor): a play whose field is off screen or on a hidden page is shown as its final board without the animation layer.
+
+
+C7 (2026-11-09, presentation only):
+- stadium.js: asynchronous Blob URLs, serial/deduplicated queue, LRU 24 with revoke, generation cancellation,
+  bounded geometry cache (4), camera/crowd/quality keys and worker fallback. pagehide revokes images.
+- gl3d.js: optional 1024/2048 shadows, 2/4 samples and bloom/DOF passes; original high defaults retained.
+- park_build.js: center-field and infield viewing cameras. park_mesh.js: five attendance density buckets.
+- field_live.js: asynchronous image placeholder and camera-matched projection. Original recorded identities,
+  runner endpoints, animation deadline and R1 unchanged-position-write optimization retained.
+- No source engine, pitch selection, outcomes, unrecorded throws or tag positions added. Offscreen worker,
+  quality controls, jersey labels and illustrated pitch comparison live outside the vendor subtree.
+- D7: Steam aliases both FieldStage and renderer prefetch; build rejects any remaining vendor module.

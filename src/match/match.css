@@ -62,3 +62,18 @@
 @media(max-width:850px){.match-layout{grid-template-columns:minmax(0,1fr) 230px}.match-side{padding:12px}.match-scoreboard{gap:10px;padding:12px}.match-team{gap:8px}.match-team>span{display:none}.match-team>strong{font-size:15px}.match-team>b{font-size:30px}.match-main{padding:12px}}
 @media(max-width:600px){.match-layout{grid-template-columns:1fr}.match-side{border-left:0;border-top:1px solid #41525f}.match-pitches{display:grid;grid-template-columns:140px 1fr;gap:0 10px}.match-section-title,.match-pitches>.match-caption{grid-column:1/-1}.match-zone{max-height:170px}.match-sequence-scroll{max-height:180px;margin-top:8px}.match-count-line{gap:12px;padding:10px 12px}.match-occupancy{font-size:10px}.match-head{padding:14px 12px 8px}.match-port .match-disclosure{padding:0 12px 12px}.match-provenance{font-size:10px}.match-head h3{font-size:18px}.match-buttons label{margin-left:0}.match-team>strong{font-size:13px}.match-team>b{font-size:26px}}
 @media(max-width:600px){.box-dialog.match-mode .match-field>div{width:100%}.box-dialog.match-mode .match-zone{max-height:170px}.box-dialog.match-mode .match-sequence-scroll{max-height:170px}.box-dialog.match-mode .match-duel{grid-template-columns:1fr 1fr}.box-dialog.match-mode .match-team>span{display:none}}
+
+.match-camera-controls{display:flex;justify-content:flex-end;padding:8px 0}
+.match-camera-controls select{max-width:100%;font:inherit}
+.match-season-strip{padding:9px 12px;border-top:1px solid var(--rule);font-family:var(--game-number-font)}
+.match-tunnel svg{width:100%;max-height:150px}
+.match-tunnel path{fill:none;stroke-width:3}
+/* At phone width the five-column pitch table needs its own row, rather than a clipped half column. */
+@media(max-width:430px){.match-pitches{grid-template-columns:minmax(0,1fr)}.match-zone{max-width:150px}.match-sequence-scroll{width:100%;min-width:0}}
+
+/* Only the recorded inning of a rain-called game receives rain; no weather is invented. */
+.match-main[data-rain="recorded"] .match-field>div{position:relative}
+.match-main[data-rain="recorded"] .match-field>div:after{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(108deg,transparent 0 19px,#b9d8e133 20px 21px,transparent 22px 40px);opacity:.45;animation:relay-rain 1s linear infinite}
+@keyframes relay-rain{to{background-position:-40px 80px}}
+.match-port[data-visible="false"] .match-main .match-field>div:after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.match-main[data-rain="recorded"] .match-field>div:after{animation:none}}

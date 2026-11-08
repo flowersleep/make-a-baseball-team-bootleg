@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { LeagueState } from '../league/state';
 import { pitchFeed } from '../league/pitchfeed';
 import { FASTBALL_LABELS, fastballOf, pitchGrades, repertoire } from '../league/pitches';
@@ -10,6 +10,13 @@ import { PlaybackControls } from './PlaybackControls';
 import { completedPlays, plateStart } from './view-model';
 import { t } from '../i18n/index';
 import './match.css';
+import { STEAM_DISTRIBUTION } from '../core/distribution';
+import { useRelayQuality, relaySize, type RelayCamera } from './quality';
+import { renderer } from './renderer';
+import { parkFor } from './view-model';
+import { layoutOf } from '../league/layout';
+import { PitchTrails } from './PitchTrails';
+import { trackingOf } from '../league/tracking';
 
 export function MatchRelay({ league, id, away, home, ours, onAt }: {
   league: LeagueState; id: string; away: string; home: string; ours: boolean;
@@ -19,15 +26,39 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
   const nameOf = useMemo(() => (pid: string) => league.players[pid]?.name ?? nationalName(league, pid) ?? '이름 미보관', [league]);
   const [at, setAt] = useState(0), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(700);
   const end = at >= frames.length - 1;
+  const root = useRef<HTMLElement>(null), quality = useRelayQuality();
+  const [camera, setCamera] = useState<RelayCamera>('lineup');
+  const [visible, setVisible] = useState(true);
+  const numberOf = useMemo(() => (pid: string) => league.players[pid]?.number, [league]);
+  useEffect(() => {
+    let onScreen = true;
+    const update = () => setVisible(onScreen && !document.hidden);
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { onScreen = entries.some(e => e.isIntersecting); update(); });
+    if (root.current) observer?.observe(root.current);
+    document.addEventListener('visibilitychange', update); update();
+    return () => { observer?.disconnect(); document.removeEventListener('visibilitychange', update); };
+  }, []);
+  // Prebake only the next known recorded game: its attendance is already a fact, not a prediction.
+  useEffect(() => {
+    if (STEAM_DISTRIBUTION || !visible || !end || typeof requestIdleCallback === 'undefined') return;
+    const current = league.boxes?.[id]; if (!current) return;
+    const next = Object.values(league.boxes || {}).filter(b => b.date > current.date &&
+      (b.home === league.user?.teamId || b.away === league.user?.teamId)).sort((a, b) => a.date.localeCompare(b.date))[0];
+    const team = next && league.teams.find(t => t.id === next.home); if (!team) return;
+    const idle = requestIdleCallback(() => { void renderer().stadium.requestPark({ park: parkFor(layoutOf(team), team.stadium.capacity),
+      parkId: 0, timeOfDay: 'day', cam: camera, quality, crowd: next.att == null ? undefined : Math.round(Math.min(1, next.att / team.stadium.capacity) * 4),
+      ...relaySize(Math.min(1000, innerWidth < 600 ? innerWidth - 64 : innerWidth * 0.65), quality) }); });
+    return () => cancelIdleCallback(idle);
+  }, [end, visible, id, league, camera, quality]);
   useEffect(() => { setAt(0); setPlaying(true); }, [id]);
   useEffect(() => {
     if (end) { if (ours) markWatched(id); return; }
-    if (!playing) return;
+    if (!playing || !visible) return;
     const frame = frames[at];
     const delay = frame?.kind === 'result' || frame?.kind === 'event' ? speed * 2.2 : frame?.kind === 'up' || frame?.kind === 'change' ? speed * 1.3 : speed;
     const timer = setTimeout(() => setAt(n => Math.min(frames.length - 1, n + 1)), delay);
     return () => clearTimeout(timer);
-  }, [at, playing, speed, frames, end, ours, id]);
+  }, [at, playing, speed, frames, end, ours, id, visible]);
   useEffect(() => { if (frames.length) onAt?.(completedPlays(frames, at), end); }, [at, frames, end]);
   const f = frames[at];
   if (!f) return <p>이 경기에는 보관된 중계 기록이 없습니다.</p>;
@@ -44,7 +75,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
   const seekNext = (test: (n: number) => boolean) => {
     const n = frames.findIndex((_, i) => i > at && test(i)); setAt(n < 0 ? frames.length - 1 : n);
   };
-  return <section class="match-port" data-match-renderer="kaspena" data-trace={frames.some(frame => !!frame.trace) ? 'recorded' : 'legacy'} aria-label="경기 중계">
+  return <section ref={root} class="match-port" data-visible={visible ? "true" : "false"} data-match-renderer={STEAM_DISTRIBUTION ? 'text' : 'kaspena'} data-trace={frames.some(frame => !!frame.trace) ? 'recorded' : 'legacy'} aria-label="경기 중계">
     <header class="match-head">
       <div><span class="match-kicker">MAKE A BASEBALL TEAM</span><h3>경기 중계</h3></div>
       <span class="match-provenance">중계용 재구성</span>
@@ -61,14 +92,17 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
       </span>)}
       <span class="match-occupancy">{t('port.match.occupancy', { bases: f.bases.map((on, n) => on ? t('port.match.base', { base: n + 1 }) : '').filter(Boolean).join(' · ') || t('port.match.emptyBases') })}</span>
     </div>
+    {!STEAM_DISTRIBUTION && <div class="match-camera-controls"><label>{t('port.content.relay.camera')} <select value={camera} onChange={e => setCamera(e.currentTarget.value as RelayCamera)}>
+      {(['lineup', 'centerfield', 'infield'] as const).map(view => <option value={view}>{t(`port.content.relay.camera.${view}`)}</option>)}
+    </select></label></div>}
     <div class="match-layout">
-      <main class="match-main">
+      <main class="match-main" data-rain={box?.called && f.inning >= box.called ? "recorded" : undefined}>
         <FieldStage frame={f} previous={frames[Math.max(0, start)]} result={f.kind === 'result' && pa?.k === 'pa' ? pa.res : undefined} capacity={homeTeam?.stadium.capacity ?? 30000}
-          homeColor={homeTeam?.color ?? '#f0c16b'} awayColor={awayTeam?.color ?? '#88baff'} speed={speed} playing={playing} nameOf={nameOf} leftBat={leftBat} />
+          homeColor={homeTeam?.color ?? '#f0c16b'} awayColor={awayTeam?.color ?? '#88baff'} speed={speed} playing={playing && visible} nameOf={nameOf} leftBat={leftBat} camera={camera} quality={quality} numberOf={numberOf} crowd={box?.att == null ? undefined : Math.round(Math.min(1, box.att / (homeTeam?.stadium.capacity ?? 30000)) * 4)} />
         <div class={`match-play-caption match-kind-${f.kind}`} aria-live="polite"><span>{f.kind === 'talk' ? '해설' : f.kind === 'result' ? '타석 결과' : '중계'}</span><p>{f.text}</p></div>
 
       </main>
-      <aside class="match-side"><PitchSequence frames={current} />
+      <aside class="match-side"><PitchSequence frames={current} /><PitchTrails frames={current} tracking={pitcher ? trackingOf(pitcher) : null} />
         <div class="match-duel"><div><span>투수</span><strong>{f.pitcher || '—'}</strong></div><div><span>타자</span><strong>{f.batter || '—'}</strong></div></div>
         {pitcher && <div class="match-arsenal" aria-label="원본 보유 구종"><span>보유 구종</span>
           {fastShare > 0 && <span class="match-pitch-chip">{FASTBALL_LABELS[fastballOf(pitcher)]} <small>{Math.round(fastShare * 100)}%</small></span>}
@@ -76,6 +110,10 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
         </div>}
       </aside>
     </div>
+    {batter && league.lines[batter.id]?.bat && <p class="match-season-strip">{t('port.content.relay.seasonLine', {
+      name: batter.name, year: league.year, average: league.lines[batter.id]!.bat!.ab ? (league.lines[batter.id]!.bat!.h / league.lines[batter.id]!.bat!.ab).toFixed(3) : '.000',
+      hr: league.lines[batter.id]!.bat!.hr, rbi: league.lines[batter.id]!.bat!.rbi,
+    })}</p>}
     <PlaybackControls at={at} count={frames.length} playing={playing} speed={speed} setAt={setAt} setPlaying={setPlaying} setSpeed={setSpeed}
       nextAtBat={() => seekNext(n => frames[n]!.kind === 'up' || frames[n]!.kind === 'change')}
       nextHalf={() => seekNext(n => frames[n]!.half !== f.half)} />

@@ -327,7 +327,7 @@ function build(sh, timeKey, o) {
         const arc0 = t0 * D2R * (b0 + ri0), arc1 = t1 * D2R * (b1 + ri0);
         /* 蹴上げ（客が見える面）。ここに人を貼る */
         const v0 = 0, v1 = 1;
-        const useCrowd = !aisle && gl3dHash(s * 7 + r, d + sh.id) < fill;
+        const useCrowd = !aisle && gl3dHash(s * 7 + r, d + sh.id) < fill * (opt.crowd == null ? 1 : opt.crowd / 4);
         /* 区画で席の色を変える。**一色の客席は現実に無い。**
            人の色は模様が持っているので、ここは下地の色として効く */
         const sect = C.sect[(Math.floor(s / 9) + d) % C.sect.length];

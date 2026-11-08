@@ -159,54 +159,99 @@ function solidSize() {
  *   cam           … 'title'（バックネット裏）/ 'lineup'（斜め上から）
  *   w, h          … 画素の大きさ
  * 同じ組み合わせは覚えておく。画面を描き直すたびに球場を建て直さない。 */
-function parkImage(o) {
-  const opt = o || {};
-  const park = opt.park || {};
-  const parkId = opt.parkId | 0;
-  const time = TIME[opt.timeOfDay] ? opt.timeOfDay : 'night';
-  const camKind = opt.cam || 'title';
-  /* 呼ぶ側が大きさを言っていればそれに従う（試合の盤は自分の比を持っている）。
-     言っていなければ、いまの窓に合う大きさで焼く。 */
-  const fit = solidSize();
-  const w = opt.w || fit.w, h = opt.h || (opt.w ? SOLID_H : fit.h);
-  const key = parkId + '|' + time + '|' + camKind + '|' + w + 'x' + h + '|' +
-    park.hr + '|' + park.capacity + '|' + (park.roof ? 1 : 0) + '|' + JSON.stringify(park.shape || null);
-  const hit = solidCache.get(key);
-  /* club-content C7: least recently used goes first (Map keeps insertion order), so a hit moves to the back. */
-  if (hit) { solidCache.delete(key); solidCache.set(key, hit); return hit; }
-  const B = P.parkBuild, S3 = P.stage3d;
-  if (!B || !S3) return null;
-  const sh = B.shapeOf(park, parkId);
+// C7: one bounded image cache and one serial bake queue. A cache miss never blocks render().
+const pendingImages = new Map(), meshCache = new Map();
+let bakeQueue = Promise.resolve(), workerBake = null, cacheGeneration = 0;
+const bakeStats = { baked: 0, meshes: 0, hits: 0, pending: 0, worker: 0, fallback: 0 };
+function imageSpec(o) {
+  const opt = o || {}, park = opt.park || {}, parkId = opt.parkId | 0;
+  const time = TIME[opt.timeOfDay] ? opt.timeOfDay : 'night', cam = opt.cam || 'title';
+  const fit = solidSize(), w = opt.w || fit.w, h = opt.h || (opt.w ? SOLID_H : fit.h);
+  const crowd = Number.isFinite(opt.crowd) ? Math.max(0, Math.min(4, Math.round(opt.crowd))) : null;
+  const quality = opt.quality || 'high';
+  return { park, parkId, time, cam, w, h, crowd, quality,
+    key: JSON.stringify([parkId, time, cam, w, h, park.hr, park.capacity, park.roof, park.shape, crowd, quality]) };
+}
+function releaseCanvas(cv) {
+  try { const gl = cv.getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch (_) {}
+  cv.width = 0; cv.height = 0;
+}
+function renderOptions(quality) {
+  return { shadowSize: quality === 'high' ? 2048 : 1024, samples: quality === 'low' ? 2 : 4,
+    bloom: quality === 'high', dof: quality === 'high' };
+}
+function meshFor(spec) {
+  const shape = P.parkBuild.shapeOf(spec.park, spec.parkId), noRoof = spec.cam !== 'title';
+  const key = JSON.stringify([shape, spec.time, noRoof, spec.crowd]);
+  let scene = meshCache.get(key);
+  if (scene) { meshCache.delete(key); meshCache.set(key, scene); }
+  else {
+    scene = P.parkMesh.build(shape, spec.time, { noRoof, crowd: spec.crowd });
+    while (meshCache.size >= 4) meshCache.delete(meshCache.keys().next().value);
+    meshCache.set(key, scene); bakeStats.meshes++;
+  }
+  // A camera is a view of the cached geometry; do not mutate another view's scene.
+  return { ...scene, cam: P.parkBuild.camParams(spec.cam, shape) };
+}
+async function bakeMain(spec) {
   let cv = null;
-  /* **まず本物の3D（WebGL）で描く。**奥行きの判定・画素ごとの光・落ちる影・
-     模様の縮小処理は、ここでしか手に入らない。
-     WebGL が無い環境では面を塗る絵に落ち、それも駄目なら平面のSVGへ落ちる。 */
-  if (P.gl3d && P.parkMesh && P.gl3d.supported()) {
+  if (P.gl3d && P.parkMesh) {
+    cv = document.createElement('canvas');
     try {
-      /* 見下ろす画では屋根を外す（ドームだと屋根しか写らない） */
-      const scene = P.parkMesh.build(sh, time, { noRoof: camKind === 'lineup' });
-      scene.cam = B.camParams(camKind, sh);
-      cv = P.gl3d.render(scene, w, h, {});
-    } catch (e) { cv = null; }
+      if (!P.gl3d.render(meshFor(spec), spec.w, spec.h, { ...renderOptions(spec.quality), canvas: cv })) { releaseCanvas(cv); cv = null; }
+    } catch (_) { releaseCanvas(cv); cv = null; }
   }
   if (!cv) {
-    const built = B.build(sh, TIME[time] || TIME.night, {});
-    cv = S3.render(built.faces, B.camera(camKind === 'lineup' ? 'wide' : 'title', sh), w, h,
+    const B = P.parkBuild, sh = B.shapeOf(spec.park, spec.parkId);
+    const built = B.build(sh, TIME[spec.time], { noRoof: spec.cam !== 'title' });
+    cv = P.stage3d.render(built.faces, P.stage3d.camera(B.camParams(spec.cam, sh)), spec.w, spec.h,
       { sky: built.sky, before: built.before, after: built.after });
   }
-  const url = cv.toDataURL('image/jpeg', 0.88);
-  /* club-content C7: the bake is a still image, so its WebGL context and canvas memory can go at once. Each bake used
-     to keep a new context alive until garbage collection; browsers keep only about sixteen and drop the oldest. */
-  try {
-    const g = cv.getContext && cv.getContext('webgl2');
-    const lose = g && g.getExtension('WEBGL_lose_context');
-    if (lose) lose.loseContext();
-  } catch (e) { /* the 2D fallback canvas has no WebGL context */ }
-  cv.width = 0; cv.height = 0;
-  /* Drop the oldest few instead of clearing all 48 at once (a full clear re-baked every park of the day). */
-  while (solidCache.size >= SOLID_CACHE_MAX) solidCache.delete(solidCache.keys().next().value);
-  solidCache.set(key, url);
-  return url;
+  if (!cv) return null;
+  try { return await new Promise(resolve => cv.toBlob(resolve, 'image/jpeg', 0.88)); }
+  finally { releaseCanvas(cv); }
+}
+function cachedImage(spec) {
+  const hit = solidCache.get(spec.key);
+  if (hit) { solidCache.delete(spec.key); solidCache.set(spec.key, hit); bakeStats.hits++; }
+  return hit || null;
+}
+function requestPark(o) {
+  const spec = imageSpec(o), hit = cachedImage(spec);
+  if (hit) return Promise.resolve(hit);
+  if (pendingImages.has(spec.key)) return pendingImages.get(spec.key);
+  const generation = cacheGeneration;
+  const job = bakeQueue.catch(() => {}).then(async () => {
+    if (generation !== cacheGeneration) return null;
+    let blob = null;
+    if (workerBake) { try { blob = await workerBake(spec); if (blob) bakeStats.worker++; } catch (_) { bakeStats.fallback++; } }
+    if (generation !== cacheGeneration) return null;
+    if (!blob) blob = await bakeMain(spec);
+    if (!blob || generation !== cacheGeneration) return null;
+    const url = URL.createObjectURL(blob);
+    while (solidCache.size >= SOLID_CACHE_MAX) {
+      const oldest = solidCache.keys().next().value;
+      URL.revokeObjectURL(solidCache.get(oldest)); solidCache.delete(oldest);
+    }
+    solidCache.set(spec.key, url); bakeStats.baked++;
+    return url;
+  }).catch(() => null).finally(() => { if (pendingImages.get(spec.key) === job) pendingImages.delete(spec.key); bakeStats.pending = pendingImages.size; });
+  pendingImages.set(spec.key, job); bakeStats.pending = pendingImages.size; bakeQueue = job;
+  return job;
+}
+function parkImage(o) {
+  const hit = cachedImage(imageSpec(o));
+  if (!hit) void requestPark(o);
+  return hit;
+}
+function cancelPending() {
+  cacheGeneration++;
+  pendingImages.clear(); meshCache.clear(); bakeStats.pending = 0;
+}
+function clearImages() {
+  cancelPending();
+  for (const url of solidCache.values()) URL.revokeObjectURL(url);
+  solidCache.clear();
 }
 
 /* 世界の座標 → その絵の中の百分率。**絵と同じカメラから作る。** */
@@ -425,5 +470,6 @@ function artSolid(url, opt, pal, home) {
 }
 
 P.stadium = { art, timeOf, setImage, imageOf, setCrowd, crowdOf, TIME, setSolid, solid,
-  parkImage: parkImage, projectorFor: projectorFor };
+  parkImage, requestPark, projectorFor, clearImages, cancelPending,
+  setWorkerBake: fn => { workerBake = fn; }, bakeStats, meshFor, renderOptions };
 })(window.KaspenaPresentation = window.KaspenaPresentation || {});

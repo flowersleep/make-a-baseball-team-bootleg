@@ -57,3 +57,11 @@
 /* 名前。**打球がフェアに飛んだら消す。**9人＋走者が動くと文字どうしが重なる */
 .fLive .flF>b,.fLive .flRun>b{transition:opacity .18s ease}
 .fLive.faFair .flF>b,.fLive.faFair .flRun>b{opacity:0}
+/* C7: the asynchronous background keeps a lightweight field visible until decoding finishes. */
+.fLive .flPlaceholder{position:absolute;inset:0;width:100%;height:100%}
+.fLive .flBg[hidden]{display:none}
+.fLive .flNumber{position:absolute;top:-11px;right:-7px;background:#172d3f;color:#fff;border-radius:3px;padding:0 2px;font:9px var(--game-number-font);line-height:12px}
+/* Dense camera projections use identities in tooltips and the duel panel instead of overlapping names. */
+.match-field[data-camera="centerfield"] .flF>b{display:none}
+.fLive [data-player-id]:not([data-player-id=""]){pointer-events:auto}
+@media(max-width:600px){.match-field .flF>b,.match-field .flRun>b{display:none}}

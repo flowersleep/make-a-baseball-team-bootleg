@@ -11529,5 +11529,18 @@
   "port.content.lboard.ui.cbB": "戦力均衡B",
   "port.content.lboard.ui.ppi": "昇格補償",
   "port.content.savant.ui.countUnavailable": "このセーブにはボールカウント別の集計記録がありません。再構成した実況から統計は作成しません。",
-  "port.content.savant.ui.releasePlot": "横軸：エクステンション、縦軸：リリースの高さ。塗りつぶした点は選手、白抜きの円はリーグ平均です。"
+  "port.content.savant.ui.releasePlot": "横軸：エクステンション、縦軸：リリースの高さ。塗りつぶした点は選手、白抜きの円はリーグ平均です。",
+  "port.content.relay.quality": "中継の画質",
+  "port.content.relay.quality.auto": "端末に合わせる",
+  "port.content.relay.quality.low": "低画質",
+  "port.content.relay.quality.medium": "標準画質",
+  "port.content.relay.quality.high": "高画質",
+  "port.content.relay.camera": "中継視点",
+  "port.content.relay.camera.lineup": "球場全体",
+  "port.content.relay.camera.centerfield": "センター後方",
+  "port.content.relay.camera.infield": "内野視点",
+  "port.content.relay.trajectory": "球種の特徴による軌道比較・実際の投球軌道ではない演出",
+  "port.content.relay.seasonLine": "{name}・現在の{year}シーズン・打率 {average}・本塁打 {hr}・打点 {rbi}",
+  "port.content.relay.pitchCount": "{count}球",
+  "port.content.relay.pitchNumber": "球数"
 }
