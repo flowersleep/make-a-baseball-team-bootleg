@@ -11527,5 +11527,7 @@
   "port.content.lboard.ui.unionRefused": "{item}: the players' association refused, so it falls",
   "port.content.lboard.ui.cbA": "Balance round A",
   "port.content.lboard.ui.cbB": "Balance round B",
-  "port.content.lboard.ui.ppi": "Promotion pick"
+  "port.content.lboard.ui.ppi": "Promotion pick",
+  "port.content.savant.ui.countUnavailable": "This save has no count-by-count totals. Reconstructed commentary is not used to create statistics.",
+  "port.content.savant.ui.releasePlot": "Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average."
 }

@@ -17,7 +17,7 @@ import type { LeagueState } from '../league/state';
 import { shortName } from '../league/views';
 import { hitterOuterZones, hitterZones, pitcherOuterZones, pitcherZones } from '../league/zones';
 import { t as __content_t } from '../i18n/index';
-import { BattedProfileCard, ExpectedCard, LastGamesCard, LeaderboardCard, ReleaseCardView, VeloDistributionCard } from './SavantExtra';
+import { CountDataUnavailable, BattedProfileCard, ExpectedCard, LastGamesCard, LeaderboardCard, ReleaseCardView, VeloDistributionCard } from './SavantExtra';
 
 const BAT_LABEL = (): Record<PercentileKey, string> => ({
   xwoba: 'xwOBA',
@@ -367,6 +367,8 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
         {!pitcher && card(__content_t('port.content.savant.ui.lastGames'), <LastGamesCard league={league} id={id} />)}
         {pitcher && card(__content_t('port.content.savant.ui.release'), <ReleaseCardView league={league} id={id} />)}
         {pitcher && card(__content_t('port.content.savant.ui.veloDist'), <VeloDistributionCard league={league} id={id} colour={pitchColour} name={pitchName} />)}
+        {card(__content_t('port.content.savant.countSplits'), <CountDataUnavailable />)}
+        {pitcher && card(__content_t('port.content.savant.pitchRunValueByCount'), <CountDataUnavailable />)}
         {card(__content_t('port.content.savant.ui.leaderboard'), <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />, undefined, true)}
       </div>
     );
@@ -427,6 +429,9 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
           <VeloDistributionCard league={league} id={id} colour={pitchColour} name={pitchName} />
         </>
       )}
+      <h4>{__content_t('port.content.savant.countSplits')}</h4>
+      <CountDataUnavailable />
+      {pitcher && <><h4>{__content_t('port.content.savant.pitchRunValueByCount')}</h4><CountDataUnavailable /></>}
       <h4>{__content_t('port.content.savant.ui.leaderboard')}</h4>
       <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />
     </div>

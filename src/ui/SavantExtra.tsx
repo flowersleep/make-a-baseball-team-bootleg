@@ -10,6 +10,11 @@ import { shortName } from '../league/views';
 const three = (x: number) => x.toFixed(3).replace(/^0/, '');
 const none = () => <p class="muted small">{t('port.content.savant.ui.noData')}</p>;
 
+/** Count aggregates are not in old saves. Reconstructed relay pitches are not measurements. */
+export function CountDataUnavailable() {
+  return <p class="muted small" role="status">{t('port.content.savant.ui.countUnavailable')}</p>;
+}
+
 /** Bars with the league's average as a tick. */
 export function BattedProfileCard({ league, id, pitcher }: { league: LeagueState; id: string; pitcher: boolean }) {
   const b = battedProfileOf(league, id, pitcher);
@@ -74,6 +79,8 @@ export function ReleaseCardView({ league, id }: { league: LeagueState; id: strin
   const p = league.players[id];
   const r = p ? releaseOf(league, p) : null;
   if (!r) return none();
+  const xmax = Math.max(2.4, r.extension + 0.2, r.league.extension + 0.2), ymax = Math.max(2.4, r.release + 0.2, r.league.release + 0.2);
+  const px = (v: number) => 42 + v / xmax * 250, py = (v: number) => 134 - v / ymax * 112;
   const item = (label: string, value: string, avg?: string) => (
     <div>
       <dt class="small muted">{label}</dt>
@@ -83,6 +90,18 @@ export function ReleaseCardView({ league, id }: { league: LeagueState; id: strin
   );
   return (
     <div>
+      <figure>
+        <svg viewBox="0 0 320 160" role="img" aria-label={t('port.content.savant.ui.releasePlot')}>
+          {[ymax / 3, ymax * 2 / 3, ymax].map(height => <g key={height}>
+            <line x1="42" x2="302" y1={py(height)} y2={py(height)} stroke="var(--rule)" />
+            <text x="5" y={py(height) + 4} font-size="10" fill="currentColor">{height.toFixed(1)}m</text>
+          </g>)}
+          {[xmax / 3, xmax * 2 / 3, xmax].map(extension => <text key={extension} x={px(extension)} y="151" text-anchor="middle" font-size="10" fill="currentColor">{extension.toFixed(1)}m</text>)}
+          <circle cx={px(r.league.extension)} cy={py(r.league.release)} r="7" fill="none" stroke="var(--muted, #888)" stroke-width="2" />
+          <circle cx={px(r.extension)} cy={py(r.release)} r="5" fill="var(--accent, #1f6fb2)" />
+        </svg>
+        <figcaption class="small muted">{t('port.content.savant.ui.releasePlot')}</figcaption>
+      </figure>
       <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '10px', margin: 0 }}>
         {item(t('port.content.savant.ui.releaseHeight'), `${r.release.toFixed(2)}m`, `${r.league.release.toFixed(2)}m`)}
         {item(t('port.content.savant.ui.extension'), `${r.extension.toFixed(2)}m`, `${r.league.extension.toFixed(2)}m`)}

@@ -11527,5 +11527,7 @@
   "port.content.lboard.ui.unionRefused": "{item}: 선수협이 동의하지 않아 무산됐습니다",
   "port.content.lboard.ui.cbA": "경쟁균형 A",
   "port.content.lboard.ui.cbB": "경쟁균형 B",
-  "port.content.lboard.ui.ppi": "승격 보상"
+  "port.content.lboard.ui.ppi": "승격 보상",
+  "port.content.savant.ui.countUnavailable": "이 저장에는 볼카운트별 집계 기록이 없습니다. 재구성한 중계로 통계를 만들지 않습니다.",
+  "port.content.savant.ui.releasePlot": "가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다."
 }

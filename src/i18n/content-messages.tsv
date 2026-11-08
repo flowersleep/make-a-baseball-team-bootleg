@@ -396,3 +396,5 @@ content.lboard.ui.unionRefused	{item}: 선수협이 동의하지 않아 무산�
 content.lboard.ui.cbA	경쟁균형 A	Balance round A	戦力均衡A
 content.lboard.ui.cbB	경쟁균형 B	Balance round B	戦力均衡B
 content.lboard.ui.ppi	승격 보상	Promotion pick	昇格補償
+content.savant.ui.countUnavailable	이 저장에는 볼카운트별 집계 기록이 없습니다. 재구성한 중계로 통계를 만들지 않습니다.	This save has no count-by-count totals. Reconstructed commentary is not used to create statistics.	このセーブにはボールカウント別の集計記録がありません。再構成した実況から統計は作成しません。
+content.savant.ui.releasePlot	가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다.	Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average.	横軸：エクステンション、縦軸：リリースの高さ。塗りつぶした点は選手、白抜きの円はリーグ平均です。
