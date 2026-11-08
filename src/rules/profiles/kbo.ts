@@ -15,7 +15,10 @@ import { KBO_CURRENCY } from './kbo-currency';
 import type { LeagueProfile } from '../profile';
 import { ELEVEN_CLUB_SCHEDULE, EXPANSION_DEFAULTS, KBO_2026, TWELVE_CLUB_SCHEDULE, salaryCapFor, minimumSalaryFor, foreignNewCapUsd, foreignTotalCapUsd, foreignReplacements, postingSeasons, futuresGamesFor } from '../kbo2026';
 
+import { KBO_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
+
 export const KBO_PROFILE: LeagueProfile = {
+  scenarios: KBO_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.kbo,
   id: 'kbo',
   version: 'kbo-2026-v1',
   board: { ruleChanges: true },

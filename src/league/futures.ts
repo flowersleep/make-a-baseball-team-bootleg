@@ -77,6 +77,15 @@ export function futuresSquad(s: LeagueState, teamId: TeamId, date?: string): Pla
     const cover = emergencyFarmPitcher(s, teamId, date, futuresPreference(s));
     if (cover) ids.push(cover);
   }
+  if (date && farmLevel().emergencyRegisteredBatter && ids.length < 9) {
+    // First use healthy existing reserves, then registered bench bats. No new contract or
+    // first-team deregistration is needed by this profile's existing farm eligibility rule.
+    const reserves = r.third.filter(id => healthy(id) && !ids.includes(id));
+    ids.push(...reserves.slice(0, 9 - ids.length));
+    const bench = r.active.filter(id => healthy(id) && !isPitcher(s.players[id]!) && !ids.includes(id))
+      .sort((a, b) => currentValue(s.players[a]!) - currentValue(s.players[b]!) || a.localeCompare(b));
+    ids.push(...bench.slice(0, 9 - ids.length));
+  }
   return ids;
 }
 

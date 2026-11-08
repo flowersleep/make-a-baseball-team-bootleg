@@ -25,3 +25,17 @@ export function payProfileUserExpense(s: LeagueState, amount: number, category: 
   u.fund = profileCashToNative(s.profileCash.cash.clubs[u.teamId]!.balanceCents);
   return true;
 }
+
+/** Existing scenario support paid on its event date, alongside the unchanged common ledger. */
+export function receiveProfileUserIncome(s: LeagueState, amount: number, category: string, evidenceRef: string): boolean {
+  if (!s.profileCash || !s.user) return false;
+  const u = s.user, date = profileAcquisitionDate(s);
+  assertProfileCashMirror(s.profileCash.cash, u.teamId, u.fund);
+  applyProfileRuntimePayment(s.profileCash, {
+    id: `common-income:${u.teamId}:${date}:${u.ledger.length}:${evidenceRef}`, kind: 'payment', basis: 'actual',
+    date, accountingYear: s.offseason?.year ?? s.year, category, evidenceRef,
+    toClubId: u.teamId, amountCents: profileNativeToCashCents(amount),
+  });
+  u.fund = profileCashToNative(s.profileCash.cash.clubs[u.teamId]!.balanceCents);
+  return true;
+}

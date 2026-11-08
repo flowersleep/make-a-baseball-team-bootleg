@@ -1,3 +1,7 @@
+import { profileAcquisitionDate } from './profile-calendar';
+import { leagueId } from './era';
+import { fantasyYearFor, fantasySeasonsFor } from './profile-scenarios';
+import { openProfileFantasy, profileFantasyPickAllowed, profileFantasyCounts, profileFantasyPay, profileFantasyScore, profileFantasyWithinBudget, commitProfileFantasy } from './profile-fantasy';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -38,7 +42,7 @@ export interface FantasyDraft {
   picks: { teamId: TeamId; id: PlayerId }[];
 }
 
-export const isFantasyWinter = (s: LeagueState, year: number) => s.user?.settings.scenario === 'fantasy' && year === FANTASY.year;
+export const isFantasyWinter = (s: LeagueState, year: number) => s.user?.settings.scenario === 'fantasy' && year === fantasyYearFor(s);
 
 /** The club picking at pick `i` (0-based). */
 export function fantasyTeamAt(f: FantasyDraft, i: number): TeamId {
@@ -51,6 +55,7 @@ export const fantasyRound = (f: FantasyDraft, i = f.next) => Math.floor(i / f.or
 
 /** Clears every club and puts the league and the class on the board. */
 export function openFantasy(s: LeagueState, year: number): FantasyDraft {
+  if (leagueId() !== 'kbo') return openProfileFantasy(s, year);
   const clubs = s.teams.filter((t) => s.rosters[t.id]).map((t) => t.id);
   const from: Record<PlayerId, TeamId> = {};
   const pros: Player[] = [];
@@ -93,6 +98,7 @@ const payOf = (s: LeagueState, teamId: TeamId, season: number) => orgIds(s, team
 
 /** How a club rates a player on the board: grade (young players' futures blended in), need, age, pay. */
 export function fantasyScore(s: LeagueState, f: FantasyDraft, teamId: TeamId, p: Player, counts = kindCounts(s, teamId), pay = payOf(s, teamId, f.year + 1)): number {
+  if (leagueId() !== 'kbo') return profileFantasyScore(s, f, teamId, p);
   const next = f.year + 1;
   const kind = kindOf(p);
   const need = Math.max(-6, Math.min(4, ((TARGET[kind] ?? 10) - (counts[kind] ?? 0)) * 0.6));
@@ -118,24 +124,36 @@ function kindCounts(s: LeagueState, teamId: TeamId) {
 /** The pick a club (or our scouts) makes. */
 export function aiFantasyChoice(s: LeagueState, f: FantasyDraft, teamId: TeamId): Player | null {
   const r = rng(`${s.seed}|fantasy-pick|${f.year}|${f.next}`);
-  const counts = kindCounts(s, teamId);
-  const pay = payOf(s, teamId, f.year + 1);
+  const adapted = leagueId() !== 'kbo';
+  const counts = adapted ? profileFantasyCounts(s, f, teamId) : kindCounts(s, teamId);
+  const pay = adapted ? profileFantasyPay(s, f, teamId) : payOf(s, teamId, f.year + 1);
   let best: Player | null = null,
     top = -Infinity;
+  let affordableBest: Player | null = null, affordableTop = -Infinity;
   for (const id of f.pool) {
     const p = s.players[id]!;
-    const v = fantasyScore(s, f, teamId, p, counts, pay) + (r() - 0.5) * 3;
+    if (adapted && !profileFantasyPickAllowed(s, f, teamId, p)) continue;
+    const v = (adapted ? profileFantasyScore(s, f, teamId, p, counts, pay) : fantasyScore(s, f, teamId, p, counts, pay)) + (r() - 0.5) * 3;
+    if (adapted && profileFantasyWithinBudget(s, f, teamId, p, pay) && v > affordableTop) {
+      affordableBest = p; affordableTop = v;
+    }
     if (v > top) {
       top = v;
       best = p;
     }
   }
-  return best;
+  return affordableBest ?? best;
 }
 
 export function makeFantasyPick(s: LeagueState, f: FantasyDraft, p: Player) {
   const teamId = fantasyTeamAt(f, f.next);
   const next = f.year + 1;
+  if (leagueId() !== 'kbo') {
+    if (!profileFantasyPickAllowed(s, f, teamId, p)) throw new Error(__i18n_k('port.scenario.pickLimit'));
+    f.pool = f.pool.filter(id => id !== p.id);
+    f.picks.push({ teamId, id: p.id }); f.next++;
+    return;
+  }
   f.pool = f.pool.filter((id) => id !== p.id);
   if (p.status === 'amateur') {
     f.rookies++;
@@ -161,6 +179,7 @@ export function runFantasy(s: LeagueState, f: FantasyDraft): 'wait' | 'done' {
   const me = s.user?.teamId;
   while (f.next < f.order.length * f.rounds && f.pool.length) {
     const teamId = fantasyTeamAt(f, f.next);
+    if (leagueId() !== 'kbo' && !f.pool.some(id => profileFantasyPickAllowed(s, f, teamId, s.players[id]!))) { f.next++; continue; }
     if (teamId === me && !(f.autoUntil && fantasyRound(f) <= f.autoUntil)) {
       s.pending = { kind: 'fantasyPick', overall: f.next + 1, round: fantasyRound(f), rounds: f.rounds };
       return 'wait';
@@ -168,6 +187,11 @@ export function runFantasy(s: LeagueState, f: FantasyDraft): 'wait' | 'done' {
     const p = aiFantasyChoice(s, f, teamId);
     if (!p) break;
     makeFantasyPick(s, f, p);
+  }
+  if (leagueId() !== 'kbo') {
+    commitProfileFantasy(s, f);
+    closeFantasy(s, f);
+    return 'done';
   }
   // Nobody is left over (the rounds cover the board), but just in case: the class goes home, pros are let go.
   for (const id of f.pool) if (s.players[id]?.status === 'amateur') delete s.players[id];
@@ -181,8 +205,8 @@ function closeFantasy(s: LeagueState, f: FantasyDraft) {
   if (!u) return;
   const ours = f.picks.filter((x) => x.teamId === u.teamId).slice(0, 5);
   const names = ours.map((x, i) => `${i + 1}R ${s.players[x.id]?.name ?? ''}`);
-  const date = `${f.year}-11-25`;
-  addAlert(s, { id: `fantasy-${f.year}`, date, kind: 'achievement', title: __i18n_k("league.fantasy.closeFantasy.title.4ba0a7a2"), lines: [__i18n_k("league.fantasy.closeFantasy.lines.f6910de3", { rounds: f.rounds, length: f.picks.length }), __i18n_k("league.fantasy.closeFantasy.lines.beabced2", { value: names.join(' · ') }), __i18n_k("league.fantasy.closeFantasy.lines.a048d9ef", { value: FANTASY.seasons[0], value2: FANTASY.seasons.at(-1) })], tone: 'good' });
+  const date = leagueId() === 'kbo' ? `${f.year}-11-25` : profileAcquisitionDate(s);
+  addAlert(s, { id: `fantasy-${f.year}`, date, kind: 'achievement', title: __i18n_k("league.fantasy.closeFantasy.title.4ba0a7a2"), lines: [__i18n_k("league.fantasy.closeFantasy.lines.f6910de3", { rounds: f.rounds, length: f.picks.length }), __i18n_k("league.fantasy.closeFantasy.lines.beabced2", { value: names.join(' · ') }), __i18n_k("league.fantasy.closeFantasy.lines.a048d9ef", { value: fantasySeasonsFor(s)[0], value2: fantasySeasonsFor(s).at(-1) })], tone: 'good' });
   const first = f.picks.slice(0, f.order.length).map((x) => `${s.teams.find((t) => t.id === x.teamId)?.short ?? x.teamId} ${s.players[x.id]?.name ?? ''}`);
   addNews(s, { id: `fantasy-${f.year}`, date, kind: 'move', title: __i18n_k("league.fantasy.closeFantasy.title.15ce308f"), body: __i18n_k("league.fantasy.closeFantasy.body.29c84e17", { value: first.join(', ') }), quotes: [], facts: { 라운드: f.rounds, 지명: f.picks.length }, players: f.picks.slice(0, f.order.length).map((x) => x.id), mine: false });
 }
@@ -190,14 +214,16 @@ function closeFantasy(s: LeagueState, f: FantasyDraft) {
 /** Our board: the best left by our scouts' order, with where each played. */
 export function fantasyBoard(s: LeagueState, f: FantasyDraft, limit = 200) {
   const me = s.user!.teamId;
-  const counts = kindCounts(s, me);
-  const pay = payOf(s, me, f.year + 1);
+  const adapted = leagueId() !== 'kbo';
+  const counts = adapted ? profileFantasyCounts(s, f, me) : kindCounts(s, me);
+  const pay = adapted ? profileFantasyPay(s, f, me) : payOf(s, me, f.year + 1);
   return f.pool
     .map((id) => s.players[id]!)
-    .map((p) => ({ p, score: fantasyScore(s, f, me, p, counts, pay), from: f.from[p.id] ?? null, kind: kindOf(p) }))
+    .filter(p => !adapted || profileFantasyPickAllowed(s, f, me, p))
+    .map((p) => ({ p, score: adapted ? profileFantasyScore(s, f, me, p, counts, pay) : fantasyScore(s, f, me, p, counts, pay), from: f.from[p.id] ?? null, kind: kindOf(p) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }
 
-export const fantasyKinds = (s: LeagueState) => kindCounts(s, s.user!.teamId);
-export const fantasyPay = (s: LeagueState, f: FantasyDraft) => payOf(s, s.user!.teamId, f.year + 1);
+export const fantasyKinds = (s: LeagueState) => leagueId() !== 'kbo' && s.offseason?.fantasy ? profileFantasyCounts(s, s.offseason.fantasy, s.user!.teamId) : kindCounts(s, s.user!.teamId);
+export const fantasyPay = (s: LeagueState, f: FantasyDraft) => leagueId() !== 'kbo' ? profileFantasyPay(s, f, s.user!.teamId) : payOf(s, s.user!.teamId, f.year + 1);

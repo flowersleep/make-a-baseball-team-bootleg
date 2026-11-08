@@ -1118,7 +1118,7 @@ const hooks: OffseasonHooks = {};
 export const setOffseasonHooks = (h: OffseasonHooks) => Object.assign(hooks, h);
 
 export const OFFSEASON_STEPS = ['board', 'international', 'develop', 'retire', 'military', 'posting', 'freeAgency', 'renew', 'draft', 'special', 'secondDraft', 'limits', 'released', 'foreign', 'check', 'camp'] as const;
-export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faAfterDraft' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish';
+export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faAfterDraft' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish' | 'fantasy';
 export const offseasonSteps = (s: LeagueState): readonly OffseasonStep[] => leagueProfile().calendar ? profileOffseasonSteps(s) : OFFSEASON_STEPS;
 
 export function beginOffseason(s: LeagueState) {
@@ -1289,9 +1289,13 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         // 2.0.73: the free agents signed and the salaries set, each club names its Larry Bird player (bird.ts).
         nameBirds(s, next);
         break;
+      case 'fantasy':
+        o.fantasy ??= openFantasy(s, year);
+        if (runFantasy(s, o.fantasy) === 'wait') return 'waiting';
+        break;
       case 'draft': {
         // 판타지 드래프트 (1.6.0): the whole league and this year's class, in place of the rookie draft.
-        if (isFantasyWinter(s, year)) {
+        if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, year)) {
           o.fantasy ??= openFantasy(s, year);
           if (runFantasy(s, o.fantasy) === 'wait') return 'waiting';
           break;

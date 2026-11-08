@@ -1,3 +1,4 @@
+import { scenarioOf } from './scenarios';
 import type { TeamId } from '../model/types';
 import { minimumSalaryFor, profileOf } from '../rules/profile';
 import { MLB_ECONOMY } from '../rules/profiles/mlb-economy';
@@ -56,7 +57,7 @@ export function profileMlbCpuAcquisitionCash(s: LeagueState, club: TeamId, date:
   }
   const reserve = s.majorRoster?.reserve[club], cached = memo?.clubs.get(club);
   if (cached && cached.active === roster.active && cached.reserve === reserve && cached.forecastYear === forecastYear) return available + cached.low;
-  const netGate = MLB_ECONOMY.major!.baselineAttendance * (MLB_ECONOMY.ticket.price + MLB_ECONOMY.concessions.operator) - MLB_ECONOMY.perHomeGame;
+  const netGate = MLB_ECONOMY.major!.baselineAttendance * (scenarioOf(s)?.crowd ?? 1) * (MLB_ECONOMY.ticket.price + MLB_ECONOMY.concessions.operator) - MLB_ECONOMY.perHomeGame;
   const costs = MLB_ECONOMY.major!.annualStaff + MLB_ECONOMY.major!.annualMaintenance + MLB_ECONOMY.major!.cashBenefits + MLB_ECONOMY.farm;
   const netFixedRevenue = MLB_ECONOMY.localBroadcast.base + MLB_ECONOMY.sponsor.base + MLB_ECONOMY.major!.annualMerchandise;
   const plan = club === s.twelve?.teamId ? s.user.settings.financePlan ?? 'standard' : 'standard';

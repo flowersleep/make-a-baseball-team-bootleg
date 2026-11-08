@@ -89,6 +89,28 @@ it('uses a funded minimum-salary emergency for just one June vacancy and records
   expect(s.profileMlbMinimumPromotions).toEqual([{ date, teamId: club, playerId: plan.additions[0]!.player.id, reason: 'active-roster-minimum' }]);
 });
 
+it('uses existing release waivers for an injured reserve only when a full CPU list blocks its September minimum', () => {
+  const s = structuredClone(base), date = '2026-09-01', club = 'mlb-chn';
+  delete s.profileHistory; manual(s, 'mlb-col'); fundClubs(s, date, 4_000_000_000);
+  s.profileCalendar!.date = date;
+  const reserve = s.majorRoster!.reserve[club]!;
+  const healthy = [...reserve.filter(id => isPitcher(s.players[id]!)).slice(0, 14),
+    ...reserve.filter(id => !isPitcher(s.players[id]!)).slice(0, 13)];
+  s.rosters[club]!.active = healthy;
+  for (const id of reserve.filter(id => !healthy.includes(id))) {
+    s.injuries[id] = { until: '2026-11-01', days: 70, onList: true, part: 'test' };
+    s.players[id]!.contract!.major!.majorSalaryGuaranteed = true;
+  }
+  const plan = planProfileGameReserve(s, club, date, healthy, id => available(s, id));
+  expect(plan.additions).toHaveLength(1); expect(plan.releases).toHaveLength(1);
+  const released = plan.releases![0]!, contract = structuredClone(released.contract);
+  commitProfileGameReserve(s, club, date, plan);
+  expect(s.majorRoster!.reserve[club]).toHaveLength(40);
+  expect(chooseActive(s, club, { date })).toHaveLength(28);
+  expect(released.contract).toEqual(contract);
+  expect(s.profileMlbDfa!.find(row => row.playerId === released.id)).toMatchObject({ release: true, guaranteed: true, status: 'pending' });
+});
+
 it('keeps the original guarantee while an eligible reserve player clears outright waivers', () => {
   const s = structuredClone(base), date = '2026-06-18', club = 'mlb-chn';
   manual(s, 'mlb-col');

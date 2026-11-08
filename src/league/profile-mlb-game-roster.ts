@@ -1,13 +1,14 @@
 import { minimumSalaryFor } from '../rules/profile';
 import type { Player, TeamId } from '../model/types';
 import { firstTeamIds, orgPlayers, type LeagueState } from './state';
-import { currentValue, isPitcher } from './players';
+import { currentValue, isPitcher, keepValue } from './players';
 import { majorRegistrationAvailable, majorRosterLimits, majorRosterPolicy } from './profile-major-roster';
 import { createProfileMajorPromotion, recordProfileContract } from './profile-service-contracts';
 import { profileFixedMajorPayCalendar, projectProfileMajorPayroll } from './profile-major-payroll';
 import { profileAvailableAcquisitionCash } from './profile-cash-state';
 import { profilePayrollBudget } from './profile-organization';
-import { designateProfileMlbPlayers, mlbDfaCandidates } from './profile-mlb-dfa';
+import { designateProfileMlbPlayers, mlbDfaCandidates, pendingMlbDfa } from './profile-mlb-dfa';
+import { profileRule5RequiresActive } from './profile-mlb-rule5-roster';
 import { addCalendarDays } from './profile-calendar';
 import { available } from './manager';
 
@@ -15,6 +16,7 @@ type Addition = { player: Player; promoted: Player; overBudget: boolean };
 export interface ProfileGameReservePlan {
   additions: Addition[];
   designations: Player[];
+  releases?: Player[];
 }
 
 /** Replace only missing playable positions using owned players and available reserve places. */
@@ -55,6 +57,15 @@ export function planProfileGameReserve(
         if (!options) { options = mlbDfaCandidates(s, teamId, date, !pitcher); replacement.set(!pitcher, options); }
         designated = options.find(row => !designations.includes(row) &&
           (pitcher ? hitters > 9 && legalHitters > limits.minimum - limits.pitchers : pitchers > limits.pitchers));
+        // An injured non-regular cannot clear outright waivers as a healthy player.
+        // Use the existing release-waiver path, retaining every owed salary, only
+        // when no ordinary designation can restore the mandatory playable roster.
+        designated ??= reserve.map(id => s.players[id]!).filter(row =>
+          s.injuries[row.id]?.onList && !s.rosters[teamId]!.active.includes(row.id) &&
+          !designations.includes(row) && !pendingMlbDfa(s, row.id) &&
+          !profileRule5RequiresActive(s, row.id, date) &&
+          !(s.profileMlbRule5Holds?.[row.id]?.salaryShare?.through && s.profileMlbRule5Holds[row.id]!.salaryShare!.through >= date))
+          .sort((a, b) => keepValue(a, s.year) - keepValue(b, s.year) || a.id.localeCompare(b.id))[0];
         if (!designated) continue;
       }
       const promoted = { ...p, service: structuredClone(p.service) };
@@ -70,6 +81,7 @@ export function planProfileGameReserve(
       additions.push({ player: p, promoted, overBudget });
       if (designated) {
         designations.push(designated);
+        if (s.injuries[designated.id]?.onList) (plan.releases ??= []).push(designated);
         if (healthyReserve.includes(designated.id)) {
           if (isPitcher(designated)) pitchers--; else hitters--;
         }
@@ -113,7 +125,9 @@ export function reviewProfileMlbOpeningRoster(s: LeagueState, date: string): voi
 }
 
 export function commitProfileGameReserve(s: LeagueState, teamId: TeamId, date: string, plan: ProfileGameReservePlan): void {
-  designateProfileMlbPlayers(s, teamId, date, plan.designations);
+  const releases = new Set(plan.releases ?? []);
+  designateProfileMlbPlayers(s, teamId, date, plan.designations.filter(p => !releases.has(p)));
+  designateProfileMlbPlayers(s, teamId, date, [...releases], 'release');
   const reserve = s.majorRoster!.reserve[teamId]!;
   for (const { player, promoted, overBudget } of plan.additions) {
     player.contract = promoted.contract;

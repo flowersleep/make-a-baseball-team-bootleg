@@ -26,6 +26,7 @@ import { cityById } from '../club/cities';
 import { scenarioDef, supportFactor } from './scenarios';
 import { WARD } from './ward';
 import { addAlert } from './alerts';
+import { profileFantasyPickAllowed } from './profile-fantasy';
 import { aiFantasyChoice, isFantasyWinter, makeFantasyPick } from './fantasy';
 import { baseSupport, electMayor } from './parent';
 import { capPlayers, foreignCap, foreignCost, slotForeigners } from './foreigncap';
@@ -201,6 +202,7 @@ const spend = (s: LeagueState, label: string, amount: number, capital = false) =
 
 export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (s.user) throw new Error('a club is already founded');
+  if (settings.scenario && !leagueProfile().scenarios.includes(settings.scenario)) throw new Error('Scenario is not supported by this league');
   if (leagueProfile().founding?.entryFeeFunding === 'pending') throw new Error('MLB entry-fee funding decision is pending');
   const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID, { seed: s.seed, firstTeamYear: startYear() + (settings.promotion === 'immediate' ? 1 : 2) });
   const city = cityById(settings.cityId);
@@ -632,6 +634,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     case 'fantasyPick': {
       const f = s.offseason?.fantasy;
       if (!f) return __i18n_k("league.expansion.checkDecision.3fa20ab1");
+      if (input.id && s.league && s.league !== 'kbo' && f.pool.includes(input.id) && !profileFantasyPickAllowed(s, f, s.user!.teamId, s.players[input.id]!)) return __i18n_k('port.scenario.pickLimit');
       if (input.id && !f.pool.includes(input.id)) return __i18n_k("league.expansion.checkDecision.11dcd2b0");
       if (input.autoUntil != null && (!Number.isInteger(input.autoUntil) || input.autoUntil < 1)) return __i18n_k("league.expansion.checkDecision.67c59ed1");
       return null;

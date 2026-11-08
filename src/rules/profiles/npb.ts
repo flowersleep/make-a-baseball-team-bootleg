@@ -40,7 +40,10 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
 
 /** Data assembly only: every NPB numeric rule is explicit. Shared FUTURES/INJURY are the original
  * growth/injury model, not Korean roster rules. Availability is controlled by the build registry. */
+import { COMMON_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
+
 export const NPB_PROFILE: LeagueProfile = {
+  scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.npb,
   id: 'npb',
   board: { ruleChanges: true, agenda: 'npb' },
   version: 'npb-2026-v3',
@@ -62,7 +65,7 @@ export const NPB_PROFILE: LeagueProfile = {
   names: NPB_NAMES,
   farm: {
     levels: [{ id: 'npb-farm', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',
-      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true, emergencyRegisteredPitcher: true }],
+      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true, emergencyRegisteredPitcher: true, emergencyRegisteredBatter: true }],
     reserveKey: 'third',
     militaryTeam: null,
     militaryLabel: () => '',

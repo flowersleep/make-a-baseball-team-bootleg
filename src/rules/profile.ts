@@ -59,7 +59,11 @@ export type Widen<T> = T extends number
         ? { readonly [K in keyof T]: Widen<T[K]> }
         : T;
 
+import type { ScenarioId } from '../league/scenarios';
+
 export interface LeagueProfile {
+  scenarios: readonly ScenarioId[];
+  scenarioSalary: number;
   id: LeagueId;
   /** Saved with the league once a non-KBO league exists; bumped when the profile's numbers change results. */
   version: string;

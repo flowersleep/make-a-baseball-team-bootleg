@@ -27,7 +27,10 @@ export function mlbGameRules(context: GameRuleContext): LeagueGameRules {
 
 /** Deliberately not registered for production yet. Actual annual play must be verified first.
  * Every rule is independently declared; shared FUTURES/INJURY are the original growth model. */
+import { COMMON_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
+
 export const MLB_PROFILE: LeagueProfile = {
+  scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.mlb,
   id: 'mlb', version: 'mlb-2026-v3', board: { ruleChanges: true, agenda: 'mlb' },
   rules: MLB_RULES, rulesOfYear: mlbRulesOfYear,
   money: { salaryCapFor: () => Infinity, minimumSalaryFor: () => 780,

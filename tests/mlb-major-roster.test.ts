@@ -121,7 +121,7 @@ it.each([{ crossRole: false, recent: false }, { crossRole: true, recent: false }
   expect(s.postEntry.injuryReplacements![home]).toHaveLength(1);
 });
 
-it('uses the existing injury petition when 26 eligible players include fewer than nine pitchers', () => {
+it('accepts a legal MLB postseason mix without the Korean nine-pitcher floor', () => {
   const s = fixture(), home = s.teams[0]!.id;
   const players = Object.values(s.players), arms = players.filter(isPitcher), bats = players.filter(p => !isPitcher(p));
   const entry = [...arms.slice(0, 8), ...bats.slice(0, 18)].map(p => p.id), hurt = arms[8]!, replacement = arms[9]!;
@@ -138,14 +138,14 @@ it('uses the existing injury petition when 26 eligible players include fewer tha
     { from: '2026-01-01', through: '2026-09-27', assignment: { teamId: home } },
   ] } } } } } as unknown as NonNullable<LeagueState['profileCash']>;
   expect(chooseEntry(s, home, '2026-09-30', 'wildcard')).toHaveLength(26);
-  expect(checkEntry(s, home, entry, '2026-09-30', 'wildcard')).not.toBeNull();
+  expect(checkEntry(s, home, entry, '2026-09-30', 'wildcard')).toBeNull();
   openEntries(s, [{ round: 'wildcard', high: home, low: 'absent-fixture-club', date: '2026-09-30' }], false);
   const selected = s.rosters[home]!.active;
   expect(selected).toHaveLength(26);
-  expect(selected.filter(id => isPitcher(s.players[id]!))).toHaveLength(9);
+  expect(selected.filter(id => isPitcher(s.players[id]!))).toHaveLength(8);
   expect(checkEntry(s, home, selected, '2026-09-30', 'wildcard')).toBeNull();
   expect(replacement.contract).toEqual(contract);
-  expect(s.postEntry.injuryReplacements![home]).toHaveLength(1);
+  expect(s.postEntry.injuryReplacements?.[home]).toBeUndefined();
 });
 
 it('repairs an unbalanced user suggestion using eligible reserves before opening the series', () => {
@@ -157,7 +157,7 @@ it('repairs an unbalanced user suggestion using eligible reserves before opening
   s.postEntry = { year: 2026, domestic: { [home]: reserve }, foreign: { [home]: reserve } };
   expect(checkEntry(s, home, suggestedEntry(s, home, '2026-09-30', 'wildcard'), '2026-09-30', 'wildcard')).toBeNull();
   openEntries(s, [{ round: 'wildcard', high: home, low: 'absent-fixture-club', date: '2026-09-30' }], false);
-  expect(s.rosters[home]!.active.filter(id => isPitcher(s.players[id]!)).length).toBeGreaterThanOrEqual(9);
+  expect(s.rosters[home]!.active.filter(id => isPitcher(s.players[id]!)).length).toBeGreaterThanOrEqual(1);
 });
 
 it('does not infer two-way qualification, promote non-reserve players, or ignore an actual training absence', () => {

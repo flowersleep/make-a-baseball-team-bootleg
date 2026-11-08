@@ -33,6 +33,13 @@ const roundOf = (s: LeagueState, teamId: TeamId, round?: SeriesResult['round']) 
 const ENTRY_PITCHERS = 14;
 /** The fewest a user's entry may have, and the hitters and pitchers a game needs. */
 export const ENTRY_MIN = { players: 26, hitters: 10, pitchers: 9 };
+/** The Korean gameplay mix is not an MLB roster rule. The MLB engine already requires
+ * one usable pitcher and nine batters; the profile supplies total size and pitcher ceiling. */
+export function entryMinimums(s: LeagueState) {
+  const policy = majorRosterPolicy(s);
+  return policy ? { players: policy.postseason.active, hitters: 9, pitchers: 1 } : ENTRY_MIN;
+}
+
 
 export interface PostEntryState {
   year: number;
@@ -101,7 +108,7 @@ export const chooseEntry = (s: LeagueState, teamId: TeamId, by?: string, round?:
 
 function incompleteEntry(s: LeagueState, ids: PlayerId[]) {
   const pitchers = ids.filter(id => isPitcher(s.players[id]!)).length;
-  return ids.length < ENTRY_MIN.players || pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters;
+  return ids.length < entryMinimums(s).players || pitchers < entryMinimums(s).pitchers || ids.length - pitchers < entryMinimums(s).hitters;
 }
 
 /** Apply the 2026 pre-series injury petition where eligible players cannot fill a playable entry.
@@ -131,7 +138,7 @@ function fillMlbInjuryEntries(s: LeagueState, club: TeamId, round: SeriesResult[
     .sort((a, b) => currentValue(b) - currentValue(a) || a.id.localeCompare(b.id));
   for (let entry = chooseEntry(s, club, date, round); incompleteEntry(s, entry); entry = chooseEntry(s, club, date, round)) {
     const pitchers = entry.filter(id => isPitcher(s.players[id]!)).length;
-    const needPitcher = pitchers < ENTRY_MIN.pitchers ||
+    const needPitcher = pitchers < entryMinimums(s).pitchers ||
       entry.length - pitchers >= policy.postseason.active - policy.postseason.pitchers && pitchers < policy.postseason.pitchers;
     // This is the petition before a series starts. The same-role restriction
     // applies to replacements during a series, not this eligibility petition.
@@ -186,9 +193,9 @@ export function checkEntry(s: LeagueState, teamId: TeamId, ids: PlayerId[], by?:
   const ok = new Set(entryCandidates(s, teamId, by, resolvedRound));
   if (new Set(ids).size !== ids.length || ids.some((id) => !ok.has(id))) return __i18n_k("league.postentry.text.6fa5ccf1");
   if (ids.length > size) return __i18n_k("league.postentry.text.51d475e7", { max: size });
-  if (ids.length < ENTRY_MIN.players) return __i18n_k("league.postentry.text.1716fc61", { min: ENTRY_MIN.players });
+  if (ids.length < entryMinimums(s).players) return __i18n_k("league.postentry.text.1716fc61", { min: entryMinimums(s).players });
   const pitchers = ids.filter((id) => isPitcher(s.players[id]!)).length;
-  if (pitchers < ENTRY_MIN.pitchers || ids.length - pitchers < ENTRY_MIN.hitters) return __i18n_k("league.postentry.text.19606fb4", { pitchers: ENTRY_MIN.pitchers, hitters: ENTRY_MIN.hitters });
+  if (pitchers < entryMinimums(s).pitchers || ids.length - pitchers < entryMinimums(s).hitters) return __i18n_k("league.postentry.text.19606fb4", { pitchers: entryMinimums(s).pitchers, hitters: entryMinimums(s).hitters });
   const majorProblem = majorActiveProblem(s, teamId, ids, by ?? registrationDate(s));
   if (majorProblem) return majorRosterProblemText(majorProblem);
   const profileProblem = profileRosterProblem(s, teamId, ids, resolvedRound === 'ks' ? 'candidates' : 'registered', by, true, size);

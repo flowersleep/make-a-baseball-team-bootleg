@@ -107,3 +107,20 @@ it('does not add emergency registered players for the legacy KBO policy',()=>{
   expect(emergencyFarmPitcher(s,away,date)).toBeUndefined();
   expect(futuresSquad(s,away,date)).toEqual(futuresSquad(s,away)); expect(JSON.stringify(s)).toBe(before);
 });
+
+it('fills only an unplayable nine from healthy reserves and registered bench bats without changing registration',()=>{
+  const s=fixture(), r=s.rosters[home]!;
+  r.futures=r.futures.slice(0,5).concat(`${home}-14`);
+  const reserves=r.third.filter(id=>!s.injuries[id]).slice(0,2);
+  r.third=reserves;
+  const unavailable=r.active.find(id=>!isPitcher(s.players[id]!))!;
+  s.injuries[unavailable]={until:'2026-09-01',days:6,onList:false,part:'test'};
+  const before=JSON.stringify(s), ids=futuresSquad(s,home,date);
+  expect(ids).toHaveLength(9);
+  expect(ids).toEqual(expect.arrayContaining(reserves));
+  expect(ids.filter(id=>r.active.includes(id))).toHaveLength(1);
+  expect(ids).not.toContain(unavailable);
+  expect(JSON.stringify(s)).toBe(before);
+  expect(matchInputs(s,date,{teamId:home,ids},{teamId:away,ids:futuresSquad(s,away,date)}).home?.lineup).toHaveLength(9);
+  expect(s.rosters[home]).toEqual(JSON.parse(before).rosters[home]);
+});

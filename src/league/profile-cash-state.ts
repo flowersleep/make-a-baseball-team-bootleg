@@ -1,3 +1,4 @@
+import { supportFactor } from './scenarios';
 import type { MajorOwnershipIndex } from './profile-major-ownership';
 import type { Player } from '../model/types';
 import type { ClubReport,LeagueState } from './state';
@@ -46,7 +47,7 @@ export function profileCashOperatingPlans(s:LeagueState,date:string):Record<stri
     const first=expansion?s.user!.firstTeamYear:team.firstTeamFrom ?? -Infinity;
     const opening=s.profileCash?.cash.clubs[team.id]?.opening.openedOn;
     const founding=expansion && opening?.startsWith(`${year}-`);
-    plans[team.id]={plan,phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
+    plans[team.id]={plan,...(team.id===s.user?.teamId && s.user.settings.scenario ? {supportMultiplier:supportFactor(s.user.settings)} : {}),phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
   }
   return plans;
 }

@@ -14,7 +14,7 @@ describe('profile selection boundary', () => {
     vi.stubEnv('VITE_LEAGUES','npb');
     const before=JSON.stringify(SCENARIOS), choices=foundingScenarioChoices('npb');
     expect(foundingScenarioChoices('kbo')).toBe(SCENARIOS);
-    expect(choices.map((choice)=>choice.id)).toEqual(['recession','unpopular']);
+    expect(choices.map((choice)=>choice.id)).toEqual(['comeback','fantasy','rescue','recession','unpopular','ward']);
     for(const choice of choices) {
       const original=SCENARIOS.find((row)=>row.id===choice.id)!;
       expect({fixed:choice.fixed,money:choice.money,crowd:choice.crowd,titleWithin:choice.titleWithin}).toEqual({fixed:original.fixed,money:original.money,crowd:original.crowd,titleWithin:original.titleWithin});

@@ -17,6 +17,8 @@ export interface FarmLevel {
   includeEstablished?: boolean;
   /** A registered but unused first-team pitcher can cover a farm squad with no healthy pitcher. */
   emergencyRegisteredPitcher?: boolean;
+  /** Where first-team registration permits farm appearances, fill an otherwise unplayable nine. */
+  emergencyRegisteredBatter?: boolean;
   /** Optional farm divisions, independent from major league assignments. */
   groups?: (teamIds: readonly string[], assignments?: Readonly<Record<string, string>>) => { id: string; teamIds: string[] }[];
 }

@@ -11247,5 +11247,20 @@
   "port.mlb.release.confirm": "{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.",
   "port.mlb.pool.budget": "이 계약을 체결할 연봉 예산이 부족합니다.",
   "port.board.sideName": "리그 {number}",
-  "port.board.finalOnlyNote": "각 리그 정규시즌 1위가 최종 시리즈에서 만납니다."
+  "port.board.finalOnlyNote": "각 리그 정규시즌 1위가 최종 시리즈에서 만납니다.",
+  "port.scenario.titleWithin": "1군 참가 후 {years}시즌 안에 {series} 우승",
+  "port.scenario.comebackStory": "한때 주목받던 단장에게 부유한 구단주가 재기의 기회를 줍니다. 자금은 넉넉하지만 인내심은 짧습니다. 시즌 중 감독 교체, 스타 영입, 입장료 인하 요구에 응하거나 거절하고, 높아진 기대를 우승으로 증명하세요.",
+  "port.scenario.fantasyStory": "1군 참가 직전 겨울, 그해 입단한 신인을 포함해 리그의 계약 선수를 다시 지명합니다. 외국인 전용 계약과 진행 중인 이적 절차는 유지됩니다. 추첨한 순서를 매 라운드 뒤집는 스네이크 방식이며, 기존 계약을 인계합니다. 직접 지명하거나 스카우트에게 맡기세요.",
+  "port.scenario.fantasyGoal": "재분배 뒤 3시즌의 순위·포스트시즌 성적으로 평가",
+  "port.scenario.rescueStory": "자칭 천재 단장 AI가 창단부터 5년 동안 구단을 운영합니다. 유망주를 베테랑과 바꾸고, 계약과 자체 사업에 돈을 쓰며, 입장료를 올립니다. 다섯 번째 해 겨울에 구단을 넘겨받아 3시즌 안에 정상에 오르세요.",
+  "port.scenario.rescueGoal": "구단 인수 후 3시즌 안에 {series} 우승",
+  "port.scenario.fantasyDate": "{year}년 겨울에 선수 재분배를 진행합니다.",
+  "port.scenario.starPending": "스타 영입 특별 지원 {amount}을 받았습니다. 영입 마감일까지 결과를 보여 주세요.",
+  "port.scenario.starOrder": "공개평가 {grade} 이상 스타 영입에 {amount}을 특별 지원합니다.",
+  "port.scenario.starReceived": "스타 영입 지원 {amount} 입금",
+  "port.scenario.won": "{year}년 {series} 우승! 시나리오 목표를 달성했습니다.",
+  "port.scenario.pickLimit": "이 선수를 지명하면 리그 선수단 정원을 지킬 수 없습니다.",
+  "port.scenario.rogueExtension": "{name}에게 {years}년 계약, 연봉 {amount}",
+  "port.scenario.rogueProject": "단장 자체 사업에 {amount} 지출",
+  "port.scenario.fantasyRanking": "평가는 공개 능력·잠재력, 포지션 수요, 나이와 구단 연봉 예산을 반영합니다. 마지막 지명 후 선수단이 한 번에 재편됩니다."
 }

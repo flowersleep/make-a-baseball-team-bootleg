@@ -11247,5 +11247,20 @@
   "port.mlb.release.confirm": "{name}選手を自由契約にしますか？40人枠の選手は先にウェイバーを経ます。獲得球団がない場合、残りの給与約{cost}を従来の支払日に支払います。",
   "port.mlb.pool.budget": "この契約を結ぶための年俸予算が不足しています。",
   "port.board.sideName": "リーグ{number}",
-  "port.board.finalOnlyNote": "各リーグのレギュラーシーズン1位が最終シリーズに直接進出します。"
+  "port.board.finalOnlyNote": "各リーグのレギュラーシーズン1位が最終シリーズに直接進出します。",
+  "port.scenario.titleWithin": "一軍参加から{years}シーズン以内に{series}で優勝",
+  "port.scenario.comebackStory": "裕福なオーナーが、かつて注目されたGMに再起の機会を与えます。資金は豊富ですが、辛抱強くはありません。監督交代、スター獲得、入場料値下げの要求に応じるか断るかを選び、優勝で期待に応えましょう。",
+  "port.scenario.fantasyStory": "一軍参加直前の冬、その年に入団した新人を含めてリーグの契約選手を指名し直します。外国人専用契約と進行中の移籍手続きは維持します。抽選した順番を毎ラウンド逆転するスネーク方式で、契約も引き継ぎます。自分で指名するか、スカウトに任せましょう。",
+  "port.scenario.fantasyGoal": "再分配後の3シーズンの順位とポストシーズン成績で評価",
+  "port.scenario.rescueStory": "自称天才GMのAIが創設から5年間、球団を運営します。若手をベテランと交換し、契約や独自の事業に資金を使い、入場料を値上げします。5年目の冬に球団を引き継ぎ、3シーズン以内に頂点を目指しましょう。",
+  "port.scenario.rescueGoal": "球団を引き継いでから3シーズン以内に{series}で優勝",
+  "port.scenario.fantasyDate": "{year}年の冬に選手の再分配を行います。",
+  "port.scenario.starPending": "スター獲得の特別支援として{amount}を受け取りました。獲得期限までに結果を示しましょう。",
+  "port.scenario.starOrder": "公開評価{grade}以上のスター獲得に{amount}を特別支援します。",
+  "port.scenario.starReceived": "スター獲得支援{amount}を受領",
+  "port.scenario.won": "{year}年の{series}で優勝！ シナリオの目標を達成しました。",
+  "port.scenario.pickLimit": "この選手を指名すると、リーグの選手登録枠を守れなくなります。",
+  "port.scenario.rogueExtension": "{name}と{years}年契約、年俸{amount}",
+  "port.scenario.rogueProject": "GM独自の事業に{amount}を支出",
+  "port.scenario.fantasyRanking": "評価は公開能力・将来性、補強ポイント、年齢と球団の年俸予算を反映します。最後の指名後に選手団を一括で再編します。"
 }

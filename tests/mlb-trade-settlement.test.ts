@@ -135,3 +135,20 @@ it('splits payroll ownership at the first open day and preserves the completed s
   expect(segments.at(-1)).toMatchObject({ from: '2026-06-15', through: '2026-06-15', assignment: { teamId: b } });
   expect(profileCashRuntimeProblem(s.profileCash)).toBeNull();
 });
+
+
+it('lets a cash-poor user negotiate a player-only exchange without allowing cash spending', async () => {
+  const { checkTrade } = await import('../src/league/trade');
+  const { loadSave } = await import('./helpers');
+  const { s, a, b } = fixture(40);
+  const give = [`${a}:39`], get = [`${b}:39`];
+  for (const id of [...give, ...get]) s.players[id]!.proSince = 2020;
+  s.user = { ...loadSave('2.0.76').user!, teamId: a, fund: 70_000 };
+  s.schedule = [{ id: 'trade-day', date: '2026-06-01', home: a, away: b }]; s.next = 0;
+  const before = checkTrade(s, b, give, get);
+  // Acceptance can depend on the CPU valuation; cash must not change that valuation.
+  expect(before.problem).toBeNull();
+  s.user.fund = -100;
+  expect(checkTrade(s, b, give, get)).toEqual(before);
+  expect(checkTrade(s, b, give, get, { cashOut: 100 }).problem).not.toBeNull();
+});

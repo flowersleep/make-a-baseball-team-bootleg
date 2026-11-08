@@ -170,7 +170,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   for (const [c, max] of [[cashOut, cash.userMax], [cashIn, cash.max]] as const) if (c < 0 || c > max || c % cash.step) return no(__i18n_k("league.trade.checkTrade.4dd15c6d", { eok: eok(cash.step), eok2: eok(max) }));
   const profileProblem = profileTradeProblem(s, u.teamId, teamId, give, get, cashOut - cashIn);
   if (profileProblem) return no(profileProblem);
-  if (cashOut > u.fund) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
+  if (cashOut > (s.league === 'mlb' ? Math.max(0, u.fund) : u.fund)) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
   const ownPicks = tradablePicks(s, u.teamId),
     theirPicks = tradablePicks(s, teamId);
   const perClub = TRADES.picks.perClub;

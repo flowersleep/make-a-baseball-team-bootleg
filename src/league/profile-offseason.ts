@@ -1,3 +1,4 @@
+import { isFantasyWinter } from './fantasy';
 import { leagueProfile } from '../rules/profile';
 import type { LeagueState } from './state';
 import type { OffseasonStep } from './offseason';
@@ -34,8 +35,12 @@ function declarationsBeforeDraft(s: LeagueState): boolean {
 }
 
 /** Chosen only from fixed season dates, never from a mutable step, round or draft-completion flag. */
-export const profileOffseasonSteps = (s: LeagueState): readonly OffseasonStep[] =>
-  leagueProfile().calendar?.kind === 'mlb' ? MLB_OFFSEASON_STEPS : declarationsBeforeDraft(s) ? EARLY_PROFILE_OFFSEASON_STEPS : PROFILE_OFFSEASON_STEPS;
+export const profileOffseasonSteps = (s: LeagueState): readonly OffseasonStep[] => {
+  const steps = leagueProfile().calendar?.kind === 'mlb' ? MLB_OFFSEASON_STEPS : declarationsBeforeDraft(s) ? EARLY_PROFILE_OFFSEASON_STEPS : PROFILE_OFFSEASON_STEPS;
+  if (!isFantasyWinter(s, s.offseason?.year ?? s.year)) return steps;
+  // Recruitment and renewal use the normal league rules; redistribute their signed contracts once.
+  return steps.flatMap(step => step === 'renew' ? [step, 'fantasy' as const] : [step]);
+};
 
 /** Map a v1 numeric cursor by its old meaning; never replay an unprocessed round in the past.
  * The caller preserves/rejects the original save when a chronological checkpoint cannot be recovered. */

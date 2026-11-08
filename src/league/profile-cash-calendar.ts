@@ -39,14 +39,17 @@ export interface ProfileCashOperatingPlan {
   plan: FoundingFinancePlan;
   phase: 'major' | 'preparation' | 'founding';
   startedOn?: string;
+  /** Scenario effect, computed from existing settings, never saved as a new policy. */
+  supportMultiplier?: number;
 }
 export function profileMonthlyFixedCash(date: string, plan: ProfileCashOperatingPlan) {
   if (!Object.hasOwn(MLB_FOUNDING_BUDGETS, plan.plan) || !['major', 'preparation', 'founding'].includes(plan.phase) ||
     (plan.phase === 'founding') !== !!plan.startedOn) throw new Error('Invalid monthly operating plan');
+  if (plan.supportMultiplier !== undefined && (!Number.isFinite(plan.supportMultiplier) || plan.supportMultiplier < 0)) throw new Error('Invalid scenario support');
   const e = MLB_ECONOMY, major = e.major!, active = plan.phase === 'major';
   const installment = (native: number) => profileMonthlyInstallment(profileNativeToCashCents(native), date, plan.startedOn);
   return {
-    support: installment(MLB_FOUNDING_BUDGETS[plan.plan].support),
+    support: installment(MLB_FOUNDING_BUDGETS[plan.plan].support * (plan.supportMultiplier ?? 1)),
     broadcast: installment(active ? e.localBroadcast.base : 0),
     sponsors: installment(active ? e.sponsor.base : 0),
     merchandise: installment(active ? major.annualMerchandise : 0),
