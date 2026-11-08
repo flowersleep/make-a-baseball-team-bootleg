@@ -5,6 +5,7 @@ import { ENGINE } from '../tuning';
 export function engineBaseRates() {
   const scale = leagueProfile().engine;
   return {
+    advance: scale.advance ?? 1,
     bb: ENGINE.base.bb * scale.bb,
     hbp: ENGINE.base.hbp * scale.hbp,
     k: ENGINE.base.k * scale.k,

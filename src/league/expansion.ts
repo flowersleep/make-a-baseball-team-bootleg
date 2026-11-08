@@ -448,7 +448,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
       // The March tournament's squad (V0.12), then the camp plans.
       return nextNationalDecision(s, marchEvents(next)) ?? campDecision(s);
     case 'freeAgency': {
-      if (isFantasyWinter(s, o.year)) return null;
+      if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, o.year)) return null;
       // 2.0.37: our free agents Japan wants first (abroad.ts), then the club options.
       return abroadDecision(s, next) ?? faOptionsDecision(s, next);
     }

@@ -19,7 +19,7 @@ import { hashUnit } from '../draftroom';
 import { ageIn, batValue, currentValue, isForeign, isPitcher, keepValue, starterValue } from './players';
 import { staffEdge, staffRating } from './staff';
 import { firstTeamIds, hasBenefits, registeredIds, type LeagueState, type LineupSlot, type ManagerStyle } from './state';
-import { expansionTerms, rules } from '../rules/profile';
+import { expansionTerms, rules, leagueProfile } from '../rules/profile';
 import { pitchingLift, platoonFactor } from './pitches';
 import { ENGINE, STAFF } from './tuning';
 import { formOf } from './life';
@@ -437,7 +437,7 @@ export function benchFor(s: LeagueState, ids: PlayerId[], lineup: BatterIn[]): B
 
 export function pitcherBatter(p: Player): BatterIn {
   const bat = p.twoWay ? asOther(p) : p;
-  return { id: p.id, bats: handOf(p.bats), pos: 'P', contact: t(bat, 'contact'), power: t(bat, 'power'), eye: t(bat, 'eye'), speed: t(bat, 'speed'), defense: t(p, 'defense'), ...battingProfile(bat) };
+  return { id: p.id, bats: handOf(p.bats), pos: 'P', contact: t(bat, 'contact') * (p.twoWay ? 1 : (leagueProfile().engine.pitcherContact ?? 1)), power: t(bat, 'power'), eye: t(bat, 'eye'), speed: t(bat, 'speed'), defense: t(p, 'defense'), ...battingProfile(bat) };
 }
 
 export function armIn(p: Player, pitchLimit: number): PitcherIn {

@@ -14,6 +14,10 @@ for (const scenario of COMMON_SCENARIOS) it(`plays mlb ${scenario} through the f
   expect(run.games).toBe(2592);
   expect(run.champion).toBeTruthy();
   expect(run.state.user!.settings.scenario).toBe(scenario);
-  if (scenario === 'fantasy') expect(run.decisions.fantasyPick).toBeGreaterThan(0);
+  if (scenario === 'fantasy') {
+    expect(run.decisions.fantasyPick).toBeGreaterThan(0);
+    // Founding and the redraft winter both use the ordinary contract market.
+    expect(run.decisions.faRound).toBeGreaterThan(1);
+  }
   if (scenario === 'rescue') expect(run.state.user!.scenario!.takeover).toBeLessThan(run.year);
 }, 600_000);

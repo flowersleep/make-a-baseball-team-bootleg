@@ -15,7 +15,7 @@ afterEach(() => { setEra(null); vi.unstubAllEnvs(); });
 it('migrates the actual v2 browser checkpoint without altering recorded games, contracts, ledgers or pending state', () => {
   const raw = rawSave(), before = structuredClone(raw);
   expect(raw.snapshot.state.leagueVersion).toBe('npb-2026-v2');
-  expect(NPB_PROFILE.version).toBe('npb-2026-v3');
+  expect(NPB_PROFILE.version).toBe('npb-2026-v4');
   expect(raw.snapshot.state.teams).toHaveLength(14);
   expect(raw.snapshot.state.scores).toHaveLength(0);
   expect(raw.snapshot.state.exhibition.scores).toHaveLength(7);

@@ -31,7 +31,7 @@ import { COMMON_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
 
 export const MLB_PROFILE: LeagueProfile = {
   scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.mlb,
-  id: 'mlb', version: 'mlb-2026-v3', board: { ruleChanges: true, agenda: 'mlb' },
+  id: 'mlb', version: 'mlb-2026-v4', board: { ruleChanges: true, agenda: 'mlb' },
   rules: MLB_RULES, rulesOfYear: mlbRulesOfYear,
   money: { salaryCapFor: () => Infinity, minimumSalaryFor: () => 780,
     foreignNewCapUsd: () => Infinity, foreignTotalCapUsd: () => Infinity, foreignReplacements: () => Infinity, postingSeasons: () => 0 },
@@ -46,7 +46,7 @@ export const MLB_PROFILE: LeagueProfile = {
     settings: () => ({ ...FUTURES, squad: { pitchers: 14, catchers: 2, hitters: 14 } }),
   },
   national: MLB_NATIONAL, features: MLB_FEATURES, featureYears: MLB_FEATURE_FROM, disabledFeatures: MLB_UNAVAILABLE_FEATURES,
-  engine: { bb: 1, hbp: 1, k: 1, hr: 1, babip: 1 }, umpiring: MLB_POLICY.umpiring,
+  engine: { bb: .86, hbp: .7, k: 1.18, hr: 1.36, babip: .949 }, umpiring: MLB_POLICY.umpiring,
   expansion: MLB_EXPANSION, founding: MLB_FOUNDING, economy: MLB_ECONOMY,
   contracts: MLB_CONTRACTS, majorRoster: MLB_MAJOR_ROSTER, serviceArbitration: MLB_SERVICE_ARBITRATION,
   competitiveBalanceTax: MLB_COMPETITIVE_BALANCE_TAX,

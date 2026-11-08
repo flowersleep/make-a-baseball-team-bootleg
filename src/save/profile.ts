@@ -26,7 +26,7 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
     problem: 'leagueVersion',
     message: k('port.profile.saveVersion', { league: state.league, version: String(state.leagueVersion ?? ''), current: profile.version }),
   };
-  if (state.league === 'mlb' && ['mlb-2026-v2','mlb-2026-v3'].includes(String(state.leagueVersion))) {
+  if (state.league === 'mlb') {
     const players = (raw as { players?: unknown }).players;
     if (players && typeof players === 'object' && !Array.isArray(players)) {
       for (const player of Object.values(players)) {
@@ -38,7 +38,7 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
       }
     }
   }
-  if (state.league === 'mlb' && state.leagueVersion === 'mlb-2026-v3' && (profileSavedFinanceProblem(raw, profile) || profileRule5ReturnSaveProblem(raw))) {
+  if (state.league === 'mlb' && (profileSavedFinanceProblem(raw, profile) || profileRule5ReturnSaveProblem(raw))) {
     return { problem: 'damaged', message: k('port.profile.financeHistoryIncomplete') };
   }
   return null;

@@ -51,6 +51,7 @@ import { createProfileContractTerm, profileContractTermProblem, requireProfileCo
 import { addMajorReserve, majorReserveIds, majorReserveRoleTargets, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
 import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
+import { profileFaAwaitingContract } from './profile-free-agency';
 import { acceptProfileScheduledCash } from './profile-cash-scheduled';
 import { profileFaBonusPayments } from './profile-fa-cash';
 import { PROFILE_CASH_CENTS_PER_NATIVE, profileCashToNative } from './profile-cash-book';
@@ -854,7 +855,14 @@ export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, 
     (total, o) => ({ budget: total.budget + budgetUse(o), fund: total.fund + (s.profileCash ? o.bonus : 0) }),
     { budget: 0, fund: 0 },
   );
-  const excess = base + commitments.budget - profilePayrollBudget(s, teamId);
+  // Before expansion, a club can have no players yet. Its first few FA deals
+  // must still leave the already approved minimum-pay room for a legal roster.
+  const returning = majorPolicy && !user && s.profileCash && s.user && !s.profileHistory
+    ? orgPlayers(s, teamId).filter(p => !excluded.includes(p.id) && p.status === 'active' &&
+      p.contract?.major?.kind === 'major' && !profileFaAwaitingContract(p, next)).length : 0;
+  const mandatoryDepth = majorPolicy && !user && s.profileCash && s.user && !s.profileHistory
+    ? Math.max(0, majorPolicy.september.active - returning - Object.keys(proposed).length) * minimumSalaryFor(next) : 0;
+  const excess = base + commitments.budget + mandatoryDepth - profilePayrollBudget(s, teamId);
   if (excess > 0) return __i18n_k("league.fa.checkRound.c11b3b7a", { next, eok: eok(excess) });
   if (!user && majorPolicy && s.profileCash && s.user && !s.profileHistory) {
     const annual = Object.values(proposed).reduce((total, bid) => total + bid.annual, 0);

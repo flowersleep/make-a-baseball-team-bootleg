@@ -1236,8 +1236,9 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
       case 'faBeforeActiveDraft':
       case 'faFinish':
       case 'freeAgency': {
-        // No market in the fantasy draft's winter (1.6.0): every player is on the board anyway.
-        if (isFantasyWinter(s, year)) {
+        // KBO redrafts before recruitment. Profiles redistribute signed contracts
+        // after their ordinary winter, including FA and budget admission checks.
+        if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, year)) {
           o.faDone = true;
           break;
         }

@@ -70,6 +70,14 @@ const STEPS: readonly Step[] = [{
     return isProfileFinancePristineStart(state, bounds.firstYear, bounds.lastFastYear,
       Object.keys(profileOf('mlb').founding?.baseLeagues ?? {}));
   },
+}, {
+  league: 'npb', from: 'npb-2026-v3', to: 'npb-2026-v4',
+  // Calibration affects future games and quotes. Never replay completed games or
+  // replace the user's existing contracts, money, pending decision or roster.
+  apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v3', to: 'mlb-2026-v4',
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {

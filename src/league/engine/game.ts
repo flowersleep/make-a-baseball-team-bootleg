@@ -693,6 +693,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         // An outfielder's arm on the runners' extra base, and the runs it saved against an average arm.
         const armZ = fielder && outfielder ? Z(fielder.arm ?? fielder.defense) : 0;
         const held = (base: number) => {
+          if (baseRates.advance !== 1) base += Math.log(baseRates.advance);
           const p = inv(base + E.fielding.arm * armZ);
           if (fielder && outfielder) fieldLine(field, fslot).arm += Math.round((inv(base + E.fielding.arm * R.arm) - p) * 250);
           return p;

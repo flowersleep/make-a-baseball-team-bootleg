@@ -14,6 +14,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SIM_VERSION } from '../src/core/version';
+import { profileLeagueArgument, runProfileCli } from './profile-cli';
 import { apply, regularOver } from '../src/league/actions';
 import { capTotal } from '../src/league/cap';
 import { salaryIn } from '../src/league/contracts';
@@ -496,7 +497,8 @@ function check(label: string) {
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
-if (cmd === 'one') one(rest);
+if (profileLeagueArgument(process.argv.slice(2))) await runProfileCli('balance', process.argv.slice(2));
+else if (cmd === 'one') one(rest);
 else if (cmd === 'run') await run(rest);
 else if (cmd === 'report') report(rest[0] ?? 'baseline', rest[1]);
 else if (cmd === 'check') check(rest[0] ?? 'baseline');

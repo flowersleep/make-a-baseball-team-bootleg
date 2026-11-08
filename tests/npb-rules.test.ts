@@ -77,7 +77,7 @@ describe('NPB rule data', () => {
   it('assembles explicit NPB data and follows the actual home league and DH adoption year', () => {
     expect(NPB_PROFILE.rules).toBe(NPB_RULES);
     expect(NPB_PROFILE.expansion).toBe(NPB_EXPANSION);
-    expect(NPB_PROFILE.version).toBe('npb-2026-v3');
+    expect(NPB_PROFILE.version).toBe('npb-2026-v4');
     expect(NPB_PROFILE.currency.code).toBe('JPY');
     expect(NPB_PROFILE.farm.militaryTeam).toBeNull();
     const game = { year: 2026, homeId: 'npb-c01', awayId: 'npb-p01', phase: 'regular' as const };

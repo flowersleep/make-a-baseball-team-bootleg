@@ -63,7 +63,7 @@ describe('league profiles', () => {
     expect(squadKeys()).toEqual(['active', 'futures', 'third']);
     expect(emptyRoster()).toEqual({ active: [], futures: [], third: [] });
     expect(militaryFarmTeam()).toBe('sangmu');
-    expect(engineBaseRates()).toEqual(ENGINE.base);
+    expect(engineBaseRates()).toEqual({ ...ENGINE.base, advance: 1 });
     expect(currency().code).toBe('KRW');
     expect(currency().storageUnit).toBe(10_000);
     expect(money(0)).toBe('-');
@@ -159,7 +159,7 @@ describe('league profiles', () => {
       profile.farm.levels = levels;
       profile.engine = engine;
     }
-    expect(engineBaseRates()).toEqual(ENGINE.base);
+    expect(engineBaseRates()).toEqual({ ...ENGINE.base, advance: 1 });
     expect(eventsIn(2026).length).toBeGreaterThan(0);
   });
 });

@@ -66,6 +66,18 @@ it('keeps unsigned domestic declared FA in the reserve count and outside non-ren
   expect(retentionCandidates(s, club, 2026)).not.toContain(p.id);
 });
 
+it('preserves affordable depth when an over-budget CPU club can let a few costly expiring players go', () => {
+  const { s, club } = state();
+  s.teams.find(team => team.id === club)!.parent.type = 'citizen';
+  for (const id of ['held-0', 'held-1', 'held-2']) s.players[id]!.contract!.salaries[0]!.amount = 250_000;
+  s.players['held-3']!.contract!.salaries.push({ season: 2027, amount: 10_000 });
+  const cuts = recommendedRetentionCuts(s, club, 2026);
+  expect(cuts.length).toBeGreaterThan(0);
+  expect(cuts.length).toBeLessThanOrEqual(3);
+  expect(cuts.every(id => ['held-0', 'held-1', 'held-2'].includes(id))).toBe(true);
+  expect(cuts).not.toContain('held-3');
+});
+
 it('retains unpaid rights through the inclusive deadline and expires them after save/reload without activity', () => {
   const { s, p, right } = state();
   expireDraftRights(s, '2027-01-31');

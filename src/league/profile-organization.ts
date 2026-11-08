@@ -61,6 +61,10 @@ export function retentionCandidates(s: LeagueState, teamId: TeamId, year: number
 export function recommendedRetentionCuts(s: LeagueState, teamId: TeamId, year: number): PlayerId[] {
   const reserve = pendingRookiePlaces(s, teamId, year) + distributionPlaces(s, teamId, year);
   const candidates = retentionCandidates(s, teamId, year);
+  if (s.league === 'npb' && teamId !== s.user?.teamId && profilePlannedPayroll(s, teamId, year + 1) + pendingRookiePayroll(s, teamId, year) > profilePayrollBudget(s, teamId)) {
+    const price = (id: PlayerId) => Math.max(1, (salaryIn(s.players[id]!, year + 1) || renewSalary(s.players[id]!, year + 1)) - minimumSalaryFor(year + 1));
+    candidates.sort((a, b) => keepValue(s.players[a]!, year + 1) / price(a) - keepValue(s.players[b]!, year + 1) / price(b) || a.localeCompare(b));
+  }
   const cuts: PlayerId[] = [];
   for (const id of candidates) {
     const placesFit = registeredIds(s, teamId).length - cuts.length + reserve <= rulesFor(year + 1).rosterLimit;

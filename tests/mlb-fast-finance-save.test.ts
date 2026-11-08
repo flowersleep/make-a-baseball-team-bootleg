@@ -66,8 +66,8 @@ it('has genuine pre-runtime v2 codec evidence and rejects its populated cohort w
       expect(migrateLeagueSnapshot(raw.snapshot.state)).toBeNull();
     }else{
       const loaded=parseSaveValue(raw);
-      expect(loaded.migratedProfileFrom).toEqual({league:'mlb',from:'mlb-2026-v2',to:'mlb-2026-v3'});
-      expect(loaded.snapshot!.state).toEqual({...raw.snapshot.state,leagueVersion:'mlb-2026-v3'});
+      expect(loaded.migratedProfileFrom).toEqual({league:'mlb',from:'mlb-2026-v2',to:'mlb-2026-v4'});
+      expect(loaded.snapshot!.state).toEqual({...raw.snapshot.state,leagueVersion:'mlb-2026-v4'});
       expect((loaded.snapshot!.state as LeagueState).profileFinanceEstimates).toBeUndefined();
       raw.inputs.push({at:raw.snapshot.at,kind:'advance',data:null});
       expect(()=>parseSaveValue(raw)).toThrow(expect.objectContaining({problem:'leagueVersion'}));raw.inputs=[];

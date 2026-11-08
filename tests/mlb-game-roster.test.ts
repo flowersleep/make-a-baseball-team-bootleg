@@ -22,7 +22,7 @@ import { profileMlbCpuAcquisitionCash } from '../src/league/profile-mlb-roster-c
 import { setSalary } from '../src/league/offseason';
 import { mlbTenderDate } from '../src/rules/profiles/mlb-calendar';
 import { reviewProfileMlbTenders } from '../src/league/profile-mlb-tender';
-import { openMarket } from '../src/league/fa';
+import { openMarket, profileFaSigningProblem } from '../src/league/fa';
 
 let restore: () => void;
 let base: LeagueState;
@@ -185,6 +185,30 @@ it('non-tenders only unsigned controllable contracts at the deadline and adds th
   const count = s.offseason.fa.order.length;
   reviewProfileMlbTenders(s, date);
   expect(s.offseason.fa.order).toHaveLength(count);
+});
+
+it('keeps minimum roster payroll available before a CPU club signs its first major FA', () => {
+  const s = structuredClone(base), club = 'mlb-chn', date = '2026-11-06';
+  delete s.profileHistory;
+  manual(s, 'mlb-col');
+  fundClubs(s, date, 7_000_000_000);
+  s.phase = 'offseason';
+  s.profileCalendar!.date = date;
+  s.offseason = { year: 2026, step: 0, draft: null, released: [], done: [] };
+  for (const p of Object.values(s.players)) if (p.teamId === club) { p.teamId = null; p.status = 'freeAgent'; }
+  s.rosters[club] = { active: [], futures: [], third: [] };
+  s.majorRoster!.reserve[club] = [];
+  const p = s.players[s.majorRoster!.reserve['mlb-ari']![0]!]!;
+  p.service.creditedSeasons = 6;
+  p.scouting.current = 72;
+  setSalary(p, 2026, 1_000, s);
+  const market = openMarket(s, 2027), talk = market.talks[p.id]!;
+  expect(talk).toBeTruthy();
+  const before = JSON.stringify(s);
+  const offer = { years: 1, annual: 100_000, bonus: 0, options: 0 };
+  expect(profileFaSigningProblem(s, market, talk, club, offer, 2027, {}, date)).toBeNull();
+  expect(profileFaSigningProblem(s, market, talk, club, { ...offer, annual: 110_000 }, 2027, {}, date)).not.toBeNull();
+  expect(JSON.stringify(s)).toBe(before);
 });
 
 it('plays both dates when five DTD hitters leave only eight ready and five healthy reserve hitters exist', () => {

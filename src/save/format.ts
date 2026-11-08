@@ -103,6 +103,8 @@ export function parseSaveValue(raw:unknown):SaveFile {
     const migrated = profileProblem.problem === 'leagueVersion' && !migrate && !s.inputs!.length
       ? migrateLeagueSnapshot(s.snapshot?.state) : null;
     if (!migrated) throw new SaveError(profileProblem.problem, profileProblem.message);
+    const migratedProblem = leagueSaveProblem(migrated.state);
+    if (migratedProblem) throw new SaveError(migratedProblem.problem, migratedProblem.message);
     const problem = stateProblem(migrated.state);
     if (problem) throw new SaveError('damaged', __i18n_k('save.format.parseSave.7796c03c', { problem }));
     repairState(migrated.state);

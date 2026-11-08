@@ -46,7 +46,7 @@ export const NPB_PROFILE: LeagueProfile = {
   scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.npb,
   id: 'npb',
   board: { ruleChanges: true, agenda: 'npb' },
-  version: 'npb-2026-v3',
+  version: 'npb-2026-v4',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,
   money: {
@@ -76,7 +76,7 @@ export const NPB_PROFILE: LeagueProfile = {
   features: NPB_FEATURES,
   featureYears: NPB_FEATURE_FROM,
   disabledFeatures: NPB_UNAVAILABLE_FEATURES,
-  engine: { bb: 1, hbp: 1, k: 1, hr: 1, babip: 1 },
+  engine: { bb: .80, hbp: .55, k: .985, hr: 1.06, babip: .930, advance: .20, pitcherContact: .65 },
   umpiring: NPB_POLICY.umpiring,
   expansion: NPB_EXPANSION,
   founding: NPB_FOUNDING,
