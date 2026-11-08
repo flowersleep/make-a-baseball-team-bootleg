@@ -1,13 +1,18 @@
 import type { ComponentChildren } from 'preact';
 import { koSource } from './ko-types';
 
-export type Locale = 'ko' | 'en' | 'ja';
-export const LOCALES: Locale[] = ['ko', 'en', 'ja'];
+export type NameLocale = 'ko' | 'en' | 'ja';
+export type Locale = NameLocale | 'es';
+/** Three-column saved identities and the frozen US module use English for Spanish display. */
+export const nameLocale = (value: Locale): NameLocale => value === 'es' ? 'en' : value;
+export const LOCALES: Locale[] = ['ko', 'en', 'ja', 'es'];
 export type MessageKey = keyof typeof koSource;
 export type Values = Record<string, unknown>;
 export const LOCALE_STORAGE_KEY = 'kbo.display.locale';
 let locale: Locale = 'ko';
-export const getLocale = () => locale;
+/** Legacy name/profile column accessor. Use getDisplayLocale for the active message language. */
+export const getLocale = (): NameLocale => nameLocale(locale);
+export const getDisplayLocale = (): Locale => locale;
 
 /** Canonical Korean text. Simulation/save code must use this, never the active display locale. */
 export function k<K extends MessageKey>(key: K, values?: Values): string {

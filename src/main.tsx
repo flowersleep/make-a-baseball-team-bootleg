@@ -13,9 +13,9 @@ import { loadFictionalNames, onFictionalNames } from './presentation/fictional-l
 
 applyDisplay(loadDisplay());
 loadFictionalNames();
-applyLocale(storedLocale(), false);
-desktopBridge()?.setLocale?.(getLocale());
-onLocale(locale => desktopBridge()?.setLocale?.(locale));
+
+
+onLocale(() => desktopBridge()?.setLocale?.(getLocale()));
 
 /** A new display language redraws the page in place (the game and the screen stay where they are). */
 function Root() {
@@ -29,4 +29,10 @@ function Root() {
     </Guard>
   );
 }
-render(<Root />, document.getElementById('app')!);
+async function start() {
+  try { await applyLocale(storedLocale(), false); }
+  catch (error) { console.error('Display catalog unavailable', error); await applyLocale('ko', false); }
+  desktopBridge()?.setLocale?.(getLocale());
+  render(<Root />, document.getElementById('app')!);
+}
+void start();

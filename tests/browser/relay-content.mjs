@@ -6,8 +6,9 @@ const root=resolve(import.meta.dirname,'../..'),fixture=resolve(process.argv[2])
 mkdirSync(out,{recursive:true});
 const ko=JSON.parse(readFileSync(root+'/src/i18n/locales/ko.json','utf8')),checks=[],errors=[];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
-try {for(const locale of ['ko','en','ja'])for(const width of [1440,390]){
- const res=JSON.parse(readFileSync(root+'/src/i18n/locales/'+locale+'.json','utf8'));
+try {for(const locale of (process.env.RELAY_LOCALES||'ko,en,ja').split(','))for(const width of [1440,390]){
+ const fallback=locale==='es'?JSON.parse(readFileSync(root+'/src/i18n/locales/en.json','utf8')):{};
+ const res={...fallback,...JSON.parse(readFileSync(root+'/src/i18n/locales/'+locale+'.json','utf8'))};
  const text=s=>res[Object.keys(ko).find(k=>ko[k]===s)]||s;
  const context=await browser.newContext({viewport:{width,height:1000}});
  await context.addInitScript(locale=>{localStorage.setItem('kbo.display.locale',locale);localStorage.setItem('kbo-expansion-display',JSON.stringify({ui:'legacy'}));},locale);

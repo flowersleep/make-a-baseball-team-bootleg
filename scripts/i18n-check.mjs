@@ -50,7 +50,14 @@ function loadJson(path, check) {
 }
 
 declare('json', 'JSON validity', 'critical');
-const LOCALES = ['ko', 'en', 'ja'];
+const SUPPORTED = ['ko', 'en', 'ja', 'es'];
+const list = value => String(value || '').split(',').map(x => x.trim()).filter(Boolean);
+const requested = list(opt('--only', opt('--locales', 'en,ja,es')));
+// An explicit language audit must not be silently disabled by npm's pending-language default.
+const pending = list(opt('--pending', '')).filter(locale => !args.includes('--only') || !requested.includes(locale));
+for (const locale of [...requested, ...pending]) if (!SUPPORTED.includes(locale)) throw new Error(`Unknown locale: ${locale}`);
+const TARGETS = requested.filter(locale => locale !== 'ko' && !pending.includes(locale));
+const LOCALES = ['ko', ...TARGETS];
 const res = Object.fromEntries(LOCALES.map((l) => [l, loadJson(join(I18N, 'locales', `${l}.json`), 'json')]));
 const names = {
   korean: loadJson(join(I18N, 'names/korean-name-labels.json'), 'json'),
@@ -62,9 +69,10 @@ for (const l of LOCALES)
   if (res[l]) for (const [key, v] of Object.entries(res[l])) if (typeof v !== 'string') report('json', 'JSON validity', 'critical', { locale: l, key, error: `value is ${typeof v}` });
 
 const ko = res.ko ?? {};
+const english = res.en ?? (TARGETS.includes('es') ? loadJson(join(I18N, 'locales/en.json'), 'json') : {});
 
 declare('parity', 'Key parity with ko', 'critical');
-for (const l of ['en', 'ja']) {
+for (const l of TARGETS) {
   const t = res[l];
   if (!t) continue;
   for (const key of Object.keys(ko)) if (!(key in t)) report('parity', 'Key parity with ko', 'critical', { locale: l, key, problem: 'missing' });
@@ -127,7 +135,7 @@ const numericParam = (key, name) => {
 };
 const katakanaWords = new Map(); // normalized → Map(spelling → [keys])
 
-for (const l of ['en', 'ja']) {
+for (const l of TARGETS) {
   const t = res[l];
   if (!t) continue;
   for (const [key, src] of Object.entries(ko)) {
@@ -175,7 +183,7 @@ for (const l of ['en', 'ja']) {
     // Plurals.
     for (const p of parsed.plurals) {
       if (!p.options.includes('other')) report('pluralForms', '', 'critical', { locale: l, key, value: tr, problem: `${p.name}: no "other" form` });
-      if (l === 'en' && !p.ordinal && !p.options.includes('one') && !p.options.includes('=1')) report('pluralForms', '', 'critical', { locale: l, key, value: tr, problem: `${p.name}: no "one" form` });
+      if ((l === 'en' || l === 'es') && !p.ordinal && !p.options.includes('one') && !p.options.includes('=1')) report('pluralForms', '', 'critical', { locale: l, key, value: tr, problem: `${p.name}: no "one" form` });
     }
     if (l === 'en')
       for (const m of tr.matchAll(PLURAL_RE)) {
@@ -187,12 +195,27 @@ for (const l of ['en', 'ja']) {
       }
 
     // Length: short UI labels (buttons, tabs, headers: up to 8 Hangul) by display width. Sentences wrap.
-    if (key.startsWith('ui.')) {
+    if (key.startsWith('ui.') && l !== 'es') {
       const flat = (s) => s.replace(LEGACY, '{$1}').replace(/\{[^{}]*\{[^{}]*\}[^{}]*\}/g, 'xxxx').replace(SIMPLE, 'xxxx');
       const wk = width(flat(src)),
         wt = width(flat(tr));
       const limit = l === 'en' ? 1.5 : 1.3;
       if (wk >= 4 && wk <= 16 && wt > wk * limit && wt - wk >= 4) report('length', '', 'minor', { locale: l, key, ratio: Math.round((wt / wk) * 100) / 100, ko: src, value: tr });
+    }
+
+    if (l === 'es') {
+      const flat = tr.replace(LEGACY, '').replace(/\{[^{}]*\}/g, '');
+      for (const [open, close] of [['¿', '?'], ['¡', '!']]) {
+        let balance = 0, invalid = false;
+        for (const char of flat) {
+          if (char === open) balance++;
+          if (char === close && --balance < 0) invalid = true;
+        }
+        if (balance !== 0 || invalid) report('esPunct', 'Spanish opening punctuation pairs', 'major', {locale: l, key, value: tr});
+      }
+      const en = english?.[key];
+      if (typeof en === 'string' && en.length >= 4 && tr.length > en.length * 1.35)
+        report('esLength', 'Spanish length above English x1.35', 'minor', {locale: l, key, value: tr, en});
     }
 
     // Japanese notation.
@@ -223,7 +246,8 @@ for (const [, spellings] of katakanaWords) {
 
 // Glossary.
 for (const term of glossary?.terms ?? []) {
-  for (const l of ['en', 'ja']) {
+  for (const l of TARGETS) {
+    if (term.locales && !term.locales.includes(l)) continue;
     const t = res[l];
     if (!t) continue;
     const accept = term[l] ?? [];
@@ -232,7 +256,7 @@ for (const term of glossary?.terms ?? []) {
       const tr = t[key];
       if (typeof tr !== 'string') continue;
       const lower = tr.toLowerCase();
-      const ok = accept.some((w) => (l === 'en' ? new RegExp(`(^|[^A-Za-z])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}`).test(lower) : tr.includes(w)));
+      const ok = accept.some((w) => (l !== 'ja' ? new RegExp(`(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}`).test(lower) : tr.includes(w)));
       if (!ok) report('glossary', '', 'major', { locale: l, key, term: term.ko, expected: accept.join(' | '), ko: src, value: tr });
     }
   }
@@ -390,7 +414,7 @@ const order = { critical: 0, major: 1, minor: 2, info: 3 };
 const all = [...results.values()].sort((a, b) => order[a.severity] - order[b.severity]);
 const totals = { critical: 0, major: 0, minor: 0, info: 0 };
 for (const r of all) totals[r.severity] += r.items.length;
-console.log(`i18n check: ${Object.keys(ko).length} keys × ${LOCALES.join('/')}, ${files.length} source files\n`);
+console.log(`i18n check: ${Object.keys(ko).length} keys × ${LOCALES.join('/')} (pending: ${pending.join(',') || 'none'}), ${files.length} source files\n`);
 for (const r of all) {
   const mark = r.items.length ? (r.severity === 'critical' ? '✗' : r.severity === 'info' ? '·' : '!') : '✓';
   console.log(`${mark} [${r.severity}] ${r.title}: ${r.items.length}`);

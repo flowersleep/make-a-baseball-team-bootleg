@@ -1,4 +1,4 @@
-key	ko	en	ja
+key	ko	en	ja	es
 us.playingMarket.title	시즌 중 FA 시장	Free agency during the season	シーズン中のFA市場
 us.playingMarket.help	경기를 진행하면 일정에 따라 CPU 협상도 진행합니다. 사용자 구단의 제안과 현역 명단은 직접 선택해 주세요.	CPU negotiations follow the calendar as games advance. Choose your club’s offers and active roster directly.	試合進行に合わせてCPUの交渉も進みます。自球団の条件提示と現役名簿は直接選択してください。
 us.playingMarket.next	다음 시장 일정: {date}	Next market event: {date}	次の市場日程：{date}

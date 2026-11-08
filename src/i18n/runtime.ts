@@ -14,10 +14,9 @@
 import { options, type VNode } from 'preact';
 import { IntlMessageFormat } from 'intl-messageformat';
 import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
-import { getLocale, LOCALE_STORAGE_KEY, LOCALES, setLocale, type Locale, type MessageKey, type Translator, type Values } from './index';
+import { getDisplayLocale as getLocale, LOCALE_STORAGE_KEY, LOCALES, setLocale, type Locale, type MessageKey, type Translator, type Values } from './index';
 import { koSource } from './ko-types';
-import en from './locales/en.json';
-import ja from './locales/ja.json';
+import { loadCatalog } from './locale-loader';
 import koreanNames from './names/korean-name-labels.json';
 import foreignNames from './names/foreign-name-labels.json';
 import paramHints from './param-hints.json';
@@ -27,7 +26,7 @@ import { fictionalText, fictionalStyle } from '../presentation/fictional-labels'
 const HINTS = paramHints as Record<string, Record<string, { ends?: string[]; one?: string[] }>>;
 
 type Target = Exclude<Locale, 'ko'>;
-const RESOURCES: Record<Target, Record<string, string>> = { en, ja };
+const RESOURCES: Record<Target, Record<string, string>> = { en: {}, ja: {}, es: {} };
 const KO = koSource as Record<string, string>;
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const LEGACY = /\{([A-Za-z_]\w*)\|[^{}]*\}/g;
@@ -63,14 +62,16 @@ const numberOf = (v: unknown): number | null => {
   return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
 };
 /** 350000000 → "₩350M"; the sign before the symbol. */
-export function compactAmount(n: number, symbol: string): string {
+export function compactAmount(n: number, symbol: string, lc: Target = 'en'): string {
   const a = Math.abs(n),
     sign = n < 0 ? '-' : '';
-  const f = (x: number, suffix: string) => `${sign}${symbol}${x.toLocaleString('en-US', { maximumFractionDigits: x >= 100 ? 1 : 2 })}${suffix}`;
+  const f = (x: number, suffix: string) => `${sign}${symbol}${x.toLocaleString(lc === 'es' ? 'es-419' : 'en-US', { maximumFractionDigits: x >= 100 ? 1 : 2 })}${lc === 'es' && suffix ? ' ' : ''}${suffix}`;
+  if (lc === 'es' && a >= 1e6) return f(a / 1e6, 'M');
+  if (lc === 'es' && a >= 1e3) return f(a / 1e3, 'mil');
   if (a >= 1e12) return f(a / 1e12, 'T');
   if (a >= 1e9) return f(a / 1e9, 'B');
   if (a >= 1e6) return f(a / 1e6, 'M');
-  if (a >= 1e4) return f(a / 1e3, 'K');
+  if (a >= 1e4) return f(a / 1e3, lc === 'es' ? 'mil' : 'K');
   return `${sign}${symbol}${a.toLocaleString('en-US')}`;
 }
 const UNIT_SCALE: Record<Unit, number> = { eok: 1e8, man: 1e4, won: 1, usdMan: 1e4, usd: 1, manCount: 1e4 };
@@ -87,12 +88,12 @@ function moneyText(s: string, lc: Target): string | null {
     const plain = /^([-−])?\s*([\d,]+)\s?(원|달러|엔)$/.exec(s);
     if (!plain) return null;
     const n = numberOf(plain[2])! * (plain[1] ? -1 : 1);
-    return lc === 'en' ? compactAmount(n, SYMBOL[plain[3]!]![0]) : `${plain[1] ? '-' : ''}${plain[2]}${SYMBOL[plain[3]!]![1]}`;
+    return lc !== 'ja' ? compactAmount(n, SYMBOL[plain[3]!]![0], lc) : `${plain[1] ? '-' : ''}${plain[2]}${SYMBOL[plain[3]!]![1]}`;
   }
   const unit = SYMBOL[m[4] ?? '원']!;
   if (lc === 'ja') return `${m[1] === '+' ? '+' : m[1] ? '-' : ''}${m[2] ? `${m[2]}億` : ''}${m[3] ? `${m[3]}万` : ''}${m[4] ? unit[1] : ''}`;
   const n = ((numberOf(m[2]) ?? 0) * 1e8 + (numberOf(m[3]) ?? 0) * 1e4) * (m[1] && m[1] !== '+' ? -1 : 1);
-  return (m[1] === '+' ? '+' : '') + compactAmount(n, unit[0]);
+  return (m[1] === '+' ? '+' : '') + compactAmount(n, unit[0], lc);
 }
 
 // ── Names ───────────────────────────────────────────────────────────────────────────────────────────
@@ -106,7 +107,7 @@ const foreignPools = Object.values(foreignNames as unknown as Record<string, { g
 }));
 const taiwan = foreignPools[Object.keys(foreignNames).indexOf('taiwan')]!;
 const SUFFIX: Record<string, Row> = { 주니어: ['주니어', 'Jr.', 'ジュニア'] };
-const col = (lc: Target) => (lc === 'en' ? 1 : 2);
+const col = (lc: Target) => (lc !== 'ja' ? 1 : 2);
 
 /* Revised Romanization and a katakana reading, for Korean given names the tables do not list (staff, owners). */
 const INITIAL = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
@@ -135,7 +136,7 @@ function syllables(s: string) {
 }
 function romanize(s: string, lc: Target): string {
   const parts = syllables(s);
-  if (lc === 'en') {
+  if (lc !== 'ja') {
     const w = parts.map((p) => p.i + p.m + p.f).join('-');
     return w[0]!.toUpperCase() + w.slice(1);
   }
@@ -154,7 +155,7 @@ const knownFamily = new Set<string>();
 const korean = (sur: Row, given: string, g: Row | undefined, lc: Target) => {
   const c = col(lc);
   const first = g ? g[c] : romanize(given, lc);
-  return lc === 'en' ? `${sur[c]} ${first}` : `${sur[c]}・${first}`;
+  return lc !== 'ja' ? `${sur[c]} ${first}` : `${sur[c]}・${first}`;
 };
 /** A person's name in the locale: Korean (surname + given) or foreign (each part from the generator's tables). */
 function personName(s: string, lc: Target): string | null {
@@ -179,7 +180,7 @@ function personName(s: string, lc: Target): string | null {
       const g = taiwan.given.get(s.slice(len));
       if (!g && !isKnown) continue;
       const given = g ? g[c] : romanize(s.slice(len), lc);
-      return lc === 'en' ? `${f[c]} ${given}` : `${f[c]}・${given}`;
+      return lc !== 'ja' ? `${f[c]} ${given}` : `${f[c]}・${given}`;
     }
   }
   // A foreign player's family name alone (the lineup card), when the game has such a player.
@@ -192,7 +193,7 @@ function personName(s: string, lc: Target): string | null {
   if (words.length >= 2 && words.length <= 4 && words.every((w) => /^[가-힣]+$/.test(w))) {
     const tail = SUFFIX[words.at(-1)!];
     const core = tail ? words.slice(0, -1) : words;
-    const join = (rows: (Row | undefined)[]) => [...rows.map((r) => r![c]), ...(tail ? [tail[c]] : [])].join(lc === 'en' ? ' ' : '・');
+    const join = (rows: (Row | undefined)[]) => [...rows.map((r) => r![c]), ...(tail ? [tail[c]] : [])].join(lc !== 'ja' ? ' ' : '・');
     for (const pool of foreignPools) {
       const out = core.map((w) => pool.given.get(w) ?? pool.family.get(w));
       if (out.every(Boolean)) return join(out);
@@ -386,7 +387,7 @@ function compiled(lc: Target, key: string, pattern: string): Compiled {
         }
     };
     walk(ast);
-    f = { ast, fmt: new IntlMessageFormat(ast, lc, undefined, { ignoreTag: true }), counts, choices, variants: new Map() };
+    f = { ast, fmt: new IntlMessageFormat(ast, lc === 'es' ? 'es-419' : lc, undefined, { ignoreTag: true }), counts, choices, variants: new Map() };
     formats.set(id, f);
   }
   return f;
@@ -416,20 +417,20 @@ function formatKey(lc: Target, key: string, values: Values | undefined, translat
   if (translated)
     for (const [name, unit] of Object.entries(unitsOf(key).units))
       if (unit !== 'man' && unit !== 'manCount' && vs[name] != null && vs[name] !== '' && numberOf(vs[name]) == null) return null;
-  if (lc === 'en') {
+  if (lc !== 'ja') {
     const { units, combos } = unitsOf(key);
     for (const [a, b] of combos) {
       const x = numberOf(vs[a]),
         y = numberOf(vs[b]);
       if (x != null) {
-        vs[a] = compactAmount(x * 1e8 + (y ?? 0) * 1e4, '₩');
+        vs[a] = compactAmount(x * 1e8 + (y ?? 0) * 1e4, '₩', lc);
         vs[b] = '';
       }
     }
     for (const [name, unit] of Object.entries(units)) {
       if (combos.some((c) => c.includes(name))) continue;
       const x = numberOf(vs[name]);
-      if (x != null) vs[name] = compactAmount(x * UNIT_SCALE[unit], UNIT_SYMBOL[unit]);
+      if (x != null) vs[name] = compactAmount(x * UNIT_SCALE[unit], UNIT_SYMBOL[unit], lc);
     }
   }
   try {
@@ -446,7 +447,7 @@ function formatKey(lc: Target, key: string, values: Values | undefined, translat
     if (loose.size) {
       const id = [...loose].sort().join(',');
       let variant = c.variants.get(id);
-      if (!variant) c.variants.set(id, (variant = new IntlMessageFormat(withoutCounts(c.ast, loose), lc, undefined, { ignoreTag: true })));
+      if (!variant) c.variants.set(id, (variant = new IntlMessageFormat(withoutCounts(c.ast, loose), lc === 'es' ? 'es-419' : lc, undefined, { ignoreTag: true })));
       fmt = variant;
     }
     return String(fmt.format(vs as Record<string, string | number>));
@@ -457,17 +458,19 @@ function formatKey(lc: Target, key: string, values: Values | undefined, translat
 
 // ── Translating Korean text ─────────────────────────────────────────────────────────────────────────
 
-const cache: Record<Target, Map<string, string>> = { en: new Map(), ja: new Map() };
+const cache: Record<Target, Map<string, string>> = { en: new Map(), ja: new Map(), es: new Map() };
 function clearCaches() {
   cache.en.clear();
   cache.ja.clear();
   qualities.en.clear();
   qualities.ja.clear();
+  cache.es.clear();
+  qualities.es.clear();
 }
 const SEPARATORS = /( · |·| \/ |, | ?→ ?| ↔ | \+ |: |\n|(?<=[.!?])\s+)/;
 
 /** Each language by its own name, never translated (the language picker). */
-export const LOCALE_NAMES: Record<Locale, string> = { ko: '한국어', en: 'English', ja: '日本語' };
+export const LOCALE_NAMES: Record<Locale, string> = { ko: '한국어', en: 'English', ja: '日本語', es: 'Español' };
 export const LANGUAGE_LABEL = 'Language · 言語 · 언어';
 const NEVER = new Set([LOCALE_NAMES.ko, LANGUAGE_LABEL]);
 
@@ -490,7 +493,7 @@ function translateText(s: string, lc: Target, depth = 0, hint = ''): string {
 }
 /** How a translation was found: 0 a resource, a name or an amount; 1 a pattern; 2 pieces between separators or
     brackets; 3 two halves of a text put together. Lower is surer; a pattern prefers the surest split. */
-const qualities: Record<Target, Map<string, number>> = { en: new Map(), ja: new Map() };
+const qualities: Record<Target, Map<string, number>> = { en: new Map(), ja: new Map(), es: new Map() };
 let lastQuality = 0;
 const qualityOf = (s: string, lc: Target) => (HANGUL.test(s) && !kept.has(s) ? (qualities[lc].get(s) ?? 0) : 0);
 const full = (x: string | null) => (x != null && !untranslated(x) ? x : null);
@@ -660,7 +663,7 @@ const translatorFor = (lc: Target): Translator => ({
   pattern: (key: MessageKey) => RESOURCES[lc][key] ?? null,
   text: (value: string) => translateText(value, lc),
 });
-const translators: Record<Target, Translator> = { en: translatorFor('en'), ja: translatorFor('ja') };
+const translators: Record<Target, Translator> = { en: translatorFor('en'), ja: translatorFor('ja'), es: translatorFor('es') };
 
 /** Korean → the display locale for one string (tests and tools). */
 export const translateFor = (lc: Locale, value: string) => fictionalText(lc === 'ko' ? value : translateText(value, lc), lc);
@@ -700,8 +703,19 @@ export function storedLocale(): Locale {
   }
 }
 
-/** Shows the page in `lc` (and remembers it in this browser). */
-export function applyLocale(lc: Locale, remember = true) {
+/** Load only the selected language. English is loaded as the Spanish fallback. */
+const loaded = new Set<Target>();
+export async function loadLocale(lc: Locale) {
+  if (lc === 'ko' || loaded.has(lc)) return;
+  RESOURCES[lc] = await loadCatalog(lc);
+  loaded.add(lc); indexes.delete(lc); clearCaches();
+}
+let switchToken = 0;
+/** Shows the page after its catalog is ready; a slower earlier request cannot undo the latest choice. */
+export async function applyLocale(lc: Locale, remember = true) {
+  const token = ++switchToken;
+  await loadLocale(lc);
+  if (token !== switchToken) return;
   hook();
   setLocale(lc, lc === 'ko' ? null : translators[lc]);
   if (typeof document !== 'undefined') document.documentElement.lang = lc;

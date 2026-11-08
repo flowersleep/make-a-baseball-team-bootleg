@@ -6,7 +6,7 @@ import { renderer } from './renderer';
 import { baseMask, parkFor, RESULT } from './view-model';
 import { tracePresentation } from './trace-adapter';
 import { fictionalColor } from '../presentation/fictional-labels';
-import { displayText, getLocale } from '../i18n/index';
+import { displayText, getDisplayLocale } from '../i18n/index';
 import { localizeField } from './localize-field';
 import './field.css';
 import { relaySize, type RelayCamera, type RelayQuality } from './quality';
@@ -20,7 +20,7 @@ export function FieldStage({ frame, previous, result, capacity, homeColor, awayC
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
-  const locale = getLocale();
+  const locale = getDisplayLocale();
   const park = useMemo(() => parkFor(frame.park ?? NEUTRAL, capacity), [frame.park, capacity]);
   const [width] = useState(() => typeof innerWidth === 'number' ? Math.min(1000, innerWidth < 600 ? innerWidth - 64 : innerWidth * 0.65) : 1000);
   const imageOptions = useMemo(() => ({ park, parkId: 0, timeOfDay: 'day', cam: camera, quality, crowd, ...relaySize(width, quality) }), [park, camera, quality, crowd, width]);

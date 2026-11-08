@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { loadEnv } from 'vite';
+import { localeBundles } from './scripts/locale-bundles';
 import { steamDistribution } from './scripts/steam-distribution';
 
 // The game ships as one self-contained index.html that runs from file:// with no network.
@@ -11,7 +12,7 @@ export default defineConfig(({ mode }) => {
   return {
   base: './',
   define: { __STEAM_DISTRIBUTION__: JSON.stringify(steam) },
-  plugins: [...(steam ? [steamDistribution(process.cwd())] : []), preact(), viteSingleFile()],
+  plugins: [localeBundles(process.cwd()), ...(steam ? [steamDistribution(process.cwd())] : []), preact(), viteSingleFile()],
   build: { target: 'es2022', outDir: 'dist', assetsInlineLimit: Number.MAX_SAFE_INTEGER },
   test: {
     include: ['tests/**/*.test.ts'],

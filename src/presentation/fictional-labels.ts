@@ -1,11 +1,11 @@
 import { STEAM_DISTRIBUTION } from '../core/distribution';
-import { getLocale, type Locale } from '../i18n/index';
+import { getLocale, nameLocale, type NameLocale, type Locale } from '../i18n/index';
 import type { Team } from '../model/types';
 import catalog from './fictional-catalog.json';
 
 export interface FictionalLabel {
   id: string; group: string; field: string; clubId?: string;
-  defaults: Record<Locale, string>; aliases: string[];
+  defaults: Record<NameLocale, string>; aliases: string[];
   originalColor?: string; color?: string;
 }
 export const FICTIONAL_CATALOG = catalog as FictionalLabel[];
@@ -19,7 +19,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const AMBIGUOUS_WORDS = new Set(['우리', 'Woori', 'ウリ', '현대', '現代', '태평양', 'Pacific', '太平洋']);
 
 export function fictionalLabel(row: FictionalLabel, locale: Locale = 'ko'): string {
-  return overrides[row.id] ?? row.defaults[locale];
+  return overrides[row.id] ?? row.defaults[nameLocale(locale)];
 }
 export function fictionalNameSettings(): Overrides { return { ...overrides }; }
 export function onFictionalNames(listener: () => void) {

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedBy": "node scripts/collect-notices.mjs",
   "scope": "Installed production dependency closure, including installed peer/optional dependencies; not an exact tree-shaken bundle graph. Dev dependencies excluded.",
-  "packageManifestSha256": "cb995f6256ae8fa7ec42c7ed0cbf1cacef76ae5a17c77470ac8da7d65cc503f7",
+  "packageManifestSha256": "a68651267bd26b346e517399e322a2564b8454f4f0642a02cb37594cd44b6cc2",
   "packageLockSha256": "15b1e551da870f86c2fe02c2c32c269057a60977eea90eef60c8d11b13eb9cc3",
   "packageCount": 16,
   "noticeFileCount": 17,

@@ -1,6 +1,6 @@
 /** Read-only projections. Never rank again, draw a random number, or write into a save here. */
 import labels from '../i18n/profiles/competition.json';
-import { type Locale } from '../i18n';
+import { nameLocale, type Locale } from '../i18n';
 import { leagueProfile, scheduleShapes } from '../rules/profile';
 import type { LeagueSchedule } from '../rules/schedule';
 import type { ProfilePostseason } from '../rules/postseason';
@@ -8,7 +8,7 @@ import type { StandingRow } from './standings';
 import { firstTeamIds, type LeagueState } from './state';
 
 export function competitionText(key: keyof typeof labels, values: Record<string, string | number> = {}, locale: Locale = 'ko'): string {
-  return labels[key][locale].replace(/\{(\w+)\}/g, (token, name: string) => String(values[name] ?? token));
+  return labels[key][nameLocale(locale)].replace(/\{(\w+)\}/g, (token, name: string) => String(values[name] ?? token));
 }
 
 export function competitionLeagueLabel(id: string, index: number, locale: Locale = 'ko'): string {

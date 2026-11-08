@@ -37,7 +37,7 @@ export function npbName(r: () => number, used: Set<string>): { name: string } {
   used.add(chosen); return { name: chosen };
 }
 export function npbNameLabel(name: string, locale: Locale): string {
-  const [f, g] = name.split(' '), column = locale === 'ko' ? 0 : locale === 'en' ? 1 : 2;
+  const [f, g] = name.split(' '), column = locale === 'ko' ? 0 : locale === 'ja' ? 2 : 1;
   const last = family.find((row) => row[0] === f), first = given.find((row) => row[0] === g);
   return last && first ? `${last[column]}${locale === 'ja' ? '・' : ' '}${first[column]}` : name;
 }

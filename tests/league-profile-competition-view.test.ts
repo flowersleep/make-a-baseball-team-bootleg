@@ -11,7 +11,6 @@ import { competitionTables } from '../src/league/profile-competition-view';
 import type { LeagueSchedule } from '../src/rules/schedule';
 import type { ProfilePostseason, SeriesRules } from '../src/rules/postseason';
 import type { LeagueState } from '../src/league/state';
-import type { Locale } from '../src/i18n';
 import messages from '../src/i18n/profiles/competition.json';
 
 const series = (n: number): SeriesRules => ({ wins: (n + 1) / 2, homes: Array(n).fill(true), atLimit: 'extend' });
@@ -53,7 +52,7 @@ it('shows eight division races and two wild-card races, keeping the engine order
 
 it('projects all twelve seeds, four byes, and the fixed WC–DS–LCS–final paths in three languages', () => {
   const s = fixture(), before = JSON.stringify(s);
-  const views = Object.fromEntries((['ko', 'en', 'ja'] as Locale[]).map((locale) => {
+  const views = Object.fromEntries((['ko', 'en', 'ja'] as const).map((locale) => {
     const v = bracketView(s, locale)!;
     expect(v.rounds.map((r) => r.series.length)).toEqual([4, 4, 2, 1]);
     expect(v.rounds[0]!.series.map((x) => [x.high.teamId, x.low.teamId])).toEqual([
