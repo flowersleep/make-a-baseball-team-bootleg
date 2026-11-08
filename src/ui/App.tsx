@@ -16,13 +16,13 @@ import { exhibitionDate } from '../league/exhibition';
 import { scoutView } from '../league/staff';
 import { ageOn, publicView } from '../model/player';
 import type { CalendarPhase, Player, PlayerId } from '../model/types';
-import { makeSave, parseSave, SaveError, serializeSave,type SaveFile } from '../save/format';
+import { makeSave, SaveError, type SaveFile } from '../save/format';
 import {US_SAVE_FORMAT} from '../leagues/us/save-check';
 import {LeagueSelect} from './LeagueSelect';
 import { AUTO_SLOT, autosaveHold, BACKUP_EVERY, openStore, rotateBackups, UNDO_SLOT, type SaveStore } from '../save/store';
 import { createNamedSave, loadNamedSave, overwriteNamedSave } from '../save/slots';
 import { autoSaver, type AutoSaver } from '../save/autosave';
-import { packText, readSaveFile } from '../save/compress';
+import { exportSaveFile, importSaveFile } from '../save/portable';
 import { desktopBridge } from '../desktop/bridge';
 import { pendingWork } from '../desktop/lifecycle';
 import { BoxScore } from './BoxScore';
@@ -545,7 +545,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
   const importSave = (file: File | undefined) => runTask(async () => {
     if (!file) return;
     try {
-      const save = parseSave(await readSaveFile(file));
+      const save = await importSaveFile(file);
       if(save.format===US_SAVE_FORMAT&&onAmerican){
         const current=latest.current??parkedGame.current;if(current)await saveNow(store,current);
         await store.copy(AUTO_SLOT,UNDO_SLOT);await store.put(AUTO_SLOT,save);onAmerican(save);return;
@@ -660,7 +660,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
             {/* 1.4.1: a game kept as a file, or one of the autosave's backups, can be picked up from the start. */}
             {store.kind === 'native' ? <button type="button" disabled={!!busy} onClick={() => setSaveMenu({ mode: 'load' })}>{saveText('load')}</button> : <label class="file-button">
               진행 파일 불러오기
-              <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
+              <input type="file" accept="application/json,.json,.gz,.mbtsave" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
             </label>}
             <button type="button" aria-pressed={recovering} onClick={() => setRecovering((x) => !x)}>{__i18n_t("ui.app.app.53ba8c13")}</button>
             <button type="button" onClick={() => setDisplayOpen(true)}>{__i18n_t("ui.app.app.b1c35543")}</button>
@@ -708,21 +708,23 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
   actRef.current = act;
 
   const exportSave = async () => {
-    // The game as it is now (before the packing, which takes a moment: a new game may be on its way).
-    const text = serializeSave(snapshotSave(league));
-    const name = `kbo-expansion-${league.seed}-${league.year}.json`;
-    // 2.0.61 (the user's report: a 30MB save too big to send anywhere): the file packed, a fifth of the size or less —
-    // it opens as before (readSaveFile); plain JSON where the browser cannot pack it.
-    const gz = await packText(text);
-    const blob = gz ? new Blob([gz as BlobPart], { type: 'application/gzip' }) : new Blob([text], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = gz ? `${name}.gz` : name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
-    noteExport(league.seed);
+    try {
+      // A large shared MLB backup may finish before its queued IndexedDB write.
+      // Make the explicit save action durable before offering the download.
+      if (league.league === 'mlb') await saver.current?.flush();
+      const { blob, suffix } = await exportSaveFile(snapshotSave(league));
+      const name = `kbo-expansion-${league.seed}-${league.year}`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + suffix;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+      noteExport(league.seed);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const saveStory = (s: StorySettingsT) => {
@@ -900,7 +902,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
               <button type="button" class="link" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? __i18n_display(saveText('save')) : __i18n_t("ui.app.app.2ba578d5")}</button>
               {store.kind === 'native' ? <button type="button" class="link" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>{__i18n_display(saveText('load'))}</button> : <label class="file-button link">
                 불러오기
-                <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
+                <input type="file" accept="application/json,.json,.gz,.mbtsave" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
               </label>}
               <button type="button" class="link" aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>{__i18n_t("ui.app.app.c14a567e")}</button>
               <button type="button" class="link" aria-current={tab === 'help' ? 'page' : undefined} onClick={() => setTab('help')}>{__i18n_k("ui.app.tABS.label.e2654ac5")}</button>
@@ -938,7 +940,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
             <button type="button" onClick={store.kind === 'native' ? () => setSaveMenu({ mode: 'save' }) : exportSave} disabled={!!busy || !!shield}>{store.kind === 'native' ? saveText('save') : __i18n_t("ui.app.app.2ba578d5")}</button>
             {store.kind === 'native' ? <button type="button" disabled={!!busy || !!shield} onClick={() => setSaveMenu({ mode: 'load' })}>{saveText('load')}</button> : <label class="file-button">
               불러오기
-              <input type="file" accept="application/json,.json,.gz" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
+              <input type="file" accept="application/json,.json,.gz,.mbtsave" onChange={(e) => importSave((e.currentTarget as HTMLInputElement).files?.[0])} />
             </label>}
             <span class="muted">{__i18n_display(store.kind === 'native' ? '진행 상황은 자동으로 저장됩니다' : store.kind === 'indexedDB' ? __i18n_k("ui.app.app.cdf1c4df") : __i18n_k("ui.app.app.9fa95b75"))}</span>
           </div>

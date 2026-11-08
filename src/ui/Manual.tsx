@@ -1,3 +1,4 @@
+import { MlbManual } from './MlbManual';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The help tab (V0.15): the game's manual — how a year goes, the screens, the words and rules a general
    manager meets, what each decision is about, and common questions. Rule numbers come from the rule book
@@ -5,7 +6,7 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
 import { DISCLAIMER } from '../core/about';
 import { GENERATIVE_STORY_ENABLED } from '../core/distribution';
 import { steamCopy } from '../presentation/steam-copy';
-import { expansionTerms, rules } from '../rules/profile';
+import { leagueProfile, expansionTerms, rules } from '../rules/profile';
 import { DIFFICULTY_LABEL, DIFFICULTY_NOTE } from './Settings';
 import { decisionTips } from './tutorial';
 import { GROWTH_LABELS, GROWTH_NOTES, GROWTH_ORDER } from '../league/traits';
@@ -119,7 +120,9 @@ const FAQ: [string, string][] = [
 ];
 
 export function Manual() {
-  if (useUi() === 'new') return <NextManual />;
+  const ui = useUi();
+  if (leagueProfile().id === 'mlb') return <MlbManual />;
+  if (ui === 'new') return <NextManual />;
   return (
     <section class="settings-page manual" aria-labelledby="manual-title">
       <div class="page-head">

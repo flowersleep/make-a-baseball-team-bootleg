@@ -4,8 +4,9 @@ import { nativeStore } from './native';
 /* Where saves live: IndexedDB in the browser (localStorage's ~5MB is too small for decades of league
    history), memory as a fallback and for tests. Stores the serialized save (gzip-packed in IndexedDB since V0.14) and validates on read. */
 import { gunzipText, packText } from './compress';
-import { parseSave, serializeSave, type SaveFile } from './format';
+import { parseSave, serializeSave, SaveError, type SaveFile } from './format';
 import {saveIdentity,type SaveCatalogMetadata} from './summary';
+import { encodeSaveParts, needsSaveParts, parseSaveParts } from './parts';
 
 export interface SaveSummary {
   slot: string;
@@ -34,15 +35,37 @@ interface Row {
   text?: string;
   /** The save packed with gzip (V0.14): about a fifth of the text. */
   gz?: Uint8Array;
+  /** Same JSON tree, in bounded chunks; old text/gzip rows remain readable. */
+  parts?: { version: 1; records: { text?: string; gz?: Uint8Array }[] };
 }
 
 /** A row to store: packed when the browser can (and the packing checks out), else plain. */
 async function rowOf(slot: string, save: SaveFile): Promise<Row> {
+  if (needsSaveParts(save)) {
+    const records: { text?: string; gz?: Uint8Array }[] = [];
+    for (const text of encodeSaveParts(save).parts) {
+      const gz = await packText(text);
+      records.push(gz ? { gz } : { text });
+    }
+    return { slot, seed: save.seed, savedAt: save.savedAt, parts: { version: 1, records } };
+  }
   const text = serializeSave(save);
   const gz = await packText(text);
   return { slot, seed: save.seed, savedAt: save.savedAt, ...(gz ? { gz } : { text }) };
 }
-const textOf = async (row: Row) => (row.gz ? gunzipText(row.gz) : (row.text ?? ''));
+const textOf = async (row: { text?: string; gz?: Uint8Array }) => (row.gz ? gunzipText(row.gz) : (row.text ?? ''));
+async function saveOf(row: Row): Promise<SaveFile> {
+  if (!row.parts) return parseSave(await textOf(row));
+  const parts: string[] = [];
+  try {
+    if (row.parts.version !== 1 || !Array.isArray(row.parts.records) || row.parts.records.length > 100_000) throw new Error('Invalid save chunks');
+    for (const record of row.parts.records) {
+      if (!record || typeof record !== 'object' || !(record.gz instanceof Uint8Array) && typeof record.text !== 'string') throw new Error('Invalid save chunk');
+      parts.push(await textOf(record));
+    }
+  } catch { throw new SaveError('damaged', __i18n_k('save.format.parseSave.9d8aef42')); }
+  return parseSaveParts({ version: row.parts.version, parts });
+}
 
 const summaryOf = ({ slot, seed, savedAt }: Row): SaveSummary => ({ slot, seed, savedAt });
 const byNewest = (a: SaveSummary, b: SaveSummary) => b.savedAt.localeCompare(a.savedAt);
@@ -53,10 +76,13 @@ export function memoryStore(): SaveStore {
     kind: 'memory',
     get: async (slot) => {
       const row = rows.get(slot);
-      return row ? parseSave(row.text ?? '') : null;
+      return row ? saveOf(row) : null;
     },
     put: async (slot, save) => {
-      rows.set(slot, { slot, seed: save.seed, savedAt: save.savedAt, text: serializeSave(save) });
+      if (needsSaveParts(save)) {
+        rows.set(slot, { slot, seed: save.seed, savedAt: save.savedAt,
+          parts: { version: 1, records: encodeSaveParts(save).parts.map(text => ({ text })) } });
+      } else rows.set(slot, { slot, seed: save.seed, savedAt: save.savedAt, text: serializeSave(save) });
     },
     remove: async (slot) => {
       rows.delete(slot);
@@ -90,7 +116,7 @@ export async function indexedDbStore(name = 'kbo-expansion', factory: IDBFactory
     kind: 'indexedDB',
     get: async (slot) => {
       const row = (await request(store('readonly').get(slot))) as Row | undefined;
-      return row ? parseSave(await textOf(row)) : null;
+      return row ? saveOf(row) : null;
     },
     put: async (slot, save) => {
       const row = await rowOf(slot, save);

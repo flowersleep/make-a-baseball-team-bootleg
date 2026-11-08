@@ -1,3 +1,4 @@
+import { recordProfileExtension } from './profile-extension';
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
 import { profileAvailableAcquisitionCash } from './profile-cash-state';
 import { payProfileUserExpense } from './profile-user-payment';
@@ -1149,7 +1150,9 @@ function settleSalaries(s: LeagueState, d: Extract<Decision, { kind: 'salaries' 
     const easier = DIFFICULTY.salaryAccept[u.settings.difficulty];
     if (choice === 'extension' && row.extension) {
       if (r() < T.extension.accept + easier) {
-        p.contract = { teamId: u.teamId, kind: 'multiYear', signedIn: year, signingBonus: 0, salaries: Array.from({ length: row.extension.years }, (_, i) => ({ season: next + i, amount: row.extension!.annual })) };
+        const contract = { teamId: u.teamId, kind: 'multiYear' as const, signedIn: year, signingBonus: 0, salaries: Array.from({ length: row.extension.years }, (_, i) => ({ season: next + i, amount: row.extension!.annual })) };
+        recordProfileExtension(s, p, contract, next);
+        p.contract = contract;
         note(u, year, __i18n_k("league.userclub.settleSalaries.0e9e90de", { name: p.name, years: row.extension.years, value: Math.round(row.extension.annual / 1000) / 10 }));
         continue;
       }

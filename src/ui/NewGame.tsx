@@ -251,7 +251,7 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
                 )}
               </strong>
               <span class="muted">{__i18n_display(x.tagline)}</span>
-              <span class="stars" aria-label={__i18n_displayText(__i18n_k("ui.newGame.newGame.2eae7ab4", { stars: x.stars }))}>
+              <span class="stars" role="img" aria-label={__i18n_displayText(__i18n_k("ui.newGame.newGame.2eae7ab4", { stars: x.stars }))}>
                 <DifficultyStars value={x.stars} />
               </span>
             </button>
@@ -436,9 +436,9 @@ export function NewGame({ seed: initialSeed, busy, onFound, onSpectate, leagueId
         <dl class="facts">
           <div>
             <dt>{__i18n_t("ui.newGame.newGame.ed2c09d1")}</dt>
-            <dd class="stars" aria-label={__i18n_displayText(__i18n_k("ui.newGame.newGame.b454ddd9", { stars: stars }))}>
+            <dd class="stars"><span role="img" aria-label={__i18n_displayText(__i18n_k("ui.newGame.newGame.b454ddd9", { stars: stars }))}>
               <DifficultyStars value={stars} />
-            </dd>
+              </span></dd>
           </div>
           <div>
             <dt>{__i18n_t("ui.newGame.newGame.52998cca")}</dt>

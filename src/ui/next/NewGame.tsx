@@ -137,7 +137,7 @@ export function NextNewGame({
                       {f.clears[x.id] && <span class="clear-mark"><Icon name={f.clears[x.id]!} /></span>}
                     </strong>
                     <span class="muted small">{x.tagline}</span>
-                    <span class="stars" aria-label={__i18n_k("ui.newGame.newGame.2eae7ab4", { stars: x.stars })}>
+                    <span class="stars" role="img" aria-label={__i18n_k("ui.newGame.newGame.2eae7ab4", { stars: x.stars })}>
                       <DifficultyStars value={x.stars} />
                     </span>
                   </button>
@@ -383,9 +383,9 @@ export function NextNewGame({
               <dt>
                 {__i18n_t("ui.next.newGame.text.ed2c09d1")} <Help title={__i18n_t("ui.newGame.newGame.9404ca30")}><RiskList settings={settings} /></Help>
               </dt>
-              <dd class="stars" aria-label={__i18n_k("ui.newGame.newGame.b454ddd9", { stars: f.stars })}>
+              <dd class="stars"><span role="img" aria-label={__i18n_k("ui.newGame.newGame.b454ddd9", { stars: f.stars })}>
                 <DifficultyStars value={f.stars} />
-              </dd>
+                </span></dd>
             </div>
           </dl>
           <p class="receipt-note">{__i18n_t("ui.next.newGame.text.307b2df9")}</p>

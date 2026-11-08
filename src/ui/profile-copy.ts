@@ -1,5 +1,5 @@
 /** Display-only projections. Never write localized strings into the simulation or saves. */
-import { getLocale, type Locale } from '../i18n';
+import { getLocale, t, type Locale } from '../i18n';
 import resource from '../i18n/profiles/npb-ui.json';
 import { currency, leagueProfile } from '../rules/profile';
 import { marketingMaximum, marketingStep } from '../league/fans';
@@ -22,4 +22,5 @@ export function marketingChoices(): number[] {
 }
 
 /** Keep distribution/core provenance and legacy Korean copy unchanged. */
-export const profileDisclaimer = (original: string): string => npbUi() ? npbText('disclaimer') : original;
+export const profileDisclaimer = (original: string): string => npbUi() ? npbText('disclaimer')
+  : leagueProfile().id === 'mlb' ? t('port.profile.mlb.disclaimer') : original;

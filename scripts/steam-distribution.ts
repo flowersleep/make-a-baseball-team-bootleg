@@ -8,6 +8,7 @@ export function steamDistribution(root: string): Plugin {
     ['src/story/settings', 'src/story/disabled/settings.ts'],
     ['src/story/writer', 'src/story/disabled/writer.ts'],
     ['src/ui/StorySettings', 'src/story/disabled/StorySettings.tsx'],
+    ['src/match/FieldStage', 'src/match/FieldStage.steam.tsx'],
   ].map(([from, to]) => [normalize(path.resolve(root, from!)), path.resolve(root, to!)]));
   const forbidden = [
     '/src/story/providers/', '/node_modules/@anthropic-ai/sdk/',
@@ -28,12 +29,14 @@ export function steamDistribution(root: string): Plugin {
     },
     generateBundle() {
       const modules = [...this.getModuleIds()].map(normalize);
+      const vendor = modules.filter(id => id.includes('/src/match/vendor/'));
+      if (vendor.length) this.error(`Steam build contains the D7 local-only renderer: ${vendor.join(', ')}`);
       const rejected = modules.filter((id) => forbidden.some((marker) => id.includes(marker)));
       if (rejected.length) this.error(`Steam build contains excluded generative-story modules: ${rejected.join(', ')}`);
       this.emitFile({
         type: 'asset',
         fileName: 'distribution-manifest.json',
-        source: JSON.stringify({ distribution: 'steam', generativeStory: false, externalStoryProviderModules: rejected.length, simulation: 'Original rule-based simulation and offline news templates retained' }, null, 2),
+        source: JSON.stringify({ distribution: 'steam', generativeStory: false, kaspenaRenderer: false, vendorRendererModules: vendor.length, externalStoryProviderModules: rejected.length, simulation: 'Original rule-based simulation and offline news templates retained' }, null, 2),
       });
     },
   };
