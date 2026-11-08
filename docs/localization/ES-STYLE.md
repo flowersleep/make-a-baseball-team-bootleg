@@ -21,13 +21,13 @@
   - ✕ "{name} está contento con su contrato." → ○ "{name} acepta su contrato con satisfacción."
   - ✕ "Nuevo entrenador: {name}" (남성형 명사도 괜찮지만 직원·기자는 여성일 수 있음) → ○ "Se incorpora al cuerpo técnico: {name}"
 - 선수는 모두 남성이므로 선수만 가리키는 문장(jugador, lanzador)은 남성형을 그대로 씁니다.
-- 자리표시자, ICU 복수형(`{n, plural, one {...} other {...}}`), 태그는 그대로 둡니다. 스페인어 복수형은 one/other이고, 100만 이상은 many가 될 수 있으므로 큰 수가 들어가는 문장은 many를 함께 둡니다.
+- 자리표시자, ICU 복수형(`{n, plural, one {...} other {...}}`), 태그는 그대로 둡니다. 스페인어 복수형은 one/other를 기본으로 두며, 큰 수는 Intl의 many 판정도 처리합니다. one/other를 지우거나 영어의 단수 문구를 그대로 복사하지 않습니다.
 
 ## 4. 숫자·날짜·금액
 
 - 숫자: 천 단위 쉼표, 소수점 마침표(1,250.5). 타율류는 영어처럼 .312.
 - 날짜: "12 de abril", 월 이름은 소문자. 표에서는 "12/4".
-- 금액: 영어 규칙처럼 통화 기호와 축약(₩350 M, $1.2 M, ¥120 M). M = millones.
+- 금액: 통화 기호와 축약(₩350 M, $1.2 M, ¥120 M). M = millones, 천 단위는 mil($1.5 mil). 큰 금액도 M 단위를 유지해 영어 B와 스페인어 billón의 차이를 피합니다.
 
 ## 5. 길이와 화면
 
@@ -36,4 +36,14 @@
 
 ## 6. 실명 금지
 
-- 구단·리그·대회 실명은 쓰지 않습니다(가상 명칭 규칙, `docs/LEAGUE-SCENARIOS-HANDOFF.md` 1장). 가상 리그명의 스페인어 표기는 `fictional-catalog.json`에 es 열이 생길 때(ES0) 정합니다: 예) "Liga Profesional de Corea", "Liga Profesional de Norteamérica".
+- 구단·리그·대회 실명은 쓰지 않습니다(가상 명칭 규칙, `docs/LEAGUE-SCENARIOS-HANDOFF.md` 1장). 가상 명칭의 스페인어 번역은 ES2에서 기존 표시 이름을 기준으로 작성합니다. ES0에서는 영어 표시로 대체하며, 기존 저장의 ko/en/ja 이름 필드에 es를 추가하지 않습니다. 아래 번역 과정에서도 실존 구단의 별명이나 표장을 복원하지 않습니다.
+
+
+## 7. ES0·ES1과 이후 번역의 경계
+
+- 현재 언어 선택에는 Español을 표시하지 않습니다. `es.json`은 비어 있으며, 구조 검사는 es → en → ko 대체만 확인합니다.
+- `npm run i18n:guard`는 `--pending es`로 기존 세 언어를 검사합니다. 이 통과는 스페인어 번역 완료를 뜻하지 않습니다. ES2에서는 `node scripts/i18n-check.mjs --only es --strict`로 별도로 검사합니다.
+- TSV의 앞 네 열(key/ko/en/ja)은 필수이고 다섯 번째 es는 ES3 전까지 선택입니다. 빈 es 칸으로 기존 번역을 덮어쓰지 않습니다.
+- `{name}`의 성별을 모르면 `contento`, `satisfecho/a`처럼 성별을 고정하거나 병기하지 않고 `muestra satisfacción`처럼 다시 씁니다. 인명은 기존 영어 열을 사용합니다.
+- 용어집에서 2군은 리그 문맥에 따라 Futures / liga de granja / Triple-A를 구분합니다. 지명타자는 BD, 평균자책점은 PCL을 기본 약어로 씁니다.
+- 원어민 검수와 실제 스페인어 화면·데스크톱 메뉴·Steam 소개문은 ES2~ES5의 별도 완료 조건입니다. 아직 수행한 것으로 표시하지 않습니다.

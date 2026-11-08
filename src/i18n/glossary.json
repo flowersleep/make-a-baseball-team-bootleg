@@ -1,5 +1,5 @@
 {
-  "_note": "Terms checked by scripts/i18n-check.mjs: when the Korean source contains `ko` (or matches `koRe`), the translation should contain one of `en` / `ja` (English: case-insensitive, from a word start). `skipIf` lists Korean contexts where the term means something else. Keep entries unambiguous. `es` lists the Spanish terms for C9 (docs/SPANISH-LOCALE-PLAN.md); i18n-check reads them once es is a display locale (ES0).",
+  "_note": "Terms checked by scripts/i18n-check.mjs: when the Korean source contains `ko` (or matches `koRe`), the translation should contain one of `en` / `ja` (English: case-insensitive, from a word start). `skipIf` lists Korean contexts where the term means something else. Keep entries unambiguous. `es` lists the Spanish terms for C9 (docs/SPANISH-LOCALE-PLAN.md); i18n-check reads them once es is a display locale (ES0). Spanish-only additions use locales:[es] until the other language glossaries are separately reviewed. These are translation requirements, not permission to rename saved identities.",
   "terms": [
     {
       "ko": "단장",
@@ -196,7 +196,8 @@
       ],
       "es": [
         "hold",
-        "holds"
+        "holds",
+        "HLD"
       ]
     },
     {
@@ -528,6 +529,58 @@
       ],
       "es": [
         "Tommy John"
+      ]
+    },
+    {
+      "ko": "홈런",
+      "es": [
+        "jonrón",
+        "jonrones",
+        "HR"
+      ],
+      "locales": [
+        "es"
+      ]
+    },
+    {
+      "ko": "2군",
+      "koRe": "(?<![0-9])2군",
+      "es": [
+        "ligas menores",
+        "Futures",
+        "liga de granja",
+        "Triple-A",
+        "Triple A"
+      ],
+      "locales": [
+        "es"
+      ]
+    },
+    {
+      "ko": "구단 독립",
+      "es": [
+        "independencia del club"
+      ],
+      "locales": [
+        "es"
+      ]
+    },
+    {
+      "ko": "모기업",
+      "es": [
+        "empresa matriz"
+      ],
+      "locales": [
+        "es"
+      ]
+    },
+    {
+      "ko": "서번트",
+      "es": [
+        "Savant"
+      ],
+      "locales": [
+        "es"
       ]
     }
   ]
