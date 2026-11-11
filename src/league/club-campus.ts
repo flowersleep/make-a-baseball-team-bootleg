@@ -1,3 +1,4 @@
+import {policyEffect} from './club-policy-effects';
 import { cityGoodwill } from './club-city-effects';
 import { k } from '../i18n';
 import { clubContentEnabled } from '../content/flags';
@@ -134,7 +135,7 @@ export function campusNewUpkeep(s: LeagueState, teamId = s.user?.teamId, season 
     const def = buildingDef(p.building);
     if (def.legacy || p.readyIn > season) continue;
     const level = p.upgrade && p.upgrade.readyIn <= season ? p.upgrade.level : p.level;
-    out[p.site === 'farm' ? 'training' : 'ballpark'] += levelsOf(def).slice(0,level).reduce((n,l) => n+l.upkeep,0);
+    out[p.site === 'farm' ? 'training' : 'ballpark'] += Math.round(levelsOf(def).slice(0,level).reduce((n,l) => n+l.upkeep,0)*(1+policyEffect(s,'upkeep',teamId)));
   }
   out.ballpark += leaseUpkeep(campus,season);
   return out;

@@ -1,3 +1,5 @@
+import {policyEffect} from './club-policy-effects';
+import {recordMentor} from './club-relations';
 import { k as __i18n_k } from '../i18n/index';
 /* Life off the field (V0.10): what happens to the user's players away from the game, and what fans think of every
    player.
@@ -56,7 +58,7 @@ export function fanAffinity(s: LeagueState, p: Known, teamId = p.teamId): number
     Math.min(F.seasons, here.length * F.perSeason) +
     clamp(war * F.perWar, F.war[0], F.war[1]) +
     (homeGrown && here.length ? F.homeGrown : 0) +
-    (hometownOf(s, p, teamId) ? F.hometown : 0) +
+    (hometownOf(s, p, teamId) ? F.hometown+policyEffect(s,'localFondness',teamId) : 0) +
     Math.min(F.honors, honors * F.perHonor) +
     (teamId === p.teamId ? (p.life?.fans ?? 0) : 0);
   return Math.round(clamp(score, 0, 100));
@@ -331,6 +333,7 @@ export function lifeDay(s: LeagueState, date: string): PlayerId | null {
     }
     case 'mentor': {
       const vet = mentorFor(s, p, year)!;
+      recordMentor(s,vet.id,p.id,date);
       setForm(p, L.form.hot * 0.8, date, 12, __i18n_k("league.life.lifeDay.defee7c6", { name: vet.name }));
       adjustFans(vet, 2);
       note(vet, date, __i18n_k("league.life.lifeDay.1515cbd5", { name: p.name }), 'good');

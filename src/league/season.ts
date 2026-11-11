@@ -1,3 +1,5 @@
+import {checkClubEvent} from './club-events';
+import {finishDeadline,skippedDeadlineDates,prepareUpcomingDeadline} from './club-deadline';
 import { observeClubInsurance } from './club-insurance';
 import { recordObservations } from './club-observations';
 import { leagueProfile, rules } from '../rules/profile';
@@ -221,6 +223,7 @@ export function beginProfileSeasonDay(s: LeagueState, date: string): boolean {
   const idleFarm: IdleFarmInputs | undefined = s.league === 'mlb' && closed && addDays(closed, 2) < date
     ? { batting: new Map(), rotations: new Map() } : undefined;
   return beginProfileGameDay(s, date, (idleDate) => {
+    finishDeadline(s,idleDate);
     if (s.phase === 'regular' && s.schedule[0] && idleDate >= s.schedule[0].date) countDays(s, idleDate);
     playFuturesDay(s, idleDate, idleFarm);
   });
@@ -590,6 +593,7 @@ function playCalendarDayInScope(s: LeagueState): boolean {
   // This is exactly the idle-day callback in beginProfileSeasonDay, followed by
   // the same financial/waiver close. Whole-season runners may still batch it.
   if (!beginProfileGameDay(s, date)) return false;
+  finishDeadline(s,date);
   if (s.schedule[0] && date >= s.schedule[0].date) countDays(s, date);
   playFuturesDay(s, date);
   finishProfileGameDay(s, date);
@@ -615,8 +619,10 @@ function playDayInScope(s: LeagueState): boolean {
     return played || s.next < s.schedule.length;
   }
   const date = s.schedule[s.next]!.date;
+  skippedDeadlineDates(s,date);
   observeClubInsurance(s,date);
   if (!beginProfileSeasonDay(s, date)) return false;
+  finishDeadline(s,date);
   const majorDay = !!majorRosterPolicy(s);
   // Healthy unchanged rosters do not need an ownership scan. Build once if a repair is needed.
   let preflightIndex: MajorOwnershipIndex | undefined;
@@ -759,6 +765,7 @@ function playDayInScope(s: LeagueState): boolean {
     rollInjuries(s, out.away, date, r, (id, teamId) => lineOf(s, id, teamId));
   }
   // 1.7.0: our captain's meeting in a slump and his moment of the month (captains.ts).
+  checkClubEvent(s,date);
   captainDay(s, date, day > 0 && s.schedule[day - 1]!.date.slice(5, 7) !== date.slice(5, 7));
   // 2.0.36: rival players (rivals.ts).
   rivalDay(s, date);
@@ -771,6 +778,7 @@ function playDayInScope(s: LeagueState): boolean {
   noteEligibility(s);
   // 1.9.5: a tie for first or for the last postseason place is played off the next day (tiebreak.ts).
   if (s.next >= s.schedule.length) addTiebreaker(s);
+  prepareUpcomingDeadline(s);
   return s.next < s.schedule.length;
 }
 

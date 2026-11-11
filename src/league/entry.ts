@@ -1,3 +1,4 @@
+import {clubMarketDate} from './club-market-clock';
 import { requiredRule, ruleUnavailable } from '../rules/access';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
@@ -32,7 +33,7 @@ const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 864
 
 /** Today in the league calendar: the next game day during the season. */
 /** The game's date: 2.0.30, a spring game's while they are on (exhibition.ts). */
-export const today = (s: LeagueState) => exhibitionDate(s) ?? (profileRegistration() && s.phase === 'postseason' ? registrationDate(s) : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
+export const today = (s: LeagueState) => clubMarketDate(s) ?? exhibitionDate(s) ?? (profileRegistration() && s.phase === 'postseason' ? registrationDate(s) : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
 
 export function canMove(s: LeagueState, id: PlayerId, to: Squad): string | null {
   const u = s.user;

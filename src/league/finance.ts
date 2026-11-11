@@ -1,3 +1,5 @@
+import {policyEffect} from './club-policy-effects';
+import {eventTicketShare} from './club-event-effects';
 import {independentClub} from './club-ownership';
 import { clubContentEnabled } from '../content/flags';
 import { clubCityEffect } from './club-city-effects';
@@ -369,7 +371,7 @@ export function projectedReport(s: LeagueState, teamId: TeamId): ClubReport {
   // What is in already (season tickets included, V0.12), and the walk-up tickets of the home games to come.
   const tickets = c.seasonTickets?.year === s.year ? c.seasonTickets : null;
   const walkUp = Math.max(0, perGame - (tickets ? tickets.sold * F.seasonTickets.show : 0));
-  const later = (home - (gate?.games ?? 0)) * walkUp * leaguePrice(s.year) * c.price * (1 + premiumShare(s, teamId));
+  const later = (home - (gate?.games ?? 0)) * walkUp * leaguePrice(s.year) * c.price * (1 + premiumShare(s, teamId))*(1+policyEffect(s,'ticketPrice',teamId)+eventTicketShare(s,teamId));
   const saved = s.gate;
   s.gate = { ...(saved ?? {}), [teamId]: { games: home, fans, sellouts: 0, revenue: Math.round((gate?.revenue ?? 0) + later) } };
   try {
@@ -379,7 +381,7 @@ export function projectedReport(s: LeagueState, teamId: TeamId): ClubReport {
   }
 }
 
-export const ticketPriceWon = (s: LeagueState, teamId: TeamId, year = s.year) => Math.round(leaguePrice(year) * clubState(s, teamId).price * 10000);
+export const ticketPriceWon = (s: LeagueState, teamId: TeamId, year = s.year) => Math.round(leaguePrice(year) * clubState(s, teamId).price * 10000*(1+policyEffect(s,'ticketPrice',teamId)+eventTicketShare(s,teamId)));
 
 /** 2.0.56 (the user's report: an empty fund in the winter and the first-round pick lost for his signing bonus): when the
     winter opens, the owner pays next season's support in advance — its limit for the season — and settles it on

@@ -1,3 +1,5 @@
+import {policyEffect} from './club-policy-effects';
+import {museumAttendance} from './club-museum';
 import { investmentEffect } from './club-investments';
 import { noteInsuredRestoration } from './club-insurance';
 import { equipmentMaintenance } from './club-equipment';
@@ -174,7 +176,7 @@ export const facilityAging = (s: LeagueState, p: Player) => (p.teamId && p.teamI
 
 /** Ticket revenue multiplier (premium seats), attendance demand (scoreboard), concessions (shops). */
 export const premiumShare = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? pick(facilityLevel(s, 'premium'), [0.06, 0.12]) + campusEffect(s, 'premiumRevenue', teamId) : 0);
-export const scoreboardDemand = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? Math.min(.2, pick(facilityLevel(s, 'scoreboard'), [0.03]) + pick(facilityLevel(s, 'remodel'), [0.04, 0.08, 0.13]) + campusEffect(s, 'attendance', teamId) + (campusEffect(s, 'fanInterest', teamId)+investmentEffect(s,'fanInterest',teamId)) * .01) : 0);
+export const scoreboardDemand = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? Math.min(.2, policyEffect(s,'attendance',teamId)+museumAttendance(s,teamId)+pick(facilityLevel(s, 'scoreboard'), [0.03]) + pick(facilityLevel(s, 'remodel'), [0.04, 0.08, 0.13]) + campusEffect(s, 'attendance', teamId) + (campusEffect(s, 'fanInterest', teamId)+investmentEffect(s,'fanInterest',teamId)) * .01) : 0);
 export const concessionsShare = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? pick(facilityLevel(s, 'concessions'), [0.15, 0.3]) + campusEffect(s, 'concessionRevenue', teamId) : 0);
 
 /** A year's upkeep of what is built: ballpark facilities and training facilities. */
@@ -187,7 +189,7 @@ export function facilityUpkeep(s: LeagueState, teamId: TeamId): { ballpark: numb
     if (!level) continue;
     const spec = facilitySpec(kind);
     // Each level adds its own upkeep.
-    const upkeep = spec.levels.slice(0, level).reduce((a, l) => a + l.upkeep, 0);
+    const upkeep = Math.round(spec.levels.slice(0, level).reduce((a, l) => a + l.upkeep, 0)*(1+policyEffect(s,'upkeep',teamId)));
     out[spec.group === 'ballpark' ? 'ballpark' : 'training'] += upkeep;
   }
   return out;

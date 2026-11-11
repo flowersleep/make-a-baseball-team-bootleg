@@ -1,3 +1,9 @@
+import {validPolicies} from '../league/club-policy-effects';
+import {validMuseum} from '../league/club-museum';
+import {validClubEvents} from '../league/club-events';
+import {validReel} from '../league/club-reel';
+import {validMentors} from '../league/club-relations';
+import {validDeadline} from '../league/club-deadline';
 import {validStanding} from '../league/club-standing';
 import {validJobBook} from '../league/club-jobs';
 import {validManagedClubs} from '../league/club-takeover';
@@ -43,12 +49,14 @@ export function stateProblem(raw: unknown): string | null {
     if (!isObj(s.user) || typeof s.user.teamId !== 'string') return __i18n_k("save.check.stateProblem.51e45469");
     if (!s.teams.some((t) => t.id === s.user!.teamId)) return __i18n_k("save.check.stateProblem.98b05232");
     if(s.user.takeoverPayrollBase!==undefined&&(!Number.isFinite(s.user.takeoverPayrollBase)||s.user.takeoverPayrollBase<0)||!validStanding(s.user)||!validJobBook(s.user.jobOffers,s.teams)||s.user.managementSince!==undefined&&(!Number.isInteger(s.user.managementSince)||s.user.managementSince<1800||s.user.managementSince>9999))return __i18n_k('port.content.jobs.invalidSave');
+    if(!validPolicies(s.user.policies)||!validMuseum(s.user.museum)||!validClubEvents(s.user.clubEvents)||!validReel(s.user.reel)||!validReel(s.user.reelWork)||!validDeadline(s.user.deadline)||s.user.policySwapYear!==undefined&&!Number.isInteger(s.user.policySwapYear))return __i18n_k('port.content.operations.invalidSave');
     if (!validCampus(s.user.campus)) return __i18n_k('port.content.campus.invalidSave');
     if (!validClubCity(s.user.city)) return __i18n_k('port.content.city.ui.invalidSave');
     if (!validInvestments(s.user.investments)||!validClubInsurance(s.user.investmentInsurance)||!validInvestmentSettlements(s.user.investmentSettlements)) return __i18n_k('port.content.invest.ui.invalidSave');
     if (!validEquipment(s.user.equipment)) return __i18n_k('port.content.equipment.ui.invalidSave');
     if (!Array.isArray(s.user.ledger) || !isObj(s.user.settings)) return __i18n_k("save.check.stateProblem.51e45469");
   }
+  if(!validMentors(s.mentors))return __i18n_k('port.content.operations.invalidSave');
   if(!validManagedClubs(s.managedClubs,s.teams))return __i18n_k('port.content.jobs.invalidSave');
   for(const collection of [s.lines,s.postLines,s.futures?.lines,s.exhibition?.lines])if(collection)for(const line of Object.values(collection)){
     if(isObj(line)&&!validObservationRecord(line.observed))return __i18n_k('port.content.measured.invalidSave');

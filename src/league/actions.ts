@@ -1,3 +1,7 @@
+import {choosePolicies} from './club-policies';
+import {answerClubEvent} from './club-events';
+import {displayExhibits,museumSeason} from './club-museum';
+import {requestDeadlineRound} from './club-deadline';
 import {answerJobOffer,completeJobTransfer} from './club-jobs';
 import { requestCityProject } from './club-city';
 import { buyInvestment,cancelInvestment } from './club-investments';
@@ -168,6 +172,10 @@ export type Action =
   | { kind: 'equipment'; id: string }
   | { kind: 'investment'; id: string; cancel?: boolean }
   | { kind: 'cityProject'; id: string }
+  | { kind: 'clubPolicies'; ids: string[] }
+  | { kind: 'clubEvent'; id: string; answer: 0|1 }
+  | { kind: 'museumDisplay'; ids: string[] }
+  | { kind: 'deadlineRound' }
   | { kind: 'jobOffer'; club: string; choice: 'accept'|'decline'|'leak' }
   /** The general manager gives one of our players a uniform number (V0.12). */
   | { kind: 'number'; id: PlayerId; number: number }
@@ -249,7 +257,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'jobOffer', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'clubPolicies', 'clubEvent', 'museumDisplay', 'jobOffer', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -496,6 +504,10 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'jobOffer':
       answerJobOffer(s,action.club,action.choice);break;
+    case 'clubPolicies': choosePolicies(s,action.ids);break;
+    case 'clubEvent': answerClubEvent(s,action.id,action.answer);break;
+    case 'museumDisplay': museumSeason(s);displayExhibits(s,action.ids);break;
+    case 'deadlineRound': requestDeadlineRound(s);break;
     case 'cityProject':
       requestCityProject(s,action.id);break;
     case 'investment':

@@ -1,3 +1,4 @@
+import {DEADLINE} from '../content/systems/systems';
 import { clubContentEnabled } from '../content/flags';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.28 (the user's request): the AI clubs come to us with trades. A few times before the deadline a club looks at
@@ -22,6 +23,7 @@ import { checkTrade, extrasText, makeTrade, pickValue, tradablePicks, tradableOf
 import { TRADES } from './tuning';
 
 export interface TradeOffer {
+  deadlineRound?: number;
   id: string;
   teamId: TeamId;
   date: string;
@@ -57,7 +59,7 @@ const shortOf = (s: LeagueState, id: TeamId) => s.teams.find((t) => t.id === id)
 /** The offers still standing: not lapsed, and still possible (for the screen; it changes nothing). */
 export function liveOffers(s: LeagueState): TradeOffer[] {
   const now = today(s);
-  return (s.user?.tradeOffers ?? []).filter((o) => o.expires >= now && !checkTrade(s, o.teamId, o.give, o.get, o.extras).problem);
+  return (s.user?.tradeOffers ?? []).filter((o) => o.expires >= now && (o.deadlineRound===undefined||!clubContentEnabled()||(s.user?.deadline?.clock??0)<o.deadlineRound+DEADLINE.ttl) && !checkTrade(s, o.teamId, o.give, o.get, o.extras).problem);
 }
 
 /** The same, the rest dropped from the save. */

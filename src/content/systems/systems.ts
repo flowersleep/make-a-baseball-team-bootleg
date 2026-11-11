@@ -120,14 +120,16 @@ export interface PlayMoment {
   gameId: string;
   date: string;
   /** Win probability added (0–1) by the play, from the game log; the relay trace replays it. */
-  wpa: number;
+  wpa?: number;
+  /** Recorded-run fallback only when the source has no win-probability model. Never displayed as WPA. */
+  impact?: number;
   kind: 'walkOff' | 'homeRun' | 'strikeout' | 'catch' | 'doublePlay' | 'other';
   postseason: boolean;
   mine: boolean;
 }
 /** The five biggest moments of ours: postseason plays count half again, walk-offs and catches a little more. */
 export function reelOf(moments: PlayMoment[], n = 5): PlayMoment[] {
-  const score = (m: PlayMoment) => Math.abs(m.wpa) * (m.postseason ? 1.5 : 1) * (m.kind === 'walkOff' ? 1.3 : m.kind === 'catch' ? 1.15 : 1);
+  const score = (m: PlayMoment) => Math.abs(m.wpa??m.impact??0) * (m.postseason ? 1.5 : 1) * (m.kind === 'walkOff' ? 1.3 : m.kind === 'catch' ? 1.15 : 1);
   return moments.filter((m) => m.mine).sort((a, b) => score(b) - score(a) || a.date.localeCompare(b.date) || a.gameId.localeCompare(b.gameId)).slice(0, n);
 }
 

@@ -1,3 +1,4 @@
+import {earnExhibit} from './club-museum';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.7 (the user's request): the great single-game feats, kept on the player's page and in the news, and the
    nicknames they bring — a perfect game, a no-hitter (노히트 노런: no hit and no run, by one pitcher or the staff
@@ -49,6 +50,8 @@ export function featText(s: LeagueState, f: Feat): string {
 }
 
 function add(s: LeagueState, id: PlayerId, f: Feat, team: TeamId) {
+  const exhibit=f.kind==='perfect'?'perfectGlove':f.kind==='noHitter'?'noHitBall':f.kind==='cycle'?'cycleBat':null;
+  if(exhibit)earnExhibit(s,exhibit,f.date,team,id);
   const p = s.players[id];
   if (!p) return;
   (p.feats ??= []).push(f);

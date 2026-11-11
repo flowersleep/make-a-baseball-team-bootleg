@@ -1,3 +1,4 @@
+import {policyEffect} from './club-policy-effects';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The owner's side (V0.6, RULES.md §13, ROADMAP 난이도 설계). Each type of owner behaves differently:
@@ -81,7 +82,7 @@ export function evaluate(s: LeagueState, year: number): Evaluation | null {
   const score = Math.round(lines.reduce((a, l) => a + (l.ok ? l.w : -l.w), 0) * 100) / 100;
   const champion = s.history.find((h) => h.year === year)?.champion === u.teamId;
   const change = Math.max(-PARENT.maxChange, Math.min(PARENT.maxChange, score * PARENT.maxChange + (champion ? 0.05 : 0)));
-  const step = score * PARENT.trustStep[type];
+  const step = score * PARENT.trustStep[type]-policyEffect(s,'boardPressure');
   // A scenario's owner may be less patient (1.6.0: 재기 loses trust faster and may fire from the first season).
   const owner = scenarioOf(s)?.owner;
   const trust = Math.max(0, Math.min(100, (u.trust ?? PARENT.startTrust) + (step < 0 ? step * DIFFICULTY.trustLoss[u.settings.difficulty] * (owner?.trustLoss ?? 1) : step) + (champion ? 15 : 0)));

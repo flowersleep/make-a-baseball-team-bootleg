@@ -1,3 +1,5 @@
+import {policyEffect} from './club-policy-effects';
+import {clubContentEnabled} from '../content/flags';
 import {industryTradeFactor,noteIndustry} from './club-standing';
 import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
 import { profileMlbPoolAsk, profileMlbPoolProblem, signProfileMlbPool } from './profile-mlb-pool';
@@ -210,7 +212,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   // 2.0.29: the players it gets, best first, each one after counting for less (TRADES.depth).
   const depth = TRADES.depth;
   const players = gives
-    .map((p) => tradeValue(s, p!) * planFactor(s, plan, p!))
+    .map((p) => tradeValue(s, p!) * planFactor(s, plan, p!)*(1+(ageIn(p!,s.year)<=24?policyEffect(s,'prospectTradeValue'):0)))
     .sort((a, b) => b - a)
     .reduce((a, v, i) => a + (v > 0 ? v * (depth[i] ?? depth[depth.length - 1]!) : v), 0);
   const inValue = (players + cashValue(cashOut) * cashFactor(plan) + picksOut.reduce((a, r) => a + pickValue(s, u.teamId, r) * pickFactor(plan), 0))*industryTradeFactor(s);
@@ -289,13 +291,13 @@ export const tradableOf = (s: LeagueState, teamId: TeamId) =>
  */
 export function aiDeadlineDeals(s: LeagueState, r: () => number) {
   const clubs = firstTeamIds(s).filter((id) => id !== s.user?.teamId && s.rosters[id]);
-  let strategyContext = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+  let strategyContext = s.league === 'mlb' || clubContentEnabled() ? createClubStrategyContext(s) : undefined;
   const plans = new Map(clubs.map((id) => [id, strategyContext ? clubStrategy(s, id, strategyContext) : clubStrategy(s, id)]));
   const sellers = clubs.filter((id) => plans.get(id)!.mode === 'rebuild');
   // 2.0.46: neither side gives up a player it keeps not for sale (nfs.ts).
   // MLB's larger organization repeats this lookup for every candidate. The cache lives only
   // until the next completed trade; the original KBO path still calculates each request.
-  const keptCache = s.league === 'mlb' ? new Map<TeamId, Set<PlayerId>>() : null;
+  const keptCache = s.league === 'mlb' || clubContentEnabled() ? new Map<TeamId, Set<PlayerId>>() : null;
   const keptBy = (id: TeamId) => {
     if (!keptCache) return new Set(aiNotForSale(s, id));
     let kept = keptCache.get(id);
@@ -725,7 +727,8 @@ export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
     out.unshift(p);
   }
   const candidates = [...shown, ...out];
-  return waiverPolicy() ? candidates.filter((p) => !profileWaiverSigningProblem(s, p.id, s.year, profileCalendarDate(s))) : candidates;
+  const eligible=waiverPolicy() ? candidates.filter((p) => !profileWaiverSigningProblem(s, p.id, s.year, profileCalendarDate(s))) : candidates;
+  return policyEffect(s,'foreignCandidates',teamId)<0?eligible.slice(0,Math.max(0,eligible.length+policyEffect(s,'foreignCandidates',teamId))):eligible;
 }
 
 /** The prorated asking price now (US dollars): new signings are capped at the full-season cap times the share left. */

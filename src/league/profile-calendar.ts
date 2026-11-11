@@ -1,3 +1,4 @@
+import {clubMarketDate} from './club-market-clock';
 import type { DeclarationCalendarPolicy, DraftDeadlinePathway, LeagueCalendarPolicy, MonthDay } from '../rules/calendar';
 import { leagueProfile } from '../rules/profile';
 import type { DraftState, LeagueState } from './state';
@@ -137,6 +138,7 @@ export function postingWindow(openedOn: string, policy = requiredCalendarPolicy(
 
 /** Legacy fallback is only for callers without a profile cursor. New profile progression must set it. */
 export function profileCalendarDate(s: LeagueState): string {
+  const market=clubMarketDate(s);if(market)return market;
   if (s.profileCalendar) return s.profileCalendar.date;
   const ex = s.exhibition;
   if (s.phase === 'regular') return (ex && !ex.done && ex.year === s.year && s.next === 0 ? ex.games[ex.next]?.date : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;

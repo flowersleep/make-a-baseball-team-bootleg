@@ -21,9 +21,10 @@ import { layoutOf } from '../league/layout';
 import { PitchTrails } from './PitchTrails';
 import { trackingOf } from '../league/tracking';
 
-export function MatchRelay({ league, id, away, home, ours, onAt }: {
+export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: {
   league: LeagueState; id: string; away: string; home: string; ours: boolean;
   onAt?: (play: number, done: boolean) => void;
+  initialPlay?: number;
 }) {
   const rendererContext = useMemo(() => relayRendererContext(league), [league.league, league.leagueVersion]);
   const frames = useMemo(() => (league.league === 'npb' ? withEra(league, () => pitchFeed(relayPitchState(league, id), id)) : pitchFeed(league, id)) ?? [], [league, id]);
@@ -54,7 +55,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt }: {
       ...relaySize(Math.min(1000, innerWidth < 600 ? innerWidth - 64 : innerWidth * 0.65), quality) }); });
     return () => cancelIdleCallback(idle);
   }, [end, visible, id, league, camera, quality]);
-  useEffect(() => { setAt(0); setPlaying(true); }, [id]);
+  useEffect(() => { setAt(initialPlay===undefined?0:Math.max(0,frames.findIndex(f=>f.play===initialPlay))); setPlaying(initialPlay===undefined); }, [id,initialPlay]);
   useEffect(() => {
     if (end) { if (ours) markWatched(id); return; }
     if (!playing || !visible) return;

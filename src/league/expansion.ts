@@ -1,3 +1,4 @@
+import {policyEffect} from './club-policy-effects';
 import {clubContentEnabled} from '../content/flags';
 import {budgetFor} from './expansion-budget';
 export {budgetFor} from './expansion-budget';
@@ -375,7 +376,7 @@ function foreignCandidates(s: LeagueState, next: number): Player[] {
     p.contract = foreignContract(buyer, next, splitContract(foreignPoolAsk(s, p), rng(`${s.seed}|foreign-pool-offer|${next}|${p.id}`)), !!p.origin.asiaQuota);
     out.push(p);
   }
-  return out;
+  return policyEffect(s,'foreignCandidates')<0?out.slice(0,Math.max(0,out.length+policyEffect(s,'foreignCandidates'))):out;
 }
 
 export function decide(s: LeagueState, step: OffseasonStep): Decision | null {

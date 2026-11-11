@@ -1,3 +1,8 @@
+import {validPolicies} from './club-policy-effects';
+import {validMuseum} from './club-museum';
+import {validClubEvents} from './club-events';
+import {validReel} from './club-reel';
+import {validDeadline} from './club-deadline';
 import {k} from '../i18n';
 import {clubContentEnabled} from '../content/flags';
 import {leagueScenario} from '../content/scenarios/catalog';
@@ -94,6 +99,6 @@ export function validManagedClubs(value:unknown,teams:readonly {id:string}[]):bo
   const a=raw as ManagedClubArchive,u=a?.operations;
   return teams.some(t=>t.id===id)&&!!a&&Number.isInteger(a.leftIn)&&a.leftIn>=1800&&a.leftIn<=9999&&!!u&&u.teamId===id&&
    Number.isFinite(u.fund)&&Number.isFinite(u.payrollBudget)&&u.payrollBudget>=0&&Number.isInteger(u.firstTeamYear)&&!!u.settings&&typeof u.settings.cityId==='string'&&!!PARENT_COMPANY_TYPES[u.settings.parentType]&&Array.isArray(u.ledger)&&
-   validCampus(u.campus)&&validEquipment(u.equipment)&&validInvestments(u.investments)&&validInvestmentSettlements(u.investmentSettlements)&&validClubInsurance(u.investmentInsurance)&&validClubCity(u.city);
+   validCampus(u.campus)&&validEquipment(u.equipment)&&validInvestments(u.investments)&&validInvestmentSettlements(u.investmentSettlements)&&validClubInsurance(u.investmentInsurance)&&validClubCity(u.city)&&validPolicies(u.policies)&&validMuseum(u.museum)&&validClubEvents(u.clubEvents)&&validReel(u.reel)&&validReel(u.reelWork)&&validDeadline(u.deadline)&&(u.policySwapYear===undefined||Number.isInteger(u.policySwapYear));
  });
 }

@@ -1,3 +1,4 @@
+import {museumMilestone} from './club-museum';
 import { k as __i18n_k } from '../i18n/index';
 /* News (V0.7). Articles about the user's club and the league's big moments, written from templates in
    Draft Room's sports-page style (short declarative sentences, speakers who sound like themselves).
@@ -239,6 +240,7 @@ export function milestoneNews(s: LeagueState, date: string, ids: PlayerId[]) {
       const total = before + src(line);
       for (const step of m.steps) {
         if (total < step || before >= step) continue;
+        museumMilestone(s,m.key,step,date,p.teamId!,id);
         const done = s.news?.some((n) => n.id === `m-${id}-${m.key}-${step}`);
         if (done) continue;
         addNews(s, {

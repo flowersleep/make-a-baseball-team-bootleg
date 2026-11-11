@@ -1,3 +1,6 @@
+import {policyEffect} from './club-policy-effects';
+import {ageIn} from './players';
+import {DEV} from './development';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.39 (the user's request): money moves a player. On opening day each player's mood over his contract is set for
    the season:
@@ -100,7 +103,7 @@ export function seasonMoods(s: LeagueState) {
 }
 
 /** His mood's grade points in today's games (0 for none). */
-export const moodEdge = (s: LeagueState, p: Player) => (s.moods?.year === s.year ? (s.moods.of[p.id]?.edge ?? 0) : 0);
+export const moodEdge = (s: LeagueState, p: Player) => (s.moods?.year === s.year ? (s.moods.of[p.id]?.edge ?? 0) : 0)+(ageIn(p,s.year)>=DEV.spring.veteranAge?policyEffect(s,'veteranMood',p.teamId??''):0);
 
 /** The winter after a settled or pressured season: a step lost on every tool (before his development). */
 export function moodWinter(s: LeagueState, p: Player, year: number) {

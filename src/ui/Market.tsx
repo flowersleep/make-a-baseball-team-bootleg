@@ -1,3 +1,4 @@
+import {DeadlineWindow,TradeRelations} from './ClubMarket';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The market screen: trades, releases and unattached players, foreign replacements, league moves. */
 import { useMemo, useState } from 'preact/hooks';
@@ -283,7 +284,9 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
   };
   return (
     <>
+      <DeadlineWindow league={league} act={onAct}/>
       <Offers league={league} onPlayer={onPlayer} onAct={(a) => (setSent((u.log ?? []).length), onAct(a))} onTweak={tweak} />
+      <TradeRelations league={league} leaving={[...give]}/>
       <TradeBlock league={league} onPlayer={onPlayer} onAct={onAct} closed={!!closed} />
       <NotForSale league={league} onPlayer={onPlayer} onAct={onAct} />
       <Help title={__i18n_t("ui.market.trade.a8916b94")}>
@@ -433,6 +436,7 @@ function Offers({ league, onPlayer, onAct, onTweak }: { league: LeagueState; onP
               {extra && <> + {__i18n_display(extra)}</>}
             </div>
             <div class="row">
+              <TradeRelations league={league} leaving={o.give}/>
               <button type="button" class="primary" onClick={() => onAct({ kind: 'tradeOffer', id: o.id, accept: true })}>
                 {__i18n_t("ui.market.text.2f0e02c8")}
               </button>

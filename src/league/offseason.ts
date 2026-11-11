@@ -1,3 +1,6 @@
+import {checkClubEvent} from './club-events';
+import {museumSeason} from './club-museum';
+import {closeReel} from './club-reel';
 import {planWinterJobs} from './club-jobs';
 import { archiveObservations } from './club-observation-archive';
 import { closeProfileBoardProspects } from './profile-board-prospects';
@@ -236,6 +239,7 @@ export function closeSeason(s: LeagueState) {
   aiStaffWinter(s, s.year, summary.table);
   s.phase = 'offseason';
   planWinterJobs(s);
+  museumSeason(s);closeReel(s);checkClubEvent(s,profileCalendarDate(s));
 }
 
 const lastRecord = (p: Player, year: number) => p.career.find((r) => r.year === year && !r.level);

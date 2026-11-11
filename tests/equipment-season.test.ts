@@ -7,9 +7,15 @@ import {apply} from '../src/league/actions';
 import {autoDecision} from '../src/league/expansion';
 import {setEra} from '../src/league/era';
 import type {LeagueState} from '../src/league/state';
-const originalPayload=(s:LeagueState)=>JSON.stringify(s,(key,value)=>key==='observed'||key==='campus'?undefined:value);
+const originalPayload=(s:LeagueState)=>{
+ // These optional C6 records observe existing plays; every pre-existing player,
+ // result, roster and finance value remains in the comparison below.
+ const user=s.user?{...s.user}:null;
+ if(user)for(const key of ['reelWork','clubEvents','museum'] as const)delete user[key];
+ return JSON.stringify({...s,user},(key,value)=>key==='observed'||key==='campus'?undefined:value);
+};
 afterEach(()=>{gate.enabled=false;setEra(null);});
-it('adds only observation books and the existing campus projection over 20 actual game days',()=>{
+it('preserves all existing game values while adding observation books and club keepsakes over 20 actual game days',()=>{
  const initial=loadSave('2.0.83');
  const run=(enabled:boolean)=>{
   const s=structuredClone(initial);gate.enabled=enabled;setEra(s);

@@ -1,3 +1,6 @@
+import {policyEffect} from './club-policy-effects';
+import {museumAttendance} from './club-museum';
+import {eventTicketShare} from './club-event-effects';
 import { investmentEffect } from './club-investments';
 import { campusEffect } from './club-campus';
 import { leagueProfile } from '../rules/profile';
@@ -99,11 +102,11 @@ export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'h
   if (major?.neutralInterest) {
     const capacity = s.teams.find(t => t.id === g.home)!.stadium.capacity;
     const { pct, games } = winPct(s, g.home);
-    const mood = (pct - 0.5) * FANS.inSeasonWin * Math.min(1, games / 40);
+    const mood = (pct - 0.5) * FANS.inSeasonWin * Math.min(1, games / 40)+policyEffect(s,'fanExpectation',g.home)/100;
     const day = DAY_FACTOR[new Date(`${g.date}T12:00:00Z`).getUTCDay()]!;
     const month = MONTH_FACTOR[Number(g.date.slice(5, 7))] ?? 1;
     const random = rng(`${s.seed}|gate|${g.id}`)();
-    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16) * (1 + Math.min(.2, campusEffect(s, 'attendance', g.home) + (campusEffect(s, 'fanInterest', g.home)+investmentEffect(s,'fanInterest',g.home)) * .01));
+    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16) * (1 + Math.min(.2, policyEffect(s,'attendance',g.home)+museumAttendance(s,g.home)+campusEffect(s, 'attendance', g.home) + (campusEffect(s, 'fanInterest', g.home)+investmentEffect(s,'fanInterest',g.home)) * .01));
     return Math.round(Math.min(capacity, demand));
   }
   const home = clubState(s, g.home),
@@ -111,7 +114,7 @@ export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'h
   const team = s.teams.find((t) => t.id === g.home)!;
   const { pct, games } = winPct(s, g.home);
   // This season's record counts more as it grows.
-  const mood = home.interest + (pct - 0.5) * FANS.inSeasonWin * Math.min(1, games / 40);
+  const mood = home.interest + policyEffect(s,'fanExpectation',g.home)/100 + (pct - 0.5) * FANS.inSeasonWin * Math.min(1, games / 40);
   const r = rng(`${s.seed}|gate|${g.id}`);
   const day = DAY_FACTOR[new Date(`${g.date}T12:00:00Z`).getUTCDay()]!;
   // 2.0.25: a dome keeps the summer's rain and heat out (BALLPARK.domeGate, tuning.ts).
@@ -148,7 +151,7 @@ export function recordGate(s: LeagueState, home: TeamId, fans: number) {
   // Premium seats (V0.10, the user's club) earn more per fan; season-ticket holders paid at opening (V0.12).
   const c = clubState(s, home);
   const holders = home === s.user?.teamId && c.seasonTickets?.year === s.year ? Math.min(fans, Math.round(c.seasonTickets.sold * FINANCE.seasonTickets.show)) : 0;
-  gate.revenue += Math.round((fans - holders) * leaguePrice(s.year) * c.price * (1 + premiumShare(s, home)));
+  gate.revenue += Math.round((fans - holders) * leaguePrice(s.year) * c.price * (1 + premiumShare(s, home)) * (1+policyEffect(s,'ticketPrice',home)+eventTicketShare(s,home)));
 }
 
 /** Players who make fans come: stars (last season's WAR) and home-grown favourites. */

@@ -14,8 +14,9 @@ it('advances an existing save identically when its old facilities are projected 
   const projected=structuredClone(s);
   apply(s,{kind:'days',days:20});
   gate.enabled=true;syncCampus(projected);apply(projected,{kind:'days',days:20});
-  // C1 adds a map, C2 adds observation books; neither changes existing stored values.
+  // C1/C2 add map and observations; C6 also records optional, unanswered cards and real match keepsakes.
   expect(projected.user!.campus).toBeDefined();delete projected.user!.campus;
-  const original=(value:unknown)=>JSON.parse(JSON.stringify(value,(key,v)=>key==='observed'?undefined:v));
+  const original=(value:LeagueState)=>{const copy=JSON.parse(JSON.stringify(value,(key,v)=>key==='observed'?undefined:v));
+    for(const key of ['reelWork','clubEvents','museum'])delete copy.user[key];return copy;};
   expect(original(projected)).toEqual(original(s));
 });

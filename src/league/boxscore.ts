@@ -1,3 +1,5 @@
+import {observeReel} from './club-reel';
+import {museumGame} from './club-museum';
 /* Box scores (V0.7). The engine's full box is compacted to arrays and kept for the user's games this
    season, every postseason game and the league's last three game days; play-by-play logs are kept for
    the user's last ten games. Both are display only and cleared when a new season starts. */
@@ -61,6 +63,7 @@ const KEEP_LOGS = 10;
 
 /** Keeps a finished game: the user's and postseason games all season, others for the last few game days. */
 export function keepBox(s: LeagueState, box: StoredBox, log?: PlayEvent[]) {
+  observeReel(s,box,log);museumGame(s,box);
   const boxes = (s.boxes ??= {});
   boxes[box.id] = box;
   const u = s.user?.teamId;

@@ -1,3 +1,5 @@
+import {policyEffect} from './club-policy-effects';
+import {eventTicketShare} from './club-event-effects';
 import {foundingCashPlan,independentClub} from './club-ownership';
 import { clubCityEffect } from './club-city-effects';
 import { investmentAnnual,investmentRevenueShare } from './club-investments';
@@ -194,7 +196,7 @@ export function recordProfileRegularGameCash(s:LeagueState,game:{id:string;home:
   if(s.user) assertProfileCashMirror(s.profileCash.cash,s.user.teamId,s.user.fund);
   const e=profileOf(s.league ?? 'kbo').economy!;
   if(!Number.isSafeInteger(attendance)||attendance<0) throw new Error('Invalid actual game attendance');
-  for(const [category,amount] of [['gate',attendance*e.ticket.price*(1+investmentRevenueShare(s,'gate',game.home))],['concessions',(attendance+clubCityEffect(s,'footfall',game.home))*e.concessions.operator*(1+campusEffect(s,'concessionRevenue',game.home)+clubCityEffect(s,'concessionRevenue',game.home))],['game-operations',e.perHomeGame]] as const) {
+  for(const [category,amount] of [['gate',attendance*e.ticket.price*(1+investmentRevenueShare(s,'gate',game.home))*(1+policyEffect(s,'ticketPrice',game.home)+eventTicketShare(s,game.home))],['concessions',(attendance+clubCityEffect(s,'footfall',game.home))*e.concessions.operator*(1+campusEffect(s,'concessionRevenue',game.home)+clubCityEffect(s,'concessionRevenue',game.home))],['game-operations',e.perHomeGame]] as const) {
     const amountCents=Math.round(amount*100_000),expense=category==='game-operations';
     applyProfileRuntimePayment(s.profileCash,{id:`game:${game.id}:${category}`,basis:'actual',kind:'payment',date:game.date,accountingYear:Number(game.date.slice(0,4)),category,evidenceRef:`completed-game:${game.id}`,
       ...(expense?{fromClubId:game.home,admission:'obligation' as const}:{toClubId:game.home}),amountCents});

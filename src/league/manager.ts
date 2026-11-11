@@ -1,3 +1,4 @@
+import {policyEffect} from './club-policy-effects';
 import { clubContentEnabled } from '../content/flags';
 import { observationalRepertoire } from '../content/data/observation-repertoire';
 import { equipmentEffect } from './club-equipment';
@@ -774,7 +775,7 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
       starter: armIn(me.sp.p, Math.max(55, me.sp.limit - (inWard(s, me.x.teamId) ? WARD.pitchLimit : 0))),
       bullpen,
       ...(pitcherBatters ? { pitcherBatters } : {}),
-      fieldBonus: STAFF.fielding * staffEdge(staffRating(s, me.x.teamId, 'analytics')) + equipmentEffect(s,'defense.positioning',me.x.teamId),
+      fieldBonus: STAFF.fielding * staffEdge(staffRating(s, me.x.teamId, 'analytics')) + equipmentEffect(s,'defense.positioning',me.x.teamId)+policyEffect(s,'defense.positioning',me.x.teamId),
       ...(me.style === 'smallBall' ? { smallBall: true } : {}),
       ...(era && !futures ? { usage: { completeGame: era.completeGame, runsBeforeHook: era.runsBeforeHook, closerFrom: era.closerFrom, closerOuts: era.closerOuts, closerPitches: era.closerPitches } } : {}),
     });

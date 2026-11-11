@@ -594,3 +594,49 @@ content.jobs.cash.initial	부임 초기값: 기존 현금 기록이 없어 표�
 content.jobs.cash.actual	부임: 구단의 실제 현금 잔액 승계	Appointment: inherited the club's recorded cash balance	就任：球団の実際の現金残高を引き継ぎ
 content.jobs.cash.archive	부임: 이전에 보관한 구단 운영 기록 승계	Appointment: restored the club's archived operating records	就任：保管済みの球団運営記録を引き継ぎ
 content.jobs.invalidSave	평판·이직 또는 구단 자산 보관 기록이 올바르지 않습니다.	Reputation, job offer or archived club asset records are invalid.	評判・就任オファー・球団資産の保管記録が正しくありません。
+content.operations.title	구단 활동	Club activities	球団の活動
+content.operations.policies	운영 정책	Club policies	運営方針
+content.operations.events	구단 사건	Club events	球団イベント
+content.operations.museum	구단 박물관	Club museum	球団博物館
+content.operations.reel	시즌 명장면	Season highlights	シーズン名場面
+content.operations.relations	선수 관계도	Player connections	選手の関係図
+content.operations.apply	선택 적용	Apply selection	選択を反映
+content.operations.policy.help	정책은 최대 3개입니다. 겨울에는 자유롭게, 시즌 중에는 한 번만 교체하며 이사회 신뢰 8을 사용합니다.	Choose up to three policies. Change them freely in winter, or once during the season for 8 board trust.	方針は3つまで。冬は自由に変更でき、シーズン中は理事会の信頼を8使って1回変更できます。
+content.operations.policy.independent	독립 구단은 겨울에만 정책을 바꿀 수 있습니다. 최대 3개를 선택하세요.	Independent clubs can change policies only in winter. Choose up to three.	独立球団は冬のみ方針を変更できます。3つまで選んでください。
+content.operations.policy.slots	정책 {count} / 3	Policies: {count} / 3	方針 {count} / 3
+content.operations.policy.invalid	서로 다른 정책을 3개까지 선택하세요.	Choose up to three different policies.	異なる方針を3つまで選んでください。
+content.operations.policy.winter	이번 시즌에는 더 교체할 수 없습니다. 다음 겨울에 변경하세요.	No more changes are available this season. Change policies next winter.	今シーズンは変更できません。次の冬に変更してください。
+content.operations.policy.needs	선택한 정책에 필요한 장비 또는 시설이 아직 없습니다.	A selected policy requires equipment or a facility you do not yet have.	選択した方針に必要な設備または施設がありません。
+content.operations.event.help	시즌과 겨울에 각각 한 번 오는 선택 사항입니다. 답하지 않아도 다음 시기로 진행할 수 있습니다.	An optional event appears once in the season and once in winter. You can continue without answering.	シーズン中と冬にそれぞれ1回の任意イベントです。回答せずに次の時期へ進めます。
+content.operations.event.none	현재 답할 사건이 없습니다.	No event needs an answer right now.	現在、回答するイベントはありません。
+content.operations.event.expired	응답 없이 종료	Expired without an answer	未回答で終了
+content.operations.eventExpired	이 사건은 이미 끝났거나 현재 답할 수 없습니다.	This event has ended or cannot be answered now.	このイベントは終了したか、現在回答できません。
+content.operations.museum.help	실제 구단 기록으로 얻는 전시물입니다. 현재 전시 가능: {count}개. 관중 효과는 기존 20% 상한에 포함됩니다.	Exhibits come from recorded club achievements. Display slots: {count}. Their attendance bonus shares the existing 20% cap.	球団の実際の記録から獲得する展示品です。展示枠は{count}個。観客効果は既存の20%上限に含まれます。
+content.operations.museum.locked	기록을 달성하면 획득	Unlock by reaching the milestone	記録達成で獲得
+content.operations.museum.bonus	전시 시 관중 +{value}%	Attendance +{value}% while displayed	展示中の観客 +{value}%
+content.operations.reel.help	실제 득점·이닝과 포스트시즌 여부로 고른 다섯 장면입니다. 저장하지 않은 승리 확률은 표시하지 않습니다.	Five moments selected from recorded runs, innings and postseason status. Unrecorded win probabilities are not shown.	実際の得点・イニングとポストシーズンの記録から選んだ5場面です。未記録の勝利確率は表示しません。
+content.operations.reel.none	아직 보관된 명장면이 없습니다.	No highlights have been saved yet.	保存された名場面はまだありません。
+content.operations.reel.textOnly	이 장면은 실제 동작 기록이 없어 문자 기록만 제공합니다.	This moment has no recorded movement trace; only the text record is available.	この場面には動作記録がないため、文字記録のみ表示します。
+content.operations.moment.walkOff	끝내기	Walk-Off	サヨナラ
+content.operations.moment.homeRun	홈런 장면	Home run	本塁打の場面
+content.operations.moment.strikeout	삼진 장면	Strikeout	三振の場面
+content.operations.moment.catch	수비 장면	Fielding play	守備の場面
+content.operations.moment.doublePlay	병살 장면	Double play	併殺の場面
+content.operations.moment.other	득점 장면	Scoring play	得点の場面
+content.operations.relations.help	가족·라이벌·멘토 관계와 같은 구단에서 함께한 시간을 확인하세요.	Explore family ties, rivalries, mentorships and the seasons spent on the same club.	家族・ライバル・指導関係と、同じ球団で過ごしたシーズンを確認できます。
+content.operations.relations.player	중심 선수	Selected player	中心選手
+content.operations.relations.none	확인할 수 있는 관계 기록이 없습니다.	No connection records are available.	確認できる関係記録がありません。
+content.operations.relations.trade	관계 변화 참고: {names}. 이적 시 함께 뛰던 선수 관계가 끊깁니다. 별도 능력치 감점은 없습니다.	Connection note: {names}. A move separates recorded teammates. No extra ability penalty applies.	関係の変化：{names}。移籍すると記録された仲間とのつながりが離れます。追加の能力低下はありません。
+content.operations.tie.father	부자 관계	Father and son	親子
+content.operations.tie.brother	형제 관계	Brothers	兄弟
+content.operations.tie.twin	쌍둥이 관계	Twins	双子
+content.operations.tie.rival	라이벌 관계	Rivals	ライバル
+content.operations.tie.mentor	멘토 관계	Mentor and mentee	指導関係
+content.operations.tie.teammate	4시즌 이상 동료	Teammates for 4+ seasons	4シーズン以上の同僚
+content.operations.tie.friend	7시즌 이상 동료	Teammates for 7+ seasons	7シーズン以上の同僚
+content.operations.deadline	마감 시간대 {round} / 4	Deadline round {round} / 4	締切ラウンド {round} / 4
+content.operations.deadline.next	다음 시간대	Next round	次のラウンド
+content.operations.deadline.help	날짜는 그대로이며 제안은 두 시간대 동안 유효합니다. 경기를 진행하면 남은 시간대도 자동으로 진행합니다.	The date stays the same. Offers last two rounds. Advancing the game automatically completes the remaining rounds.	日付は変わらず、提案は2ラウンド有効です。試合を進めると残りのラウンドも自動で進みます。
+content.operations.invalidSave	구단 운영 기록을 읽을 수 없습니다.	The club operations record could not be read.	球団運営記録を読み込めません。
+content.operations.invalidSelection	획득한 전시물을 전시 칸 안에서 선택해 주세요.	Select earned exhibits within the available display slots.	展示枠の範囲内で獲得済みの展示品を選んでください。
+content.operations.reel.loading	중계를 불러오는 중…	Loading replay…	リプレイを読み込み中…
