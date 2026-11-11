@@ -486,3 +486,55 @@ content.measured.search	후보 이름 검색	Search candidates	候補者名で�
 content.measured.choose	보고서 열기	Open report	報告を開く
 content.measured.post	포스트시즌 측정	Postseason readings	ポストシーズンの測定
 content.measured.exhibition	시범경기 측정	Exhibition readings	オープン戦の測定
+content.invest.ui.title	구단 투자	Club investments	球団投資
+content.invest.ui.calendar	상시 투자·구독은 겨울에 준비합니다. 유지비와 수익은 리그의 기존 결산 달력을 따릅니다.	Prepare permanent investments and subscriptions in winter. Fees and income follow the league's existing accounting calendar.	常設投資・契約はオフシーズンに準備します。維持費と収益はリーグの既存の決算日程に従います。
+content.invest.ui.filter	투자 분류	Investment category	投資区分
+content.invest.ui.all	모든 투자	All investments	すべての投資
+content.invest.ui.asset	운영 자산	Operating assets	運営資産
+content.invest.ui.subscription	서비스 구독	Service subscriptions	サービス契約
+content.invest.ui.insurance	보험금	Insurance proceeds	保険金
+content.invest.ui.stake	사업 지분	Business stakes	事業出資
+content.invest.ui.commercial	상업 사업	Commercial projects	商業事業
+content.invest.ui.community	지역 사업	Community projects	地域事業
+content.invest.ui.plan	투자 계획 합계	Investment plan totals	投資計画の合計
+content.invest.ui.planTotal	{n}개 · 도입비 {cost} · 연간 유지비 {upkeep}	{n} selected · Initial cost {cost} · Annual upkeep {upkeep}	{n}件 · 導入費 {cost} · 年間維持費 {upkeep}
+content.invest.ui.currentUpkeep	{year}년 현재 투자 유지비: {amount}	Current investment upkeep for {year}: {amount}	{year}年の現在の投資維持費：{amount}
+content.invest.ui.cost	투자 도입비	Initial investment cost	投資導入費
+content.invest.ui.upkeep	투자 유지비	Investment upkeep	投資維持費
+content.invest.ui.payback	예상 회수 기간	Estimated payback period	想定回収期間
+content.invest.ui.years	약 {n}시즌	About {n} seasons	約{n}シーズン
+content.invest.ui.noncash	금전 회수 목적 아님	Not primarily a cash return	金銭回収が主目的ではありません
+content.invest.ui.fixed	연간 고정 수익 {amount}	Annual fixed income: {amount}	年間固定収益 {amount}
+content.invest.ui.dividend	기준 배당 {amount} · 전년 대비 관중 비율의 0.5~1.5배	Base dividend {amount} · 0.5–1.5 times, based on attendance relative to the previous year	基準配当 {amount} · 前年比の観客数に応じて0.5～1.5倍
+content.invest.ui.range	한 번 정산: {low}~{high} · 시즌당 1회	One settlement: {low}–{high} · Once per season	1回の精算：{low}～{high} · シーズンに1回
+content.invest.ui.revenue.gate	입장 수익	Gate revenue	入場収益
+content.invest.ui.revenue.merch	상품 수익	Merchandise revenue	グッズ収益
+content.invest.ui.revenue.concessions	매점 수익	Concession revenue	売店収益
+content.invest.ui.revenue.sponsor	후원 수익	Sponsor revenue	スポンサー収益
+content.invest.ui.revenue.broadcast	중계권 수익	Broadcast revenue	放映権収益
+content.invest.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
+content.invest.ui.effect.injury.length	부상 기간	Injury duration	故障期間
+content.invest.ui.effect.scouting.foreign	해외 스카우트 정확도	Overseas scouting accuracy	海外スカウト精度
+content.invest.ui.effect.scouting.amateur	아마추어 스카우트 정확도	Amateur scouting accuracy	アマチュアスカウト精度
+content.invest.ui.effect.fanInterest	팬 관심도	Fan interest	ファンの関心
+content.invest.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度
+content.invest.ui.injuryNote	실제 이탈 60일 이상: 가입 이후 부상으로 빠진 기간의 구단 부담 기본 급여 50%	Absence of at least 60 actual days: 50% of club-paid base salary during absence caused by an injury after coverage began	実際の離脱が60日以上：加入後の負傷による離脱期間中、球団が負担した基本給与の50％
+content.invest.ui.propertyNote	기록된 시설 피해의 실제 복구 지출 90% · 기존 단계까지만	90% of actual recorded damage repair costs · Up to the damaged level only	記録された施設被害の実際の復旧費用の90％ · 被害前の段階まで
+content.invest.ui.jetNote	전세기를 대체합니다. 원정 피로 감소는 다른 효과와 합쳐 최대 50%입니다.	Replaces charter flights. Combined road fatigue relief is capped at 50%.	チャーター便を代替します。遠征疲労の軽減は他の効果と合わせて最大50％です。
+content.invest.ui.active	{year}년부터 운영	Operating from {year}	{year}年から運営
+content.invest.ui.opens	{year}년 운영 예정	Scheduled to operate in {year}	{year}年に運営開始予定
+content.invest.ui.selectPlan	계획 합계에 포함	Include in plan totals	計画合計に含める
+content.invest.ui.buy	투자 실행	Make investment	投資を実行
+content.invest.ui.owned	이미 실행한 투자	Investment already made	実行済みの投資
+content.invest.ui.cancel	다음 시즌부터 해지	Cancel from next season	翌シーズンから解約
+content.invest.ui.cancelled	해지 예약됨	Cancellation scheduled	解約予約済み
+content.invest.ui.insuranceNote	보험금은 기록된 실제 비용만 결산 때 자동 지급합니다. 기존 기간의 비용은 환급하지 않으며 우천 보험은 제공하지 않습니다.	Insurance automatically reimburses recorded actual costs at settlement. Past fees are not refunded. Rainout insurance is not offered.	保険金は記録された実費のみ決算時に自動支給します。経過期間の費用は返金せず、雨天保険は提供しません。
+content.invest.ui.independent	구단 독립 후 가능한 투자입니다.	This investment requires an independent club.	独立球団になってから可能な投資です。
+content.invest.ui.unavailable	현재 실행할 수 없는 투자입니다.	This investment is unavailable.	現在実行できない投資です。
+content.invest.ui.purchase	투자 도입: {name}	Investment acquired: {name}	投資導入：{name}
+content.invest.ui.cancellation	{name}: {year}년부터 해지	{name}: cancelled from {year}	{name}：{year}年から解約
+content.invest.ui.income	투자 수익	Investment income	投資収益
+content.invest.ui.invalidSave	투자 또는 보험 기록이 올바르지 않습니다.	Investment or insurance records are invalid.	投資または保険の記録が正しくありません。
+content.invest.ui.insuranceKind	보험 가입	Insurance coverage	保険加入
+content.invest.ui.starts	가동 시즌	Starts in	稼働シーズン
+content.invest.ui.ends	{year}년부터 해지	Cancelled from {year}	{year}年から解約

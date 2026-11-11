@@ -94,8 +94,8 @@ export interface ClubReport {
   fans: number;
   homeGames: number;
   price: number;
-  revenue: { gate: number; broadcast: number; sponsors: number; naming: number; merchandise: number; concessions: number; postseason: number };
-  expenses: { players: number; staff: number; frontOffice: number; gameDays: number; ballpark: number; farm: number; marketing: number };
+  revenue: { gate: number; broadcast: number; sponsors: number; naming: number; merchandise: number; concessions: number; postseason: number; investment?: number; insurance?: number };
+  expenses: { players: number; staff: number; frontOffice: number; gameDays: number; ballpark: number; farm: number; marketing: number; investment?: number };
   operating: number;
   /** Sold-out home games. */
   sellouts?: number;
@@ -599,6 +599,9 @@ export interface UserClub {
   campus?: import('../content/campus/layout').CampusState;
   /** Optional installed analysis equipment; old saves own none. */
   equipment?: string[];
+  investments?: import('./club-investments').ClubInvestment[];
+  investmentInsurance?: import('./club-insurance').ClubInsurance;
+  investmentSettlements?: import('./club-investments').InvestmentSettlement[];
   facilityWorks?: { kind: FacilityKind; level: number; opens: number; cost: number }[];
   /** 2.0.25 (dynamic.ts): this season's level, −2 (a hand up) to 3 (the others close ranks). */
   handicap?: number;

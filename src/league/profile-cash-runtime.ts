@@ -130,7 +130,7 @@ export function closeProfileCashDay(book:ProfileCashRuntime,date:string,observed
     const fixed=profileMonthlyFixedCash(date,plans[id]!);
     for(const [category,amountCents] of Object.entries(fixed)) {
       if(category==='minorInclusiveBudget' || !amountCents) continue;
-      const income=['support','broadcast','sponsors','merchandise'].includes(category);
+      const income=['support','broadcast','sponsors','merchandise','investment-income'].includes(category);
       applyProfileRuntimePayment(next,{id:`monthly:${date}:${id}:${category}`,basis:'actual',kind:'payment',date,accountingYear:year,category,evidenceRef:`C-month:${date}:${id}`,
         ...(income?{toClubId:id}:{fromClubId:id,admission:'obligation' as const}),amountCents});
     }

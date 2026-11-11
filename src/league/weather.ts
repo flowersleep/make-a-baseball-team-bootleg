@@ -1,3 +1,6 @@
+import { noteInsuredDamage } from './club-insurance';
+import { profileAcquisitionDate } from './profile-calendar';
+import { facilitySpec } from './facilities';
 import { payProfileUserExpense } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import type { Climate } from '../rules/clubs';
@@ -270,6 +273,8 @@ export function typhoonDay(s: LeagueState, date: string) {
     const built = BALLPARK_FACILITIES.filter((k) => (u.facilities?.[k] ?? 0) > 0);
     if (built.length) {
       const kind = built[Math.floor(r() * built.length)]!;
+      const damagedLevel=u.facilities![kind]!;
+      noteInsuredDamage(s,date,0,kind,damagedLevel,facilitySpec(kind).levels[damagedLevel-1]!.cost);
       u.facilities![kind] = u.facilities![kind]! - 1;
       syncCampus(s);
       lines.push(__i18n_k("league.weather.text.124f0633", { facility: FACILITIES[kind].label }));
@@ -277,6 +282,7 @@ export function typhoonDay(s: LeagueState, date: string) {
       const [lo, hi] = TYPHOON.repair;
       const cost = Math.round((lo + r() * (hi - lo)) / TYPHOON.repairStep) * TYPHOON.repairStep;
       if (!payProfileUserExpense(s, cost, 'club-operations', 'storm-repair', 'obligation')) u.fund -= cost;
+      noteInsuredDamage(s,date,cost,undefined,undefined,0,s.profileCash?`common:${u.teamId}:${profileAcquisitionDate(s)}:${u.ledger.length}:storm-repair`:undefined);
       u.ledger.push({ year: s.year, label: __i18n_k("league.weather.text.2a3db7ab"), amount: -cost });
       lines.push(policy.repairNotice === 'legacy-krw'
         ? __i18n_k("league.weather.text.f3f62f86", { eok: Math.round(cost / 1000) / 10 })

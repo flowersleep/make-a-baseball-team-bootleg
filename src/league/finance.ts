@@ -1,3 +1,5 @@
+import { investmentReport,settleInvestments } from './club-investment-finance';
+import { investmentRevenueShare } from './club-investments';
 import { campusEffect } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* Club finances (V0.6, RULES.md §13). After every season each club gets a report: revenue from the gate,
@@ -166,8 +168,10 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
   const clubs = firstTeamIds(s, year).length;
   const longTerm = team.stadium.ownership === 'longTermOperation';
   const heat = Math.max(0.5, 1 + c.interest * 0.5);
-  const revenue = {
-    gate: gate?.revenue ?? 0,
+  const investment = teamId===s.user?.teamId ? investmentReport(s,year) : undefined;
+  const revenue: ClubReport['revenue'] = {
+    ...(investment?{investment:investment.income,insurance:investment.insurance}:{}),
+    gate: investmentRevenueShare(s,'gate',teamId,year) ? Math.round((gate?.revenue ?? 0)*(1+investmentRevenueShare(s,'gate',teamId,year))) : gate?.revenue ?? 0,
     // 1.9.2, 통일 리그: sixteen clubs sell more games, so the deal grows with them (each club's share as with eleven).
     broadcast: inFirstTeam ? E ? Math.round(E.localBroadcast.base + (c.popularity / 1000) * E.localBroadcast.perThousandFans) : Math.round((broadcastPool(year) * (s.unified ? Math.max(1, clubs / 11) : 1)) / clubs) : 0,
     sponsors: Math.round(((E?.sponsor.base ?? F.sponsor.base) + (c.popularity / 1000) * (E?.sponsor.perThousandFans ?? F.sponsor.perThousandFans)) * heat * (inFirstTeam ? 1 : (E?.preparationShare ?? F.futuresYear))),
@@ -177,14 +181,15 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
     concessions: Math.round(fans * (longTerm ? (E?.concessions.operator ?? F.concessions.operator) : (E?.concessions.tenant ?? F.concessions.tenant)) * (1 + concessionsShare(s, teamId))),
     postseason: shares[teamId] ?? 0,
   };
-  revenue.sponsors = Math.round(revenue.sponsors * (1 + campusEffect(s,'sponsorRevenue',teamId,year)));
-  revenue.merchandise = Math.round(revenue.merchandise * (1 + campusEffect(s,'merchRevenue',teamId,year)));
+  revenue.sponsors = Math.round(revenue.sponsors * (1 + campusEffect(s,'sponsorRevenue',teamId,year)+investmentRevenueShare(s,'sponsor',teamId,year)));
+  revenue.merchandise = Math.round(revenue.merchandise * (1 + campusEffect(s,'merchRevenue',teamId,year)+investmentRevenueShare(s,'merch',teamId,year)));
   const homeGames = gate?.games ?? 0;
   const dome = team.stadium.size === 'dome';
   const upkeep = facilityUpkeep(s, teamId);
   const era = historicCosts(year);
   const supplement = E ? Object.values(s.players).reduce((sum, p) => sum + firstTeamSupplement(s, p, year, teamId), 0) : 0;
-  const expenses = {
+  const expenses: ClubReport['expenses'] = {
+    ...(investment?{investment:investment.upkeep}:{}),
     players:
       (E ? payroll(s, teamId, year) + supplement : payroll(s, teamId, year)) +
       (teamId === s.user?.teamId ? (s.user.deadMoney ?? []).filter((d) => d.season === year).reduce((a, d) => a + d.amount, 0) : faCash(s, teamId, year)),
@@ -217,6 +222,7 @@ export function parentSupport(s: LeagueState, teamId: TeamId, deficit: number, y
  * what it already spent from the fund, covered by the parent up to its approved support).
  */
 export function settleFinances(s: LeagueState, year: number, _table?: { teamId: TeamId; rank: number }[]) {
+  settleInvestments(s,year);
   if(s.profileCash) {
     for(const team of s.teams) {
       const report=profileActualClubReport(s,team.id,year)!;

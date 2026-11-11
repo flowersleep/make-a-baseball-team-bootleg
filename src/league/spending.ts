@@ -1,3 +1,4 @@
+import { hasClubJet,investmentEffect } from './club-investments';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -93,6 +94,7 @@ export function checkSpend(s: LeagueState, kind: SpendKind, tier = 0): string | 
       if (sp.bonusDate && daysBetween(sp.bonusDate, today(s)) < SPEND.bonus.gap) return __i18n_k("league.spending.text.95e1f1ad", { days: SPEND.bonus.gap });
       return null;
     case 'charter':
+      if(hasClubJet(s,spendSeason(s)))return __i18n_k('port.content.invest.ui.jetNote');
       return sp.charter === spendSeason(s) ? __i18n_k("league.spending.text.fdd2034c") : null;
     case 'fanDay':
       return sp.fanDay === spendSeason(s) ? __i18n_k("league.spending.text.8abbad48") : null;
@@ -176,7 +178,7 @@ export function spend(s: LeagueState, kind: SpendKind, tier = 0) {
 }
 
 /** A season of charters halves the road's toll on the club (travel.ts). */
-export const charterShare = (s: LeagueState, teamId: TeamId) => (s.user?.teamId === teamId && s.user.spending?.charter === s.year ? SPEND.charter.share : 0);
+export const charterShare = (s: LeagueState, teamId: TeamId) => (s.user?.teamId === teamId ? Math.min(.5,(hasClubJet(s)?0:s.user.spending?.charter===s.year?SPEND.charter.share:0)-investmentEffect(s,'fatigue.road',teamId)) : 0);
 
 /** 2.0.64 (the user's report): an independent club's payroll budget for `season` — what it already pays then and the
     fund it has (no owner's budget, no floor, no owner's free agents on top). Set when it becomes independent and each

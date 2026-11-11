@@ -1,3 +1,5 @@
+import { investmentEffect } from './club-investments';
+import { noteInsuredRestoration } from './club-insurance';
 import { equipmentMaintenance } from './club-equipment';
 import { campusBusy, campusEffect, campusNewUpkeep, syncCampus } from './club-campus';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
@@ -165,14 +167,14 @@ export const facilityInjury = (s: LeagueState, teamId: TeamId | null | undefined
   teamId && teamId === s.user?.teamId ? pick(facilityLevel(s, 'turf'), [0.05]) + pick(facilityLevel(s, 'gym'), [0.06, 0.12]) - campusEffect(s, 'injury.chance', teamId) : 0;
 
 /** Share off injury layoffs (rehab centre). */
-export const facilityRehab = (s: LeagueState, teamId: TeamId | null | undefined) => (teamId && teamId === s.user?.teamId ? pick(facilityLevel(s, 'rehab'), [0.08, 0.15]) - campusEffect(s, 'injury.length', teamId) : 0);
+export const facilityRehab = (s: LeagueState, teamId: TeamId | null | undefined) => (teamId && teamId === s.user?.teamId ? Math.min(.25,pick(facilityLevel(s, 'rehab'), [0.08, 0.15]) - campusEffect(s, 'injury.length', teamId) - investmentEffect(s,'injury.length',teamId)) : 0);
 
 /** Share off the late-career decline (gym). */
 export const facilityAging = (s: LeagueState, p: Player) => (p.teamId && p.teamId === s.user?.teamId ? pick(facilityLevel(s, 'gym'), [0.1, 0.2]) - campusEffect(s, 'decline.veteran', p.teamId) : 0);
 
 /** Ticket revenue multiplier (premium seats), attendance demand (scoreboard), concessions (shops). */
 export const premiumShare = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? pick(facilityLevel(s, 'premium'), [0.06, 0.12]) + campusEffect(s, 'premiumRevenue', teamId) : 0);
-export const scoreboardDemand = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? Math.min(.2, pick(facilityLevel(s, 'scoreboard'), [0.03]) + pick(facilityLevel(s, 'remodel'), [0.04, 0.08, 0.13]) + campusEffect(s, 'attendance', teamId) + campusEffect(s, 'fanInterest', teamId) * .01) : 0);
+export const scoreboardDemand = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? Math.min(.2, pick(facilityLevel(s, 'scoreboard'), [0.03]) + pick(facilityLevel(s, 'remodel'), [0.04, 0.08, 0.13]) + campusEffect(s, 'attendance', teamId) + (campusEffect(s, 'fanInterest', teamId)+investmentEffect(s,'fanInterest',teamId)) * .01) : 0);
 export const concessionsShare = (s: LeagueState, teamId: TeamId) => (teamId === s.user?.teamId ? pick(facilityLevel(s, 'concessions'), [0.15, 0.3]) + campusEffect(s, 'concessionRevenue', teamId) : 0);
 
 /** A year's upkeep of what is built: ballpark facilities and training facilities. */
@@ -236,6 +238,7 @@ export function startFacility(s: LeagueState, kind: FacilityKind) {
   const spec = facilitySpec(kind);
   if (!payProfileUserExpense(s, o.cost, 'construction', 'facility', 'elective')) u.fund -= o.cost;
   u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -o.cost, capital: true });
+  noteInsuredRestoration(s,kind,o.level,o.cost);
   (u.facilityWorks ??= []).push({ kind, level: o.level, opens: o.opens, cost: o.cost });
   syncCampus(s);
   (u.log ??= []).push({ year, text: __i18n_k("league.facilities.startFacility.text.cabda71e", { label: spec.label, level: o.level, value: Math.round(o.cost / 10000), opens: o.opens }) });

@@ -1,3 +1,4 @@
+import { observeClubInsurance } from './club-insurance';
 import { recordObservations } from './club-observations';
 import { leagueProfile, rules } from '../rules/profile';
 import { createMajorOwnershipIndex, type MajorOwnershipIndex } from './profile-major-ownership';
@@ -614,6 +615,7 @@ function playDayInScope(s: LeagueState): boolean {
     return played || s.next < s.schedule.length;
   }
   const date = s.schedule[s.next]!.date;
+  observeClubInsurance(s,date);
   if (!beginProfileSeasonDay(s, date)) return false;
   const majorDay = !!majorRosterPolicy(s);
   // Healthy unchanged rosters do not need an ownership scan. Build once if a repair is needed.
@@ -761,6 +763,7 @@ function playDayInScope(s: LeagueState): boolean {
   // 2.0.36: rival players (rivals.ts).
   rivalDay(s, date);
   playFuturesDay(s, date);
+  observeClubInsurance(s,date);
   const closedOwnership = finishProfileGameDay(s, date, gameOwnership());
   // Every ten game days the manager looks at the whole roster again; otherwise only injuries force moves.
   maintainRosters(s, date, day > 0 && Math.floor(s.next / (firstTeamIds(s).length / 2)) % 10 === 0, closedOwnership);

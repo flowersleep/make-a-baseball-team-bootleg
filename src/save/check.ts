@@ -1,3 +1,5 @@
+import { validInvestments,validInvestmentSettlements } from '../league/club-investments';
+import { validClubInsurance } from '../league/club-insurance';
 import { validObservationRecord } from '../league/club-observation-archive';
 import { validEquipment } from '../league/club-equipment';
 import { validCampus } from '../content/campus/validate';
@@ -37,6 +39,7 @@ export function stateProblem(raw: unknown): string | null {
     if (!isObj(s.user) || typeof s.user.teamId !== 'string') return __i18n_k("save.check.stateProblem.51e45469");
     if (!s.teams.some((t) => t.id === s.user!.teamId)) return __i18n_k("save.check.stateProblem.98b05232");
     if (!validCampus(s.user.campus)) return __i18n_k('port.content.campus.invalidSave');
+    if (!validInvestments(s.user.investments)||!validClubInsurance(s.user.investmentInsurance)||!validInvestmentSettlements(s.user.investmentSettlements)) return __i18n_k('port.content.invest.ui.invalidSave');
     if (!validEquipment(s.user.equipment)) return __i18n_k('port.content.equipment.ui.invalidSave');
     if (!Array.isArray(s.user.ledger) || !isObj(s.user.settings)) return __i18n_k("save.check.stateProblem.51e45469");
   }

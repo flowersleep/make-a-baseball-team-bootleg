@@ -1,3 +1,4 @@
+import { investmentEffect } from './club-investments';
 import { equipmentEffect } from './club-equipment';
 import { campusEffect } from './club-campus';
 import { leagueProfile } from '../rules/profile';
@@ -202,7 +203,7 @@ export function scoutView(s: LeagueState, p: { id?: string; origin?: import('../
   // A prospect we worked out (1.3.0) is read better.
   const worked = !!p.id && Object.values(u.workouts ?? {}).some((ids) => ids.includes(p.id!)) ? COMBINE.workoutRead : 0;
   const metric = (scope ?? (p.origin?.kind === 'foreign' ? 'foreign' : 'amateur')) === 'foreign' ? 'scouting.foreign' : 'scouting.amateur';
-  const acc = Math.max(0, Math.min(1, staff + DIFFICULTY.scoutEdge[u.settings.difficulty] + worked + campusEffect(s, metric) + equipmentEffect(s,metric)));
+  const acc = Math.max(0, Math.min(1, staff + DIFFICULTY.scoutEdge[u.settings.difficulty] + worked + campusEffect(s, metric) + equipmentEffect(s,metric) + investmentEffect(s,metric)));
   const truth = toGrade(overall(p.hidden.potential, p.role));
   return Math.max(20, Math.min(80, Math.round((p.scouting.futureValue + (truth - p.scouting.futureValue) * acc) / 5) * 5));
 }

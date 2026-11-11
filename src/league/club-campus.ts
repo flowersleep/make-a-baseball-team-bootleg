@@ -1,3 +1,4 @@
+import { investmentEffect,investmentEventGoodwill } from './club-investments';
 import { k } from '../i18n';
 import { clubContentEnabled } from '../content/flags';
 import { BUILDINGS, buildingDef, type EffectKey, type Effects } from '../content/campus/catalog';
@@ -21,7 +22,7 @@ export type CampusAction =
   | ({ op: 'return' } & LandAction);
 
 export const campusYear = (s: LeagueState) => (s.offseason?.year ?? s.year) + 1;
-export const campusGoodwill = (s: LeagueState) => Math.max(0, Math.min(100, 30 + 5 * (s.user?.spending?.cityCount ?? 0)));
+export const campusGoodwill = (s: LeagueState) => Math.max(0, Math.min(100, 30 + 5 * (s.user?.spending?.cityCount ?? 0) + investmentEffect(s,'goodwill') + investmentEventGoodwill(s)));
 export const viewCampus = (s: LeagueState) => syncLegacyCampus(s.user!, s.year);
 export function syncCampus(s: LeagueState, season?: number): void {
   if (!clubContentEnabled() || !s.user) return;

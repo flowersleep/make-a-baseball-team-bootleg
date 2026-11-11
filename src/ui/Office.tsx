@@ -1,3 +1,5 @@
+import { ClubInvestments } from './ClubInvestments';
+import { hasClubJet } from '../league/club-investments';
 import { clubContentEnabled } from '../content/flags';
 import { AnalysisEquipment } from './AnalysisEquipment';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
@@ -61,6 +63,8 @@ const signed = (n: number) => (n < 0 ? `−${eok(-n)}` : n > 0 ? `+${eok(n)}` : 
 const people = (n: number) => __i18n_k("ui.office.people.d8e22743", { value: Math.round(n).toLocaleString('ko-KR') });
 
 const REVENUE: [keyof ClubReport['revenue'], string][] = [
+  ['investment', __i18n_k('port.content.invest.ui.income')],
+  ['insurance', __i18n_k('port.content.invest.ui.insurance')],
   ['gate', __i18n_k("ui.office.rEVENUE.78819cd4")],
   ['broadcast', __i18n_k("ui.office.rEVENUE.64e095c0")],
   ['sponsors', __i18n_k("ui.office.rEVENUE.271e26a5")],
@@ -70,6 +74,7 @@ const REVENUE: [keyof ClubReport['revenue'], string][] = [
   ['postseason', __i18n_t("ui.office.text.ffe523e2")],
 ];
 const EXPENSES: [keyof ClubReport['expenses'], string][] = [
+  ['investment', __i18n_k('port.content.invest.ui.upkeep')],
   ['players', __i18n_k("ui.office.eXPENSES.13aa5c72")],
   ['staff', __i18n_k("ui.office.eXPENSES.7e237d70")],
   ['frontOffice', __i18n_k("ui.office.eXPENSES.dc589bb4")],
@@ -103,7 +108,7 @@ function ReportTable({ reports }: { reports: { title: string; r: ClubReport }[] 
               <th scope="row">{__i18n_display(label)}</th>
               {__i18n_display(reports.map((x) => (
                 <td key={x.title} class="num">
-                  {__i18n_display(eok(x.r.revenue[k]))}
+                  {__i18n_display(eok(x.r.revenue[k]??0))}
                 </td>
               )))}
             </tr>
@@ -124,7 +129,7 @@ function ReportTable({ reports }: { reports: { title: string; r: ClubReport }[] 
               <th scope="row">{__i18n_display(label)}</th>
               {__i18n_display(reports.map((x) => (
                 <td key={x.title} class="num">
-                  {__i18n_display(eok(x.r.expenses[k]))}
+                  {__i18n_display(eok(x.r.expenses[k]??0))}
                 </td>
               )))}
             </tr>
@@ -436,6 +441,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
       {__i18n_display(section === 'money' && (
         <>
           <ProfileCashFlow league={league} />
+          {clubContentEnabled()&&<ClubInvestments league={league} act={act}/>}
           <Help title={__i18n_t("ui.office.office.43aae799")}>{__i18n_t("ui.office.office.d22c946b")}</Help>
           {__i18n_display(current || reports.length ? (
             <ReportTable
@@ -717,11 +723,11 @@ function Spending({ league, act }: { league: LeagueState; act: (a: Action) => vo
                 </div>
               </td>
             </tr>
-            <tr>
+            {!hasClubJet(league,season)&&<tr>
               <th scope="row">{__i18n_t("ui.office.text.54e52255")}</th>
               <td class="small">{__i18n_t("ui.office.text.84a6ab28", { season })}{sp.charter === season ? __i18n_t("ui.office.text.0e3bb2c1") : ''}</td>
               <td>{button('charter', money(costOf('charter', 0, league)))}</td>
-            </tr>
+            </tr>}
             <tr>
               <th scope="row">{__i18n_t("ui.office.text.9c546993")}</th>
               <td class="small">{__i18n_t("ui.office.text.2dd9bb41", { pct: Math.round(SPEND.fanDay.popularity * 100) })}{sp.fanDay === season ? __i18n_t("ui.office.text.39bf4e4d") : ''}</td>

@@ -1,3 +1,4 @@
+import { observeClubInsurance } from './club-insurance';
 import { observeProfileRule5Trials } from './profile-rule5-return';
 import type { MajorOwnershipIndex } from './profile-major-ownership';
 import type { LeagueState } from './state';
@@ -37,6 +38,7 @@ export function finishProfileGameDay(s: LeagueState, date: string, ownership?: M
   const calendar = s.profileCalendar ??= { year: s.year, date, completed: [] };
   if (calendar.closedThrough && date <= calendar.closedThrough) return;
   if (date !== calendar.date) throw new Error('A game calendar day must begin before it closes');
+  observeClubInsurance(s,date);
   finishProfileCashDay(s, date, ownership);
   observeProfileRule5Trials(s, date);
   const mayTransfer = !!s.waivers?.length || !!s.profileMlbDfa?.some(row => row.status === 'pending' && row.bulletin.claimsCloseOn === date);
