@@ -49,6 +49,8 @@ export interface CampusState {
   placements: Placement[];
   /** Cells bought or leased ("site:x,y"). */
   acquired: string[];
+  /** L5 contracts; past terms remain for rent evidence after empty land is returned. */
+  leases?: import('./land').LandLease[];
   /** Levels of the ballpark's parts (premium, scoreboard, turf, concessions, remodel), and one under way. */
   parts?: Record<string, number>;
   partWork?: { id: string; level: number; readyIn: number };

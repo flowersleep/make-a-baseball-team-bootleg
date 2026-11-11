@@ -182,6 +182,8 @@ export function migrateState(raw: unknown, from: string): LeagueState {
   return s;
 }
 
+import { syncCampus } from '../league/club-campus';
+
 /** Repairs safe on any save, of any version, run at every load (format.ts). 2.0.43 (user report): a player signed from
     the pool before the fix kept his free agent's status and could never play — a player on a club is active. */
 export function repairState(raw: unknown) {
@@ -192,6 +194,7 @@ export function repairState(raw: unknown) {
 }
 
 function repairCurrentState(s: LeagueState) {
+  syncCampus(s);
   for (const p of Object.values(s.players ?? {})) if (p.teamId && p.status === 'freeAgent' && p.contract?.teamId === p.teamId) p.status = 'active';
   // 2.0.64 (user report): a club that became independent before the fix still had the owner's budget and goals — its
   // own budget now, once (independentBudget clears the owner's breakdown, so a reload does not refill it).

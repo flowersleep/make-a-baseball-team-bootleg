@@ -11684,5 +11684,16 @@
   "port.content.campus.selectFacility": "Select a facility or a ballpark improvement below.",
   "port.content.campus.level": "Level {level}",
   "port.content.campus.farmFacility": "{farm} training complex",
-  "port.content.campus.farmFacilityNote": "A dedicated training complex for the club’s minor league players."
+  "port.content.campus.farmFacilityNote": "A dedicated training complex for the club’s minor league players.",
+  "port.content.campus.blockWinter": "Facilities and land can be changed in winter.",
+  "port.content.campus.blockBusy": "Wait for the current construction to finish.",
+  "port.content.campus.blockCash": "Not enough available funds.",
+  "port.content.campus.blockLand": "Check the purchase or lease requirements and vacant land.",
+  "port.content.campus.blockReserved": "This plot is reserved for an existing facility.",
+  "port.content.campus.blockEra": "This facility is not available in this era.",
+  "port.content.campus.blockNeeds": "The independence or league requirement must be met.",
+  "port.content.campus.blockPlacement": "Check the facility plot, size and completion status.",
+  "port.content.campus.landLedger": "Campus plot {site} ({x}, {y})",
+  "port.content.campus.buildLedger": "Campus facility: {name}",
+  "port.content.campus.invalidSave": "The campus facility or land record is invalid."
 }

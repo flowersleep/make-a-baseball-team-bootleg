@@ -11684,5 +11684,16 @@
   "port.content.campus.selectFacility": "아래 목록에서 시설이나 구장 개선 항목을 선택하세요.",
   "port.content.campus.level": "{level}단계",
   "port.content.campus.farmFacility": "{farm} 전용 구장",
-  "port.content.campus.farmFacilityNote": "산하 선수의 성장과 훈련을 돕는 전용 구장입니다."
+  "port.content.campus.farmFacilityNote": "산하 선수의 성장과 훈련을 돕는 전용 구장입니다.",
+  "port.content.campus.blockWinter": "시설과 부지는 겨울에 변경할 수 있습니다.",
+  "port.content.campus.blockBusy": "진행 중인 공사가 끝나야 합니다.",
+  "port.content.campus.blockCash": "사용할 수 있는 자금이 부족합니다.",
+  "port.content.campus.blockLand": "매입·임대 조건 또는 빈 부지를 확인해 주세요.",
+  "port.content.campus.blockReserved": "기존 시설을 위한 예약 부지입니다.",
+  "port.content.campus.blockEra": "이 시대에는 아직 사용할 수 없는 시설입니다.",
+  "port.content.campus.blockNeeds": "구단 독립 또는 리그 조건을 충족해야 합니다.",
+  "port.content.campus.blockPlacement": "시설의 부지·크기·완공 상태를 확인해 주세요.",
+  "port.content.campus.landLedger": "캠퍼스 부지 {site} ({x}, {y})",
+  "port.content.campus.buildLedger": "캠퍼스 시설: {name}",
+  "port.content.campus.invalidSave": "캠퍼스 시설 또는 부지 기록이 올바르지 않습니다."
 }

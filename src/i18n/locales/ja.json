@@ -11684,5 +11684,16 @@
   "port.content.campus.selectFacility": "下の一覧から施設または球場の改修項目を選んでください。",
   "port.content.campus.level": "レベル{level}",
   "port.content.campus.farmFacility": "{farm}専用球場",
-  "port.content.campus.farmFacilityNote": "傘下選手の成長と練習を支える専用球場です。"
+  "port.content.campus.farmFacilityNote": "傘下選手の成長と練習を支える専用球場です。",
+  "port.content.campus.blockWinter": "施設と用地はオフシーズンに変更できます。",
+  "port.content.campus.blockBusy": "進行中の工事が終わるまでお待ちください。",
+  "port.content.campus.blockCash": "使用可能な資金が不足しています。",
+  "port.content.campus.blockLand": "購入・賃貸条件と空き用地を確認してください。",
+  "port.content.campus.blockReserved": "既存施設用の予約区画です。",
+  "port.content.campus.blockEra": "この時代にはまだ利用できない施設です。",
+  "port.content.campus.blockNeeds": "球団独立またはリーグの条件を満たす必要があります。",
+  "port.content.campus.blockPlacement": "施設の用地・サイズ・完成状況を確認してください。",
+  "port.content.campus.landLedger": "キャンパス用地 {site} ({x}, {y})",
+  "port.content.campus.buildLedger": "キャンパス施設：{name}",
+  "port.content.campus.invalidSave": "キャンパスの施設または用地の記録が正しくありません。"
 }

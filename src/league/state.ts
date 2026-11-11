@@ -594,6 +594,8 @@ export interface UserClub {
   tripsCleared?: number;
   /** Facilities built (level by kind) and under construction (V0.10, facilities.ts). */
   facilities?: Partial<Record<FacilityKind, number>>;
+  /** Optional campus assets. The legacy facility list remains canonical for its eleven facilities. */
+  campus?: import('../content/campus/layout').CampusState;
   facilityWorks?: { kind: FacilityKind; level: number; opens: number; cost: number }[];
   /** 2.0.25 (dynamic.ts): this season's level, −2 (a hand up) to 3 (the others close ranks). */
   handicap?: number;

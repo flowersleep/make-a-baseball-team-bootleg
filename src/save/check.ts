@@ -1,3 +1,4 @@
+import { validCampus } from '../content/campus/validate';
 import { leagueSaveProblem } from './profile';
 import { k as __i18n_k } from '../i18n/index';
 /* What a league state needs before the screen can show it (1.4.1, from the 1.4 review): a save can be a well-formed
@@ -33,6 +34,7 @@ export function stateProblem(raw: unknown): string | null {
   if (s.user !== null) {
     if (!isObj(s.user) || typeof s.user.teamId !== 'string') return __i18n_k("save.check.stateProblem.51e45469");
     if (!s.teams.some((t) => t.id === s.user!.teamId)) return __i18n_k("save.check.stateProblem.98b05232");
+    if (!validCampus(s.user.campus)) return __i18n_k('port.content.campus.invalidSave');
     if (!Array.isArray(s.user.ledger) || !isObj(s.user.settings)) return __i18n_k("save.check.stateProblem.51e45469");
   }
   if (s.pending !== null && (!isObj(s.pending) || typeof s.pending.kind !== 'string')) return __i18n_k("save.check.stateProblem.b670d20d");

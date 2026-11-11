@@ -1,3 +1,4 @@
+import { campusBusy, syncCampus } from './club-campus';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -201,7 +202,7 @@ export function facilityOptions(s: LeagueState): FacilityOption[] {
   const u = s.user;
   if (!u) return [];
   const next = s.phase === 'offseason' ? (s.offseason?.year ?? s.year) + 1 : s.year + 1;
-  const busy = (u.facilityWorks ?? []).some((w) => w.opens >= next);
+  const busy = (u.facilityWorks ?? []).some((w) => w.opens >= next) || campusBusy(s, next);
   return FACILITY_KINDS.flatMap((kind) => {
     const spec = facilitySpec(kind);
     const level = facilityLevel(s, kind) + 1;
@@ -234,19 +235,21 @@ export function startFacility(s: LeagueState, kind: FacilityKind) {
   if (!payProfileUserExpense(s, o.cost, 'construction', 'facility', 'elective')) u.fund -= o.cost;
   u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -o.cost, capital: true });
   (u.facilityWorks ??= []).push({ kind, level: o.level, opens: o.opens, cost: o.cost });
+  syncCampus(s);
   (u.log ??= []).push({ year, text: __i18n_k("league.facilities.startFacility.text.cabda71e", { label: spec.label, level: o.level, value: Math.round(o.cost / 10000), opens: o.opens }) });
 }
 
 /** Works due by `season` are finished: the level counts from that season. Returns what opened. */
 export function openFacilities(s: LeagueState, season: number): FacilityKind[] {
   const u = s.user;
-  if (!u?.facilityWorks) return [];
+  if (!u) return [];
   const opened: FacilityKind[] = [];
-  for (const w of u.facilityWorks) {
+  for (const w of u.facilityWorks ?? []) {
     if (w.opens !== season || (u.facilities?.[w.kind] ?? 0) >= w.level) continue;
     (u.facilities ??= {})[w.kind] = w.level;
     opened.push(w.kind);
     (u.log ??= []).push({ year: season - 1, text: __i18n_k("league.facilities.openFacilities.text.93ceb158", { label: FACILITIES[w.kind].label, level: w.level, season: season, effect: FACILITIES[w.kind].levels[w.level - 1]!.effect }) });
   }
+  syncCampus(s, season);
   return opened;
 }

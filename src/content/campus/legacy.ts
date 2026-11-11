@@ -5,8 +5,7 @@ import type { FacilityKind } from '../../league/state';
 import { BUILDINGS, buildingDef, buildingForFacility } from './catalog';
 import { place, starterCampus, type CampusState } from './layout';
 
-/** Where a migrated building stands on the starter campus (free owned plots that fit; the user can move none of them
-    later without rebuilding, as in the game a facility is not moved). */
+/** Free migration plots; approved winter rearrangement preserves every completed level. */
 export const DEFAULT_SPOTS: Record<string, { site: string; x: number; y: number }> = {
   indoor: { site: 'stadium', x: 1, y: 6 },
   gym: { site: 'stadium', x: 3, y: 6 },

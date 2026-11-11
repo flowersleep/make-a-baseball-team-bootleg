@@ -3,6 +3,7 @@ import { leagueProfile } from '../rules/profile';
 import type { Climate } from '../rules/clubs';
 import { KBO_WEATHER_CHANCES, KBO_TYPHOON, KBO_RAIN_IN_GAME, KBO_DOUBLEHEADER } from '../rules/profiles/kbo-weather';
 import { nativeWeatherRepairNote } from './weather-messages';
+import { syncCampus } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.59 (the user's request): games called off for the weather — rain (우천 취소), a heat wave (폭염 취소) and, in the
    north of a unified Korea, snow and cold (폭설·한파 취소) — weighted by where the home ballpark is: the south coast
@@ -270,6 +271,7 @@ export function typhoonDay(s: LeagueState, date: string) {
     if (built.length) {
       const kind = built[Math.floor(r() * built.length)]!;
       u.facilities![kind] = u.facilities![kind]! - 1;
+      syncCampus(s);
       lines.push(__i18n_k("league.weather.text.124f0633", { facility: FACILITIES[kind].label }));
     } else {
       const [lo, hi] = TYPHOON.repair;

@@ -3,6 +3,7 @@
    league), and effects that restate facilities.ts's own arrays (facilityGrowth, facilityInjury, facilityRehab,
    facilityAging, premiumShare, scoreboardDemand, concessionsShare). tests/club-content.test.ts holds the two together;
    if facilities.ts changes, this table changes with it. */
+import { contentMoney } from '../money';
 import { facilitySpec } from '../../league/facilities';
 import type { FacilityKind } from '../../league/state';
 import type { BuildingDef, BuildingLevel, Effects } from './catalog';
@@ -24,7 +25,7 @@ export const LEGACY_EFFECTS: Record<FacilityKind, Effects[]> = {
 
 /** A building's levels: the game's for a legacy one, the catalog's for a new one. */
 export function levelsOf(def: BuildingDef): BuildingLevel[] {
-  if (!def.legacy) return def.levels;
+  if (!def.legacy) return def.levels.map(l => ({ ...l, cost: contentMoney(l.cost), upkeep: contentMoney(l.upkeep) }));
   const kind = def.legacy as FacilityKind;
   const spec = facilitySpec(kind);
   const effects = LEGACY_EFFECTS[kind];

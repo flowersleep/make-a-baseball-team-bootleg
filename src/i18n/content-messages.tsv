@@ -370,3 +370,14 @@ content.campus.selectFacility	아래 목록에서 시설이나 구장 개선 항
 content.campus.level	{level}단계	Level {level}	レベル{level}
 content.campus.farmFacility	{farm} 전용 구장	{farm} training complex	{farm}専用球場
 content.campus.farmFacilityNote	산하 선수의 성장과 훈련을 돕는 전용 구장입니다.	A dedicated training complex for the club’s minor league players.	傘下選手の成長と練習を支える専用球場です。
+content.campus.blockWinter	시설과 부지는 겨울에 변경할 수 있습니다.	Facilities and land can be changed in winter.	施設と用地はオフシーズンに変更できます。
+content.campus.blockBusy	진행 중인 공사가 끝나야 합니다.	Wait for the current construction to finish.	進行中の工事が終わるまでお待ちください。
+content.campus.blockCash	사용할 수 있는 자금이 부족합니다.	Not enough available funds.	使用可能な資金が不足しています。
+content.campus.blockLand	매입·임대 조건 또는 빈 부지를 확인해 주세요.	Check the purchase or lease requirements and vacant land.	購入・賃貸条件と空き用地を確認してください。
+content.campus.blockReserved	기존 시설을 위한 예약 부지입니다.	This plot is reserved for an existing facility.	既存施設用の予約区画です。
+content.campus.blockEra	이 시대에는 아직 사용할 수 없는 시설입니다.	This facility is not available in this era.	この時代にはまだ利用できない施設です。
+content.campus.blockNeeds	구단 독립 또는 리그 조건을 충족해야 합니다.	The independence or league requirement must be met.	球団独立またはリーグの条件を満たす必要があります。
+content.campus.blockPlacement	시설의 부지·크기·완공 상태를 확인해 주세요.	Check the facility plot, size and completion status.	施設の用地・サイズ・完成状況を確認してください。
+content.campus.landLedger	캠퍼스 부지 {site} ({x}, {y})	Campus plot {site} ({x}, {y})	キャンパス用地 {site} ({x}, {y})
+content.campus.buildLedger	캠퍼스 시설: {name}	Campus facility: {name}	キャンパス施設：{name}
+content.campus.invalidSave	캠퍼스 시설 또는 부지 기록이 올바르지 않습니다.	The campus facility or land record is invalid.	キャンパスの施設または用地の記録が正しくありません。
