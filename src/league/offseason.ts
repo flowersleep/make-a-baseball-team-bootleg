@@ -1,3 +1,4 @@
+import {planWinterJobs} from './club-jobs';
 import { archiveObservations } from './club-observation-archive';
 import { closeProfileBoardProspects } from './profile-board-prospects';
 import { invalidateMajorOwnership } from './profile-ownership-scope';
@@ -234,6 +235,7 @@ export function closeSeason(s: LeagueState) {
   staffAgeWinter(s, s.year);
   aiStaffWinter(s, s.year, summary.table);
   s.phase = 'offseason';
+  planWinterJobs(s);
 }
 
 const lastRecord = (p: Player, year: number) => p.career.find((r) => r.year === year && !r.level);

@@ -563,3 +563,34 @@ content.city.ui.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポ�
 content.city.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度
 content.city.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
 content.city.ui.invalidSave	도시 개발 저장 자료가 올바르지 않습니다.	Invalid city development save data.	街の開発のセーブデータが不正です。
+content.jobs.title	평판과 이직	Reputation and job offers	評判と就任オファー
+content.jobs.intro	팬 지지와 이사회 신뢰는 현재 구단 기록에서 읽습니다. 업계 인맥만 단장을 따라갑니다.	Fan support and board trust come from your current club. Industry standing follows the general manager.	ファンの支持と理事会の信頼は現在の球団の記録から読み取ります。業界の人脈はGMに引き継がれます。
+content.jobs.board	이사회 신뢰 {n}/100	Board trust {n}/100	理事会の信頼 {n}/100
+content.jobs.fans	팬 지지 {n}/100	Fan support {n}/100	ファンの支持 {n}/100
+content.jobs.industry	업계 인맥 {n}/100	Industry standing {n}/100	業界の人脈 {n}/100
+content.jobs.activity	성사된 트레이드 +1, 확인된 약속 이행 +1·위반 −2. 거래·약속의 연간 합산 변화는 −5~+5입니다.	Completed trade +1; confirmed promise kept +1 or broken −2. The combined annual change from trades and promises is limited to −5 to +5.	成立したトレードで+1、確認された約束の履行で+1、違反で−2。取引と約束による年間の合計変動は−5～+5です。
+content.jobs.winter	이번 겨울의 제안	This winter's offers	今冬のオファー
+content.jobs.timing	수락하면 현재 구단의 겨울 업무를 마친 뒤 다음 시즌 시작 전에 부임합니다. 응답하지 않은 제안은 겨울이 끝나면 종료됩니다.	If you accept, finish your current club's winter business, then join before the next season starts. Unanswered offers expire at the end of winter.	承諾した場合は現在の球団の冬の業務を終え、翌シーズン開始前に就任します。未回答のオファーは冬の終了時に失効します。
+content.jobs.blocked	목표 시나리오 진행 중이거나 창단 절차가 남아 있으면 이직 제안을 받지 않습니다.	Job offers are unavailable during a scenario with an active goal or while founding procedures are unfinished.	目標のあるシナリオの進行中や創設手続きが残っている間は、就任オファーは届きません。
+content.jobs.none	이번 겨울에 도착한 이직 제안이 없습니다.	No job offers have arrived this winter.	今冬の就任オファーはありません。
+content.jobs.term	제안 기간 {years}시즌	Offered term: {years} seasons	提示された任期：{years}シーズン
+content.jobs.why.results	최근 성적을 보고 운영을 맡기고 싶어 합니다.	The club is interested in your recent results.	最近の成績を評価し、球団運営を任せたいと考えています。
+content.jobs.why.network	업계에서 쌓은 인맥과 평판을 높이 평가합니다.	The club values your standing and connections in the industry.	業界で築いた人脈と評判を高く評価しています。
+content.jobs.why.fans	팬들의 지지를 얻은 운영 방식을 높이 평가합니다.	The club values the way you have earned fan support.	ファンの支持を得てきた運営手腕を高く評価しています。
+content.jobs.inherit	선수·계약·팬·구장·직원·구단 장부를 이어받습니다. 떠나는 구단의 자산은 그 구단에 남습니다.	You inherit the players, contracts, fans, stadium, staff and club books. The departing club keeps its assets.	選手・契約・ファン・球場・スタッフ・球団の帳簿を引き継ぎます。離れる球団の資産はその球団に残ります。
+content.jobs.accept	제안 수락	Accept offer	オファーを承諾
+content.jobs.decline	제안 거절	Decline offer	オファーを辞退
+content.jobs.leak	제안을 공개	Make offer public	オファーを公表
+content.jobs.answer.accept	{year}시즌 시작 전 부임 예정	Joining before the {year} season	{year}シーズン開始前に就任予定
+content.jobs.answer.decline	거절한 제안	Offer declined	辞退したオファー
+content.jobs.answer.leak	공개하고 종료한 제안	Offer made public and closed	公表して終了したオファー
+content.jobs.answer.expired	종료된 제안	Offer closed	終了したオファー
+content.jobs.unavailable	현재는 이 제안에 응답할 수 없습니다.	You cannot respond to this offer now.	現在、このオファーには回答できません。
+content.jobs.log.accept	{club}의 제안을 수락했다. {year}시즌 시작 전에 부임한다.	Accepted {club}'s offer; joining before the {year} season.	{club}のオファーを承諾。{year}シーズン開始前に就任する。
+content.jobs.log.decline	{club}의 이직 제안을 거절했다.	Declined {club}'s job offer.	{club}の就任オファーを辞退した。
+content.jobs.log.leak	{club}의 이직 제안을 공개하고 협의를 마쳤다.	Made {club}'s offer public and closed the discussion.	{club}の就任オファーを公表し、協議を終了した。
+content.jobs.joined	{year}시즌 {club}의 단장으로 부임했다.	Joined {club} as general manager for the {year} season.	{year}シーズン、{club}のGMに就任した。
+content.jobs.cash.initial	부임 초기값: 기존 현금 기록이 없어 표준 운영 현금을 적용	Appointment opening balance: standard operating capital used because no earlier cash balance was recorded	就任時の初期値：過去の現金残高が未記録のため標準運営資金を適用
+content.jobs.cash.actual	부임: 구단의 실제 현금 잔액 승계	Appointment: inherited the club's recorded cash balance	就任：球団の実際の現金残高を引き継ぎ
+content.jobs.cash.archive	부임: 이전에 보관한 구단 운영 기록 승계	Appointment: restored the club's archived operating records	就任：保管済みの球団運営記録を引き継ぎ
+content.jobs.invalidSave	평판·이직 또는 구단 자산 보관 기록이 올바르지 않습니다.	Reputation, job offer or archived club asset records are invalid.	評判・就任オファー・球団資産の保管記録が正しくありません。

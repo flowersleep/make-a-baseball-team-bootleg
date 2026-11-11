@@ -599,6 +599,11 @@ export interface UserClub {
   campus?: import('../content/campus/layout').CampusState;
   /** Optional installed analysis equipment; old saves own none. */
   equipment?: string[];
+  industry?: number;
+  industryActivity?: import('./club-standing').IndustryActivity;
+  managementSince?: number;
+  takeoverPayrollBase?: number;
+  jobOffers?: import('./club-jobs').ClubJobBook;
   city?: import('../content/city/districts').CityState;
   investments?: import('./club-investments').ClubInvestment[];
   investmentInsurance?: import('./club-insurance').ClubInsurance;
@@ -699,6 +704,7 @@ export interface FuturesSeason {
 }
 
 export interface LeagueState {
+  managedClubs?: Record<string,import('./club-takeover').ManagedClubArchive>;
   profilePosting?: import('./profile-posting').ProfilePostingState;
   profileCalendar?: import('./profile-calendar').ProfileCalendarState;
   profileEntryFunding?: Record<TeamId, import('./profile-entry-funding').ProfileEntryFundingReceipt>;

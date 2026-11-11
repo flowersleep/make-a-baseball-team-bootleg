@@ -1,3 +1,4 @@
+import {foundingCashPlan,independentClub} from './club-ownership';
 import { clubCityEffect } from './club-city-effects';
 import { investmentAnnual,investmentRevenueShare } from './club-investments';
 import { equipmentMaintenance } from './club-equipment';
@@ -47,14 +48,15 @@ export function openProfileActualCash(s:LeagueState,date:string):void {
 export function profileCashOperatingPlans(s:LeagueState,date:string):Record<string,ProfileCashOperatingPlan> {
   const year=profileCashDate(date).year,plans:Record<string,ProfileCashOperatingPlan>={};
   for(const team of s.teams) {
-    const expansion=team.id===s.user?.teamId || team.id===s.twelve?.teamId;
-    const plan=expansion?s.user?.settings.financePlan ?? 'standard':'standard';
-    const first=expansion?s.user!.firstTeamYear:team.firstTeamFrom ?? -Infinity;
+    const managed=foundingCashPlan(s,team.id);
+    const expansion=managed?.expansion ?? (team.id===s.user?.teamId || team.id===s.twelve?.teamId);
+    const plan=managed?.plan ?? (expansion?s.user?.settings.financePlan ?? 'standard':'standard');
+    const first=managed?.first ?? (expansion?s.user!.firstTeamYear:team.firstTeamFrom ?? -Infinity);
     const opening=s.profileCash?.cash.clubs[team.id]?.opening.openedOn;
     const founding=expansion && opening?.startsWith(`${year}-`);
     const upkeep = team.id===s.user?.teamId && clubContentEnabled() ? campusNewUpkeep(s,team.id,year) : undefined;
     const content = upkeep ? { maintenance:upkeep.ballpark, training:upkeep.training, equipment:equipmentMaintenance(s,team.id), investment:investmentAnnual(s,year,team.id), sponsorShare:campusEffect(s,'sponsorRevenue',team.id,year)+investmentRevenueShare(s,'sponsor',team.id,year)+clubCityEffect(s,'sponsorRevenue',team.id,year), merchShare:campusEffect(s,'merchRevenue',team.id,year)+investmentRevenueShare(s,'merch',team.id,year)+clubCityEffect(s,'merchRevenue',team.id,year) } : undefined;
-    plans[team.id]={plan,...(content ? {content} : {}),...(team.id===s.user?.teamId && (s.user.settings.scenario||clubContentEnabled()&&s.user.independent) ? {supportMultiplier:clubContentEnabled()&&s.user.independent?0:supportFactor(s.user.settings)} : {}),phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
+    plans[team.id]={plan,...(content ? {content} : {}),...(independentClub(s,team.id) ? {supportMultiplier:0} : team.id===s.user?.teamId&&s.user.settings.scenario ? {supportMultiplier:supportFactor(s.user.settings)} : {}),phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
   }
   return plans;
 }

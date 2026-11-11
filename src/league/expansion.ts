@@ -1,3 +1,6 @@
+import {clubContentEnabled} from '../content/flags';
+import {budgetFor} from './expansion-budget';
+export {budgetFor} from './expansion-budget';
 import { hasProfileBoard, profileBoardDecision, resolveProfileBoard } from './profile-board-meeting';
 import { recordOwnerFundedEntry } from './profile-entry-funding';
 import { openProfileFoundingCash } from './profile-cash-state';
@@ -107,13 +110,6 @@ export const foundingDate = () => `${startYear()}-07-01`;
 
 // ── Money and difficulty ─────────────────────────────────────────────────────────────────────────
 
-/** Game assumptions until the finance system (V0.6): what each kind of owner puts in. 만 원. */
-const PARENT_MONEY: Record<ParentCompanyType, { fund: number; payroll: number; developmentFund: number }> = {
-  conglomerate: { fund: 3_200_000, payroll: 1_100_000, developmentFund: 1_000_000 },
-  midsize: { fund: 2_300_000, payroll: 850_000, developmentFund: 400_000 },
-  namingRights: { fund: 1_700_000, payroll: 700_000, developmentFund: 200_000 },
-  citizen: { fund: 1_400_000, payroll: 550_000, developmentFund: 200_000 },
-};
 const DIFFICULTY_MONEY = DIFFICULTY.money;
 
 export const STADIUM_PLANS = {
@@ -127,24 +123,6 @@ export const STADIUM_PLANS = {
   newGrand: { label: __i18n_k("league.expansion.text.536e4d98"), seats: 30_000, get opens() { return startYear() + 5; } },
   newMega: { label: __i18n_k("league.expansion.text.45a3374c"), seats: 40_000, get opens() { return startYear() + 6; } },
 } as const;
-
-export function budgetFor(settings: ExpansionSettings) {
-  const policy = leagueProfile().founding;
-  const m = policy?.budgetPlans?.[settings.financePlan ?? 'standard'] ?? policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
-  const city = cityById(settings.cityId)!;
-  const k = DIFFICULTY_MONEY[settings.difficulty];
-  const marketAdj = (city.market - 60) * (policy?.marketPayrollPerPoint ?? 400); // ±0.4억 per market point
-  const stadiumAdj = settings.stadium === 'existing' ? 0 : policy?.stadiumPayrollAdjustment ?? 50_000;
-  // A scenario's owner may be richer or poorer than the usual (1.6.0).
-  const sc = scenarioDef(settings.scenario)?.money;
-  return {
-    fund: Math.round(m.fund * k * (sc?.fund ?? 1)),
-    payrollBudget: Math.round((m.payroll + marketAdj + stadiumAdj) * k * (sc?.payroll ?? 1)),
-    entryFee: expansionTerms().entryFee,
-    developmentFund: m.developmentFund,
-    deposit: expansionTerms().deposit,
-  };
-}
 
 /** Felt difficulty, 1 (easy) to 5 (hard) stars, from money, market and ballpark. */
 export function difficultyStars(settings: ExpansionSettings): number {
@@ -368,9 +346,10 @@ export function protectedLists(s: LeagueState, next: number) {
 }
 
 function foreignCandidates(s: LeagueState, next: number): Player[] {
+  const buyer=clubContentEnabled()&&s.user?.managementSince!==undefined?s.user.teamId:EXPANSION_ID;
   const out: Player[] = [];
   // 2.0.81: balanced by kind (foreignpool.ts): at most so many released players of a kind, new faces filling the rest.
-  const { shown, fresh } = balancedForeign(foreignPoolPlayers(s, EXPANSION_ID), FOREIGN_LIST.winter);
+  const { shown, fresh } = balancedForeign(foreignPoolPlayers(s, buyer), FOREIGN_LIST.winter);
   const r = rng(`${s.seed}|foreign-offer|${next}`);
   for (const [key, kind, asia] of FOREIGN_KINDS)
     for (let i = 0; i < fresh[key]; i++) {
@@ -378,7 +357,7 @@ function foreignCandidates(s: LeagueState, next: number): Player[] {
       const p = makeForeign(s.seed, `fc${next}-${key}${i}`, next, { kind, asiaQuota: asia });
       p.status = 'amateur';
       // Asking price from the scout's grade and his background; new signings are capped at 100만 달러 (20만 for the Asia quota).
-      p.contract = foreignContract(EXPANSION_ID, next, splitContract(p.origin.background!.ask, r), asia);
+      p.contract = foreignContract(buyer, next, splitContract(p.origin.background!.ask, r), asia);
       s.players[p.id] = p;
       out.push(p);
     }
@@ -387,13 +366,13 @@ function foreignCandidates(s: LeagueState, next: number): Player[] {
   if (vet) {
     const p = makeForeign(s.seed, `fc${next}-v`, next, { kind: vet.kind, asiaQuota: false, veteran: true });
     p.status = 'amateur';
-    p.contract = foreignContract(EXPANSION_ID, next, splitContract(p.origin.background!.ask, rng(`${s.seed}|foreign-offer-v|${next}`)), false);
+    p.contract = foreignContract(buyer, next, splitContract(p.origin.background!.ask, rng(`${s.seed}|foreign-offer-v|${next}`)), false);
     s.players[p.id] = p;
     out.unshift(p);
   }
   // Foreign players with KBO experience other clubs let go (V0.7.3): the same cap, priced by their KBO record.
   for (const p of shown) {
-    p.contract = foreignContract(EXPANSION_ID, next, splitContract(foreignPoolAsk(s, p), rng(`${s.seed}|foreign-pool-offer|${next}|${p.id}`)), !!p.origin.asiaQuota);
+    p.contract = foreignContract(buyer, next, splitContract(foreignPoolAsk(s, p), rng(`${s.seed}|foreign-pool-offer|${next}|${p.id}`)), !!p.origin.asiaQuota);
     out.push(p);
   }
   return out;
@@ -547,7 +526,7 @@ export function foreignSigningDecision(s: LeagueState, next: number): Decision |
   // 1.9.6: under a history game's cap (12만 달러 to 2004, 30만 to 2013) everyone signs at his ask within it, no talks.
   const cap = historicForeignCap(next);
   if (cap) {
-    for (const p of candidates) p.contract = foreignContract(EXPANSION_ID, next, p.contract?.usd ?? { bonus: 0, salary: 0, options: 0 }, !!p.origin.asiaQuota, cap);
+    for (const p of candidates) p.contract = foreignContract(clubContentEnabled()&&u.managementSince!==undefined?u.teamId:EXPANSION_ID, next, p.contract?.usd ?? { bonus: 0, salary: 0, options: 0 }, !!p.origin.asiaQuota, cap);
     return { kind: 'foreign', candidates: candidates.map((p) => p.id), regular, asia, round: 1 };
   }
   // 1.3.0: talks, not a price list (foreigntalks.ts): each one's ask, his club's fee, any offer elsewhere.

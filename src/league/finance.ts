@@ -1,3 +1,4 @@
+import {independentClub} from './club-ownership';
 import { clubContentEnabled } from '../content/flags';
 import { clubCityEffect } from './club-city-effects';
 import { investmentReport,settleInvestments } from './club-investment-finance';
@@ -209,10 +210,11 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
 
 /** What the parent pays to cover a deficit. AI parents always cover it; the user's covers up to its approved support. */
 export function parentSupport(s: LeagueState, teamId: TeamId, deficit: number, year = s.year): number {
+  if(independentClub(s,teamId))return 0;
   if(leagueProfile().serviceArbitration) return 0;
   if (deficit <= 0) return 0;
   if (teamId !== s.user?.teamId) return deficit;
-  if(clubContentEnabled()&&s.user.independent)return 0;
+  if(independentClub(s,teamId))return 0;
   // The founding years (before the first-team debut) are the owner's investment: all covered.
   if (year < s.user.firstTeamYear) return deficit;
   // 2.0.42: an independent club has no owner to cover it (spending.ts).

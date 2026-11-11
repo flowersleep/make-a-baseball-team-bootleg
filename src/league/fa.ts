@@ -1,3 +1,4 @@
+import {noteIndustry} from './club-standing';
 import { farmLevel } from './farm';
 import { addCalendarDays, profileCalendarDate } from './profile-calendar';
 import { profileWaiverSigningProblem } from './profile-waivers';
@@ -1588,6 +1589,7 @@ function judge(s: LeagueState, p: Player, kind: FaPromise, kept: boolean, year: 
   const u = s.user!;
   p.contract!.fa!.kept = { ...(p.contract!.fa!.kept ?? {}), [kind]: kept };
   (u.promises ??= []).push({ year, id: p.id, name: p.name, kind, kept });
+  noteIndustry(s,`fa:${year}:${p.id}:${kind}`,kept?1:-2,year);
   const what = kind === 'starter' ? __i18n_k("league.fa.judge.what.b2db18ee") : __i18n_k("league.fa.judge.what.fa44ccd8", { value: SPOT_LABEL[p.contract!.fa!.spot ?? 'SP'] });
   (u.log ??= []).push({ year, text: __i18n_k("league.fa.judge.text.7fd91005", { name: p.name, what: what, value: kept ? __i18n_k("league.fa.judge.text.f6cd632b") : __i18n_k("league.fa.judge.text.ea51b7cc", { why: why }) }) });
   if (!kept) {

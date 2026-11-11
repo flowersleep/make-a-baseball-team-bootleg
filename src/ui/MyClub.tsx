@@ -79,7 +79,7 @@ export function MyClub({
   const [msg, setMsg] = useState('');
   const u = league.user!;
   const team = league.teams.find((t) => t.id === u.teamId)!;
-  const city = cityById(u.settings.cityId)!;
+  const city = cityById(u.settings.cityId) ?? {name:team.region};
   if (ui === 'new')
     return (
       <section aria-labelledby="myclub-title" style={accentStyle(team.color, dark)}>

@@ -1,3 +1,4 @@
+import {industryTradeFactor,noteIndustry} from './club-standing';
 import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
 import { profileMlbPoolAsk, profileMlbPoolProblem, signProfileMlbPool } from './profile-mlb-pool';
 import { profileMlbReleaseCost, profileMlbReleaseProblem, requestProfileMlbRelease } from './profile-mlb-release';
@@ -212,7 +213,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
     .map((p) => tradeValue(s, p!) * planFactor(s, plan, p!))
     .sort((a, b) => b - a)
     .reduce((a, v, i) => a + (v > 0 ? v * (depth[i] ?? depth[depth.length - 1]!) : v), 0);
-  const inValue = players + cashValue(cashOut) * cashFactor(plan) + picksOut.reduce((a, r) => a + pickValue(s, u.teamId, r) * pickFactor(plan), 0);
+  const inValue = (players + cashValue(cashOut) * cashFactor(plan) + picksOut.reduce((a, r) => a + pickValue(s, u.teamId, r) * pickFactor(plan), 0))*industryTradeFactor(s);
   const outValue = gets.reduce((a, p) => a + tradeValue(s, p!), 0) + cashValue(cashIn) + picksIn.reduce((a, r) => a + pickValue(s, teamId, r) * pickFactor(plan), 0);
   const margin = eager ? Math.round((inValue - outValue) * 10) / 10 : Math.round((inValue - outValue * TRADES.accept.premium * DIFFICULTY.tradePremium[u.settings.difficulty] - TRADES.accept.fixed) * 10) / 10;
   return { problem: null, margin, accepted: margin >= 0, reasons };
@@ -254,6 +255,7 @@ export function makeTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get:
   const text = __i18n_k("league.trade.makeTrade.text.9842018b", { shortOf: shortOf(s, u.teamId), side: side(give, Math.max(0, cash), extras.picksOut ?? []), shortOf2: shortOf(s, teamId), side2: side(get, Math.max(0, -cash), extras.picksIn ?? []) });
   (u.log ??= []).push({ year: s.year, text });
   logTransaction(s, text, [...give, ...get]);
+  noteIndustry(s,`trade:${s.year}:${s.next}:${teamId}:${give.join(',')}:${get.join(',')}:${u.industryActivity?.seen.length??0}`,1);
   moveNews(s, { type: 'trade', a: u.teamId, b: teamId, fromA: give, fromB: get, cash, picksA: extras.picksOut ?? [], picksB: extras.picksIn ?? [] });
   // A trade with the twelfth club stirs both fan bases (V0.9).
   for (const id of give) crossing(s, s.players[id]!, u.teamId, teamId, __i18n_k("league.trade.makeTrade.428749ee"));

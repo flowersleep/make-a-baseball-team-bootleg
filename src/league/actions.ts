@@ -1,3 +1,4 @@
+import {answerJobOffer,completeJobTransfer} from './club-jobs';
 import { requestCityProject } from './club-city';
 import { buyInvestment,cancelInvestment } from './club-investments';
 import { installEquipment } from './club-equipment';
@@ -167,6 +168,7 @@ export type Action =
   | { kind: 'equipment'; id: string }
   | { kind: 'investment'; id: string; cancel?: boolean }
   | { kind: 'cityProject'; id: string }
+  | { kind: 'jobOffer'; club: string; choice: 'accept'|'decline'|'leak' }
   /** The general manager gives one of our players a uniform number (V0.12). */
   | { kind: 'number'; id: PlayerId; number: number }
   /** 1.9.3 (nicknames.ts): the general manager's own nickname for one of our players (empty: the fans' again). */
@@ -237,6 +239,7 @@ export const regularOver = (s: LeagueState) => s.phase === 'regular' && s.next >
     first (a project can be started at any point of the winter). */
 function finishOffseason(s: LeagueState) {
   if (s.phase === 'offseason' && !s.offseason && !s.pending) {
+    completeJobTransfer(s);
     openProjects(s, s.year);
     // Facilities due this season (V0.10); a new scoreboard draws people in.
     if (openFacilities(s, s.year).includes('scoreboard') && s.user) clubState(s, s.user.teamId).interest += SCOREBOARD_BUZZ;
@@ -246,7 +249,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'jobOffer', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -491,6 +494,8 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'learnPitch':
       planLearn(s, action.id, action.type);
       break;
+    case 'jobOffer':
+      answerJobOffer(s,action.club,action.choice);break;
     case 'cityProject':
       requestCityProject(s,action.id);break;
     case 'investment':

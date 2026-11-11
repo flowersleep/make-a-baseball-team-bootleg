@@ -1,3 +1,6 @@
+import {validStanding} from '../league/club-standing';
+import {validJobBook} from '../league/club-jobs';
+import {validManagedClubs} from '../league/club-takeover';
 import { validClubCity } from '../league/club-city';
 import { validInvestments,validInvestmentSettlements } from '../league/club-investments';
 import { validClubInsurance } from '../league/club-insurance';
@@ -39,12 +42,14 @@ export function stateProblem(raw: unknown): string | null {
   if (s.user !== null) {
     if (!isObj(s.user) || typeof s.user.teamId !== 'string') return __i18n_k("save.check.stateProblem.51e45469");
     if (!s.teams.some((t) => t.id === s.user!.teamId)) return __i18n_k("save.check.stateProblem.98b05232");
+    if(s.user.takeoverPayrollBase!==undefined&&(!Number.isFinite(s.user.takeoverPayrollBase)||s.user.takeoverPayrollBase<0)||!validStanding(s.user)||!validJobBook(s.user.jobOffers,s.teams)||s.user.managementSince!==undefined&&(!Number.isInteger(s.user.managementSince)||s.user.managementSince<1800||s.user.managementSince>9999))return __i18n_k('port.content.jobs.invalidSave');
     if (!validCampus(s.user.campus)) return __i18n_k('port.content.campus.invalidSave');
     if (!validClubCity(s.user.city)) return __i18n_k('port.content.city.ui.invalidSave');
     if (!validInvestments(s.user.investments)||!validClubInsurance(s.user.investmentInsurance)||!validInvestmentSettlements(s.user.investmentSettlements)) return __i18n_k('port.content.invest.ui.invalidSave');
     if (!validEquipment(s.user.equipment)) return __i18n_k('port.content.equipment.ui.invalidSave');
     if (!Array.isArray(s.user.ledger) || !isObj(s.user.settings)) return __i18n_k("save.check.stateProblem.51e45469");
   }
+  if(!validManagedClubs(s.managedClubs,s.teams))return __i18n_k('port.content.jobs.invalidSave');
   for(const collection of [s.lines,s.postLines,s.futures?.lines,s.exhibition?.lines])if(collection)for(const line of Object.values(collection)){
     if(isObj(line)&&!validObservationRecord(line.observed))return __i18n_k('port.content.measured.invalidSave');
   }

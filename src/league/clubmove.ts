@@ -1,3 +1,5 @@
+import {clubContentEnabled} from '../content/flags';
+import {archiveManagedClub} from './club-takeover';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.43 (the user's request: 12구단 창단 시 구단 옮겨서 플레이): when the twelfth club is founded, the general manager may
    leave the club he built and take over the new one.
@@ -15,7 +17,7 @@ import { k as __i18n_k } from '../i18n/index';
    finish, so moving is only for a free founding or a free scenario. */
 import type { TeamId } from '../model/types';
 import { addAlert } from './alerts';
-import { budgetFor } from './expansion';
+import { budgetFor } from './expansion-budget';
 import { eulreul, eunneun } from './josa';
 import { milestone } from './milestones';
 import { addNews } from './news';
@@ -85,6 +87,8 @@ export function moveToClub(s: LeagueState, teamId: TeamId, year: number, club: R
   spend(__i18n_k("league.clubmove.text.db42ddad"), b.developmentFund);
   next.ledger.push({ year, label: __i18n_k("league.clubmove.text.262f8f56", { value: b.deposit / 10000 }), amount: 0 });
   if (settings.parentType === 'citizen') next.mayor = electMayor(s, year);
+  archiveManagedClub(s,year);
+  if(clubContentEnabled()){next.industry=old.industry??50;if(old.industryActivity)next.industryActivity=old.industryActivity;next.managementSince=year;}
   s.user = next;
   const date = `${year}-12-10`;
   const title = __i18n_k("league.clubmove.text.6f0111bb", { from: eulreul(from.name), to: to.name });

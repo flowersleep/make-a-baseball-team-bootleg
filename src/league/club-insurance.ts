@@ -11,9 +11,11 @@ export interface InjuryClaim {
   salary:{year:number;amount:number}[];
   /** Cash already reimbursed; eligibility can cross a year without paying it twice. */
   reimbursed:number;
+  /** The manager stopped observing this club on this date. */
+  closedOn?:string;
 }
 export interface DamageClaim {id:string;date:string;kind?:FacilityKind;level?:number;remaining:number;spent:number;reimbursed:number;paidRef?:string}
-export interface ClubInsurance {through?:string;injuries:InjuryClaim[];damage:DamageClaim[]}
+export interface ClubInsurance {through?:string;acceptFrom?:string;injuries:InjuryClaim[];damage:DamageClaim[]}
 const days=(a:string,b:string)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/86400000)+1);
 function covered(s:LeagueState,id:string,date:string):boolean{
   return clubContentEnabled()&&(s.user?.investments??[]).some(row=>row.id===id&&row.boughtOn<=date&&investmentActive(row,Number(date.slice(0,4))));
@@ -27,12 +29,12 @@ export function observeClubInsurance(s:LeagueState,date:string):void{
   for(const [id,inj] of Object.entries(s.injuries)){
     if(inj.dtd||s.players[id]?.teamId!==u.teamId)continue;
     const onset=addCalendarDays(inj.until,-inj.days),from=addCalendarDays(onset,1);
-    if(!covered(s,'injuryCover',onset)||b.injuries.some(c=>c.playerId===id&&c.from===from))continue;
+    if(b.acceptFrom&&onset<b.acceptFrom||!covered(s,'injuryCover',onset)||b.injuries.some(c=>c.playerId===id&&c.from===from))continue;
     b.injuries.push({playerId:id,from,until:inj.until,observedThrough:onset,days:0,salary:[],reimbursed:0});
   }
   if(b.through===date)return;
   for(const c of b.injuries){
-    const end=[date,addCalendarDays(c.until,-1)].sort()[0]!,start=[c.from,addCalendarDays(c.observedThrough,1)].sort().at(-1)!;
+    const end=[date,addCalendarDays(c.until,-1),...(c.closedOn?[c.closedOn]:[])].sort()[0]!,start=[c.from,addCalendarDays(c.observedThrough,1)].sort().at(-1)!;
     if(end<start)continue;
     c.days+=days(start,end);c.observedThrough=end;
     const p=s.players[c.playerId];if(s.profileCash||p?.teamId!==u.teamId||!p.contract)continue;
@@ -61,7 +63,7 @@ function paidMajorInjurySalary(s:LeagueState,c:InjuryClaim):number{
       let coveredPay=0;
       for(const segment of player.segments){
         if(segment.cost!==batch.cost||segment.assignment.employment!=='injured')continue;
-        const lo=[from,segment.from,c.from].sort().at(-1)!,hi=[batch.dueOn,segment.through,c.observedThrough,addCalendarDays(c.until,-1)].sort()[0]!;
+        const lo=[from,segment.from,c.from].sort().at(-1)!,hi=[batch.dueOn,segment.through,c.observedThrough,addCalendarDays(c.until,-1),...(c.closedOn?[c.closedOn]:[])].sort()[0]!;
         if(hi<lo||!covered(s,'injuryCover',lo))continue;
         const daily=segment.allocations?segment.allocations.filter(a=>a.clubId===clubId).reduce((n,a)=>n+a.dailyNative,0):segment.assignment.teamId===clubId?segment.dailyNative:0;
         coveredPay+=daily*days(lo,hi);
@@ -109,7 +111,7 @@ export function validClubInsurance(value:unknown):boolean{
   if(value===undefined)return true;const b=value as ClubInsurance;
   const date=(x:unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
   const cash=(x:unknown)=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
-  if(!b||!Array.isArray(b.injuries)||!Array.isArray(b.damage)||b.injuries.length>10000||b.damage.length>10000||b.through!==undefined&&!date(b.through))return false;
-  return b.injuries.every(c=>c&&typeof c.playerId==='string'&&date(c.from)&&date(c.until)&&date(c.observedThrough)&&c.until>c.from&&Number.isInteger(c.days)&&c.days>=0&&cash(c.reimbursed)&&Array.isArray(c.salary)&&c.salary.every(r=>Number.isInteger(r.year)&&cash(r.amount)))&&
+  if(!b||!Array.isArray(b.injuries)||!Array.isArray(b.damage)||b.injuries.length>10000||b.damage.length>10000||b.through!==undefined&&!date(b.through)||b.acceptFrom!==undefined&&!date(b.acceptFrom))return false;
+  return b.injuries.every(c=>c&&typeof c.playerId==='string'&&date(c.from)&&date(c.until)&&date(c.observedThrough)&&(c.closedOn===undefined||date(c.closedOn))&&c.until>c.from&&Number.isInteger(c.days)&&c.days>=0&&cash(c.reimbursed)&&Array.isArray(c.salary)&&c.salary.every(r=>Number.isInteger(r.year)&&cash(r.amount)))&&
     b.damage.every(c=>c&&typeof c.id==='string'&&date(c.date)&&cash(c.remaining)&&cash(c.spent)&&cash(c.reimbursed)&&(c.paidRef===undefined||typeof c.paidRef==='string')&&(c.kind===undefined||['premium','scoreboard','turf','concessions','indoor','gym','rehab','analytics','futuresPark','dorm','remodel'].includes(c.kind)&&Number.isInteger(c.level)&&c.level!>0&&c.level!<=3));
 }

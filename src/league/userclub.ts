@@ -1,3 +1,4 @@
+import {clubContentEnabled} from '../content/flags';
 import { recordProfileExtension } from './profile-extension';
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
 import { profileAvailableAcquisitionCash } from './profile-cash-state';
@@ -213,6 +214,8 @@ function payForeignOptions(s: LeagueState) {
  * year's support and payroll budget are set (base × difficulty × the owner's running scale; the
  * payroll budget also follows the league's salary cap).
  */
+const operatingPayrollBase = (s:LeagueState) => clubContentEnabled()&&s.user?.takeoverPayrollBase!==undefined?s.user.takeoverPayrollBase:budgetFor(s.user!.settings).payrollBudget;
+
 export function yearlyGrant(s: LeagueState) {
   openNewStadium(s);
   payForeignOptions(s);
@@ -244,7 +247,7 @@ export function yearlyGrant(s: LeagueState) {
   const h = handicap(s);
   const b = nextBudget(
     // 2.0.23: and the conditions added to the game (conditions.ts).
-    { support: baseSupport(u.settings.parentType, u.settings.financePlan) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
+    { support: baseSupport(u.settings.parentType, u.settings.financePlan) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (operatingPayrollBase(s) * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : operatingPayrollBase(s) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
     u.budgetScale ?? 1,
     event,
   );
@@ -255,7 +258,7 @@ export function yearlyGrant(s: LeagueState) {
   // 2.0.34 (the user's report of a frozen budget): what made it, for the club's office to show.
   u.budgetWhy = {
     season: next,
-    base: rules().salaryCap ? Math.round((budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll')) / salaryCapFor(startYear() + 1)) : Math.round(budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll')),
+    base: rules().salaryCap ? Math.round((operatingPayrollBase(s) * salaryCapFor(next) * conditionMoney(s, 'payroll')) / salaryCapFor(startYear() + 1)) : Math.round(operatingPayrollBase(s) * conditionMoney(s, 'payroll')),
     scale: u.budgetScale ?? 1,
     dynamic: 1 - DYNAMIC.payroll * h,
     floor,

@@ -1,3 +1,4 @@
+import {managedCityId} from './club-ownership';
 import { clubCityEffect } from './club-city-effects';
 import { campusEffect } from './club-campus';
 import { leagueProfile } from '../rules/profile';
@@ -70,6 +71,8 @@ const PLACES: Record<string, [number, number]> = {
 
 /** A club's home city in `year`. */
 export function homeCity(s: LeagueState, teamId: TeamId, year: number): string {
+  const managed=managedCityId(s,teamId);
+  if (managed) return cityById(managed)?.name ?? (s.teams.find(t=>t.id===teamId)?.region??'').split('·')[0]!;
   if (teamId === s.user?.teamId) return cityById(s.user.settings.cityId)?.name ?? '';
   const era = clubIn(teamId, year);
   if (era?.city) return era.city;
@@ -98,8 +101,8 @@ function greatCircleKm(p: TravelCoordinates, q: TravelCoordinates): number {
 export function profileTravelLocation(s: LeagueState, teamId: TeamId): TravelCoordinates | undefined {
   const policy = leagueProfile().travel;
   if (!policy) return undefined;
-  const cityId = teamId === s.user?.teamId ? s.user.settings.cityId : teamId === s.twelve?.teamId ? s.twelve.cityId : undefined;
-  const location = cityId === undefined ? policy.clubLocations[teamId] : policy.cityLocations[cityId];
+  const cityId = managedCityId(s,teamId) ?? (teamId === s.user?.teamId ? s.user.settings.cityId : teamId === s.twelve?.teamId ? s.twelve.cityId : undefined);
+  const location = cityId === undefined || cityId===`club:${teamId}` ? policy.clubLocations[teamId] : policy.cityLocations[cityId];
   if (!location || !location.every(Number.isFinite)) throw new Error(`Missing profile travel location: ${cityId ?? teamId}`);
   return location;
 }
