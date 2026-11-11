@@ -5,12 +5,14 @@ import type { Contract, Player, TeamId } from '../model/types';
 import { minimumSalaryFor, leagueProfile } from '../rules/profile';
 import { ageIn } from './players';
 import { SALARY } from './tuning';
+import type { LeagueState } from './state';
+import { profileServiceContractQuote, profileServiceMarketOffer } from './profile-service-contracts';
 
 /** Won per US dollar, in 만 원 (1 USD ≈ 1,400 KRW; game assumption). */
 export const MANWON_PER_USD = 0.14;
 /** The current profile is read at use time; these conversions do not change existing KBO rounding. */
 export const storagePerUsd = () => leagueProfile().currency.storagePerUSD;
-export const storedFromUsd = (dollars: number) => Math.round(dollars * storagePerUsd());
+export const storedFromUsd = (dollars: number) => (leagueProfile().currency.roundStored ?? Math.round)(dollars * storagePerUsd());
 export const usdFromStored = (amount: number) => amount / storagePerUsd();
 /** Stored amounts in their native profile currency; legacy callers keep their original text. */
 export const formatStored = (amount: number) => {
@@ -76,7 +78,9 @@ const recentWar = (p: Player, n: number) => {
 };
 
 /** Next season's salary for a player not under a multi-year deal. */
-export function renewSalary(p: Player, season: number): number {
+export function renewSalary(p: Player, season: number, s?: LeagueState): number {
+  const serviceQuote = profileServiceContractQuote(s, p, season);
+  if (serviceQuote) return serviceQuote.annual;
   const prev = salaryIn(p, season - 1) || minimumSalaryFor(season);
   const war = recentWar(p, 2);
   const policy = contractPolicy()?.salary;
@@ -97,6 +101,8 @@ export function renewSalary(p: Player, season: number): number {
 
 /** A free-agent deal: yearly value from recent WAR, length from age. */
 export function freeAgentContract(p: Player, teamId: TeamId, season: number): Contract {
+  const serviceOffer = profileServiceMarketOffer(p, season);
+  if (serviceOffer) return { teamId, kind: 'freeAgent', signedIn: season - 1, signingBonus: 0, salaries: Array.from({ length: serviceOffer.years }, (_, i) => ({ season: season + i, amount: serviceOffer.annual })) };
   const war = Math.max(0, recentWar(p, 3));
   const age = ageIn(p, season);
   const years = age <= 31 ? 4 : age <= 33 ? 3 : age <= 35 ? 2 : 1;
@@ -126,7 +132,9 @@ export function foreignContract(teamId: TeamId, season: number, parts: { bonus: 
 export const usdTotal = (c: Contract | null) => (c?.usd ? c.usd.bonus + c.usd.salary + c.usd.options + (c.usd.fee ?? 0) : 0);
 
 /** Salary for a veteran who enters the league through the pre-history bootstrap (no earlier records). */
-export function estimatedSalary(p: Player, season: number): number {
+export function estimatedSalary(p: Player, season: number, s?: LeagueState): number {
+  const serviceQuote = profileServiceContractQuote(s, p, season);
+  if (serviceQuote) return serviceQuote.annual;
   const cur = p.scouting.current,
     seasons = p.service.creditedSeasons;
   const min = minimumSalaryFor(season);

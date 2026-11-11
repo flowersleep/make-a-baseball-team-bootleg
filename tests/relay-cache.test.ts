@@ -26,22 +26,25 @@ describe('bounded asynchronous relay backgrounds', () => {
     expect(api.parkImage(options)).toBeNull();
     const pending = api.requestPark(options);
     expect(api.requestPark(options)).toBe(pending);
-    await Promise.resolve(); await Promise.resolve(); finish({});
+    await Promise.resolve(); await Promise.resolve(); finish({ size: 4 });
     expect(await pending).toBe('blob:0');
     expect(api.parkImage(options)).toBe('blob:0');
     expect(made).toHaveLength(1);
     expect(api.bakeStats.baked).toBe(1);
+    expect(api.cacheInfo().blobBytes).toBe(4);
   });
 
   it('revokes the oldest URL at 24 images and every remaining URL on page disposal', async () => {
     const { api, made, revoked } = stadium();
-    api.setWorkerBake(async () => ({}));
+    api.setWorkerBake(async () => ({ size: 4 }));
     for (let parkId = 0; parkId < 25; parkId++) await api.requestPark({ parkId });
     expect(made).toHaveLength(25); expect(revoked).toEqual(['blob:0']);
     await api.requestPark({ parkId: 1 });
     await api.requestPark({ parkId: 25 });
     expect(revoked).toEqual(['blob:0', 'blob:2']);
+    expect(api.cacheInfo().blobBytes).toBe(24 * 4);
     api.clearImages();
+    expect(api.cacheInfo()).toEqual({ entries: 0, encodedChars: 0, blobBytes: 0 });
     expect(new Set(revoked).size).toBe(made.length);
   });
 

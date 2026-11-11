@@ -116,7 +116,7 @@ function kboSide(s: LeagueState, teamId: TeamId, game: number, vs: 'L' | 'R'): T
   const sp = starters.length ? starters[game % starters.length]! : arms[0];
   if (!sp) return null;
   const pen = arms.filter((p) => p !== sp && !starters.includes(p));
-  return { teamId: leagueProfile().national?.asia.homeLeague.toUpperCase() ?? 'KBO', lineup, starter: armIn(sp, ASIA.starterLimit), bullpen: pen.map((p, i) => ({ ...armIn(p, ASIA.relieverLimit), role: i === 0 ? 'CL' : 'MU' })) };
+  return { teamId: leagueProfile().national?.asia?.homeLeague.toUpperCase() ?? 'KBO', lineup, starter: armIn(sp, ASIA.starterLimit), bullpen: pen.map((p, i) => ({ ...armIn(p, ASIA.relieverLimit), role: i === 0 ? 'CL' : 'MU' })) };
 }
 
 /** Plays the year's Asia Series (when the league plays it), with the KBO champion `kbo`. */

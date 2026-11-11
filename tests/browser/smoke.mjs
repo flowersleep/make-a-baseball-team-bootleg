@@ -10,6 +10,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 
+// The shared entry point can exercise the profile shell with the same public UI operations.
+if (['npb', 'mlb'].includes(process.env.BROWSER_LEAGUE)) {
+  await import('./profile-smoke.mjs');
+  process.exit(0);
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const url = pathToFileURL(join(root, 'dist', 'index.html')).href;
 const shots = join(root, 'tests', 'browser', 'screenshots');
@@ -235,6 +241,7 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => (errors.push(e.message), console.log('page error:', e.message)));
     await p.goto(url);
+    await p.locator('[data-league-select="korean"]').click();
     await p.getByRole('heading', { name: '2026년, KBO 11번째 구단 창단' }).waitFor();
     check((await p.locator('header .file-button').filter({ hasText: '진행 파일 불러오기' }).count()) === 1, 'the founding screen can open a save file');
     const sim = readFileSync(join(root, 'src', 'core', 'version.ts'), 'utf8').match(/SIM_VERSION = '([^']+)'/)[1];
@@ -262,6 +269,7 @@ try {
       await p.reload();
       await p.locator('.recovery').waitFor({ timeout: 30_000 });
       check(((await p.locator('.notice').first().textContent()) ?? '').includes('자동 저장을 열지 못했습니다'), 'a damaged autosave is reported, not left loading');
+      await p.locator('[data-league-select="korean"]').click();
       check((await p.getByRole('heading', { name: '2026년, KBO 11번째 구단 창단' }).count()) === 1, 'the founding screen stays usable beside the recovery choices');
       await p.screenshot({ path: join(shots, 'recovery.png'), fullPage: false });
     } else console.log('(IndexedDB not available on this page: damaged-autosave check skipped)');
@@ -276,6 +284,7 @@ try {
   // 1. Found a club.
   const t0 = Date.now();
   await page.goto(url);
+    await page.locator('[data-league-select="korean"]').click();
   await page.getByRole('heading', { name: '2026년, KBO 11번째 구단 창단' }).waitFor();
   check((await page.locator('section[aria-labelledby="ng-city"] .choice').count()) >= 10, 'candidate cities listed');
   // 1.6.0: scenarios fix some conditions and lock them; going back to a free founding frees them again.
@@ -520,7 +529,7 @@ try {
   check((await page.locator('.linescore tbody tr').count()) === 2, 'line score has two clubs');
   await page.getByRole('tab', { name: '문자중계' }).click();
   // Desktop port opens Kaspena's pitch presentation by default; retain this source PA-relay check explicitly.
-  await page.getByRole('button', { name: '타석씩', exact: true }).click();
+  await page.getByRole('button', { name: '타석별', exact: true }).click();
   check((await page.locator('.relay li').count()) > 20, 'text relay has plays');
   await page.getByRole('button', { name: '처음부터 관전' }).click();
   await page.getByRole('button', { name: '끝까지 보기' }).waitFor();
@@ -969,6 +978,7 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => (errors.push(e.message), console.log('page error:', e.message)));
     await p.goto(url);
+    await p.locator('[data-league-select="korean"]').click();
     await p.getByRole('heading', { name: '2026년, KBO 11번째 구단 창단' }).waitFor();
     const shown = (await p.locator('#ng-receipt-name').textContent()) ?? '';
     await noOverflow(p, '1440 new founding sheet');
@@ -983,6 +993,7 @@ try {
   const phone = await browser.newContext({ viewport: { width: 320, height: 740 } });
   const p2 = await phone.newPage();
   await p2.goto(url);
+    await p2.locator('[data-league-select="korean"]').click();
   await p2.getByRole('heading', { name: '2026년, KBO 11번째 구단 창단' }).waitFor();
   await noOverflow(p2, '320 new game');
   await p2.screenshot({ path: join(shots, 'new-game-320.png'), fullPage: true });

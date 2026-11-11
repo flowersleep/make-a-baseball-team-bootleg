@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.39 (the user's request: 구단 자금을 쓸 수 있는 소모처 증대): more to do with a large fund, each repeatable
@@ -84,7 +85,7 @@ export function checkSpend(s: LeagueState, kind: SpendKind, tier = 0): string | 
   const u = s.user;
   if (!u) return __i18n_k("league.spending.text.272add95");
   const sp = u.spending ?? {};
-  if (u.fund < costOf(kind, tier, s)) return __i18n_k("league.spending.text.28f75cea");
+  if (profileUserSpendingCash(s) < costOf(kind, tier, s)) return __i18n_k("league.spending.text.28f75cea");
   switch (kind) {
     case 'bonus':
       if (s.phase !== 'regular' || s.next >= s.schedule.length) return __i18n_k("league.spending.text.724f5a91");
@@ -114,7 +115,7 @@ export function spend(s: LeagueState, kind: SpendKind, tier = 0) {
   const u = s.user!;
   const sp = (u.spending ??= {});
   const cost = costOf(kind, tier, s);
-  u.fund -= cost;
+  if (!payProfileUserExpense(s, cost, 'club-operations', 'club-spending', 'elective')) u.fund -= cost;
   switch (kind) {
     case 'bonus': {
       const t = SPEND.bonus.tiers[tier]!;

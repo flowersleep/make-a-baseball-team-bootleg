@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* The All-Star game (1.2.0, from the 1.0 feedback), the KBO's way (RULES.md §9, game assumptions on the dates).
@@ -21,6 +22,7 @@ import type { Player, PlayerId, TeamId } from '../model/types';
 import { addAlert } from './alerts';
 import { compactBox, keepBox } from './boxscore';
 import { simulateGame } from './engine/game';
+import { profileFraming } from './profile-umpiring';
 import type { PitcherIn, PlayEvent, RelieverIn, TeamIn } from './engine/types';
 import { clubState } from './fans';
 import { eunneun, iga, ro } from './josa';
@@ -410,7 +412,7 @@ function playAllStar(s: LeagueState, a: AllStarState, date: string) {
   const park = hostTeam?.stadium.park ?? 1;
   // 2.0.70: the season's official ball (ball.ts).
   const ball = ballShift(s, date);
-  const out = simulateGame({ gameId: boxId, home, away, maxInnings: 9, park, ...(hostTeam ? { layout: layoutOf(hostTeam) } : {}), ...(ball ? { ball } : {}) }, rng(`${s.seed}|game|${boxId}`), log);
+  const out = simulateGame({ gameId: boxId, home, away, maxInnings: 9, park, ...profileFraming(s.year), ...(hostTeam ? { layout: layoutOf(hostTeam) } : {}), ...(ball ? { ball } : {}) }, rng(`${s.seed}|game|${boxId}`), log);
   const capacity = s.teams.find((t) => t.id === host)?.stadium.capacity ?? 20000;
   const box = compactBox(out, boxId, date, capacity);
   keepBox(s, box, log);
@@ -558,7 +560,7 @@ export function checkCampaign(s: LeagueState): string | null {
   if (!a || a.elected) return __i18n_k("league.allstar.checkCampaign.0f1d621d");
   if (a.campaign) return __i18n_k("league.allstar.checkCampaign.d0875f36");
   if (!a.candidates.some((c) => c.teamId === u.teamId)) return __i18n_k("league.allstar.checkCampaign.c66e1ae2");
-  if (u.fund < campaignCost()) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
+  if (profileUserSpendingCash(s) < campaignCost()) return __i18n_k("league.allstar.checkCampaign.2ffbf119");
   return null;
 }
 
@@ -567,10 +569,10 @@ export function runCampaign(s: LeagueState, date: string) {
   if (checkCampaign(s)) return;
   const u = s.user!;
   const a = s.allStar!;
+  if (!payProfileUserExpense(s, campaignCost(), 'marketing', 'allstar-campaign', 'elective')) u.fund -= campaignCost();
   // The ballots so far were cast without it.
   count(s, a, date);
   a.campaign = true;
-  u.fund -= campaignCost();
   u.ledger.push({ year: s.year, label: __i18n_k("league.allstar.runCampaign.label.f8654907"), amount: -campaignCost() });
   (u.log ??= []).push({ year: s.year, text: __i18n_k("league.allstar.runCampaign.text.f8654907") });
 }

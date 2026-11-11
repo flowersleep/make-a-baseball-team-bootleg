@@ -1,0 +1,319 @@
+{
+  "npb": {
+    "method": "sum 2023-2025 counting totals, then calculate rates; R/G and HR/G use team-games",
+    "yearly": {
+      "2023": {
+        "totals": {
+          "teamGames": 1716,
+          "pa": 64043,
+          "ab": 56955,
+          "r": 5976,
+          "h": 13820,
+          "hr": 1250,
+          "tb": 20399,
+          "sf": 373,
+          "bb": 4884,
+          "hbp": 616,
+          "k": 12430,
+          "outs": 46031,
+          "er": 5409,
+          "teamTies": 38
+        },
+        "rates": {
+          "AVG": 0.24264770432797822,
+          "OBP": 0.30750620742344176,
+          "SLG": 0.3581599508383812,
+          "R/G": 3.4825174825174825,
+          "HR/G": 0.7284382284382285,
+          "K%": 19.4088346891932,
+          "BB%": 7.626126196461752,
+          "ERA": 3.172709695639895,
+          "tie%": 2.2144522144522143
+        }
+      },
+      "2024": {
+        "totals": {
+          "teamGames": 1716,
+          "pa": 63762,
+          "ab": 56935,
+          "r": 5639,
+          "h": 13832,
+          "hr": 975,
+          "tb": 19579,
+          "sf": 373,
+          "bb": 4556,
+          "hbp": 568,
+          "k": 11973,
+          "outs": 46132,
+          "er": 5056,
+          "teamTies": 60
+        },
+        "rates": {
+          "AVG": 0.24294370773689294,
+          "OBP": 0.3036263454638647,
+          "SLG": 0.34388337577939754,
+          "R/G": 3.286130536130536,
+          "HR/G": 0.5681818181818182,
+          "K%": 18.7776418556507,
+          "BB%": 7.145321664941501,
+          "ERA": 2.9591606693835084,
+          "tie%": 3.4965034965034967
+        }
+      },
+      "2025": {
+        "totals": {
+          "teamGames": 1716,
+          "pa": 64178,
+          "ab": 57532,
+          "r": 5654,
+          "h": 14053,
+          "hr": 1096,
+          "tb": 20182,
+          "sf": 379,
+          "bb": 4559,
+          "hbp": 595,
+          "k": 12475,
+          "outs": 46177,
+          "er": 5141,
+          "teamTies": 46
+        },
+        "rates": {
+          "AVG": 0.24426406173955365,
+          "OBP": 0.3045587885514945,
+          "SLG": 0.35079607870402557,
+          "R/G": 3.2948717948717947,
+          "HR/G": 0.6386946386946387,
+          "K%": 19.438125214247872,
+          "BB%": 7.103680388918321,
+          "ERA": 3.005977001537562,
+          "tie%": 2.6806526806526807
+        }
+      }
+    },
+    "totals": {
+      "teamGames": 5148,
+      "pa": 191983,
+      "ab": 171422,
+      "r": 17269,
+      "h": 41705,
+      "hr": 3321,
+      "tb": 60160,
+      "sf": 1125,
+      "bb": 13999,
+      "hbp": 1779,
+      "k": 36878,
+      "outs": 138340,
+      "er": 15606,
+      "teamTies": 144
+    },
+    "targets": {
+      "AVG": 0.24328849272555447,
+      "OBP": 0.30523297491039425,
+      "SLG": 0.3509467862934746,
+      "R/G": 3.3545066045066045,
+      "HR/G": 0.6451048951048951,
+      "K%": 19.208992462874317,
+      "BB%": 7.29179146070225,
+      "ERA": 3.045843573803672,
+      "tie%": 2.797202797202797,
+      "extra%": 11.072261072261073
+    },
+    "sources": [
+      "https://npb.jp/bis/2023/stats/tmb_c.html",
+      "https://npb.jp/bis/2023/stats/tmp_c.html",
+      "https://npb.jp/bis/2023/stats/std_c.html",
+      "https://npb.jp/bis/2023/stats/tmb_p.html",
+      "https://npb.jp/bis/2023/stats/tmp_p.html",
+      "https://npb.jp/bis/2023/stats/std_p.html",
+      "https://npb.jp/bis/2024/stats/tmb_c.html",
+      "https://npb.jp/bis/2024/stats/tmp_c.html",
+      "https://npb.jp/bis/2024/stats/std_c.html",
+      "https://npb.jp/bis/2024/stats/tmb_p.html",
+      "https://npb.jp/bis/2024/stats/tmp_p.html",
+      "https://npb.jp/bis/2024/stats/std_p.html",
+      "https://npb.jp/bis/2025/stats/tmb_c.html",
+      "https://npb.jp/bis/2025/stats/tmp_c.html",
+      "https://npb.jp/bis/2025/stats/std_c.html",
+      "https://npb.jp/bis/2025/stats/tmb_p.html",
+      "https://npb.jp/bis/2025/stats/tmp_p.html",
+      "https://npb.jp/bis/2025/stats/std_p.html",
+      "https://npb.jp/statistics/2023/atttime_cl1004.pdf",
+      "https://npb.jp/statistics/2023/atttime_pl1010.pdf",
+      "https://npb.jp/statistics/2024/atttime_cl1006.pdf",
+      "https://npb.jp/statistics/2024/atttime_pl1009.pdf",
+      "https://npb.jp/statistics/2025/atttime_cl1004.pdf",
+      "https://npb.jp/statistics/2025/atttime_pl1005.pdf"
+    ],
+    "extraInnings": {
+      "2023": {
+        "games": 858,
+        "extra": 84,
+        "rate": 9.79020979020979
+      },
+      "2024": {
+        "games": 858,
+        "extra": 100,
+        "rate": 11.655011655011656
+      },
+      "2025": {
+        "games": 858,
+        "extra": 101,
+        "rate": 11.771561771561771
+      },
+      "combined": {
+        "games": 2574,
+        "extra": 285,
+        "rate": 11.072261072261073
+      }
+    }
+  },
+  "mlb": {
+    "method": "sum 2023-2025 counting totals, then calculate rates; R/G and HR/G use team-games",
+    "yearly": {
+      "2023": {
+        "totals": {
+          "teamGames": 4860,
+          "pa": 184104,
+          "ab": 164418,
+          "r": 22432,
+          "h": 40839,
+          "hr": 5868,
+          "tb": 68095,
+          "sf": 1230,
+          "bb": 15819,
+          "hbp": 2112,
+          "k": 41843,
+          "outs": 129262,
+          "er": 20710
+        },
+        "rates": {
+          "AVG": 0.2483852132978141,
+          "OBP": 0.32013465592469725,
+          "SLG": 0.4141578172706151,
+          "R/G": 4.6156378600823045,
+          "HR/G": 1.2074074074074075,
+          "K%": 22.727914656933038,
+          "BB%": 8.59242602007561,
+          "ERA": 4.325865296838979,
+          "tie%": 0.0
+        }
+      },
+      "2024": {
+        "totals": {
+          "teamGames": 4858,
+          "pa": 182449,
+          "ab": 163687,
+          "r": 21343,
+          "h": 39823,
+          "hr": 5453,
+          "tb": 65347,
+          "sf": 1261,
+          "bb": 14929,
+          "hbp": 2020,
+          "k": 41197,
+          "outs": 129349,
+          "er": 19508
+        },
+        "rates": {
+          "AVG": 0.24328749381441409,
+          "OBP": 0.312110700011545,
+          "SLG": 0.3992192416013489,
+          "R/G": 4.393371757925072,
+          "HR/G": 1.122478386167147,
+          "K%": 22.580008659954288,
+          "BB%": 8.18256060597756,
+          "ERA": 4.07205312758506,
+          "tie%": 0.0
+        }
+      },
+      "2025": {
+        "totals": {
+          "teamGames": 4860,
+          "pa": 182926,
+          "ab": 163664,
+          "r": 21614,
+          "h": 40138,
+          "hr": 5650,
+          "tb": 66089,
+          "sf": 1307,
+          "bb": 15379,
+          "hbp": 1928,
+          "k": 40645,
+          "outs": 129225,
+          "er": 19869
+        },
+        "rates": {
+          "AVG": 0.24524635839280476,
+          "OBP": 0.31515048442488947,
+          "SLG": 0.4038090233649428,
+          "R/G": 4.447325102880659,
+          "HR/G": 1.162551440329218,
+          "K%": 22.21936739446552,
+          "BB%": 8.407224779419,
+          "ERA": 4.151387115496227,
+          "tie%": 0.0
+        }
+      }
+    },
+    "totals": {
+      "teamGames": 14578,
+      "pa": 549479,
+      "ab": 491769,
+      "r": 65389,
+      "h": 120800,
+      "hr": 16971,
+      "tb": 199531,
+      "sf": 3798,
+      "bb": 46127,
+      "hbp": 6060,
+      "k": 123685,
+      "outs": 387836,
+      "er": 60087
+    },
+    "targets": {
+      "AVG": 0.24564378803869297,
+      "OBP": 0.315811477415044,
+      "SLG": 0.4057413135028845,
+      "R/G": 4.485457538757031,
+      "HR/G": 1.1641514611057757,
+      "K%": 22.509504457859173,
+      "BB%": 8.39467932350463,
+      "ERA": 4.1830799616332675,
+      "tie%": 0.0,
+      "extra%": 8.588283715187268
+    },
+    "sources": [
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2023&sportIds=1&stats=season&group=hitting&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2023&sportIds=1&stats=season&group=pitching&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2024&sportIds=1&stats=season&group=hitting&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2024&sportIds=1&stats=season&group=pitching&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2025&sportIds=1&stats=season&group=hitting&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/teams/stats?season=2025&sportIds=1&stats=season&group=pitching&gameType=R&limit=100",
+      "https://statsapi.mlb.com/api/v1/schedule?sportId=1&season=2023&gameType=R&hydrate=linescore",
+      "https://statsapi.mlb.com/api/v1/schedule?sportId=1&season=2024&gameType=R&hydrate=linescore",
+      "https://statsapi.mlb.com/api/v1/schedule?sportId=1&season=2025&gameType=R&hydrate=linescore"
+    ],
+    "extraInnings": {
+      "2023": {
+        "games": 2430,
+        "extra": 201,
+        "rate": 8.271604938271604
+      },
+      "2024": {
+        "games": 2429,
+        "extra": 216,
+        "rate": 8.892548373816386
+      },
+      "2025": {
+        "games": 2430,
+        "extra": 209,
+        "rate": 8.60082304526749
+      },
+      "combined": {
+        "games": 7289,
+        "extra": 626,
+        "rate": 8.588283715187268
+      }
+    }
+  }
+}

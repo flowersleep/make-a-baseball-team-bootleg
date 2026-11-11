@@ -1,3 +1,4 @@
+import { profileWeatherAlertView } from './profile-weather';
 import { Icon } from '../presentation/Icon';
 import { IconText } from '../presentation/IconText';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
@@ -8,6 +9,8 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useFocusTrap } from './modal';
 import type { Alert, AlertKind } from '../league/alerts';
+import type { LeagueState } from '../league/state';
+import { profileFoundingAlertView } from './profile-founding-events';
 
 export const ALERT_LABEL: Record<AlertKind, string> = {
   national: __i18n_k("ui.alerts.aLERT_LABEL.national.3243618b"),
@@ -105,13 +108,14 @@ export const poppingAlerts = (unseen: Alert[], articles: boolean, off: AlertKind
 
 // ── The pop-up ───────────────────────────────────────────────────────────────────────────────────
 
-export function AlertPopup({ alerts, onDone }: { alerts: Alert[]; onDone: (ids: string[]) => void }) {
+export function AlertPopup({ alerts, onDone, league }: { alerts: Alert[]; onDone: (ids: string[]) => void; league?: LeagueState }) {
   const [i, setI] = useState(0);
   const [, setPopups] = useAlertPopups();
   const ok = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box, () => all());
-  const a = alerts[Math.min(i, alerts.length - 1)];
+  const stored = alerts[Math.min(i, alerts.length - 1)];
+  const a = stored && league ? profileWeatherAlertView(league, profileFoundingAlertView(league, stored)) : stored;
   const all = () => onDone(alerts.map((x) => x.id));
   const last = i >= alerts.length - 1;
   useEffect(() => {
@@ -158,13 +162,13 @@ export function AlertPopup({ alerts, onDone }: { alerts: Alert[]; onDone: (ids: 
 
 // ── The list in the club's news ──────────────────────────────────────────────────────────────────
 
-export function AlertList({ alerts }: { alerts: Alert[] }) {
+export function AlertList({ alerts, league }: { alerts: Alert[]; league?: LeagueState }) {
   return (
     <>
       <PopupSettings />
       {__i18n_display(alerts.length ? (
         <ol class="plain alert-list">
-          {__i18n_display([...alerts].reverse().map((a) => (
+          {__i18n_display([...alerts].reverse().map((a) => league ? profileWeatherAlertView(league, profileFoundingAlertView(league, a)) : a).map((a) => (
             <li key={a.id} class={`tone-${a.tone ?? 'info'}${a.seen ? '' : ' unseen'}`}>
               <p class="muted small">
                 <span aria-hidden="true"><Icon name={a.kind} /></span> {__i18n_display(ALERT_LABEL[a.kind])} · {__i18n_display(a.date)}

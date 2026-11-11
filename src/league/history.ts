@@ -12,8 +12,12 @@ import { twoWayWinter } from './twoway';
 import type { Player } from '../model/types';
 import { existingTeams } from './clubs';
 import { LEGACY_ERA, LEGACY_START, legacyTeams } from './legacy1982';
-import { estimatedSalary, freeAgentContract } from './contracts';
-import { closeSeason, developPlayer, enforceLimits, enlist, leaveLeague, refreshForeigners, retirementChance, runOffseason, runWholeDraft } from './offseason';
+import { estimatedSalary, freeAgentContract, renewSalary, salaryIn } from './contracts';
+import { closeMarket, faDate, openMarket, playRound, settlePeriodOptions } from './fa';
+import { creditProfileVirtualService, fillProfileHistoryVacancies, finishRecordedProfileHistoryWinter, prepareProfileHistoryRosters } from './profile-major-history';
+import { closeProfileFastHistoryYear, prepareProfileFastHistoryYearEnd, requireProfileFastHistoryWinter } from './profile-fast-finance';
+import { FA } from './tuning';
+import { closeSeason, developPlayer, enforceLimits, enlist, leaveLeague, refreshForeigners, retirementChance, runOffseason, runWholeDraft, setSalary } from './offseason';
 import { applyInternational } from './national';
 import { playPostseason } from './postseason';
 import { currentValue, isForeign } from './players';
@@ -21,6 +25,8 @@ import { balanceDepth, changePosition, positionMove } from './positions';
 import { driftPotential } from './scouting';
 import { playRegularSeason, startSeason } from './season';
 import { emptyRoster, orgPlayers, type LeagueState } from './state';
+import { openProfileActualCash } from './profile-cash-state';
+import { beginProfileGameDay } from './profile-game-calendar';
 
 /** The usual calendar; a game started earlier (era.ts) moves both by its shift. */
 export const HISTORY_START = 2015;
@@ -68,6 +74,9 @@ function emptyState(seed: string, legacy = false): LeagueState {
 
 const orgOf = orgPlayers;
 
+/** Shared initialization fixture; it creates no players, games or inferred registration days. */
+export const createHistoryState = (seed: string): LeagueState => emptyState(seed);
+
 /** One season without games: the best 28 of each club are credited first-team time. */
 export type BootstrapSeasonObserver = (year:number,clubId:string,rankedPlayerIds:readonly string[])=>void;
 function virtualSeason(s: LeagueState,observe?:BootstrapSeasonObserver) {
@@ -75,6 +84,10 @@ function virtualSeason(s: LeagueState,observe?:BootstrapSeasonObserver) {
     const org = orgOf(s, t.id).sort((a, b) => currentValue(b) - currentValue(a));
     // Read-only identity snapshot for a separate league's service ledger. Never changes the source simulation.
     observe?.(s.year,t.id,org.map(p=>p.id));
+    if (profileOf(s.league ?? 'kbo').serviceArbitration) {
+      creditProfileVirtualService(s, s.year, t.id, org);
+      continue;
+    }
     org.forEach((p, i) => {
       if (i < 20) p.service.creditedSeasons++;
       else if (i < 30) p.service.carriedDays += 70;
@@ -89,6 +102,7 @@ function virtualSeason(s: LeagueState,observe?:BootstrapSeasonObserver) {
 function fastOffseason(s: LeagueState) {
   const year = s.year,
     next = year + 1;
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) prepareProfileFastHistoryYearEnd(s);
   applyInternational(s, year);
   // 2.0.8: other clubs' young arms now and then learn a pitch.
   learnWinter(s, year);
@@ -118,6 +132,12 @@ function fastOffseason(s: LeagueState) {
     if (r() < retirementChance(p, next, false)) leaveLeague(s, p, 'retired');
     else if (p.service.military === 'pending' && p.teamId) enlist(s, p, next, r);
   }
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) {
+    runProfileHistoryWinter(s, next);
+    for (const t of s.teams) if (s.rosters[t.id]) balanceDepth(orgPlayers(s, t.id).filter((p) => p.status === 'active'));
+    s.year = next;
+    return;
+  }
   const order = s.teams.map((t) => t.id).sort(() => r() - 0.5);
   runWholeDraft(s, year, order);
   enforceLimits(s, next, r);
@@ -125,8 +145,55 @@ function fastOffseason(s: LeagueState) {
   s.year = next;
 }
 
+/** Fast H1 history only: decisions are simulated on H-date, without inventing games or actual payroll.
+ * Financial F-est receipts are owned by the profile finance bridge; B-pay preserves unknown-pay provenance. */
+export function runProfileHistoryWinter(s: LeagueState, next: number): void {
+  const profile = profileOf(s.league ?? 'kbo');
+  if (!profile.serviceArbitration || s.profileHistory?.kind !== 'fast' || next !== s.year + 1) throw new Error('H1 winter requires explicit fast-history context');
+  const initialEmpty = requireProfileFastHistoryWinter(s);
+  s.majorRoster ??= { reserve: {} };
+  for (const team of s.teams) s.majorRoster.reserve[team.id] ??= [];
+  const openedOn = `${s.year}-11-09`;
+  s.profileCalendar = { year: s.year, date: openedOn, completed: [] };
+  s.offseason = { year: s.year, step: 0, draft: null, released: [], done: [] };
+  settlePeriodOptions(s, next);
+  const market = openMarket(s, next); market.openedOn = openedOn;
+  s.offseason.fa = market;
+  const recordedStart = s.year === s.profileHistory.throughYear ? `${next}-01-01` : undefined;
+  while (!market.closed) {
+    const day = FA.rounds[market.round];
+    if (day === undefined) throw new Error('Historical market exceeded its original round calendar');
+    const date = faDate(market, day);
+    if (recordedStart && date >= recordedStart) {
+      if (!s.profileCash) {
+        openProfileActualCash(s, recordedStart);
+        s.profileCalendar.date = recordedStart;
+      }
+      if (!beginProfileGameDay(s, date)) throw new Error('Historical winter unexpectedly paused');
+    } else {
+      s.profileCalendar.date = date;
+    }
+    playRound(s, market, next);
+  }
+  closeMarket(s, market, next);
+  if (recordedStart) {
+    if (!s.profileCash) throw new Error('Historical winter did not reach the actual cash start');
+    finishRecordedProfileHistoryWinter(s, next);
+  } else {
+    fillProfileHistoryVacancies(s, s.year);
+    if (initialEmpty) closeProfileFastHistoryYear(s, s.year, 'initial-minor-contract-projection');
+    prepareProfileHistoryRosters(s, next, s.profileCalendar.date);
+  }
+  for (const p of Object.values(s.players)) {
+    if (p.status !== 'active' || !p.teamId || p.contract?.salaries.some(row => row.season === next)) continue;
+    setSalary(p, next, renewSalary(p, next, s), s);
+  }
+  s.offseason = null;
+}
+
 /** Veterans entering the simulated era get salaries (and long deals for established stars) from their grades. */
 function bootstrapContracts(s: LeagueState) {
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) return; // C1 contracts were issued each H1 winter.
   const r = rng(`${s.seed}|bootstrap-contracts`);
   for (const p of Object.values(s.players)) {
     if (p.status === 'retired' || !p.teamId || isForeign(p)) continue;
@@ -144,12 +211,14 @@ function bootstrapContracts(s: LeagueState) {
 export function bootstrap(seed: string, legacy = false, observe?:BootstrapSeasonObserver): LeagueState {
   const s = emptyState(seed, legacy);
   const start = legacy ? LEGACY_START : historyStart();
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) s.profileHistory = { kind: 'fast', throughYear: start - 1 };
   while (s.year < start) {
     if (s.year > start - BOOTSTRAP_YEARS) virtualSeason(s,observe);
     fastOffseason(s);
   }
   bootstrapContracts(s);
   refreshForeigners(s, s.year, rng(`${seed}|foreign|bootstrap`));
+  if (s.profileHistory) s.profileHistory = { kind: 'simulated', throughYear: startYear() - 1 };
   startSeason(s);
   return s;
 }
@@ -194,6 +263,7 @@ export function createLeague(seed: string, onYear?: (year: number) => void, shif
     onYear?.(s.year);
     playFullSeason(s);
   }
+  if (s.profileHistory) delete s.profileHistory;
   return s;
 }
 

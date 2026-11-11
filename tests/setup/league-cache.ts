@@ -5,10 +5,11 @@
    src/ makes new keys, so a stale league is never read (2.0.30: but the screens' code in src/ui, which no league is
    built from). Off by default (and on CI), where every league is built. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { vi } from 'vitest';
+import { tryProfileCacheLock } from './profile-cache-lock';
 
 const ROOT = join(__dirname, '..', '..');
 const DIR = join(ROOT, 'node_modules', '.cache', 'kbo-leagues');
@@ -55,10 +56,12 @@ function hashSources(): string {
         mkdirSync(dir, { recursive: true });
         const lock = `${file}.lock`, started = Date.now();
         while (!existsSync(file)) {
-          try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); }
-          catch (error) {
-            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-            if (Date.now() - started > 300_000) throw new Error(`Profile cache lock timed out: ${lock}`);
+          const lease = tryProfileCacheLock(lock);
+          if (lease.kind !== 'acquired') {
+            if (lease.kind === 'blocked') throw new Error(`Profile cache lock requires inspection: ${lock}: ${lease.reason}`);
+            // A cold MLB history takes roughly eight minutes during a full parallel run.
+            // Match its existing 10-minute setup budget without taking a live owner's lock.
+            if (Date.now() - started > 600_000) throw new Error(`Profile cache lock timed out: ${lock} (${lease.reason})`);
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
             continue;
           }
@@ -69,7 +72,7 @@ function hashSources(): string {
               writeFileSync(tmp, gzipSync(JSON.stringify(s)));
               renameSync(tmp, file);
             }
-          } finally { unlinkSync(lock); }
+          } finally { lease.release(); }
         }
         return load();
       }

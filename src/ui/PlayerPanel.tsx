@@ -1,3 +1,4 @@
+import { npbUi, npbText } from './profile-copy';
 import { Icon } from '../presentation/Icon';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
 /* A league player's page (V0.5.1 layout; in parts since 1.4.0): who he is and his latest season at a glance on top,
@@ -67,7 +68,7 @@ import { postRows, postTotals, type PostRow } from '../league/poststats';
 import { FASTBALL_LABELS, isKnuckleballer, PITCH_LABELS, VARIANT_LABELS, type FastballType, type PitchType } from '../league/pitches';
 import { LEGACY_START } from '../league/era';
 import type { ArmSlot, Tracking } from '../league/tracking';
-import { pathwayLabel } from '../league/amateur';
+import { profileBiographyText, profilePathway, profilePlayerName } from './profile-biography';
 import { CareerStages, DevTable } from './CareerStages';
 import { backFrom, canReinstate, canVoluntary } from '../league/voluntary';
 import { checkFuturesOnly } from '../league/season';
@@ -868,11 +869,11 @@ export function PlayerPanel({
         {!next && closeButton}
         <div class={next ? 'profile-head pp-head' : 'profile-head'}>
           {/* 2.0.24 (the user's request): his uniform, the back with his name and number in the club's colour. */}
-          {wearing != null && <Jersey name={__i18n_displayText(p.name)} foreign={foreign} number={wearing} color={league.teams.find((t) => t.id === p.teamId)?.color ?? '#555'} />}
+          {wearing != null && <Jersey name={__i18n_displayText(profilePlayerName(p))} foreign={foreign} number={wearing} color={league.teams.find((t) => t.id === p.teamId)?.color ?? '#555'} />}
           <div class={next ? 'pp-id' : undefined}>
             {!next && subLine}
             <h2 id="player-name" tabIndex={-1} ref={heading}>
-              {__i18n_display(p.name)}
+              {__i18n_display(profilePlayerName(p))}
               {next && nickname && (
                 <span class="pp-nick" title={__i18n_displayText(nicknameWhy(p) ?? '')}>
                   “{__i18n_display(nickname)}”
@@ -1020,7 +1021,7 @@ export function PlayerPanel({
                   <GradeBar label={__i18n_t("ui.playerPanel.text.5894110d")} now={card.fielding.parts.arm} />
                   {card.fielding.parts.lead !== null && <GradeBar label={__i18n_t("ui.playerPanel.text.f94f5492")} now={card.fielding.parts.lead} />}
                   {/* 2.0.17: framing, shown while the umpires call the pitches (the board took the ABS away or left challenges). */}
-                  {card.fielding.parts.frame !== null && absLevel(league.year) < 2 && <GradeBar label={__i18n_t("ui.playerPanel.text.af94ca7f")} now={card.fielding.parts.frame} note={__i18n_t("ui.playerPanel.text.7b3b0a34")} />}
+                  {card.fielding.parts.frame !== null && absLevel(league.year) < 2 && <GradeBar label={__i18n_t("ui.playerPanel.text.af94ca7f")} now={card.fielding.parts.frame} note={npbUi() ? npbText("framingNote") : __i18n_t("ui.playerPanel.text.7b3b0a34")} />}
                 </div>
                 <p class="small">
                   {__i18n_t("ui.playerPanel.text.e8f50717", { ms: card.fielding.sprint.toFixed(2), fts: (card.fielding.sprint / 0.3048).toFixed(1) })}
@@ -1067,7 +1068,7 @@ export function PlayerPanel({
                 </button>
               )))}
             </div>
-            {records === 'mlb' && p.mlb && <MlbTable p={p} />}
+            {records === 'mlb' && p.mlb && <MlbTable p={p} clubs={league.profilePosting?.clubs} />}
             {__i18n_display((records === 'seasons' || (records === 'mlb' && !p.mlb)) && (
               <>
                 <SeasonTable league={league} card={card} pitcher={pitcher} />
@@ -1111,7 +1112,7 @@ export function PlayerPanel({
               <>
                 {p.education.history?.length ? (
                   <>
-                    <h3>{__i18n_t("ui.playerPanel.text.725635c9", { path: pathwayLabel(p) })}</h3>
+                    <h3>{__i18n_t("ui.playerPanel.text.725635c9", { path: profilePathway(p) })}</h3>
                     <CareerStages player={p} seed={league.seed} />
                   </>
                 ) : null}
@@ -1179,7 +1180,7 @@ export function PlayerPanel({
               </div>
               <div>
                 <dt>{__i18n_t("ui.playerPanel.playerPanel.98633e27")}</dt>
-                <dd>{__i18n_display(p.birthplace)}</dd>
+                <dd>{__i18n_display(profileBiographyText(p.birthplace))}</dd>
               </div>
               {/* 2.0.7: his great single-game feats. */}
               {featsOf(league, p.id).length > 0 && (
@@ -1297,7 +1298,7 @@ export function PlayerPanel({
                 </div>
               ))}
             </dl>
-            <p class="muted small">{__i18n_display(p.education.pathText)}</p>
+            <p class="muted small">{__i18n_display(profileBiographyText(p.education.pathText))}</p>
             </>)}
             <MoveTable league={league} p={p} onPlayer={onPlayer} />
             {__i18n_display(!!p.honors?.length && (

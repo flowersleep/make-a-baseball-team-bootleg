@@ -31,41 +31,108 @@ function liking(p: Player, n: number): number {
   return n <= 10 || (n >= 20 && n <= 59) ? 2.5 : n === 0 ? 0.5 : 1;
 }
 
+interface NumberInputs {
+  proSince: number;
+  number?: number;
+  numberTeam?: TeamId;
+  development: boolean;
+  pitcher: boolean;
+  foreign: boolean;
+}
+
+interface StableNumbers {
+  seed: string;
+  year: number;
+  retired: ReadonlySet<number>;
+  players: Map<string, NumberInputs>;
+}
+
+const stableMlbNumbers = new WeakMap<LeagueState, Map<TeamId, StableNumbers>>();
+
+/** Only a previous no-op may be reused. A new assignment can itself change the next pass's inputs. */
+function sameNumberInputs(s: LeagueState, old: StableNumbers, retired: ReadonlySet<number>, players: Player[]): boolean {
+  if (old.seed !== s.seed || old.year !== s.year || old.players.size !== players.length ||
+      old.retired.size !== retired.size || [...retired].some(number => !old.retired.has(number))) return false;
+  return players.every(p => {
+    const before = old.players.get(p.id);
+    return before && before.number === p.number && before.numberTeam === p.numberTeam && before.proSince === p.proSince &&
+      before.development === isDevelopment(p) && before.pitcher === isPitcher(p) && before.foreign === isForeign(p);
+  });
+}
+
 function teamNumbers(s: LeagueState, teamId: TeamId) {
+  const largeOrganization = s.league === 'mlb';
   const team = s.teams.find((t) => t.id === teamId)!;
   const retired = new Set((team.retiredNumbers ?? []).map((x) => x.number));
   const players = orgPlayers(s, teamId);
+  let stable = largeOrganization ? stableMlbNumbers.get(s) : undefined;
+  if (largeOrganization && !stable) {
+    stable = new Map();
+    stableMlbNumbers.set(s, stable);
+  }
+  const prior = stable?.get(teamId);
+  if (prior && sameNumberInputs(s, prior, retired, players)) {
+    // Each number has its own seed-local generator; it cannot advance another
+    // stream. Replaying discarded draws on a proved no-op changes no state.
+    return;
+  }
+  let changed = false;
   const taken = new Set<number>();
+  // Within this call taken only grows, so an exhausted standard range cannot become available again.
+  let standardExhausted = false;
   // Players who already wear a valid number here keep it; the longest-serving wins a clash.
   const keep = players
     .filter((p) => p.numberTeam === teamId && p.number != null && fits(p, p.number) && !retired.has(p.number))
     .sort((a, b) => a.proSince - b.proSince || a.id.localeCompare(b.id));
-  const need: Player[] = players.filter((p) => !keep.includes(p));
+  const kept = largeOrganization ? new Set(keep) : null;
+  const need: Player[] = kept ? players.filter((p) => !kept.has(p)) : players.filter((p) => !keep.includes(p));
   for (const p of keep) {
     if (taken.has(p.number!)) need.push(p);
     else taken.add(p.number!);
   }
   for (const p of need.sort((a, b) => a.proSince - b.proSince || a.id.localeCompare(b.id))) {
-    const r = rng(`${s.seed}|number|${p.id}|${teamId}|${s.year}`);
+    const seed = `${s.seed}|number|${p.id}|${teamId}|${s.year}`;
+    const r = rng(seed);
     const own = p.number;
+    const takesOwn = own != null && fits(p, own) && !taken.has(own) && !retired.has(own);
     let n: number | undefined;
-    if (own != null && fits(p, own) && !taken.has(own) && !retired.has(own)) n = own;
+    if (takesOwn) n = own;
     else {
       const pool = (from: number) => Array.from({ length: 100 }, (_, i) => from + i).filter((x) => !taken.has(x) && !retired.has(x));
       // 1.9.9: a club with so many numbers retired that 0–99 run out gives a registered player a free three-digit one.
-      const free = isDevelopment(p) ? pool(100) : pool(0).length ? pool(0) : pool(100);
+      let free: number[];
+      if (largeOrganization) {
+        const development = isDevelopment(p);
+        free = [];
+        if (!development && !standardExhausted) {
+          for (let x = 0; x < 100; x++) if (!taken.has(x) && !retired.has(x)) free.push(x);
+          standardExhausted = free.length === 0;
+        }
+        if (development || standardExhausted) {
+          for (let x = 100; x < 200; x++) if (!taken.has(x) && !retired.has(x)) free.push(x);
+        }
+      } else free = isDevelopment(p) ? pool(100) : pool(0).length ? pool(0) : pool(100);
       const total = free.reduce((a, x) => a + liking(p, x), 0);
       let roll = r() * total;
       n = free.find((x) => (roll -= liking(p, x)) < 0) ?? free[free.length - 1];
     }
     // 1.9.9: none left at all: no number, rather than an old one (a retired number, or a teammate's) still showing.
     if (n == null) {
+      changed ||= p.number !== undefined;
       delete p.number;
       continue;
     }
+    changed ||= p.number !== n || p.numberTeam !== teamId;
     p.number = n;
     p.numberTeam = teamId;
     taken.add(n);
+  }
+  if (stable) {
+    if (changed) stable.delete(teamId);
+    else stable.set(teamId, { seed: s.seed, year: s.year, retired, players: new Map(players.map(p => [p.id, {
+      proSince: p.proSince, number: p.number, numberTeam: p.numberTeam,
+      development: isDevelopment(p), pitcher: isPitcher(p), foreign: isForeign(p),
+    }])) });
   }
 }
 

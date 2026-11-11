@@ -63,7 +63,7 @@ export function moveToClub(s: LeagueState, teamId: TeamId, year: number, club: R
     payrollBudget: b.payrollBudget,
     firstTeamYear: firstTeam,
     ledger: [],
-    support: Math.round(baseSupport(settings.parentType) * k * supportFactor(settings)),
+    support: Math.round(baseSupport(settings.parentType, settings.financePlan) * k * supportFactor(settings)),
     trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust,
     budgetScale: 1,
     // The general manager's own: his story, his achievements, the guide, the settings he chose.

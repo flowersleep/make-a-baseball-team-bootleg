@@ -85,6 +85,8 @@ export interface ProfileFaDeclaration {
 }
 
 export interface Service {
+  /** Service-grade contract history; estimates are distinct from dated actual awards/payments. */
+  majorContractService?: import('../league/profile-service-contracts').ProfileMajorService;
   profileFaDeclaration?: ProfileFaDeclaration;
   /** Profile quota exemption begins in this season, after qualification was settled. */
   foreignDomesticFrom?: number;
@@ -119,6 +121,8 @@ export type ContractKind = 'rookie' | 'standard' | 'multiYear' | 'freeAgent' | '
 
 /** Money in 만 원. */
 export interface Contract {
+  /** Explicit major/minor salary terms, independent of the shared legacy contract kind. */
+  major?: import('../league/profile-major-payroll').ProfileMajorContractTerms;
   teamId: TeamId;
   kind: ContractKind;
   signedIn: number;
@@ -158,7 +162,29 @@ export interface FaTerms {
   kept?: Partial<Record<FaPromise, boolean>>;
 }
 
+/** Persisted fictional identity; birth country is not citizenship or amateur eligibility. */
+export interface ProfilePlayerIdentity {
+  version: 'mlb-n1-v1';
+  names: { ko: string; en: string; ja: string };
+  birthCountry: string;
+  countryNames: { ko: string; en: string; ja: string };
+  source: 'fictional';
+  amateurBiographyAvailable: false;
+}
+/** Separately generated R95/Q1 model. Actual transactions reassess age on their own date. */
+export interface ProfileAmateurEligibility {
+  version: 1;
+  basis: 'fictional-R95-Q1';
+  residency: 'draftRegion' | 'internationalRegion';
+  academic: 'highSchoolNoFourYearCollege' | 'juniorCollegeOneYear' | 'fourYearJuniorCompleted' | 'fourYearEnrolled' | 'unknown';
+  assessedOn: string;
+}
+
 export interface PlayerOrigin {
+  identity?: ProfilePlayerIdentity;
+  entryEligibility?: ProfileAmateurEligibility;
+  /** Original negotiation trait retained when incompatible public biography is removed. */
+  sourceAmateurIntent?: Intent;
   /** Source eligibility retained before a league localizes fictional amateur biography. */
   draftTotalCategory?: 'farm-only-club' | 'domestic-independent' | 'foreign-professional';
   kind: 'draftClass' | 'foreign';
@@ -314,6 +340,8 @@ export interface Player {
   status: PlayerStatus;
   teamId: TeamId | null;
   contract: Contract | null;
+  /** D1 keeps non-playing lower levels only as paid-calendar metadata. */
+  profileMinorPayroll?: import('../league/profile-major-payroll').ProfileMinorPayroll;
   service: Service;
   hidden: HiddenAbility;
   scouting: ScoutingReport;

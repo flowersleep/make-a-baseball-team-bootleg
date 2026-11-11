@@ -1,4 +1,7 @@
 import { asiaQuotaValue, requiredRule, ruleUnavailable } from '../rules/access';
+import { profileMlbPoolAsk, profileMlbPoolProblem, signProfileMlbPool } from './profile-mlb-pool';
+import { profileMlbReleaseCost, profileMlbReleaseProblem, requestProfileMlbRelease } from './profile-mlb-release';
+import { executeProfileTrade, profileTradeProblem } from './profile-trade';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 /* Moving players during the year (V0.5, RULES.md §5–6): trades until July 31 and after the season,
@@ -24,7 +27,7 @@ import { crossing } from './rivalry';
 import { farewell } from './life';
 import { OFFSEASON, TRADES, DIFFICULTY } from './tuning';
 import { moveNews } from './movenews';
-import { cashFactor, clubStrategy, pickFactor, planFactor, planGuard, planReasons, spotOf } from './strategy';
+import { cashFactor, clubStrategy, createClubStrategyContext, pickFactor, planFactor, planGuard, planReasons, spotOf, type ClubStrategy } from './strategy';
 import { capRoom, chargeForeign, slotForeigners } from './foreigncap';
 import { failedToAdapt } from './adapt';
 import { firstTeamSize, foreignSlots } from './manager';
@@ -139,7 +142,13 @@ export const cashValue = (amount: number) => {
 const pickText = (year: number, rounds: number[]) => rounds.map((r) => __i18n_k("league.trade.pickText.8744d1db", { value: year + 1, r: r })).join('·');
 const eok = (manwon: number) => leagueProfile().economy ? formatStored(manwon) : __i18n_k("league.trade.eok.db0fc332", { value: Math.round(manwon / 1000) / 10 });
 
-export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}): TradeCheck {
+/** These inputs can be reused while evaluating alternatives for the same club in one synchronous offer. */
+interface TradeOfferInputs {
+  strategy: ClubStrategy;
+  kept: readonly PlayerId[];
+}
+
+export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}, offer?: TradeOfferInputs): TradeCheck {
   const u = s.user;
   const no = (problem: string): TradeCheck => ({ problem, margin: 0, accepted: false });
   if (!u) return no(__i18n_k("league.trade.checkTrade.272add95"));
@@ -159,7 +168,9 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   // 2.0.42: we may give up to 100억; we receive up to 20억.
   const cash = tradeCashTerms();
   for (const [c, max] of [[cashOut, cash.userMax], [cashIn, cash.max]] as const) if (c < 0 || c > max || c % cash.step) return no(__i18n_k("league.trade.checkTrade.4dd15c6d", { eok: eok(cash.step), eok2: eok(max) }));
-  if (cashOut > u.fund) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
+  const profileProblem = profileTradeProblem(s, u.teamId, teamId, give, get, cashOut - cashIn);
+  if (profileProblem) return no(profileProblem);
+  if (cashOut > (s.league === 'mlb' ? Math.max(0, u.fund) : u.fund)) return no(__i18n_k("league.trade.checkTrade.90bd24fb", { eok: eok(u.fund) }));
   const ownPicks = tradablePicks(s, u.teamId),
     theirPicks = tradablePicks(s, teamId);
   const perClub = TRADES.picks.perClub;
@@ -175,7 +186,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   if ([...give, ...get].some((id) => profileActivityBlocked(s, id))) return no(registrationProblemText({ kind: 'unavailable' }));
   if (!profileRegistration() && [...gives, ...gets].some((p) => isForeign(p!))) return no(__i18n_k("league.trade.checkTrade.04e6af4f"));
   // 2.0.46: a player the club keeps not for sale (nfs.ts) is not to be had at any price.
-  const kept = aiNotForSale(s, teamId);
+  const kept = offer?.kept ?? aiNotForSale(s, teamId);
   const nfs = gets.filter((p) => kept.includes(p!.id));
   if (nfs.length) return no(__i18n_k("league.trade.text.ef29b40b", { club: iga(shortOf(s, teamId)), names: nfs.map((p) => p!.name).join(', ') }));
   if ([...gives, ...gets].some((p) => p!.proSince > s.year)) return no(__i18n_k("league.trade.checkTrade.c34af80a"));
@@ -189,7 +200,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
   if (mine > limit && mine > registeredIds(s, u.teamId).length) return no(__i18n_k("league.trade.checkTrade.9366b66d", { limit: limit }));
   if (theirs > limit && theirs > registeredIds(s, teamId).length) return no(__i18n_k("league.trade.checkTrade.8d3f3e84", { limit: limit }));
   // 1.6.0: the other club weighs what it gets by its plan (strategy.ts), and keeps its guards.
-  const plan = clubStrategy(s, teamId);
+  const plan = offer?.strategy ?? clubStrategy(s, teamId);
   const reasons = planReasons(s, teamId, plan, gives as Player[], picksOut.length, cashOut);
   const guard = planGuard(s, teamId, plan, gets as Player[], gives as Player[]);
   if (guard) return { problem: null, margin: 0, accepted: false, reasons: [guard, ...reasons] };
@@ -213,7 +224,7 @@ function settleExtras(s: LeagueState, a: TeamId, b: TeamId, cash: number, picksA
   const u = s.user;
   if (!cash || !u || (a !== u.teamId && b !== u.teamId)) return;
   const paid = a === u.teamId ? cash : -cash;
-  u.fund -= paid;
+  if (!s.profileCash) u.fund -= paid;
   u.ledger.push({ year: s.year, label: __i18n_k("league.trade.settleExtras.label.9cdddca7", { shortOf: shortOf(s, a === u.teamId ? b : a) }), amount: -paid });
 }
 
@@ -230,9 +241,11 @@ export function makeTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get:
     (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.makeTrade.text.7e960f8d", { shortOf: shortOf(s, teamId) }) });
     return false;
   }
-  for (const id of give) movePlayer(s, s.players[id]!, teamId);
-  for (const id of get) movePlayer(s, s.players[id]!, u.teamId);
   const cash = (extras.cashOut ?? 0) - (extras.cashIn ?? 0);
+  if (!executeProfileTrade(s, u.teamId, teamId, give, get, cash)) {
+    for (const id of give) movePlayer(s, s.players[id]!, teamId);
+    for (const id of get) movePlayer(s, s.players[id]!, u.teamId);
+  }
   settleExtras(s, u.teamId, teamId, cash, extras.picksOut ?? [], extras.picksIn ?? []);
   const side = (ids: PlayerId[], money: number, picks: number[]) => [ids.map((id) => s.players[id]!.name).join('·'), extrasText(s, money, picks)].filter(Boolean).join(' + ');
   const text = __i18n_k("league.trade.makeTrade.text.9842018b", { shortOf: shortOf(s, u.teamId), side: side(give, Math.max(0, cash), extras.picksOut ?? []), shortOf2: shortOf(s, teamId), side2: side(get, Math.max(0, -cash), extras.picksIn ?? []) });
@@ -271,10 +284,19 @@ export const tradableOf = (s: LeagueState, teamId: TeamId) =>
  */
 export function aiDeadlineDeals(s: LeagueState, r: () => number) {
   const clubs = firstTeamIds(s).filter((id) => id !== s.user?.teamId && s.rosters[id]);
-  const plans = new Map(clubs.map((id) => [id, clubStrategy(s, id)]));
+  let strategyContext = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+  const plans = new Map(clubs.map((id) => [id, strategyContext ? clubStrategy(s, id, strategyContext) : clubStrategy(s, id)]));
   const sellers = clubs.filter((id) => plans.get(id)!.mode === 'rebuild');
   // 2.0.46: neither side gives up a player it keeps not for sale (nfs.ts).
-  const keptBy = (id: TeamId) => new Set(aiNotForSale(s, id));
+  // MLB's larger organization repeats this lookup for every candidate. The cache lives only
+  // until the next completed trade; the original KBO path still calculates each request.
+  const keptCache = s.league === 'mlb' ? new Map<TeamId, Set<PlayerId>>() : null;
+  const keptBy = (id: TeamId) => {
+    if (!keptCache) return new Set(aiNotForSale(s, id));
+    let kept = keptCache.get(id);
+    if (!kept) { kept = new Set(aiNotForSale(s, id, strategyContext ??= createClubStrategyContext(s))); keptCache.set(id, kept); }
+    return kept;
+  };
   let made = 0;
   for (const a of clubs.filter((id) => plans.get(id)!.mode === 'contend')) {
     if (made >= TRADES.ai.deadline || !sellers.length || r() > TRADES.ai.chance) continue;
@@ -295,8 +317,13 @@ export function aiDeadlineDeals(s: LeagueState, r: () => number) {
       .filter((x) => x.v >= price && tradeValue(s, target.p) * planFactor(s, plan, target.p) >= tradeValue(s, x.p) * 0.9)
       .sort((x, y) => x.v - y.v)[0];
     if (!young || planGuard(s, target.b, seller, [target.p], [young.p]) || planGuard(s, a, plan, [young.p], [target.p])) continue;
-    movePlayer(s, young.p, target.b);
-    movePlayer(s, target.p, a);
+    if (profileTradeProblem(s, a, target.b, [young.p.id], [target.p.id])) continue;
+    if (!executeProfileTrade(s, a, target.b, [young.p.id], [target.p.id])) {
+      movePlayer(s, young.p, target.b);
+      movePlayer(s, target.p, a);
+    }
+    keptCache?.clear();
+    strategyContext = undefined;
     logTransaction(s, __i18n_k("league.trade.aiDeadlineDeals.90e644f3", { shortOf: shortOf(s, a), name: young.p.name, shortOf2: shortOf(s, target.b), name2: target.p.name }), [young.p.id, target.p.id]);
     moveNews(s, { type: 'trade', a, b: target.b, fromA: [young.p.id], fromB: [target.p.id], cash: 0, picksA: [], picksB: [] });
     made++;
@@ -320,10 +347,13 @@ export function aiTrades(s: LeagueState, r: () => number) {
     if (a === b || tradeBarred(s, a, b)) continue;
     // A's third-best at some spot for B's surplus at another, within 15% of each other's value.
     // 2.0.46: neither club gives up a player it keeps not for sale (nfs.ts).
-    const keptA = new Set(aiNotForSale(s, a)),
-      keptB = new Set(aiNotForSale(s, b));
-    const fromA = spots(a)
-      .filter((p) => !keptA.has(p.id) && spots(a).filter((q) => groupOf(q) === groupOf(p) && currentValue(q) >= currentValue(p)).length >= 3)
+    const context = s.league === 'mlb' ? createClubStrategyContext(s) : undefined;
+    const keptA = new Set(aiNotForSale(s, a, context)),
+      keptB = new Set(aiNotForSale(s, b, context));
+    const candidates = spots(a);
+    const values = s.league === 'mlb' ? new Map(candidates.map(p => [p, currentValue(p)])) : undefined;
+    const fromA = candidates
+      .filter((p) => !keptA.has(p.id) && (values ? candidates : spots(a)).filter((q) => groupOf(q) === groupOf(p) && (values?.get(q) ?? currentValue(q)) >= (values?.get(p) ?? currentValue(p))).length >= 3)
       .sort((x, y) => tradeValue(s, y) - tradeValue(s, x))[0];
     if (!fromA) continue;
     const need = groupOf(fromA);
@@ -352,8 +382,11 @@ export function aiTrades(s: LeagueState, r: () => number) {
         cash = Math.sign(gap) * Math.min(terms.max, Math.round((Math.abs(gap) / TRADES.cash.perEok) * (leagueProfile().economy?.trade.cashValueUnit ?? 10000) / terms.step) * terms.step);
       }
     }
-    movePlayer(s, fromA, b);
-    movePlayer(s, fromB.p, a);
+    if (profileTradeProblem(s, a, b, [fromA.id], [fromB.p.id], cash)) continue;
+    if (!executeProfileTrade(s, a, b, [fromA.id], [fromB.p.id], cash)) {
+      movePlayer(s, fromA, b);
+      movePlayer(s, fromB.p, a);
+    }
     settleExtras(s, a, b, cash, picksA, picksB);
     const side = (name: string, money: number, picks: number[]) => [name, extrasText(s, money, picks)].filter(Boolean).join(' + ');
     logTransaction(s, __i18n_k("league.trade.aiTrades.9842018b", { shortOf: shortOf(s, a), side: side(fromA.name, Math.max(0, cash), picksA), shortOf2: shortOf(s, b), side2: side(fromB.p.name, Math.max(0, -cash), picksB) }), [fromA.id, fromB.p.id]);
@@ -370,6 +403,7 @@ const seasonShareLeft = (s: LeagueState) => {
 
 /** What the club still owes when it lets him go: the rest of this season's pay and any later guaranteed seasons. */
 export function releaseCost(s: LeagueState, p: Player) {
+  if (s.league === 'mlb') return profileMlbReleaseCost(s, p);
   const now = Math.round(salaryIn(p, s.year) * seasonShareLeft(s));
   const later = (p.contract?.salaries ?? []).filter((x) => x.season > s.year);
   return { now, later: later.map((x) => ({ season: x.season, amount: x.amount })) };
@@ -379,6 +413,8 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId || p.status !== 'active') return __i18n_k("league.trade.canRelease.60e00321");
+  if (s.league === 'mlb' && s.profileMlbRule5Holds?.[id]?.salaryShare && s.profileMlbRule5Holds[id]!.salaryShare!.through >= profileCalendarDate(s)) return __i18n_k('port.mlb.return.transfer');
+  if (s.league === 'mlb') return profileMlbReleaseProblem(s, p);
   if (pendingProfilePosting(s, id)) return waiverText('posting');
   if (waiverPolicy()) {
     if (pendingProfileWaiver(s, id)) return waiverText('pending');
@@ -445,6 +481,7 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
   if (problem) throw new Error(problem);
   const u = s.user!;
   const p = s.players[id]!;
+  if (s.league === 'mlb') { requestProfileMlbRelease(s, p); return; }
   const waiverDate = waiverPolicy() ? profileCalendarDate(s) : undefined;
   if (waiverDate && p.contract?.kind !== 'development' && profileWaiverParticipation(waiverDate) && p.contract?.salaries.some((row) => row.season === Number(waiverDate.slice(0, 4)))) {
     postProfileWaiver(s, id, waiverDate);
@@ -527,9 +564,10 @@ export function processWaivers(s: LeagueState, date: string) {
 
 /** Unattached players' asking salary for the rest of this season (or next season after it). */
 export function poolAsk(s: LeagueState, p: Player) {
+  if (s.league === 'mlb') return profileMlbPoolAsk(s, p);
   const season = s.phase === 'regular' ? s.year : s.year + 1;
   // 2.0.27: an unsigned free agent asks what he did in the market (×0.7), not a renewal salary.
-  const full = Math.max(minimumSalaryFor(season), renewSalary(p, season), p.life?.unsigned != null && season <= p.life.unsigned + 1 ? (p.life.unsignedAsk ?? 0) : 0);
+  const full = Math.max(minimumSalaryFor(season), renewSalary(p, season, s), p.life?.unsigned != null && season <= p.life.unsigned + 1 ? (p.life.unsignedAsk ?? 0) : 0);
   // 2.0.41: a veteran home from abroad asks for a free agent's money (abroadvets.ts).
   // 2.0.67: and a free agent home from abroad, the winter he is back (returnees.ts).
   const vet = (p.origin.abroadVet && !p.career.some((c) => !c.level)) || (p.mlb?.via === 'fa' && p.mlb.back !== undefined && season <= p.mlb.back + 1) ? abroadVetAsk(p, season) : 0;
@@ -552,6 +590,7 @@ export function canSignFromPool(s: LeagueState, id: PlayerId): string | null {
   // 2.0.27: a free agent nobody signed waits for the season to open (no signing him right after the market).
   if (winter && p.life?.unsigned != null && p.life.unsigned === s.offseason?.year) return __i18n_k("league.trade.text.0e5d0da3");
   if ((s.pending && !winter) || s.pending?.kind === 'roster' || s.phase === 'postseason') return __i18n_k("league.trade.canSignFromPool.f547701d");
+  if (s.league === 'mlb') return profileMlbPoolProblem(s, p);
   if (registeredIds(s, u.teamId).length >= rosterLimit(s.phase === 'regular' ? s.year : s.year + 1)) return __i18n_k("league.trade.canSignFromPool.c4dade95");
   return null;
 }
@@ -564,6 +603,12 @@ export function signFromPool(s: LeagueState, id: PlayerId) {
   const season = s.phase === 'regular' ? s.year : s.year + 1;
   // 2.0.43 (user report): an unattached arrival (a veteran home from abroad, a kyopo player, a returnee) waits in the pool
   // as a free agent; signed, he is one of ours like anyone else — without this he could not be registered or play.
+  if (s.league === 'mlb') {
+    signProfileMlbPool(s, p);
+    logTransaction(s, __i18n_k('league.trade.signFromPool.31de607d', { shortOf: shortOf(s, u.teamId), name: p.name }), [p.id]);
+    moveNews(s, { type: 'pool', teamId: u.teamId, id, salary: p.contract!.salaries[0]!.amount });
+    return;
+  }
   p.status = 'active';
   p.teamId = u.teamId;
   p.contract = { teamId: u.teamId, kind: 'standard', signedIn: s.year, signingBonus: 0, salaries: [{ season, amount: poolAsk(s, p) }] };

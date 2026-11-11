@@ -1,3 +1,11 @@
+import { leagueProfile } from '../rules/profile';
+import { scenarioMoney, scenarioMoneyText } from './profile-scenarios';
+import { currentProfileDraft, profileAcquisitionDate } from './profile-calendar';
+import { profileTradeProblem, executeProfileTrade } from './profile-trade';
+import { profileMajorSigningQuote, recordProfileContract } from './profile-service-contracts';
+import { createProfileContractTerm } from './profile-contract-term';
+import { leagueId } from './era';
+import { payProfileUserExpense } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
 /* 살려야 한다 (1.6.0, scenario 7): a runaway "genius GM" AI runs the club from the founding through its fifth season.
@@ -38,7 +46,8 @@ function rogueInput(s: LeagueState): DecisionInput | null {
   const d = s.pending!;
   if (d.kind === 'draftPick') {
     // It wants players who can play now: the best current grade, whatever the ceiling.
-    const pool = s.offseason!.draft!.pool.map((id) => s.players[id]!);
+    const draft = currentProfileDraft(s);
+    const pool = (d.eligible ?? draft?.pool ?? []).map((id) => s.players[id]!);
     const best = [...pool].sort((a, b) => currentValue(b) - currentValue(a))[0];
     return { kind: 'draftPick', id: best?.id ?? null };
   }
@@ -66,8 +75,11 @@ function rogueWinter(s: LeagueState, year: number): string[] {
       .filter((q) => !isForeign(q) && q.status === 'active' && ageIn(q, next) >= 31)
       .sort((a, b) => currentValue(b) - currentValue(a))[0];
     if (!vet) continue;
-    movePlayer(s, p, club);
-    movePlayer(s, vet, me);
+    if (profileTradeProblem(s, me, club, [p.id], [vet.id])) continue;
+    if (!executeProfileTrade(s, me, club, [p.id], [vet.id])) {
+      movePlayer(s, p, club);
+      movePlayer(s, vet, me);
+    }
     noteMove(s, p, 'trade', me, club, __i18n_k("league.rogue.text.3f2a4ab2", { what: vet.name }));
     noteMove(s, vet, 'trade', club, me, __i18n_k("league.rogue.text.3f2a4ab2", { what: p.name }));
     const team = s.teams.find((t) => t.id === club)!.short;
@@ -76,13 +88,20 @@ function rogueWinter(s: LeagueState, year: number): string[] {
   }
   // Big deals for players past thirty (2.0.50: non-FA multi-year deals only when there are any, features.ts).
   const old = ours()
-    .filter((p) => ageIn(p, next) >= 30)
+    .filter((p) => ageIn(p, next) >= 30 && (s.league !== 'mlb' || p.contract?.major?.kind === 'major' && !(p.contract.major.majorSalaryGuaranteed && p.contract.salaries.some(row => row.season >= next))))
     .sort((a, b) => currentValue(b) - currentValue(a))
     .slice(0, featureOpen('extension', next) ? ROGUE.extensions : 0);
   for (const p of old) {
-    const annual = Math.round((Math.max(renewSalary(p, next), salaryIn(p, year)) * ROGUE.extensionRaise) / 1000) * 1000;
-    p.contract = { teamId: me, kind: 'multiYear', signedIn: year, signingBonus: 0, salaries: Array.from({ length: ROGUE.extensionYears }, (_, i) => ({ season: next + i, amount: annual })) };
-    done.push(__i18n_k("league.rogue.rogueWinter.6a8b4952", { name: p.name, ageIn: ageIn(p, next), extensionYears: ROGUE.extensionYears, value: Math.round(annual / 10_000) }));
+    const unit = leagueId() === 'kbo' ? 1000 : leagueProfile().contracts!.salary.rounding.large;
+    const annual = Math.round((Math.max(renewSalary(p, next, s), salaryIn(p, year)) * ROGUE.extensionRaise) / unit) * unit;
+    const contract = { teamId: me, kind: 'multiYear' as const, signedIn: year, signingBonus: 0, salaries: Array.from({ length: ROGUE.extensionYears }, (_, i) => ({ season: next + i, amount: annual })) };
+    if (s.league === 'mlb') {
+      const date = profileAcquisitionDate(s), term = createProfileContractTerm({ signedOn: date, salaries: contract.salaries, signingBonus: 0 });
+      const quote = profileMajorSigningQuote(s, p, next, annual, ROGUE.extensionYears)!;
+      recordProfileContract(s, p, contract, next, date, quote, { guarantee: true, basis: 'negotiated', term });
+    }
+    p.contract = contract;
+    done.push(leagueId() === 'kbo' ? __i18n_k("league.rogue.rogueWinter.6a8b4952", { name: p.name, ageIn: ageIn(p, next), extensionYears: ROGUE.extensionYears, value: Math.round(annual / 10_000) }) : __i18n_k("port.scenario.rogueExtension", { name: p.name, years: ROGUE.extensionYears, amount: scenarioMoneyText(annual) }));
   }
   // Its own manager, the top ticket price, no marketing, its own projects.
   const staff = staffOf(s, me);
@@ -92,9 +111,10 @@ function rogueWinter(s: LeagueState, year: number): string[] {
   const club = clubState(s, me);
   club.price = FANS.priceMax;
   club.marketing = FANS.marketing.min;
-  u.fund -= ROGUE.projects;
-  u.ledger.push({ year, label: __i18n_k("league.rogue.rogueWinter.label.fb955a09"), amount: -ROGUE.projects });
-  done.push(__i18n_k("league.rogue.rogueWinter.e9e9e6f7", { value: Math.round(ROGUE.projects / 10_000) }));
+  const projectCost = scenarioMoney(ROGUE.projects);
+  if (!payProfileUserExpense(s, projectCost, 'construction', 'rogue-project', 'obligation')) u.fund -= projectCost;
+  u.ledger.push({ year, label: __i18n_k("league.rogue.rogueWinter.label.fb955a09"), amount: -projectCost });
+  done.push(leagueId() === 'kbo' ? __i18n_k("league.rogue.rogueWinter.e9e9e6f7", { value: Math.round(ROGUE.projects / 10_000) }) : __i18n_k("port.scenario.rogueProject", { amount: scenarioMoneyText(projectCost) }));
   return done;
 }
 
@@ -119,6 +139,7 @@ export function runRogue(s: LeagueState): LeagueState {
     else if (s.phase === 'regular' || (s.phase === 'postseason' && s.bracket && !s.bracket.done)) s = apply(s, { kind: 'postseason' });
     else s = apply(s, { kind: 'nextSeason' });
   }
+  if (leagueId() !== 'kbo' && !(s.phase === 'offseason' && s.offseason?.year === end)) throw new Error('Rescue scenario did not reach its takeover winter');
   // The general manager takes over: the old news is old, the owner starts afresh with him.
   for (const a of s.alerts ?? []) a.seen = true;
   const st = (u.scenario ??= { status: 'active' });
@@ -133,7 +154,7 @@ export function runRogue(s: LeagueState): LeagueState {
     date: `${end}-11-01`,
     kind: 'achievement',
     title: __i18n_k("league.rogue.runRogue.title.388ae560"),
-    lines: [__i18n_k("league.rogue.runRogue.lines.88bf1a29", { name: team.name, value: ranks.join(' · ') || __i18n_k("league.rogue.runRogue.lines.2de28099") }), ...damage.slice(-4), __i18n_k("league.rogue.runRogue.lines.7ad55645", { value: end + 1, value2: end + 3 })],
+    lines: [__i18n_k("league.rogue.runRogue.lines.88bf1a29", { name: team.name, value: ranks.join(' · ') || __i18n_k("league.rogue.runRogue.lines.2de28099") }), ...damage.slice(-4), (leagueId() === 'kbo' ? __i18n_k("league.rogue.runRogue.lines.7ad55645", { value: end + 1, value2: end + 3 }) : __i18n_k("port.scenario.titleWithin", { years: 3, series: __i18n_k(leagueProfile().terms.finalSeries) }))],
     tone: 'bad',
   });
   addNews(s, { id: `rogue-${end}`, date: `${end}-11-01`, kind: 'move', title: __i18n_k("league.rogue.runRogue.title.66d30457", { short: team.short }), body: __i18n_k("league.rogue.runRogue.body.35e218ac", { name: team.name }), quotes: [], facts: {}, players: [], mine: true });

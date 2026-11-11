@@ -93,6 +93,17 @@ export function rivalsMeet(s: LeagueState, home: TeamId, away: TeamId): boolean 
 }
 
 export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'home' | 'away'>): number {
+  const major = s.profileCash ? leagueProfile().economy?.major : undefined;
+  if (major?.neutralInterest) {
+    const capacity = s.teams.find(t => t.id === g.home)!.stadium.capacity;
+    const { pct, games } = winPct(s, g.home);
+    const mood = (pct - 0.5) * FANS.inSeasonWin * Math.min(1, games / 40);
+    const day = DAY_FACTOR[new Date(`${g.date}T12:00:00Z`).getUTCDay()]!;
+    const month = MONTH_FACTOR[Number(g.date.slice(5, 7))] ?? 1;
+    const random = rng(`${s.seed}|gate|${g.id}`)();
+    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16);
+    return Math.round(Math.min(capacity, demand));
+  }
   const home = clubState(s, g.home),
     away = clubState(s, g.away);
   const team = s.teams.find((t) => t.id === g.home)!;

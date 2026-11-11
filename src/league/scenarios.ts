@@ -1,5 +1,8 @@
 import { k as __i18n_k } from '../i18n/index';
-import { LEGACY_ERA } from './era';
+import { leagueProfile } from '../rules/profile';
+import { LEGACY_ERA, leagueId } from './era';
+import { adaptProfileScenario, fantasyYearFor, fantasySeasonsFor, scenarioMoney, scenarioMoneyText, profileScenarioMedals } from './profile-scenarios';
+import { receiveProfileUserIncome } from './profile-user-payment';
 /* Scenarios (1.6.0, the scenario mode the roadmap kept a hook for since V0.3): a founding with some conditions fixed,
    a goal and a deadline. The goal is judged each winter after the owner's verdict; once it is won or lost the game
    says so and goes on as a free game. Some scenarios change the money and the owner:
@@ -311,7 +314,10 @@ export const SCENARIOS: ScenarioDef[] = [
   },
 ];
 
-export const scenarioDef = (id: string | null | undefined) => SCENARIOS.find((x) => x.id === id) ?? null;
+export const scenarioDef = (id: string | null | undefined) => {
+  const def = SCENARIOS.find((x) => x.id === id);
+  return def ? adaptProfileScenario(def) : null;
+};
 export const scenarioOf = (s: LeagueState) => scenarioDef(s.user?.settings.scenario);
 /** The owner's yearly support against the usual. */
 export const supportFactor = (settings: ExpansionSettings) => scenarioDef(settings.scenario)?.money?.support ?? 1;
@@ -362,7 +368,8 @@ export function fantasyPoints(s: LeagueState, year: number, teamId: TeamId): num
   else if (mine.some((x) => x.round === 'po')) post = P.po;
   else if (mine.some((x) => x.round === 'semipo')) post = P.semipo;
   else if (mine.length) post = P.wildcard;
-  return (clubs + 1 - rank) * FANTASY.rankPoints + post;
+  const points = (clubs + 1 - rank) * FANTASY.rankPoints;
+  return (leagueId() === 'kbo' ? points : Math.round(points * 11 / clubs)) + post;
 }
 
 export const fantasyGrade = (points: number) => (points >= 330 ? 'S' : points >= 260 ? 'A' : points >= 190 ? 'B' : points >= 120 ? 'C' : 'D');
@@ -389,7 +396,7 @@ export function scenarioProgress(s: LeagueState): { title: string; goal: string;
       const until = u.firstTeamYear + 4;
       lines.push(__i18n_k("league.scenarios.scenarioProgress.ede1a55d", { until: until, firstTeamYear: u.firstTeamYear, until2: until }));
       lines.push(__i18n_k("league.scenarios.scenarioProgress.8ba4e665", { value: Math.round(u.trust ?? def.owner!.startTrust) }));
-      if (st.star) lines.push(__i18n_k("league.scenarios.scenarioProgress.51220a99", { value: Math.round(st.star.grant / 10_000) }));
+      if (st.star) lines.push((leagueId() === 'kbo' ? __i18n_k("league.scenarios.scenarioProgress.51220a99", { value: Math.round(st.star.grant / 10_000) }) : __i18n_k("port.scenario.starPending", { amount: scenarioMoneyText(st.star.grant) })));
       break;
     }
     case 'ulleung':
@@ -419,9 +426,9 @@ export function scenarioProgress(s: LeagueState): { title: string; goal: string;
       break;
     }
     case 'fantasy': {
-      const pts = FANTASY.seasons.map((y) => st.points?.[y]);
+      const pts = fantasySeasonsFor(s).map((y) => st.points?.[y]);
       const sum = pts.reduce<number>((a, b) => a + (b ?? 0), 0);
-      lines.push(s.year <= FANTASY.year && !(s.offseason && s.offseason.year > FANTASY.year) ? __i18n_k("league.scenarios.scenarioProgress.6addfcb9") : __i18n_k("league.scenarios.scenarioProgress.095d5695", { value: FANTASY.seasons.map((y, i) => `${y} ${pts[i] ?? '-'}`).join(' · '), sum: sum }));
+      lines.push(s.year <= fantasyYearFor(s) && !(s.offseason && s.offseason.year > fantasyYearFor(s)) ? (leagueId() === 'kbo' ? __i18n_k("league.scenarios.scenarioProgress.6addfcb9") : __i18n_k("port.scenario.fantasyDate", { year: fantasyYearFor(s) })) : __i18n_k("league.scenarios.scenarioProgress.095d5695", { value: fantasySeasonsFor(s).map((y, i) => `${y} ${pts[i] ?? '-'}`).join(' · '), sum: sum }));
       break;
     }
   }
@@ -435,6 +442,8 @@ const withinMedals = (w: number) => [Math.ceil(w * 0.4), Math.ceil(w * 0.7), w] 
 /** 2.0.42: what each medal asks, gold first (none for a free scenario). */
 export function medalConditions(def: ScenarioDef): string[] {
   if (def.free) return [];
+  const adapted = profileScenarioMedals(def);
+  if (adapted) return adapted;
   switch (def.id) {
     case 'seoul':
       return [__i18n_k("league.scenarios.text.27933780"), __i18n_k("league.scenarios.text.fe809bdd"), __i18n_k("league.scenarios.text.a53cce6d")];
@@ -493,7 +502,7 @@ export function scenarioWinter(s: LeagueState, year: number) {
   if (!def || !u) return;
   const st = (u.scenario ??= { status: 'active' });
   if (def.free) return;
-  if (def.id === 'fantasy' && FANTASY.seasons.includes(year) && firstTeamIds(s, year).includes(u.teamId)) (st.points ??= {})[year] = fantasyPoints(s, year, u.teamId);
+  if (def.id === 'fantasy' && fantasySeasonsFor(s).includes(year) && firstTeamIds(s, year).includes(u.teamId)) (st.points ??= {})[year] = fantasyPoints(s, year, u.teamId);
   if (st.status !== 'active') return;
   const me = u.teamId;
   let verdict: { status: 'won' | 'lost'; text: string } | null = null;
@@ -541,8 +550,8 @@ export function scenarioWinter(s: LeagueState, year: number) {
         break;
       }
       case 'fantasy':
-        if (year >= FANTASY.seasons.at(-1)!) {
-          const sum = FANTASY.seasons.reduce((a, y) => a + (st.points?.[y] ?? 0), 0);
+        if (year >= fantasySeasonsFor(s).at(-1)!) {
+          const sum = fantasySeasonsFor(s).reduce((a, y) => a + (st.points?.[y] ?? 0), 0);
           extra.sum = sum;
           verdict = { status: 'won', text: __i18n_k("league.scenarios.scenarioWinter.text.7effb243", { sum: sum, fantasyGrade: fantasyGrade(sum) }) };
         }
@@ -558,6 +567,7 @@ export function scenarioWinter(s: LeagueState, year: number) {
       verdict.text = `${verdict.text} ${__i18n_k("league.scenarios.text.347bc73e", { medal: MEDAL_LABEL[medal] })}`;
     }
   }
+  if (leagueId() !== 'kbo' && verdict.status === 'won' && def.id !== 'fantasy') verdict.text = __i18n_k('port.scenario.won', { year, series: __i18n_k(leagueProfile().terms.finalSeries) });
   st.text = verdict.text;
   const title = __i18n_k("league.scenarios.scenarioWinter.title.fd180df4", { title: def.title, value: def.id === 'fantasy' ? __i18n_k("league.scenarios.scenarioWinter.title.71d855ac") : verdict.status === 'won' ? __i18n_k("league.scenarios.scenarioWinter.title.23b64411") : __i18n_k("league.scenarios.scenarioWinter.title.732fe33a") });
   addAlert(s, { id: `scenario-${def.id}-${year}`, date: `${year}-11-30`, kind: 'achievement', title, lines: [verdict.text, __i18n_k("league.scenarios.scenarioWinter.lines.c8648025")], tone: verdict.status === 'won' ? 'good' : 'bad' });
@@ -569,6 +579,7 @@ export function scenarioWinter(s: LeagueState, year: number) {
 export const withScenario = (settings: ExpansionSettings, id: ScenarioId | null): ExpansionSettings => {
   const def = scenarioDef(id);
   if (!def) return { ...settings, scenario: null };
+  if (!leagueProfile().scenarios.includes(def.id)) throw new Error('Scenario is not supported by this league');
   const locked = Object.fromEntries(def.locked.filter((k) => k in def.fixed).map((k) => [k, def.fixed[k]]));
   // 1.9.5: no twelfth club in the legacy start (its clubs come in history's years). 2.0.43: the north's scenarios may have
   // one (four northern clubs with ours, the twelfth club the sixteenth: unified.ts).
@@ -636,7 +647,7 @@ export function meddleDay(s: LeagueState, date: string): boolean {
     order === 'manager'
       ? [__i18n_k("league.scenarios.meddleDay.lines.e6d537a4", { w: me.w, l: me.l, rank: me.rank }), __i18n_k("league.scenarios.meddleDay.lines.1ffbf86b", { name: manager!.name, rating: manager!.rating, name2: pick!.name, rating2: pick!.rating })]
       : order === 'star'
-        ? [__i18n_k("league.scenarios.meddleDay.lines.e5eb66df"), __i18n_k("league.scenarios.meddleDay.lines.1f8fb0a9", { value: Math.round(MEDDLE.starGrant / 10_000), starGrade: MEDDLE.starGrade })]
+        ? [__i18n_k("league.scenarios.meddleDay.lines.e5eb66df"), (leagueId() === 'kbo' ? __i18n_k("league.scenarios.meddleDay.lines.1f8fb0a9", { value: Math.round(MEDDLE.starGrant / 10_000), starGrade: MEDDLE.starGrade }) : __i18n_k("port.scenario.starOrder", { amount: scenarioMoneyText(scenarioMoney(MEDDLE.starGrant)), grade: MEDDLE.starGrade }))]
         : [__i18n_k("league.scenarios.meddleDay.lines.d4f06e84", { value: Math.round(fill * 100) }), __i18n_k("league.scenarios.meddleDay.lines.83abe920", { value: Math.round((1 - MEDDLE.ticketCut) * 100) })];
   s.pending = { kind: 'meddle', order, date, lines, refuse: MEDDLE.refuse[order], ...(pick ? { manager: pick } : {}) };
   addAlert(s, { id: `meddle-${date}`, date, kind: 'owner', title: __i18n_k("league.scenarios.meddleDay.title.71e3a72c"), lines, tone: 'bad' });
@@ -662,10 +673,11 @@ export function resolveMeddle(s: LeagueState, d: Extract<Decision, { kind: 'medd
     log(__i18n_k("league.scenarios.resolveMeddle.41c847cb", { name: old.name, name2: d.manager.name }));
     addNews(s, { id: `meddle-manager-${d.date}`, date: d.date, kind: 'move', title: __i18n_k("league.scenarios.resolveMeddle.title.d0d2fecf", { name: old.name, name2: d.manager.name }), body: __i18n_k("league.scenarios.resolveMeddle.body.87f111d4", { name: old.name, name2: d.manager.name }), quotes: [], facts: {}, players: [], mine: true });
   } else if (d.order === 'star') {
-    u.fund += MEDDLE.starGrant;
-    u.ledger.push({ year, label: __i18n_k("league.scenarios.resolveMeddle.label.396380c2"), amount: MEDDLE.starGrant });
-    st.star = { since: d.date, ids: orgIds(s, u.teamId), grant: MEDDLE.starGrant };
-    log(__i18n_k("league.scenarios.resolveMeddle.ecb07d3c", { value: Math.round(MEDDLE.starGrant / 10_000) }));
+    const grant = scenarioMoney(MEDDLE.starGrant);
+    if (!receiveProfileUserIncome(s, grant, 'support', 'scenario-star')) u.fund += grant;
+    u.ledger.push({ year, label: __i18n_k("league.scenarios.resolveMeddle.label.396380c2"), amount: grant });
+    st.star = { since: d.date, ids: orgIds(s, u.teamId), grant };
+    log(leagueId() === 'kbo' ? __i18n_k("league.scenarios.resolveMeddle.ecb07d3c", { value: Math.round(MEDDLE.starGrant / 10_000) }) : __i18n_k("port.scenario.starReceived", { amount: scenarioMoneyText(grant) }));
   } else if (d.order === 'ticket') {
     const c = s.clubs![u.teamId]!;
     c.price = Math.max(FANS_MIN, Math.round(c.price * MEDDLE.ticketCut * 100) / 100);

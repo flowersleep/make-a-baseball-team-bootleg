@@ -8,7 +8,7 @@ import { k as __i18n_k } from '../i18n/index';
 import { rng } from '../draftroom';
 import type { Tools } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
-import { minimumSalaryFor } from '../rules/profile';
+import { minimumSalaryFor, profileOf } from '../rules/profile';
 import { addAlert } from './alerts';
 import { eunneun, iga, ro } from './josa';
 import { farewell, note } from './life';
@@ -72,6 +72,9 @@ const shortOf = (s: LeagueState, id: TeamId | null) => s.teams.find((t) => t.id 
 
 /** The winter's turn (after the retirements): who leaves for another sport, and who comes back. */
 export function otherSportWinter(s: LeagueState, year: number) {
+  // This feature retains the old club's rights under KBO voluntary retirement.
+  // The MLB service contract path does not implement that transaction.
+  if (profileOf(s.league ?? 'kbo').serviceArbitration) return;
   const next = year + 1;
   const date = `${year}-11-20`;
   // Back first, so a player who leaves this winter is not looked at again.

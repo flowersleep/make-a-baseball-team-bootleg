@@ -1,35 +1,35 @@
 {
   "ko": {
-    "title": "야구 신생팀 시뮬레이터",
-    "failureTitle": "화면 실행 오류",
-    "failureMessage": "게임 화면이 중단되어 마지막 진행을 저장할 수 없습니다.",
-    "failureDetail": "이미 저장된 파일과 백업은 유지됩니다.",
-    "return": "돌아가기",
     "exit": "종료",
-    "startupTitle": "게임을 시작할 수 없습니다",
+    "failureDetail": "이미 저장된 파일과 백업은 유지됩니다.",
+    "failureMessage": "게임 화면이 중단되어 마지막 진행을 저장할 수 없습니다.",
+    "failureTitle": "화면 실행 오류",
+    "return": "돌아가기",
     "startupMessage": "게임 폴더의 saves에 쓸 수 있는지 확인해 주세요. 게임 폴더 전체를 쓰기 가능한 위치로 옮긴 뒤 다시 실행하세요.",
+    "startupTitle": "게임을 시작할 수 없습니다",
+    "title": "야구 신생팀 시뮬레이터",
     "unauthorized": "허용되지 않은 저장 요청입니다."
   },
   "en": {
-    "title": "Baseball Team Simulator",
-    "failureTitle": "Game display error",
-    "failureMessage": "The game display has stopped, so the latest progress cannot be saved.",
-    "failureDetail": "Your existing saves and backups are still available.",
-    "return": "Go back",
     "exit": "Exit",
-    "startupTitle": "Unable to start the game",
+    "failureDetail": "Your existing saves and backups are still available.",
+    "failureMessage": "The game display has stopped, so the latest progress cannot be saved.",
+    "failureTitle": "Game display error",
+    "return": "Go back",
     "startupMessage": "Check that the saves folder is writable. Move the entire game folder to a writable location, then try again.",
+    "startupTitle": "Unable to start the game",
+    "title": "Baseball Team Simulator",
     "unauthorized": "This save request is not authorized."
   },
   "ja": {
-    "title": "新球団シミュレーター",
-    "failureTitle": "ゲーム画面のエラー",
-    "failureMessage": "ゲーム画面が停止したため、直前の進行状況を保存できません。",
-    "failureDetail": "保存済みのファイルとバックアップは保持されます。",
-    "return": "戻る",
     "exit": "終了",
-    "startupTitle": "ゲームを起動できません",
+    "failureDetail": "保存済みのファイルとバックアップは保持されます。",
+    "failureMessage": "ゲーム画面が停止したため、直前の進行状況を保存できません。",
+    "failureTitle": "ゲーム画面のエラー",
+    "return": "戻る",
     "startupMessage": "ゲームフォルダー内の saves に書き込めるか確認してください。ゲームフォルダー全体を書き込み可能な場所へ移動して、再起動してください。",
+    "startupTitle": "ゲームを起動できません",
+    "title": "新球団シミュレーター",
     "unauthorized": "許可されていない保存リクエストです。"
   }
 }

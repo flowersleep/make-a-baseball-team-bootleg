@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Ballpark projects (V0.6, RULES.md §13). In the winter the user's club can
@@ -34,7 +35,7 @@ export function projectOptions(s: LeagueState): ProjectOption[] {
   const planned = u.settings.stadium !== 'existing' && (u.projects ?? []).every((p) => p.kind !== 'newPark') && team.stadium.capacity < 15_000;
   const cap = team.stadium.capacity;
   const prices = leagueProfile().economy?.projects;
-  const common = (cost: number) => (busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > u.fund ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
+  const common = (cost: number) => (busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > profileUserSpendingCash(s) ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
   return [
     {
       kind: 'expand',
@@ -87,7 +88,7 @@ export function layoutOption(s: LeagueState, layout: ParkLayout): ProjectOption 
   const next = s.phase === 'offseason' ? (s.offseason?.year ?? s.year) + 1 : s.year + 1;
   const busy = (u.projects ?? []).some((p) => p.opens >= next);
   const cost = layoutCost(now, layout, leagueProfile().economy?.projects.layout);
-  const blocked = checkLayout(layout) ?? (cost === 0 ? __i18n_k("league.ballpark.text.2e952b61") : busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > u.fund ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
+  const blocked = checkLayout(layout) ?? (cost === 0 ? __i18n_k("league.ballpark.text.2e952b61") : busy ? __i18n_k("league.ballpark.projectOptions.common.a68f7d40") : s.phase !== 'offseason' ? __i18n_k("league.ballpark.projectOptions.common.df97ea07") : cost > profileUserSpendingCash(s) ? __i18n_k("league.ballpark.projectOptions.common.2ffbf119") : null);
   return { kind: 'layout', label: __i18n_k("league.ballpark.text.766c7278"), cost, opens: next, note: __i18n_k("league.ballpark.text.db11260d", { from: homeRunFactor(now).toFixed(2), to: homeRunFactor(layout).toFixed(2) }), blocked, now, factor: { from: homeRunFactor(now), to: homeRunFactor(layout) } };
 }
 
@@ -99,7 +100,7 @@ export function startProject(s: LeagueState, kind: ProjectKind, layout?: ParkLay
   if (!o) throw new Error('알 수 없는 공사입니다.');
   if (o.blocked) throw new Error(o.blocked);
   const year = s.offseason?.year ?? s.year;
-  u.fund -= o.cost;
+  if (!payProfileUserExpense(s, o.cost, 'construction', 'ballpark', 'elective')) u.fund -= o.cost;
   u.ledger.push({ year, label: __i18n_k("league.ballpark.startProject.label.a30190fe", { label: o.label }), amount: -o.cost, capital: true });
   const team = s.teams.find((t) => t.id === u.teamId)!;
   const project: StadiumProject =

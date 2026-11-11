@@ -4,7 +4,7 @@ import { profileWaiverSigningProblem } from './profile-waivers';
 import { distributionPlaces, pendingRookiePayroll, profileSigningRoom, profilePayrollBudget, profilePlannedPayroll } from './profile-organization';
 import { profileDomesticFaReserved } from './profile-free-agency';
 import { registrationProblemText } from './profile-registration';
-import { rules, leagueFeatures, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
+import { rules, leagueFeatures, leagueProfile, minimumSalaryFor, salaryCapFor, expansionTerms } from '../rules/profile';
 import { recordFaClass } from './faclass';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -46,6 +46,16 @@ import { traitsOf } from './traits';
 import { DYNAMIC, handicap } from './dynamic';
 import { balanceBoost } from './dynasty';
 import { staysHome } from './abroad';
+import { profileMajorSigningQuote, profileServiceMarketOffer, recordProfileContract } from './profile-service-contracts';
+import { createProfileContractTerm, profileContractTermProblem, requireProfileContractTerm } from './profile-contract-term';
+import { addMajorReserve, majorReserveIds, majorReserveRoleTargets, majorRosterPolicy, majorRosterProblemText } from './profile-major-roster';
+import { profileAvailableAcquisitionCash, syncProfileCashMirror } from './profile-cash-state';
+import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
+import { profileFaAwaitingContract } from './profile-free-agency';
+import { acceptProfileScheduledCash } from './profile-cash-scheduled';
+import { profileFaBonusPayments } from './profile-fa-cash';
+import { PROFILE_CASH_CENTS_PER_NATIVE, profileCashToNative } from './profile-cash-book';
+import { applyProfileRuntimePayment } from './profile-cash-runtime';
 
 // ── Offers ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -204,6 +214,8 @@ export function scaleOffer(o: FaOffer, g: number, next: number): FaOffer {
  * his age, incentives of about a tenth on top, the usual bonus share for the size.
  */
 export function faPrice(p: Player, next: number): FaOffer {
+  const serviceOffer = profileServiceMarketOffer(p, next);
+  if (serviceOffer) return serviceOffer;
   const P = contractPolicy()?.fa.price ?? FA.price;
   const war = recentWar(p);
   const age = ageIn(p, next);
@@ -641,7 +653,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
   const entering = !!u && next === u.firstTeamYear;
   const limit = externalLimit(home.length);
   const m: FaMarket = {
-    ...(contractPolicy() && s.profileCalendar?.freeAgency ? { openedOn: s.profileCalendar.freeAgency.negotiationsOpenOn } : {}),
+    ...(contractPolicy() && (s.profileCalendar?.sequentialFreeAgency ?? s.profileCalendar?.freeAgency) ? { openedOn: (s.profileCalendar!.sequentialFreeAgency ?? s.profileCalendar!.freeAgency)!.negotiationsOpenOn } : {}),
     year,
     round: 0,
     limit,
@@ -658,11 +670,7 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
   const onMarket = new Set(fas.map((p) => p.id));
   const rows = fas.map((p) => ({ p, price: faPrice(p, next) })).sort((a, b) => offerValue(b.price) - offerValue(a.price) || a.p.id.localeCompare(b.p.id));
   for (const { p, price } of rows) {
-    const r = rng(`${s.seed}|fa-talk|${year}|${p.id}`);
-    const war = recentWar(p);
-    const greed = lerp(FA.greed, r()) + (war >= 4 ? 0.04 : 0);
-    const ask = offerValue(price) * greed;
-    const foreign = isForeign(p);
+    const foreign = !majorRosterPolicy(s) && isForeign(p);
     const back = homeFreeAgent(p, next);
     const free = p.service.optionFree === year || foreign || back;
     const from = p.teamId ?? lastKboClub(s, p)!;
@@ -677,38 +685,12 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
         removeFromRoster(s, p); p.teamId = null; p.status = 'freeAgent';
       }
     }
-    const t: FaTalk = {
-      ...(declaration ? { profileDeclaration: { ...declaration } } : {}),
-      id: p.id,
-      from,
-      grade: free ? 'C' : (grades[p.id] ?? 'C'),
-      ...(free ? { free: true } : {}),
-      ...(foreign ? { foreign: true as const } : {}),
-      ...(back ? { home: true as const } : {}),
-      price,
-      ask,
-      floor: ask * FA.floorStart,
-      demands: demandsFor(s, p, price, next, r),
-      // Half chance, half his 충성심 (1.1.0).
-      loyalty: lerp(FA.loyalty, (r() + traitsOf(p).loyalty / 100) / 2),
-      patience: Math.round(lerp(FA.patience, r())),
-      offers: {},
-      interest: {},
-      notes: [],
-    };
-    for (const c of clubs) {
-      const a = appetite(s, c, t, p, next, onMarket);
-      if (r() >= a.chance) continue;
-      // His own club and the clubs after a star come in at once; the rest over the first weeks.
-      const enter = c === t.from ? Math.floor(r() * 2) : Math.floor(r() ** 2 * (war >= 3 ? 3 : 7));
-      t.interest[c] = { enter, open: lerp(FA.ai.open, r()) * a.need, most: lerp(FA.ai.most, r()) * a.need };
-    }
-    m.talks[p.id] = t;
-    m.order.push(p.id);
+    addMarketTalk(s, m, p, next, price, from, free ? 'C' : (grades[p.id] ?? 'C'), { free, foreign, back, declaration }, clubs, onMarket);
   }
+  addProfileNonTenderTalks(s, m, next);
   if (u) {
     markBaseline(s, m);
-    const gift = parentGiftFor(s, next, fas, grades);
+    const gift = s.profileCash ? undefined : parentGiftFor(s, next, fas, grades);
     if (gift) {
       const t = m.talks[gift.id]!;
       m.gift = { id: gift.id, total: round1000(guaranteed(t.price) * gift.premium), years: t.price.years };
@@ -716,6 +698,53 @@ export function openMarket(s: LeagueState, next: number): FaMarket {
     }
   }
   return m;
+}
+
+function addMarketTalk(
+  s: LeagueState, m: FaMarket, p: Player, next: number, price: FaOffer, from: TeamId, grade: FaGrade,
+  flags: { free: boolean; foreign?: boolean; back?: boolean; declaration?: ProfileFaDeclaration },
+  clubs: TeamId[], onMarket: Set<PlayerId>,
+): void {
+  const r = rng(`${s.seed}|fa-talk|${m.year}|${p.id}`);
+  const war = recentWar(p);
+  const greed = lerp(FA.greed, r()) + (war >= 4 ? 0.04 : 0);
+  const ask = offerValue(price) * greed;
+  const t: FaTalk = {
+    ...(flags.declaration ? { profileDeclaration: { ...flags.declaration } } : {}),
+    id: p.id, from, grade,
+    ...(flags.free ? { free: true } : {}),
+    ...(flags.foreign ? { foreign: true as const } : {}),
+    ...(flags.back ? { home: true as const } : {}),
+    price, ask, floor: ask * FA.floorStart,
+    demands: demandsFor(s, p, price, next, r),
+    // Half chance, half his loyalty.
+    loyalty: lerp(FA.loyalty, (r() + traitsOf(p).loyalty / 100) / 2),
+    patience: Math.round(lerp(FA.patience, r())),
+    offers: {}, interest: {}, notes: [],
+  };
+  for (const c of clubs) {
+    const a = appetite(s, c, t, p, next, onMarket);
+    if (r() >= a.chance) continue;
+    const enter = c === t.from ? Math.floor(r() * 2) : Math.floor(r() ** 2 * (war >= 3 ? 3 : 7));
+    t.interest[c] = { enter: Math.min(FA.rounds.length - 1, m.round + enter), open: lerp(FA.ai.open, r()) * a.need, most: lerp(FA.ai.most, r()) * a.need };
+  }
+  m.talks[p.id] = t;
+  m.order.push(p.id);
+}
+
+/** A non-tender is an ordinary unrestricted FA, admitted on the actual tender deadline. */
+export function addProfileNonTenderTalks(s: LeagueState, m: FaMarket, next: number): void {
+  const rows = s.profileMlbNonTenders?.[m.year];
+  if (!rows?.length || m.closed) return;
+  const candidates = rows.map(row => ({ row, p: s.players[row.playerId] }))
+    .filter(({ row, p }) => !m.talks[row.playerId] && p?.status === 'freeAgent' && p.service.profileFaDeclaration?.declaredOn === row.date)
+    .map(({ row, p }) => ({ row, p: p!, price: faPrice(p!, next) }))
+    .sort((a, b) => offerValue(b.price) - offerValue(a.price) || a.p.id.localeCompare(b.p.id));
+  const clubs = firstTeamIds(s, next).filter(id => id !== s.user?.teamId);
+  const onMarket = new Set([...m.order.filter(id => isOpen(m.talks[id]!)), ...candidates.map(({ p }) => p.id)]);
+  for (const { row, p, price } of candidates) {
+    addMarketTalk(s, m, p, next, price, row.teamId, 'C', { free: true, declaration: p.service.profileFaDeclaration }, clubs, onMarket);
+  }
 }
 
 function giftAlert(s: LeagueState, m: FaMarket, next: number) {
@@ -783,32 +812,69 @@ function profileClubOffers(m: FaMarket, teamId: TeamId): Record<PlayerId, FaOffe
   return Object.fromEntries(m.order.filter((id) => isOpen(m.talks[id]!) && m.talks[id]!.offers[teamId]).map((id) => [id, m.talks[id]!.offers[teamId]!]));
 }
 /** Pure admission check, repeated before signing so a stale offer cannot overfill or overspend. */
-export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s)): string | null {
+export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s), quoteAnnual?: (p: Player) => number): string | null {
   if (!contractPolicy()) return null;
   const proposed = { ...offers, [t.id]: offer };
   for (const id of Object.keys(proposed)) {
     const problem = profileWaiverSigningProblem(s, id, next, date);
     if (problem) return problem;
   }
+  const majorPolicy = majorRosterPolicy(s);
+  const reservedExpansionPlaces = distributionPlaces(s, teamId, next - 1);
+  if (majorPolicy) {
+    const reserve = majorReserveIds(s, teamId)!;
+    if (!s.majorRoster?.reserve[teamId]) return majorRosterProblemText({ kind: 'missingReserve' });
+    const additions = Object.keys(proposed).filter(id => !reserve.includes(id));
+    const usableReserve = majorPolicy.reserveLimit - reservedExpansionPlaces;
+    if (reserve.length + additions.length > usableReserve) return majorRosterProblemText({ kind: 'reserve', maximum: usableReserve });
+    // The history CPU uses the same depth preference as reserve initialization when filling vacancies.
+    // An existing registration can be renewed even if its role already exceeds the preference.
+    if (s.profileHistory?.kind === 'simulated' && s.profileCash && !s.user && additions.length) {
+      const targets = majorReserveRoleTargets(majorPolicy);
+      const currentPitchers = reserve.filter(id => isPitcher(s.players[id]!)).length;
+      const addedPitchers = additions.filter(id => isPitcher(s.players[id]!)).length;
+      const addedHitters = additions.length - addedPitchers;
+      if (addedPitchers > Math.max(0, targets.pitchers - currentPitchers) ||
+          addedHitters > Math.max(0, targets.hitters - (reserve.length - currentPitchers))) {
+        return majorRosterProblemText({ kind: 'unavailable' });
+      }
+    }
+  }
   const owned = new Set(registeredIds(s, teamId));
   const incoming = Object.keys(proposed).filter((id) => !owned.has(id)).length;
   const user = s.user?.teamId === teamId;
   const max = rulesFor(next).rosterLimit;
-  const room = user ? Math.max(0, max - owned.size - distributionPlaces(s, teamId, next - 1)) : profileSigningRoom(s, teamId, next - 1);
-  if (incoming > room || (!user && incoming > 0 && distributionPlaces(s, teamId, next - 1) > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
+  const room = user ? Math.max(0, max - owned.size - reservedExpansionPlaces) : profileSigningRoom(s, teamId, next - 1);
+  if (incoming > room || (!majorPolicy && !user && incoming > 0 && reservedExpansionPlaces > 0)) return registrationProblemText({ kind: 'organization', values: { max } });
   const heldOwn = user ? m.order.filter((id) => m.talks[id]!.from === teamId && isOpen(m.talks[id]!)) : [];
   const excluded = [...new Set([...Object.keys(proposed), ...heldOwn])];
-  const base = profilePlannedPayroll(s, teamId, next, excluded)
+  const base = profilePlannedPayroll(s, teamId, next, excluded, quoteAnnual)
     + orgPlayers(s, teamId).filter((p) => !excluded.includes(p.id)).reduce((sum, p) => sum + budgetBonus(p, next), 0)
     + (user ? deadMoney(s, next) : pendingRookiePayroll(s, teamId, next - 1));
-  const commitments = user ? openCommitments(s, m, proposed) : { budget: Object.values(proposed).reduce((sum, o) => sum + budgetUse(o), 0), fund: 0 };
-  const excess = base + commitments.budget - profilePayrollBudget(s, teamId);
+  const commitments = user ? openCommitments(s, m, proposed) : Object.values(proposed).reduce(
+    (total, o) => ({ budget: total.budget + budgetUse(o), fund: total.fund + (s.profileCash ? o.bonus : 0) }),
+    { budget: 0, fund: 0 },
+  );
+  // Before expansion, a club can have no players yet. Its first few FA deals
+  // must still leave the already approved minimum-pay room for a legal roster.
+  const returning = majorPolicy && !user && s.profileCash && s.user && !s.profileHistory
+    ? orgPlayers(s, teamId).filter(p => !excluded.includes(p.id) && p.status === 'active' &&
+      p.contract?.major?.kind === 'major' && !profileFaAwaitingContract(p, next)).length : 0;
+  const mandatoryDepth = majorPolicy && !user && s.profileCash && s.user && !s.profileHistory
+    ? Math.max(0, majorPolicy.september.active - returning - Object.keys(proposed).length) * minimumSalaryFor(next) : 0;
+  const excess = base + commitments.budget + mandatoryDepth - profilePayrollBudget(s, teamId);
   if (excess > 0) return __i18n_k("league.fa.checkRound.c11b3b7a", { next, eok: eok(excess) });
-  if (user) {
+  if (!user && majorPolicy && s.profileCash && s.user && !s.profileHistory) {
+    const annual = Object.values(proposed).reduce((total, bid) => total + bid.annual, 0);
+    const available = profileMlbCpuAcquisitionCash(s, teamId, date, next, annual)!;
+    if (commitments.fund > available) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(commitments.fund), eok2: eok(Math.max(0, available)) });
+  }
+  if (user || commitments.fund > 0) {
     const queued = (s.offseason?.faQueue ?? []).filter((item) => item.to === teamId).reduce((sum, item) => sum + compensationCash(item.grade, item.salary, item.cashMultiplier ?? 1).cashOnly, 0);
     const compensation = Object.keys(proposed).reduce((sum, id) => sum + profileCompensationLiability(s, m, m.talks[id]!, teamId, next), 0);
     const fund = commitments.fund + queued + compensation;
-    if (fund > s.user!.fund) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(fund), eok2: eok(Math.max(0, s.user!.fund)) });
+    const available = fund > 0 ? profileAvailableAcquisitionCash(s, teamId) ?? s.user!.fund : 0;
+    if (fund > available) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(fund), eok2: eok(Math.max(0, available)) });
   }
   return null;
 }
@@ -831,6 +897,13 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
   const onMarket = new Set(m.order.filter((id) => isOpen(m.talks[id]!)));
   const rooms: Record<TeamId, number> = {};
   const roomOf = (c: TeamId) => (rooms[c] ??= capRoomFor(s, c, next, onMarket) + FA.ai.capSlack);
+  // The bidding phase below changes offers only. Reuse each MLB renewal/calendar quote until
+  // ownership changes in the separate signing phase; final signing checks never use this cache.
+  const renewals = leagueProfile().serviceArbitration ? new Map<PlayerId, number>() : undefined;
+  const quoteAnnual = renewals ? (p: Player) => {
+    if (!renewals.has(p.id)) renewals.set(p.id, renewSalary(p, next, s));
+    return renewals.get(p.id)!;
+  } : undefined;
   for (const id of m.order) {
     const t = m.talks[id]!;
     if (!isOpen(t)) continue;
@@ -843,7 +916,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
       // AI clubs stay under the salary cap: no offer (or a raise) that would take them over with what they
       // have on the table, and an offer made before other signings used the room is pulled.
       const room = roomOf(c) - (tabled[c] ?? 0) + (bid ? capHit(bid) : 0);
-      if (full || (bid && (capHit(bid) > room || !!profileFaSigningProblem(s, m, t, c, bid, next, profileClubOffers(m, c), faDate(m, day))))) {
+      if (full || (bid && (capHit(bid) > room || !!profileFaSigningProblem(s, m, t, c, bid, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)))) {
         if (bid) tabled[c] = (tabled[c] ?? 0) - capHit(bid);
         delete t.offers[c];
         continue;
@@ -861,7 +934,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
           const k = it.open * (t.floor / Math.max(1, utility(s, t, c, o, next))) * 1.01;
           if (k < it.open) o = aiOffer(t, p, k, r, next);
         }
-        if (capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
+        if (capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)) {
           t.offers[c] = { ...o, day };
           tabled[c] = (tabled[c] ?? 0) + capHit(o);
         }
@@ -878,7 +951,7 @@ export function playRound(s: LeagueState, m: FaMarket, next: number): boolean {
             : 0;
       if (k) {
         const o = k <= it.most ? aiOffer(t, p, Math.min(k, it.most), r, next) : now < it.most ? aiOffer(t, p, it.most, r, next) : null;
-        if (o && capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day))) {
+        if (o && capHit(o) <= room && !profileFaSigningProblem(s, m, t, c, o, next, profileClubOffers(m, c), faDate(m, day), quoteAnnual)) {
           tabled[c] = (tabled[c] ?? 0) - capHit(bid) + capHit(o);
           t.offers[c] = { ...o, day };
         }
@@ -1035,7 +1108,21 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   const date = faDate(m, day);
   const problem = profileFaSigningProblem(s, m, t, teamId, o, next, {}, date);
   if (problem) throw new Error(problem);
+  const majorQuote = profileMajorSigningQuote(s, p, next, o.annual, o.years);
   const reinforce = t.demands.find((d) => d.kind === 'reinforce');
+  // Validate the explicit service contract before removing ownership or changing any ledger.
+  // Other profiles retain their original contract creation and mutation order below.
+  const preparedMajor = majorQuote ? (() => {
+    const accepted = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
+    const candidate = { ...p, service: structuredClone(p.service) };
+    recordProfileContract(s, candidate, accepted, next, date, majorQuote, { guarantee: true, basis: 'negotiated',
+      term: createProfileContractTerm({ signedOn: date, salaries: accepted.salaries, signingBonus: o.bonus }) });
+    return { accepted, service: candidate.service.majorContractService! };
+  })() : undefined;
+  if (s.profileCash && preparedMajor && o.bonus) {
+    acceptProfileScheduledCash(s.profileCash, date, profileFaBonusPayments(p.id, teamId, o, date, next));
+    syncProfileCashMirror(s);
+  }
   // Compensation is on last season's salary, read before the new contract replaces it.
   const salary = salaryIn(p, next - 1);
   const repeatCash = contractPolicy() && p.service.lastFreeAgencyAt !== undefined ? contractPolicy()!.fa.repeatCompensationMultiplier : 1;
@@ -1045,7 +1132,12 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   p.status = 'active';
   delete p.service.homeFree;
   s.rosters[teamId]![farmLevel().rosterKey].push(p.id);
-  p.contract = faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined);
+  const accepted = preparedMajor?.accepted ?? faContract(teamId, next, o, p, reinforce?.kind === 'reinforce' ? reinforce.spot : undefined)!;
+  if (preparedMajor) {
+    p.service.majorContractService = preparedMajor.service;
+    addMajorReserve(s, teamId, [p.id]);
+  }
+  p.contract = accepted;
   delete p.service.profileFaDeclaration;
   // 2.0.74: a foreign player's deal counts in dollars against the foreign salary cap too (foreignfa.ts).
   if (t.foreign) p.contract = asForeignDeal(p.contract!, o);
@@ -1056,7 +1148,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
   t.offers = {};
   if (outside(m, t, teamId)) m.signedOut[teamId] = (m.signedOut[teamId] ?? 0) + 1;
   const year = m.year;
-  const gift = m.gift?.id === p.id && teamId === me;
+  const gift = !s.profileCash && m.gift?.id === p.id && teamId === me;
   if (u && teamId === me) {
     if (gift) {
       // The owner pays the deal (salary and bonus spread over it) outside the payroll budget, up to its limit; 2.0.57:
@@ -1075,7 +1167,7 @@ export function signTalk(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId,
       }
       (u.log ??= []).push({ year, text: __i18n_k("league.fa.signTalk.text.273dec18", { name: p.name, termsText: termsText(o) }) });
     } else if (o.prepaid && o.bonus) {
-      u.fund -= o.bonus;
+      if (!s.profileCash) u.fund -= o.bonus;
       u.ledger.push({ year, label: __i18n_k("league.fa.signTalk.label.7d3d0d9c", { name: p.name }), amount: -o.bonus });
     }
     if (!gift) (u.log ??= []).push({ year, text: __i18n_k("league.fa.signTalk.text.e82ccbcc", { name: p.name, value: from === me ? __i18n_k("league.fa.signTalk.text.994331cf") : __i18n_k("league.fa.signTalk.text.cbe9195d", { short: short(s, from) }), termsText: termsText(o) }) });
@@ -1234,7 +1326,8 @@ export function openCommitments(s: LeagueState, m: FaMarket, offers: Record<Play
     const club = 1 - ownerShare(m, id, o);
     if (club <= 0) continue;
     budget += Math.round(budgetUse(o) * club);
-    if (o.prepaid) fund += Math.round(o.bonus * club);
+    if (s.profileCash) fund += o.bonus;
+    else if (o.prepaid) fund += Math.round(o.bonus * club);
   }
   return { budget, fund };
 }
@@ -1260,7 +1353,10 @@ export function maxGuaranteed(s: LeagueState, m: FaMarket, t: FaTalk, o: FaOffer
   const g = Math.max(1, guaranteed(o));
   const perYear = budgetUse(o) / g;
   let most = perYear > 0 ? budgetRoom / perYear : Infinity;
-  if (o.prepaid && o.bonus > 0) most = Math.min(most, (u.fund - c.fund) / (o.bonus / g));
+  if ((s.profileCash || o.prepaid) && o.bonus > 0) {
+    const available = profileAvailableAcquisitionCash(s, u.teamId) ?? u.fund;
+    most = Math.min(most, (available - c.fund) / (o.bonus / g));
+  }
   const gift = m.gift?.id === t.id ? m.gift.total : 0;
   const step = contractPolicy()?.fa.negotiationMoney.guaranteeStep ?? 1000;
   return Math.max(0, Math.floor((gift + Math.max(0, most)) / step) * step);
@@ -1305,7 +1401,10 @@ export function checkRound(s: LeagueState, m: FaMarket, input: RoundInput, next:
   const c = openCommitments(s, m, offers);
   if (c.budget > 0 && payrollBeforeOffers(s, m, next) + c.budget > u.payrollBudget)
     return __i18n_k("league.fa.checkRound.c11b3b7a", { next: next, eok: eok(payrollBeforeOffers(s, m, next) + c.budget - u.payrollBudget) });
-  if (c.fund > 0 && c.fund > u.fund) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(c.fund), eok2: eok(Math.max(0, u.fund)) });
+  if (c.fund > 0) {
+    const available = profileAvailableAcquisitionCash(s, me) ?? u.fund;
+    if (c.fund > available) return __i18n_k("league.fa.checkRound.0fb348ae", { eok: eok(c.fund), eok2: eok(Math.max(0, available)) });
+  }
   return null;
 }
 
@@ -1356,6 +1455,8 @@ export const roundDecision = (m: FaMarket) => ({ kind: 'faRound' as const, round
 /** After the season: incentives earned (games, innings, relief appearances), paid by the club and counted in the cap. */
 export function payIncentives(s: LeagueState, year: number) {
   const u = s.user;
+  const cash = s.profileCash;
+  const dueOn = cash && (cash.through ? addCalendarDays(cash.through, 1) : cash.openedOn);
   for (const p of Object.values(s.players)) {
     const c = p.contract;
     const fa = c?.fa;
@@ -1366,14 +1467,24 @@ export function payIncentives(s: LeagueState, year: number) {
     const [full, half] = FA.incentive[fa.incentive];
     const n = fa.incentive === 'games' ? (rec?.bat?.g ?? 0) : fa.incentive === 'innings' ? Math.floor((rec?.pit?.outs ?? 0) / 3) : (rec?.pit?.g ?? 0);
     const share = n >= full ? 1 : n >= half ? 0.5 : 0;
-    const amount = round100((fa.options / fa.years) * share);
+    const rounded = round100((fa.options / fa.years) * share);
+    const cents = cash ? Math.round(rounded * PROFILE_CASH_CENTS_PER_NATIVE) : undefined;
+    const amount = cents === undefined ? rounded : profileCashToNative(cents);
     if (!amount) continue;
+    if (cash && dueOn && cents !== undefined) {
+      const id = `fa-incentive:${p.id}:${year}`;
+      applyProfileRuntimePayment(cash, {
+        id, kind: 'payment', basis: 'actual', date: dueOn, accountingYear: year, category: 'fa-incentive',
+        fromClubId: p.teamId, admission: 'obligation', evidenceRef: id, amountCents: cents,
+      });
+    }
     fa.paid.push({ season: year, amount });
     if (u && p.teamId === u.teamId) {
-      u.fund -= amount;
+      if (!cash) u.fund -= amount;
       u.ledger.push({ year, label: __i18n_k("league.fa.payIncentives.label.f71f60ba", { name: p.name, value: fa.incentive === 'games' ? __i18n_k("league.fa.payIncentives.label.ee19b92b", { n: n }) : fa.incentive === 'innings' ? __i18n_k("league.fa.payIncentives.label.61ad0074", { n: n }) : __i18n_k("league.fa.payIncentives.label.26ea5f59", { n: n }) }), amount: -amount });
     }
   }
+  if (cash) syncProfileCashMirror(s);
 }
 
 /** Contracts whose guaranteed seasons end this winter with a period option, for the user's club (club options it decides). */
@@ -1387,6 +1498,22 @@ export function clubOptionsDue(s: LeagueState, teamId: TeamId, next: number) {
 function takeUpOption(s: LeagueState, p: Player, next: number) {
   const c = p.contract!;
   const x = c.fa!.extra!;
+  if (leagueProfile().serviceArbitration) {
+    const prior = requireProfileContractTerm(c), date = profileCalendarDate(s);
+    if (c.major!.kind !== 'major' || prior.lastSeason !== next - 1 || date < prior.signedOn ||
+        !Number.isInteger(x.years) || x.years < 1 || x.years > 2 || !Number.isFinite(x.annual) || x.annual < minimumSalaryFor(next)) {
+      throw new Error('Invalid explicit profile contract option');
+    }
+    const salaries = Array.from({ length: x.years }, (_, i) => ({ season: next + i, amount: x.annual }));
+    const term = createProfileContractTerm({ signedOn: date, salaries, signingBonus: 0 });
+    const accepted = { ...c, salaries: [...c.salaries, ...salaries], fa: { ...c.fa! },
+      major: { ...c.major!, signedOn: date, majorSalaryGuaranteed: true, term } };
+    delete accepted.fa.extra;
+    const problem = profileContractTermProblem(accepted);
+    if (problem) throw new Error(problem);
+    p.contract = accepted; // Actual exercise creates the new guaranteed years, without charging an old bonus again.
+    return;
+  }
   for (let i = 0; i < x.years; i++) c.salaries.push({ season: next + i, amount: x.annual });
   delete c.fa!.extra;
 }
@@ -1403,8 +1530,10 @@ export function settleClubOptions(s: LeagueState, keep: PlayerId[], ids: PlayerI
     const p = s.players[id]!;
     const x = p.contract!.fa!.extra!;
     if (keep.includes(id)) {
+      const explicitTerm = !!leagueProfile().serviceArbitration;
+      if (explicitTerm) takeUpOption(s, p, next); // Validate before adding a successful exercise message.
       (u.log ??= []).push({ year: next - 1, text: __i18n_k("league.fa.settleClubOptions.text.e324b51a", { name: p.name, years: x.years, eok: eok(x.annual) }) });
-      takeUpOption(s, p, next);
+      if (!explicitTerm) takeUpOption(s, p, next);
     } else {
       (u.log ??= []).push({ year: next - 1, text: __i18n_k("league.fa.settleClubOptions.text.73bad423", { name: p.name }) });
       dropOption(s, p, next);

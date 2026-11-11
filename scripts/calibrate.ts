@@ -11,7 +11,11 @@ import { closeSeason } from '../src/league/offseason';
 import type { LeagueState } from '../src/league/state';
 import { era, obp, slg } from '../src/league/stats';
 import { ENGINE } from '../src/league/tuning';
+import { profileLeagueArgument, runProfileCli } from './profile-cli';
 
+if (profileLeagueArgument(process.argv.slice(2))) {
+  await runProfileCli('calibrate', process.argv.slice(2));
+} else {
 const cache = process.env.LEAGUE_CACHE ?? `/tmp/league-2026-${SIM_VERSION}.json`;
 const merge = (into: Record<string, unknown>, from: Record<string, unknown>) => {
   for (const [k, v] of Object.entries(from)) {
@@ -58,4 +62,6 @@ for (const [k, vs] of Object.entries(sum)) {
   const v = vs.reduce((a, b) => a + b, 0) / vs.length;
   const t = target[k];
   console.log(`${k.padEnd(6)} ${v.toFixed(3).padStart(8)}` + (t === undefined ? '' : `  target ${String(t).padStart(6)}  ${(v - t).toFixed(3)}`));
+}
+
 }

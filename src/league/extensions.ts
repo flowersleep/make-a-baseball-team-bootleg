@@ -1,3 +1,5 @@
+import { recordProfileExtension } from './profile-extension';
+import { profileAcquisitionDate } from './profile-calendar';
 import { k as __i18n_k } from '../i18n/index';
 /* Multi-year deals before free agency (비FA 다년계약, 1.7.0 from the 1.6 feedback). Since 2022 a KBO club may sign
    a player who has not reached free agency to a multi-year deal (구자욱 5년 120억, 박세웅 5년 90억 — RULES.md §2).
@@ -47,7 +49,7 @@ export interface ExtensionOption {
 const faSeasons = (p: Player) => faSeasonsFor(p, Infinity);
 /** The season the deal starts (the next one; in the winter, the coming one). */
 const startOf = (s: LeagueState) => (s.offseason ? s.offseason.year + 1 : s.year + 1);
-const dateOf = (s: LeagueState) => (s.offseason ? `${s.offseason.year}-12-01` : today(s));
+const dateOf = (s: LeagueState) => s.league === 'mlb' ? profileAcquisitionDate(s) : (s.offseason ? `${s.offseason.year}-12-01` : today(s));
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
 /** Why we cannot offer him one, or null. */
@@ -59,9 +61,11 @@ export function extensionProblem(s: LeagueState, id: PlayerId): string | null {
   // 1.9.7: a history game has non-FA multi-year deals only from 2022 (features.ts).
   const closed = featureClosed('extension', startOf(s));
   if (closed) return closed;
+  if (s.league === 'mlb' && p.contract?.major?.kind !== 'major') return __i18n_k("league.extensions.text.026f3688");
   if (p.contract?.kind === 'development' || p.status !== 'active') return __i18n_k("league.extensions.text.026f3688");
   if (p.service.lastFreeAgencyAt !== undefined || faSeasons(p) - p.service.creditedSeasons <= 0) return __i18n_k("league.extensions.text.68d7e4c9");
   const start = startOf(s);
+  if (s.league === 'mlb' && p.contract?.major?.majorSalaryGuaranteed && p.contract.salaries.some(x => x.season >= start)) return __i18n_k("league.extensions.text.a96b8581");
   if (p.contract?.salaries.some((x) => x.season > start)) return __i18n_k("league.extensions.text.a96b8581");
   if (p.proSince >= start) return __i18n_k("league.extensions.text.da623983");
   if (ageIn(p, start) > EXTENSION.maxAge) return __i18n_k("league.extensions.text.1340ac5e", { age: EXTENSION.maxAge + 1 });
@@ -81,7 +85,7 @@ export function extensionOptions(s: LeagueState, id: PlayerId): ExtensionOption[
   const p = s.players[id]!;
   const start = startOf(s);
   const market = marketValue(p, start).annual;
-  const merit = renewSalary(p, start);
+  const merit = renewSalary(p, start, s);
   const toFa = faSeasons(p) - p.service.creditedSeasons;
   const E = EXTENSION;
   return E.years
@@ -127,13 +131,15 @@ export function offerExtension(s: LeagueState, id: PlayerId, years: number): boo
   delete u.extensionTalks?.[id];
   const kept = (p.contract?.salaries ?? []).filter((x) => x.season < start);
   if (!kept.some((x) => x.season === start - 1) && !s.offseason) kept.push({ season: s.year, amount: salaryIn(p, s.year) });
-  p.contract = {
+  const contract = {
     teamId: u.teamId,
-    kind: 'multiYear',
+    kind: 'multiYear' as const,
     signedIn: s.offseason ? s.offseason.year : s.year,
     signingBonus: 0,
     salaries: [...kept, ...Array.from({ length: years }, (_, i) => ({ season: start + i, amount: option.annual }))],
   };
+  recordProfileExtension(s, p, contract, start);
+  p.contract = contract;
   const text = __i18n_k("league.extensions.text.460d80fc", { name: p.name, years, money: eok(option.total), from: start, to: start + years - 1 });
   (u.log ??= []).push({ year: s.year, text });
   addNews(s, {

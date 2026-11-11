@@ -50,7 +50,10 @@ const GM_KEYS: GmStyle[] = ['balanced', 'develop', 'winNow', 'moneyball'];
 const MANAGER_KEYS = Object.keys(MANAGER_STYLES) as ManagerStyle[];
 
 /** Cities the twelfth club can call home: the candidates (RULES.md §12) other than the user's. */
-export const rivalCities = (s: LeagueState) => candidateCities().filter((c) => c.id !== s.user?.settings.cityId);
+export const rivalCities = (s: LeagueState) => {
+  const fixed = s.profileAssignments?.expansion?.companion.cityId;
+  return candidateCities().filter((c) => fixed ? c.id === fixed : c.id !== s.user?.settings.cityId);
+};
 
 /** The scouts' suggestion: a city weighted by its market, a made-up name, owner and style. */
 export function suggestRival(s: LeagueState, year: number): RivalSettings {
@@ -208,14 +211,14 @@ export function rivalTryout(s: LeagueState, year: number, teamId: TeamId, gm: Gm
   const chosen = [...released, ...pool].sort((a, b) => gmValue(b, next, gm) - gmValue(a, next, gm)).slice(0, north?.count ?? RIVAL.tryout);
   let signed = 0;
   for (const p of chosen) {
-    if (leagueProfile().founding && (profileSigningRoom(s, teamId, year) < 1 || profilePlannedPayroll(s, teamId, next) + (p.career.length ? renewSalary(p, next) : minimumSalaryFor(next)) > profilePayrollBudget(s, teamId))) break;
+    if (leagueProfile().founding && (profileSigningRoom(s, teamId, year) < 1 || profilePlannedPayroll(s, teamId, next) + (p.career.length ? renewSalary(p, next, s) : minimumSalaryFor(next)) > profilePayrollBudget(s, teamId))) break;
     p.proSince = Math.max(p.proSince, next);
     sign(s, p, teamId, {
       teamId,
       kind: 'standard',
       signedIn: year,
       signingBonus: 0,
-      salaries: [{ season: next, amount: p.career.length ? renewSalary(p, next) : minimumSalaryFor(next) }],
+      salaries: [{ season: next, amount: p.career.length ? renewSalary(p, next, s) : minimumSalaryFor(next) }],
     });
     signed++;
   }
@@ -350,7 +353,7 @@ export function rivalFill(s: LeagueState, next: number, club?: FoundingClub) {
     .filter((p): p is Player => !!p && !p.teamId && keepValue(p, next) >= F.minValue && ageIn(p, next) <= F.maxAge)
     .sort((a, b) => gmValue(b, next, tw.gm) - gmValue(a, next, tw.gm))
     .slice(0, room);
-  for (const p of pick) sign(s, p, tw.teamId, { teamId: tw.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] });
+  for (const p of pick) sign(s, p, tw.teamId, { teamId: tw.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next, s) }] });
   const taken = new Set(pick.map((p) => p.id));
   o.released = o.released.filter((id) => !taken.has(id));
 }
@@ -398,10 +401,15 @@ export function rivalTrim(s: LeagueState, next: number, club?: FoundingClub) {
 }
 
 import { profileSigningRoom, profilePlannedPayroll, profilePayrollBudget } from './profile-organization';
+import { fillProfileHistoryVacancies } from './profile-major-history';
 
 export function finishProfileFoundingRoster(s: LeagueState, year: number): void {
   const club = s.twelve;
   if (!leagueProfile().founding || !club || club.founded !== year || !s.profileDistribution?.done) return;
+  if (s.profileDistribution.mlb) {
+    fillProfileHistoryVacancies(s, year, s.profileDistribution.mlb.date, 'expansion');
+    return;
+  }
   const target = Math.min(RIVAL.tryout, rosterLimit(year + 1) - foreignSlots(s, club.teamId, year + 1).regular);
   const count = Math.max(0, target - registeredIds(s, club.teamId).length);
   if (count) rivalTryout(s, year, club.teamId, club.gm, true, { count, make: (p) => p });

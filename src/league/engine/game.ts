@@ -276,30 +276,42 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     const counts = (l: BattingLine): Split => ({ pa: l.pa, ab: l.ab, h: l.h, tb: l.h + l.d + 2 * l.t + 3 * l.hr, hr: l.hr, bb: l.bb, hbp: l.hbp, k: l.k, sf: l.sf });
     const closePA = () => {
       if (!open) return;
-      const now = counts(open.bl);
-      const into = [open.bl.split![open.vsPitcher], open.pl.split![open.vsBatter]];
+      const delta = counts(open.bl);
+      const batting = open.bl.split!, pitching = open.pl.split!;
+      const batSide = batting[open.vsPitcher], pitchSide = pitching[open.vsBatter];
       // 2.0.28: and with runners in scoring position.
-      if (open.risp) into.push((open.bl.split!.S ??= emptySplit()), (open.pl.split!.S ??= emptySplit()));
-      for (const k of Object.keys(now) as (keyof Split)[]) for (const s of into) s[k] += now[k] - open.before[k];
+      const batRisp = open.risp ? (batting.S ??= emptySplit()) : undefined;
+      const pitchRisp = open.risp ? (pitching.S ??= emptySplit()) : undefined;
+      for (const key of SPLIT_KEYS) {
+        const value = delta[key] - open.before[key];
+        delta[key] = value;
+        batSide[key] += value;
+        pitchSide[key] += value;
+        if (batRisp) batRisp[key] += value;
+        if (pitchRisp) pitchRisp[key] += value;
+      }
       // 2.0.30: and by leverage, score margin and runners (situation.ts).
-      for (const key of open.sit)
-        for (const l of [open.bl, open.pl]) {
-          const x = ((l.split!.X ??= {})[key] ??= SPLIT_KEYS.map(() => 0));
-          for (let i = 0; i < SPLIT_KEYS.length; i++) x[i]! += now[SPLIT_KEYS[i]!] - open.before[SPLIT_KEYS[i]!];
+      for (const key of open.sit) {
+        const bat = ((batting.X ??= {})[key] ??= SPLIT_KEYS.map(() => 0));
+        const pitch = ((pitching.X ??= {})[key] ??= SPLIT_KEYS.map(() => 0));
+        for (let i = 0; i < SPLIT_KEYS.length; i++) {
+          const value = delta[SPLIT_KEYS[i]!];
+          bat[i]! += value;
+          pitch[i]! += value;
         }
+      }
       // 2.0.4: the batter against this pitcher.
       if (game.balls) {
         const o = open;
-        const d = (k: keyof Split) => now[k] - o.before[k];
         const key = `${o.bl.id}|${o.pl.id}`;
         const v = ((bat.box.vs ??= {})[key] ??= [0, 0, 0, 0, 0, 0, 0]);
-        const add = [d('pa'), d('ab'), d('h'), d('tb'), d('hr'), d('bb') + d('hbp'), d('k')];
+        const add = [delta.pa, delta.ab, delta.h, delta.tb, delta.hr, delta.bb + delta.hbp, delta.k];
         for (let i = 0; i < 7; i++) v[i]! += add[i]!;
         // 2.0.7: each at-bat, a home run or not (consecutive home runs, feats.ts).
-        if (d('ab') > 0) (o.bl.hrSeq ??= []).push(d('hr') > 0 ? 1 : 0);
+        if (delta.ab > 0) (o.bl.hrSeq ??= []).push(delta.hr > 0 ? 1 : 0);
       }
       if (log) {
-        const d = (k: keyof Split) => now[k] - open!.before[k];
+        const d = (k: keyof Split) => delta[k];
         const tb = d('tb'),
           h = d('h');
         const res: PlayResult = d('hr')
@@ -681,6 +693,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         // An outfielder's arm on the runners' extra base, and the runs it saved against an average arm.
         const armZ = fielder && outfielder ? Z(fielder.arm ?? fielder.defense) : 0;
         const held = (base: number) => {
+          if (baseRates.advance !== 1) base += Math.log(baseRates.advance);
           const p = inv(base + E.fielding.arm * armZ);
           if (fielder && outfielder) fieldLine(field, fslot).arm += Math.round((inv(base + E.fielding.arm * R.arm) - p) * 250);
           return p;

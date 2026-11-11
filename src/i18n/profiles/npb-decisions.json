@@ -1,0 +1,347 @@
+{
+  "developmentIntro": {
+    "ko": "{year}년 계약 제안을 선수별로 검토하세요. 지금은 제안만 저장하며, {date}에 선수의 선택과 당시 정원·예산을 확인하여 체결합니다.",
+    "en": "Review each player's offer for {year}. Offers are saved now; player choice, roster space and budget are checked before signing on {date}.",
+    "ja": "{year}年の契約提案を選手ごとに確認してください。今は提案のみ保存し、{date}に選手の選択とその時点の枠・予算を確認して契約します。"
+  },
+  "review": {
+    "ko": "선택해 주세요",
+    "en": "Choose an option",
+    "ja": "選択してください"
+  },
+  "noOffer": {
+    "ko": "제안하지 않음",
+    "en": "No offer",
+    "ja": "提案しない"
+  },
+  "registered": {
+    "ko": "지배하 계약",
+    "en": "Registered contract",
+    "ja": "支配下契約"
+  },
+  "development": {
+    "ko": "육성 계약",
+    "en": "Development contract",
+    "ja": "育成契約"
+  },
+  "annualInput": {
+    "ko": "연봉 (억 엔)",
+    "en": "Annual salary (¥100 million)",
+    "ja": "年俸（億円）"
+  },
+  "offerFor": {
+    "ko": "{name} 계약 제안",
+    "en": "Contract offer for {name}",
+    "ja": "{name}への契約提案"
+  },
+  "payFor": {
+    "ko": "{name} 연봉 (억 엔)",
+    "en": "{name}: annual salary (¥100 million)",
+    "ja": "{name}の年俸（億円）"
+  },
+  "ask": {
+    "ko": "요구 연봉",
+    "en": "Requested salary",
+    "ja": "希望年俸"
+  },
+  "threeSeasons": {
+    "ko": "육성 3시즌 후 자유계약",
+    "en": "Free contract after three development seasons",
+    "ja": "育成3シーズン後の自由契約"
+  },
+  "annual": {
+    "ko": "연간 자유계약",
+    "en": "Annual free contract",
+    "ja": "毎年の自由契約"
+  },
+  "formerRegistered": {
+    "ko": "전 지배하 선수의 연간 선택권",
+    "en": "Annual choice for a former registered player",
+    "ja": "元支配下選手の年度選択権"
+  },
+  "rosterRoom": {
+    "ko": "현재 지배하 계약 가능 자리: {n}명. 미계약 신인 권리는 별도로 유지됩니다.",
+    "en": "Registered-contract places currently available: {n}. Unsigned rookie rights remain held separately.",
+    "ja": "現在の支配下契約可能枠：{n}人。未契約新人の交渉権は別に保持されます。"
+  },
+  "submission": {
+    "ko": "현역드래프트 후보 {min}~{max}명을 제출하세요. 현재 {n}명을 선택했습니다.",
+    "en": "Submit {min}–{max} active-draft candidates. Currently selected: {n}.",
+    "ja": "現役ドラフト候補を{min}～{max}人提出してください。現在{n}人を選択しています。"
+  },
+  "submissionSalary": {
+    "ko": "연봉 {salary} 이상인 후보는 최대 1명이며, 포함하면 최소 제출 인원이 1명 늘어납니다.",
+    "en": "At most one candidate may earn {salary} or more. Including one increases the minimum submission by one.",
+    "ja": "年俸{salary}以上の候補は最大1人で、含める場合は最低提出人数が1人増えます。"
+  },
+  "activeDraft": {
+    "ko": "현역드래프트 지명",
+    "en": "Active-player draft selection",
+    "ja": "現役ドラフト指名"
+  },
+  "mandatoryPick": {
+    "ko": "이 라운드에서는 반드시 1명을 지명해야 합니다.",
+    "en": "You must select one player in this round.",
+    "ja": "このラウンドでは必ず1人を指名してください。"
+  },
+  "nomination": {
+    "ko": "1라운드 지명 · {attempt}차 제출. 중복 지명은 추첨으로 결정합니다.",
+    "en": "First-round nomination · submission {attempt}. Competing nominations are settled by a draw.",
+    "ja": "1巡目指名・第{attempt}回提出。重複指名は抽選で決まります。"
+  },
+  "developmentDraft": {
+    "ko": "육성 선수 드래프트",
+    "en": "Development-player draft",
+    "ja": "育成選手ドラフト"
+  },
+  "passDraft": {
+    "ko": "이번 드래프트 지명 종료",
+    "en": "Finish picking in this draft",
+    "ja": "このドラフトの指名を終了"
+  },
+  "retention": {
+    "ko": "{date} 보류명단에서 제외할 선수를 선택하세요. 추천 인원은 {recommended}명이며 반드시 그만큼 선택할 필요는 없습니다. 현재 {n}명 선택 · 지배하 한도 {limit}명.",
+    "en": "Select players to omit from the reserve list on {date}. The recommendation is {recommended}, but you may choose a different number. Selected: {n} · registered limit: {limit}.",
+    "ja": "{date}の保留名簿から除外する選手を選択してください。推奨人数は{recommended}人ですが、その人数を選ぶ義務はありません。選択中：{n}人・支配下上限：{limit}人。"
+  },
+  "rookieBonus": {
+    "ko": "신인 계약금을 제안하세요. 합의 후에도 정원·예산이 부족하면 교섭권을 유지하며, 계약 가능 조건이 충족될 때 다시 확인합니다. 거절한 선수의 권리도 기한까지 표시됩니다.",
+    "en": "Offer rookie signing bonuses. An agreement without roster space or budget remains a held right and is checked again when signing becomes possible. Refused offers also remain visible until the rights expire.",
+    "ja": "新人の契約金を提案してください。合意しても枠・予算が不足する場合は交渉権を保持し、契約可能になった時点で再確認します。拒否された選手の権利も期限まで表示されます。"
+  },
+  "rookieOmission": {
+    "ko": "{n}명에게 계약금을 제안하지 않습니다. 교섭권은 기한까지 유지되지만 이번 제안에서는 계약하지 않습니다.",
+    "en": "No signing bonus is offered to {n} player(s). Their rights remain until expiry, but they will not sign from this offer.",
+    "ja": "{n}人に契約金を提示しません。交渉権は期限まで保持しますが、今回の提案では契約しません。"
+  },
+  "heldRights": {
+    "ko": "미계약 신인 교섭권",
+    "en": "Unsigned rookie rights",
+    "ja": "未契約新人の交渉権"
+  },
+  "heldIntro": {
+    "ko": "합의된 계약은 정원·예산을 다시 확인합니다. 보류명단 공시 이후에는 자동으로 재시도하며, 거절된 제안을 다시 협상하지는 않습니다.",
+    "en": "Agreed contracts are rechecked for roster space and budget. Automatic retries begin after reserve-list publication; refused offers are not renegotiated here.",
+    "ja": "合意済み契約は枠・予算を再確認します。保留名簿公示後は自動で再試行しますが、拒否された提案の再交渉は行いません。"
+  },
+  "player": {
+    "ko": "선수",
+    "en": "Player",
+    "ja": "選手"
+  },
+  "contract": {
+    "ko": "계약 종류",
+    "en": "Contract type",
+    "ja": "契約区分"
+  },
+  "bonus": {
+    "ko": "계약금",
+    "en": "Signing bonus",
+    "ja": "契約金"
+  },
+  "deadline": {
+    "ko": "교섭권 기한",
+    "en": "Rights deadline",
+    "ja": "交渉権期限"
+  },
+  "status": {
+    "ko": "상태",
+    "en": "Status",
+    "ja": "状態"
+  },
+  "retry": {
+    "ko": "계약 조건 다시 확인",
+    "en": "Retry agreed contract",
+    "ja": "合意済み契約を再確認"
+  },
+  "agreed": {
+    "ko": "합의 완료",
+    "en": "Agreed",
+    "ja": "合意済み"
+  },
+  "refused": {
+    "ko": "제안 거절 · 교섭권 유지",
+    "en": "Offer refused · rights retained",
+    "ja": "提案拒否・交渉権保持"
+  },
+  "unagreed": {
+    "ko": "계약금 합의 전",
+    "en": "Bonus not agreed",
+    "ja": "契約金未合意"
+  },
+  "rightNotOpen": {
+    "ko": "계약은 {from}부터 가능합니다.",
+    "en": "Contracts can be signed from {from}.",
+    "ja": "契約は{from}から可能です。"
+  },
+  "rightExpired": {
+    "ko": "현재 체결할 수 있는 교섭권이 아닙니다.",
+    "en": "These rights are not currently available for signing.",
+    "ja": "現在契約可能な交渉権ではありません。"
+  },
+  "rightAgreement": {
+    "ko": "유효한 계약금 합의가 필요합니다.",
+    "en": "A valid signing-bonus agreement is required.",
+    "ja": "有効な契約金合意が必要です。"
+  },
+  "rightRoster": {
+    "ko": "지배하 명단 자리가 부족합니다.",
+    "en": "No registered-roster place is available.",
+    "ja": "支配下枠が不足しています。"
+  },
+  "rightPayroll": {
+    "ko": "연봉 예산이 부족합니다.",
+    "en": "The payroll budget is insufficient.",
+    "ja": "年俸予算が不足しています。"
+  },
+  "rightFund": {
+    "ko": "계약금을 지불할 현금이 부족합니다.",
+    "en": "There is not enough cash for the bonus.",
+    "ja": "契約金を支払う資金が不足しています。"
+  },
+  "rightsBudget": {
+    "ko": "{year}년: 지배하 여유 {room}명 · 예정 연봉 {payroll} / 예산 {budget} · 현금 {fund}",
+    "en": "{year}: {room} registered places available · planned payroll {payroll} / budget {budget} · cash {fund}",
+    "ja": "{year}年：支配下空き{room}人・予定年俸{payroll}／予算{budget}・資金{fund}"
+  },
+  "claim": {
+    "ko": "웨이버 청구",
+    "en": "Submit claim",
+    "ja": "ウェーバー請求"
+  },
+  "claimed": {
+    "ko": "청구 제출 완료",
+    "en": "Claim submitted",
+    "ja": "請求提出済み"
+  },
+  "withdraw": {
+    "ko": "웨이버 철회",
+    "en": "Withdraw waiver",
+    "ja": "ウェーバー撤回"
+  },
+  "waiverIntro": {
+    "ko": "공시 중에는 원소속 구단의 계약과 지배하 자리를 유지하며 경기에 출전할 수 없습니다. 청구 결과는 마감 뒤 우선순위에 따라 결정됩니다.",
+    "en": "During waivers, the original club retains the contract and registered place; the player cannot play. Claims are resolved by priority after the deadline.",
+    "ja": "公示中は原所属球団の契約と支配下枠を維持し、試合には出場できません。請求は締切後に優先順位で決まります。"
+  },
+  "waiverFee": {
+    "ko": "양도 비용 {base} + 세금 {tax} = 총 {gross}. 청구가 성립했을 때 지급합니다.",
+    "en": "Transfer fee {base} + tax {tax} = total {gross}, payable only if the claim succeeds.",
+    "ja": "譲渡費用{base}＋税{tax}＝合計{gross}。請求成立時に支払います。"
+  },
+  "waiverDates": {
+    "ko": "청구 마감 {claim} · 철회 마감 {withdraw}",
+    "en": "Claim deadline {claim} · withdrawal deadline {withdraw}",
+    "ja": "請求締切{claim}・撤回締切{withdraw}"
+  },
+  "claimConfirm": {
+    "ko": "{name}의 웨이버 청구를 제출할까요? 성립하면 비용 {cost}와 기존 계약을 인수합니다.",
+    "en": "Submit a claim for {name}? A successful claim costs {cost} and transfers the existing contract.",
+    "ja": "{name}をウェーバー請求しますか？成立時に費用{cost}を支払い、既存契約を引き継ぎます。"
+  },
+  "withdrawConfirm": {
+    "ko": "{name}의 웨이버를 철회할까요? 기존 계약을 유지하며 1군 재등록에는 일반 규정이 적용됩니다.",
+    "en": "Withdraw waivers for {name}? The existing contract remains; normal rules govern first-team re-registration.",
+    "ja": "{name}のウェーバーを撤回しますか？既存契約を維持し、一軍再登録には通常の規定が適用されます。"
+  },
+  "releaseWaiverConfirm": {
+    "ko": "{name}을 웨이버로 공시할까요? 처리 중에는 소유와 계약을 유지하며 출전할 수 없습니다. 기존 보장급여는 규정대로 정산합니다.",
+    "en": "Place {name} on waivers? Ownership and contract remain during the process, and the player cannot play. Guaranteed pay is settled under the rules.",
+    "ja": "{name}をウェーバー公示しますか？処理中は所有権と契約を維持し、出場できません。保証報酬は規定に従って精算します。"
+  },
+  "releaseFreeConfirm": {
+    "ko": "{name}을 자유계약으로 공시할까요? 기존 보장급여 {cost}를 정산하며, 육성 재계약은 이후 별도 합의가 필요합니다.",
+    "en": "Publish a free contract for {name}? Guaranteed pay of {cost} is settled; a later development contract needs a separate agreement.",
+    "ja": "{name}を自由契約公示しますか？保証報酬{cost}を精算し、その後の育成契約には別途合意が必要です。"
+  },
+  "developmentGuide": {
+    "ko": "육성 계약은 자유계약 공시 후 별도로 체결합니다. 기존 지배하 계약을 직접 육성 계약으로 바꾸지 않습니다.",
+    "en": "Development contracts are separate agreements after free-contract publication. An existing registered contract is not converted directly.",
+    "ja": "育成契約は自由契約公示後に別途締結します。既存の支配下契約を直接育成契約に変更することはできません。"
+  },
+  "developmentSign": {
+    "ko": "육성 계약 체결",
+    "en": "Sign development contract",
+    "ja": "育成契約を締結"
+  },
+  "developmentConfirm": {
+    "ko": "{name}과 연봉 {pay}의 별도 육성 계약을 체결할까요?",
+    "en": "Sign a separate development contract with {name} at {pay} annually?",
+    "ja": "{name}と年俸{pay}の育成契約を別途締結しますか？"
+  },
+  "cashOut": {
+    "ko": "우리가 줄 현금",
+    "en": "Cash we pay",
+    "ja": "支払う金銭"
+  },
+  "cashIn": {
+    "ko": "받을 현금",
+    "en": "Cash we receive",
+    "ja": "受け取る金銭"
+  },
+  "unitJPY": {
+    "ko": "억 엔",
+    "en": "¥100 million",
+    "ja": "億円"
+  },
+  "unitUSD": {
+    "ko": "백만 달러",
+    "en": "USD million",
+    "ja": "百万ドル"
+  },
+  "unitKRW": {
+    "ko": "억 원",
+    "en": "₩100 million",
+    "ja": "億ウォン"
+  },
+  "faBonus": {
+    "ko": "계약금 ({unit})",
+    "en": "Signing bonus ({unit})",
+    "ja": "契約金（{unit}）"
+  },
+  "faAnnual": {
+    "ko": "연봉 ({unit}, 매년)",
+    "en": "Annual salary ({unit} per year)",
+    "ja": "年俸（{unit}、毎年）"
+  },
+  "faOptions": {
+    "ko": "옵션 총액 ({unit})",
+    "en": "Total incentives ({unit})",
+    "ja": "出来高総額（{unit}）"
+  },
+  "faCeiling": {
+    "ko": "상한 (보장액, {unit})",
+    "en": "Ceiling (guaranteed, {unit})",
+    "ja": "上限（保証額、{unit}）"
+  },
+  "faTotal": {
+    "ko": "총액 {total} (보장 {guaranteed}) · 계약금 비중 {share}% · 연봉 예산 연 {budget} / 남은 예산 {left}",
+    "en": "Total {total} (guaranteed {guaranteed}) · bonus share {share}% · annual budget use {budget} / remaining budget {left}",
+    "ja": "総額{total}（保証{guaranteed}）・契約金比率{share}%・年間予算使用額{budget}／残り予算{left}"
+  },
+  "guaranteedYears": {
+    "ko": "보장 기간",
+    "en": "Guaranteed years",
+    "ja": "保証期間"
+  },
+  "termOption": {
+    "ko": "기간 옵션",
+    "en": "Term option",
+    "ja": "期間オプション"
+  },
+  "autoRaise": {
+    "ko": "자동 증액: 경쟁 제안이 오거나 요구에 못 미치면 상한까지 올리기",
+    "en": "Auto-raise up to the ceiling if a rival bids or this offer falls short",
+    "ja": "競合提案がある場合や希望に届かない場合、上限まで自動増額"
+  },
+  "moneyDecrease": {
+    "ko": "{label}: {step} 줄이기",
+    "en": "{label}: decrease by {step}",
+    "ja": "{label}：{step}減らす"
+  },
+  "moneyIncrease": {
+    "ko": "{label}: {step} 늘리기",
+    "en": "{label}: increase by {step}",
+    "ja": "{label}：{step}増やす"
+  }
+}

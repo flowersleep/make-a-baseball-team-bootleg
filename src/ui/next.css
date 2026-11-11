@@ -544,6 +544,10 @@
   font-weight: 700;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
+:root[data-ui='new'] .upcoming-table td:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 :root[data-ui='new'] .form-strip {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));

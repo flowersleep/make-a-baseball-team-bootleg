@@ -10,6 +10,7 @@ import { syncProfileTrips } from './training';
 /** Civil-date decisions pause the common game/annual loop; no parallel simulation loop is created. */
 export function runProfileCalendarEvents(s: LeagueState, date: string): boolean {
   if (!calendarPolicy()) return true;
+  if (calendarPolicy()?.kind === 'mlb') return runMlbCalendarDraft(s, date);
   const dates = profileYearDates(s.year);
   const calendar = s.profileCalendar ??= { year: s.year, date, completed: [] };
   if (s.pending) return false;
@@ -39,3 +40,5 @@ export function runProfileCalendarEvents(s: LeagueState, date: string): boolean 
   processAgreedDraftRights(s, date);
   return true;
 }
+
+import { runMlbCalendarDraft } from './profile-mlb-calendar';

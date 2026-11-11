@@ -1,3 +1,4 @@
+import { hasProfileBoard, setProfileBoardOn, setProfileRule } from './profile-board-meeting';
 import { answerOffer, setNotForSale, setTradeBlock } from './offers';
 import { setTrainingPlan, type Intensity } from './drills';
 import { extendStaff, fireStaff } from './staffdeals';
@@ -7,7 +8,13 @@ import { sixManAllowed } from './manager';
 import { setFavorite } from './favorites';
 import type { StaffRole } from './state';
 import { k as __i18n_k } from '../i18n/index';
-import { calendarPolicy } from './profile-calendar';
+import { calendarPolicy, profileAcquisitionDate, profileCalendarDate } from './profile-calendar';
+import { claimProfileWaiver, withdrawProfileWaiver } from './profile-waivers';
+import { draftRightActionDate, signDraftRight } from './profile-draft-rights';
+import { signProfileInternational } from './profile-mlb-international';
+import { requestProfileRule5Return } from './profile-rule5-return';
+import { claimProfileMlbDfa } from './profile-mlb-dfa';
+import { validateUSWaiverCalendar, type USWaiverCalendar } from '../leagues/us/waiver-calendar';
 /* What the player can do, as state transitions. The UI and the worker both call these. */
 import { runRogue } from './rogue';
 import { setEra, startYear } from './era';
@@ -16,7 +23,7 @@ import type { Position } from '../model/position';
 import { LATER_STOPS, STOP_KINDS, watchStops, type StopKind } from './stops';
 import { closeSeason, advanceOffseason, beginOffseason } from './offseason';
 import { playPostseason, postseasonDay, postseasonRound, startPostseason } from './postseason';
-import { keepPinnedUp, playDay, setFuturesOnly, startSeason } from './season';
+import { keepPinnedUp, playDay, playCalendarDay, nextProfilePlayDate, setFuturesOnly, startSeason } from './season';
 import type { PlayerId, TeamId } from '../model/types';
 import { makeDevelopment, makeTrade, releasePlayer, replaceForeign, signFromPool } from './trade';
 import { setTempKeep, signTemp } from './tempforeign';
@@ -119,6 +126,13 @@ export type Action =
   /** 2.0.48 (trade.ts): one of ours to a development contract in the winter. */
   | { kind: 'toDevelopment'; id: PlayerId }
   | { kind: 'signPool'; id: PlayerId }
+  | { kind: 'rule5ReturnRequest'; id: PlayerId }
+  | { kind: 'waiverClaim'; id: PlayerId }
+  | { kind: 'waiverWithdraw'; id: PlayerId }
+  | { kind: 'profileWaiverCalendar'; calendar: USWaiverCalendar }
+  /** Retry an existing agreement only; refused/unsigned offers never gain a new response. */
+  | { kind: 'retryDraftRight'; id: PlayerId }
+  | { kind: 'internationalSign'; id: PlayerId }
   | { kind: 'devSend'; what: 'fall' | 'abl'; ids: PlayerId[] }
   | { kind: 'wrapCamp'; site: import('./development').CampSite }
   | { kind: 'foreignSwap'; out: PlayerId; in: string }
@@ -159,6 +173,7 @@ export type Action =
   | { kind: 'position'; id: PlayerId; position: Position }
   /** 2.0.13 (board.ts): with the board off, a league rule set by hand from the coming season. */
   | { kind: 'leagueRule'; item: BoardItem; value: number }
+  | { kind: 'profileRule'; item: string; value: number }
   /** The club's own doping test on one of our players (V0.12). */
   | { kind: 'inspect'; id: PlayerId }
   /** 1.2.0: a drive for our All-Star candidates' fan ballots. */
@@ -223,7 +238,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -233,7 +248,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
   switch (action.kind) {
     case 'days': {
       const stop = action.stops ? watchStops(s) : null;
-      for (let i = 0; i < action.days && playDay(s); i++) if (stop?.()) break;
+      for (let i = 0; i < action.days && playCalendarDay(s); i++) if (stop?.()) break;
       break;
     }
     case 'regularEnd': {
@@ -324,7 +339,8 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       renameClubs(s.teams, action.labels);
       break;
     case 'board':
-      setBoardOn(s, action.on);
+      if (hasProfileBoard(s)) setProfileBoardOn(s, action.on);
+      else setBoardOn(s, action.on);
       break;
     case 'difficulty': {
       const u = s.user;
@@ -410,6 +426,35 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'toDevelopment':
       makeDevelopment(s, action.id);
       break;
+    case 'rule5ReturnRequest':
+      if (s.user?.teamId !== s.players[action.id]?.teamId) throw new Error('Rule 5 return requires current ownership');
+      requestProfileRule5Return(s, action.id);
+      break;
+    case 'waiverClaim':
+      if (s.user) {
+        if (s.profileMlbDfa?.some(row => row.id === action.id)) claimProfileMlbDfa(s, action.id, s.user.teamId, profileAcquisitionDate(s));
+        else claimProfileWaiver(s, action.id, s.user.teamId, profileCalendarDate(s));
+      }
+      break;
+    case 'waiverWithdraw':
+      if (s.user) withdrawProfileWaiver(s, action.id, profileCalendarDate(s));
+      break;
+    case 'profileWaiverCalendar':
+      if (s.league === 'mlb' && s.user) {
+        validateUSWaiverCalendar(action.calendar);
+        s.profileMlbWaiverCalendar = { ...action.calendar, holidays: [...action.calendar.holidays] };
+      }
+      break;
+    case 'retryDraftRight': {
+      const right = s.profileDraftRights?.[action.id];
+      if (s.user && right?.teamId === s.user.teamId) signDraftRight(s, right, draftRightActionDate(s));
+      break;
+    }
+    case 'internationalSign': {
+      const date = profileAcquisitionDate(s), market = s.profileMlbInternational?.[Number(date.slice(0, 4))];
+      if (s.user && market) signProfileInternational(s, market, s.user.teamId, action.id, date);
+      break;
+    }
     case 'signPool':
       signFromPool(s, action.id);
       break;
@@ -459,6 +504,9 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'position':
       movePosition(s, action.id, action.position);
+      break;
+    case 'profileRule':
+      setProfileRule(s, action.item, action.value);
       break;
     case 'leagueRule':
       setRule(s, action.item, action.value);
@@ -631,3 +679,4 @@ export function apply(s: LeagueState, action: Action): LeagueState {
 /** The date of the next game day, or null once the regular season is done. */
 /** 2.0.30: a spring game's date first, while there are any (exhibition.ts). */
 export const nextDate = (s: LeagueState) => exhibitionDate(s) ?? s.schedule[s.next]?.date ?? null;
+export const nextProgressDate = nextProfilePlayDate;

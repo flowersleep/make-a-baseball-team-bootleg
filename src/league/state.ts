@@ -212,6 +212,7 @@ export interface SeasonSummary {
 
 /** A choice the game waits for before it can go on. Only the user's club ever raises one. */
 export type Decision =
+  | import('./profile-board-state').ProfileBoardDecision
   | { kind: 'tryout'; candidates: PlayerId[]; max: number }
   /** 1.9.8: `eligible` — a territorial (1차) pick: only these (the region's high-school players) may be taken. */
   | { kind: 'draftPick'; overall: number; label: string; eligible?: PlayerId[]; nomination?: { attempt: number }; development?: boolean; canPass?: boolean }
@@ -259,8 +260,9 @@ export type Decision =
   | { kind: 'faCompensation'; fa: PlayerId; grade: 'A' | 'B'; to: TeamId; list: PlayerId[]; withPlayer: number; cashOnly: number }
   | { kind: 'salaries'; rows: SalaryRow[] }
   | { kind: 'secondSubmit'; candidates: PlayerId[]; minimum: number; maximum: number }
-  | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number }
-  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean }
+  | { kind: 'rule5Return'; id: PlayerId }
+  | { kind: 'secondProtect'; candidates: PlayerId[]; protect: number; rule5?: true }
+  | { kind: 'secondPick'; round: number; fee: number; candidates: PlayerId[]; mustPick?: boolean; rule5?: 'major' | 'minor' }
   | { kind: 'foreignRenew'; rows: { id: PlayerId; ask: number; war: number; leaving: boolean }[] }
   | { kind: 'posting'; candidates: PlayerId[]; max: number }
   // Coming home (V0.7.3): posted players back from the majors, whose rights the club holds
@@ -368,6 +370,9 @@ export interface ForeignPoolEntry {
 }
 
 export interface DraftSlot {
+  ledgerPickId?: string;
+  slotValue?: number;
+  scheduledOn?: string;
   round?: number;
   priority?: boolean;
   development?: boolean;
@@ -397,6 +402,7 @@ export interface PickTrade {
 }
 
 export interface DraftState {
+  sequential?: import('./profile-mlb-draft').MlbSequentialDraftState;
   profile?: import('./profile-draft').ProfileDraftState;
   year: number;
   slots: DraftSlot[];
@@ -640,6 +646,7 @@ export type Promotion = 'afterFutures' | 'immediate';
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
 export interface ExpansionSettings {
+  financePlan?: import('../rules/founding').FoundingFinancePlan;
   profileAssignment?: { league: string; farmGroup: string; division?: string };
   name: string;
   short: string;
@@ -685,6 +692,23 @@ export interface FuturesSeason {
 export interface LeagueState {
   profilePosting?: import('./profile-posting').ProfilePostingState;
   profileCalendar?: import('./profile-calendar').ProfileCalendarState;
+  profileEntryFunding?: Record<TeamId, import('./profile-entry-funding').ProfileEntryFundingReceipt>;
+  profileFinanceEstimates?: import('./profile-finance-estimates').ProfileFinanceEstimateBook;
+  profileCash?: import('./profile-cash-runtime').ProfileCashRuntime;
+  profileAnnualCbt?: Record<number, import('./profile-annual-cbt').ProfileAnnualCbt>;
+  profileHistory?: { kind: 'fast' | 'simulated'; throughYear: number };
+  profileBoardProspects?: Record<number, import('./profile-board-prospects').ProfileBoardProspects>;
+  profileMlbDraftPlans?: Record<number, import('./profile-mlb-draft').MlbSavedDraftPlan>;
+  profileMlbDraftLedger?: import('./profile-mlb-draft-ledger').MlbDraftLedger;
+  profileMlbRule5?: Record<number, import('../leagues/us/rule5-session').USRule5Session>;
+  profileMlbRule5Holds?: Record<PlayerId, import('./profile-mlb-rule5-roster').ProfileMlbRule5Hold>;
+  profileMlbInternational?: Record<number, import('./profile-mlb-international').ProfileMlbInternational>;
+  profileMlbMinimumPromotions?: { date: string; teamId: TeamId; playerId: PlayerId; reason?: 'active-roster-minimum' }[];
+  profileMlbDfa?: import('./profile-mlb-dfa').ProfileMlbDfa[];
+  profileMlbReleases?: import('./profile-mlb-release').ProfileMlbRelease[];
+  profileMlbWaiverCalendar?: import('../leagues/us/waiver-calendar').USWaiverCalendar;
+  profileMlbNonTenders?: Record<number, import('./profile-mlb-tender').ProfileMlbNonTender[]>;
+  profileAmateurs?: import('./profile-mlb-draft').MlbAmateurRecords;
   profileDraftRights?: Record<PlayerId, import('./profile-draft-rights').ProfileDraftRight>;
   profileDevelopmentTenures?: Record<PlayerId, import('./profile-development-rights').ProfileDevelopmentTenure>;
   profileDevelopmentRights?: import('./profile-development-rights').ProfileDevelopmentRight[];
@@ -693,7 +717,9 @@ export interface LeagueState {
   profileRetentionPlans?: Record<string, { year: number; teamId: TeamId; submittedOn: string; release: PlayerId[] }>;
   profileRetentions?: import('./profile-organization').ProfileRetention[];
   profileDistribution?: import('./profile-distribution').ProfileDistributionState;
-  profileAssignments?: { leagues: Record<TeamId, string>; farms: Record<TeamId, string>; divisions?: Record<TeamId, string> };
+  profileAssignments?: import('../rules/founding').ProfileClubAssignments;
+  /** Major reserve rights are separate from club ownership and the daily active roster. */
+  majorRoster?: { reserve: Record<TeamId, PlayerId[]> };
   sim: string;
   seed: string;
   /** 1.6.0 (era.ts): years before the usual 2026 start (−10: 「백 투 더 패스트」, from 2016); missing for 0. */
@@ -888,7 +914,11 @@ export const emptyPit = (): PitTotals => ({ g: 0, gs: 0, outs: 0, bf: 0, h: 0, h
 
 export function addInto<T extends object>(into: T, from: Partial<T>): T {
   const acc = into as Record<string, number>;
-  for (const [k, v] of Object.entries(from)) if (typeof v === 'number' && k in into) acc[k] = (acc[k] ?? 0) + v;
+  const source = from as Record<string, unknown>;
+  for (const key of Object.keys(source)) {
+    const value = source[key];
+    if (typeof value === 'number' && key in acc) acc[key] = (acc[key] ?? 0) + value;
+  }
   return into;
 }
 

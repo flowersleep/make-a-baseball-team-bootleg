@@ -1,4 +1,6 @@
-import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
+import { hasProfileBoard } from '../league/profile-board-meeting';
+import { ProfileBoardOptions } from './ProfileBoard';
+import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t, getLocale } from '../i18n/index';
 /* The settings tab (V0.13): everything the player sets in one place — display, the game, the clubs' names,
    saves, AI articles and what the game is. Display and AI settings stay in this browser; the game and the
    clubs' names travel with the save. */
@@ -13,6 +15,11 @@ import { PARENT_COMPANY_TYPES } from '../club/types';
 import { fictionalLabels, labelOf, labelProblems, realLabels, CLUB_NAME, CLUB_SHORT, COMPANY_NAME, BALLPARK_NAME, type ClubLabel } from '../league/clubs';
 import { DOMESTIC_CLUB_IDS } from '../presentation/fictional-labels';
 import { FictionalNames } from './FictionalNames';
+import { createOverseasClubs } from '../league/overseas-clubs';
+import { profileSettingsVisibility, profileSettingsText } from './profile-settings';
+import { boardRulesAvailable } from '../rules/profile';
+import { profileSaveText } from './profile-save-ui';
+import { profileDisclaimer } from './profile-copy';
 import { sixManAllowed } from '../league/manager';
 import { devForeignClosed, featureClosed } from '../league/features';
 import type { Action } from '../league/actions';
@@ -155,8 +162,8 @@ export function Settings({ league, store, busy, story, onAct, onExport, onImport
             <dd>{__i18n_display(league.seed)}</dd>
           </div>
         </dl>
-        <p>{__i18n_display(DISCLAIMER)}</p>
-        <p class="muted small">{__i18n_rich("ui.settings.settings.96129e30", { value: ' ', value2: <a href={RULES_URL} target="_blank" rel="noopener noreferrer">{__i18n_t("ui.settings.settings.571bd1fa")}</a>, value3: ' ', value4: <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+        <p>{__i18n_display(profileDisclaimer(DISCLAIMER))}</p>
+        <p class="muted small">{league.league && league.league !== 'kbo' ? profileSettingsText('rules') : __i18n_rich("ui.settings.settings.96129e30", { value: ' ', value2: <a href={RULES_URL} target="_blank" rel="noopener noreferrer">{__i18n_t("ui.settings.settings.571bd1fa")}</a>, value3: ' ', value4: <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
             GitHub Issues
           </a> })}</p>
         <h3>{__i18n_t("ui.settings.settings.470bbace")}</h3>
@@ -177,6 +184,7 @@ export function Settings({ league, store, busy, story, onAct, onExport, onImport
 
 function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; busy: boolean; onAct: (a: Action) => void; onNewGame: () => void }) {
   const u = league.user;
+  const visible=profileSettingsVisibility(league), profile=!!league.league && league.league!=='kbo';
   return (
     <>
       {__i18n_display(u && (
@@ -196,7 +204,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
             )))}
           </div>
           <p class="muted small">{__i18n_t("ui.settings.gameOptions.ce8b2ea2", { value: DIFFICULTY_NOTE[u.settings.difficulty] })}</p>
-          <h3>{__i18n_t("ui.settings.gameOptions.d7914f70")}</h3>
+          {visible.veteran ? <><h3>{__i18n_t("ui.settings.gameOptions.d7914f70")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_t("ui.settings.gameOptions.cad96f9c")}>
             {__i18n_display(([null, 5, 8] as const).map((n) => (
               <button
@@ -210,9 +218,9 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
               </button>
             )))}
           </div>
-          <p class="muted small">{__i18n_t("ui.settings.gameOptions.132bf02d")}</p>
+          <p class="muted small">{__i18n_t("ui.settings.gameOptions.132bf02d")}</p></> : <p class="muted small">{profileSettingsText('foreignDomestic',{years:visible.foreignDomesticSeasons!})}</p>}
           {/* 2.0.37 (devforeign.ts): young foreign prospects on development contracts. */}
-          <h3>{__i18n_t("ui.settings.text.c8b4b844")}</h3>
+          {visible.developmentForeign && <><h3>{__i18n_t("ui.settings.text.c8b4b844")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_t("ui.settings.text.c8b4b844")}>
             {([null, 1, 2] as const).map((n) => (
               <button key={String(n)} type="button" aria-pressed={(league.devForeign ?? null) === n} disabled={busy} onClick={() => (league.devForeign ?? null) !== n && onAct({ kind: 'devForeign', places: n })}>
@@ -222,7 +230,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
           </div>
           <p class="muted small">{__i18n_t("ui.settings.text.ee54e0ef")}</p>
           {/* 2.0.50: a league that plays history has no foreign players before 1998, no development contracts before 2005. */}
-          {__i18n_display(devForeignClosed(league.offseason ? league.offseason.year + 1 : league.year) && <p class="notice">{__i18n_display(devForeignClosed(league.offseason ? league.offseason.year + 1 : league.year))}</p>)}
+          {__i18n_display(devForeignClosed(league.offseason ? league.offseason.year + 1 : league.year) && <p class="notice">{__i18n_display(devForeignClosed(league.offseason ? league.offseason.year + 1 : league.year))}</p>)}</>}
           {/* 2.0.42 (asiaseries.ts): the Asia Series after the Korean Series. */}
           <h3>{__i18n_t("ui.settings.text.d8e915cf")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_t("ui.settings.text.d8e915cf")}>
@@ -232,7 +240,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
               </button>
             ))}
           </div>
-          <p class="muted small">{__i18n_t("ui.settings.text.9625ac94")}</p>
+          <p class="muted small">{profile ? profileSettingsText('asia') : __i18n_t("ui.settings.text.9625ac94")}</p>
           {__i18n_display(featureClosed('asiaSeries', league.year) && <p class="notice">{__i18n_display(featureClosed('asiaSeries', league.year))}</p>)}
           {/* 2.0.22 (travel.ts): tiredness from the road. */}
           <h3>{__i18n_t("ui.settings.text.0d58aa7c")}</h3>
@@ -293,7 +301,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
           <p class="muted small">{__i18n_t("ui.settings.text.4cb5ffb6")}</p>
           {league.dynamicDifficulty && <p class="small">{__i18n_t("ui.settings.text.f43cf6e0", { text: handicapText(league.user?.handicap ?? 0) })}</p>}
           {/* 2.0.24 (cap.ts): first-round picks lost for breaking the salary cap. */}
-          <h3>{__i18n_t("ui.settings.text.bf57ac8c")}</h3>
+          {visible.capForfeit && <><h3>{__i18n_t("ui.settings.text.bf57ac8c")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_displayText(__i18n_t("ui.settings.text.bf57ac8c"))}>
             {([true, false] as const).map((on) => (
               <button key={String(on)} type="button" aria-pressed={!!league.capForfeit === on} disabled={busy} onClick={() => !!league.capForfeit !== on && onAct({ kind: 'capForfeit', on })}>
@@ -301,17 +309,17 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
               </button>
             ))}
           </div>
-          <p class="muted small">{__i18n_t("ui.settings.text.2c7e2493")}</p>
+          <p class="muted small">{__i18n_t("ui.settings.text.2c7e2493")}</p></>}
           {/* 2.0.24 (posting.ts): how many players a club may post in a winter. */}
           <h3>{__i18n_t("ui.settings.text.42be6e39")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_displayText(__i18n_t("ui.settings.text.42be6e39"))}>
             {([null, 2, 3, 99] as const).map((n) => (
               <button key={String(n)} type="button" aria-pressed={(league.postingMax ?? null) === n} disabled={busy} onClick={() => (league.postingMax ?? null) !== n && onAct({ kind: 'postingMax', max: n })}>
-                {n === null ? __i18n_t("ui.settings.text.3ea599b1") : n === 99 ? __i18n_t("ui.settings.text.4efeea41") : __i18n_t("ui.settings.text.c876675f", { n })}
+                {n === null ? (visible.postingUnlimited ? profileSettingsText('postingDefault') : __i18n_t("ui.settings.text.3ea599b1")) : n === 99 ? __i18n_t("ui.settings.text.4efeea41") : __i18n_t("ui.settings.text.c876675f", { n })}
               </button>
             ))}
           </div>
-          <p class="muted small">{__i18n_t("ui.settings.text.98696377")}</p>
+          <p class="muted small">{profile ? profileSettingsText('postingHelp') : __i18n_t("ui.settings.text.98696377")}</p>
           {/* 2.0.74 (ball.ts, the user's request): the official ball set by hand, or left to the winters' events. */}
           <h3>{__i18n_t("ui.settings.text.25029f0e")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_t("ui.settings.text.25029f0e")}>
@@ -348,9 +356,9 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
               )}
             </p>
           )}
-          <p class="muted small">{__i18n_t("ui.settings.text.2cf92923", { lo: corText(BALL.base - BALL.range), hi: corText(BALL.base + BALL.range) })}</p>
+          <p class="muted small">{profile ? profileSettingsText('ball',{lo:corText(BALL.base-BALL.range),hi:corText(BALL.base+BALL.range)}) : __i18n_t("ui.settings.text.2cf92923", { lo: corText(BALL.base - BALL.range), hi: corText(BALL.base + BALL.range) })}</p>
           {/* 2.0.74 (foreignfa.ts, the user's request): long-serving foreign players' free agency. */}
-          <h3>{__i18n_t("ui.settings.text.973e97df")}</h3>
+          {visible.foreignFa ? <><h3>{__i18n_t("ui.settings.text.973e97df")}</h3>
           <div class="segmented" role="group" aria-label={__i18n_t("ui.settings.text.973e97df")}>
             {([true, false] as const).map((on) => (
               <button key={String(on)} type="button" aria-pressed={!!league.foreignFa === on} disabled={busy} onClick={() => !!league.foreignFa !== on && onAct({ kind: 'foreignFa', on })}>
@@ -358,9 +366,9 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
               </button>
             ))}
           </div>
-          <p class="muted small">{__i18n_t("ui.settings.text.3fe022e7")}</p>
+          <p class="muted small">{__i18n_t("ui.settings.text.3fe022e7")}</p></> : <p class="muted small">{profileSettingsText('foreignFa')}</p>}
           {/* 2.0.23 (conditions.ts): another scenario's conditions added to the game under way. */}
-          <h3>{__i18n_t("ui.settings.text.e6dc2e38")}</h3>
+          {visible.conditions && <><h3>{__i18n_t("ui.settings.text.e6dc2e38")}</h3>
           <p class="muted small">{__i18n_t("ui.settings.text.a25ffd42")}</p>
           <ul class="plain">
             {CONDITIONS.map((id) => {
@@ -376,7 +384,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
                 </li>
               );
             })}
-          </ul>
+          </ul></>}
         </>
       ))}
       {__i18n_display(u ? (
@@ -387,7 +395,7 @@ function GameOptions({ league, busy, onAct, onNewGame }: { league: LeagueState; 
           </div>
           <div>
             <dt>{__i18n_t("ui.settings.gameOptions.48bea069")}</dt>
-            <dd>{__i18n_display(u.settings.promotion === 'immediate' ? __i18n_k("ui.settings.gameOptions.fc995d6b") : __i18n_k("ui.settings.gameOptions.95fffb3d"))}</dd>
+            <dd>{__i18n_display(u.settings.promotion === 'immediate' ? __i18n_k("ui.settings.gameOptions.fc995d6b") : (profile ? profileSettingsText('preparation') : __i18n_k("ui.settings.gameOptions.95fffb3d")))}</dd>
           </div>
           <div>
             <dt>{__i18n_t("ui.settings.gameOptions.a13e9cdd")}</dt>
@@ -451,7 +459,7 @@ function ClubNames({ league, busy, onAct }: { league: LeagueState; busy: boolean
   const fill = (from: Record<string, ClubLabel>) => setDraft((d) => Object.fromEntries(Object.keys(d).map((id) => [id, from[id] ?? d[id]!])));
   return (
     <>
-      {STEAM_DISTRIBUTION && <FictionalNames busy={busy} />}
+      {STEAM_DISTRIBUTION && <FictionalNames key={league.league === 'npb' || league.league === 'mlb' ? `${league.seed}:${getLocale()}` : league.seed} busy={busy} sharedMlb={league.league === 'mlb'} overseasClubs={league.league === 'npb' ? league.profilePosting?.clubs ?? createOverseasClubs(league.seed) : undefined} />}
       <p class="muted">{STEAM_DISTRIBUTION ? '직접 창단한 구단의 이름·약칭·색·모기업·구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.' : __i18n_t("ui.settings.clubNames.0b606764")}</p>
       <div class="row-actions">
         {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(fictionalLabels())}>{__i18n_t("ui.settings.clubNames.f2a27bbc")}</button>}
@@ -518,10 +526,10 @@ function SaveOptions({ league, store, busy, onExport, onImport, onSave, onLoad }
   const mb = (x: number) => `${(x / 1_000_000).toFixed(1)}MB`;
   if (store.kind === 'native') return (
     <>
-      <p>진행 상황은 자동으로 저장됩니다. 원하는 시점의 게임을 이름으로 저장하고 목록에서 다시 불러올 수 있습니다.</p>
+      <p>{league.league && league.league!=='kbo' ? profileSettingsText('saveNative') : '진행 상황은 자동으로 저장됩니다. 원하는 시점의 게임을 이름으로 저장하고 목록에서 다시 불러올 수 있습니다.'}</p>
       <div class="row-actions">
-        <button type="button" onClick={onSave} disabled={busy}>저장</button>
-        <button type="button" onClick={onLoad} disabled={busy}>불러오기</button>
+        <button type="button" onClick={onSave} disabled={busy}>{profileSaveText('save',!!league.league && league.league!=='kbo')}</button>
+        <button type="button" onClick={onLoad} disabled={busy}>{profileSaveText('load',!!league.league && league.league!=='kbo')}</button>
       </div>
       <p class="muted small">직접 저장한 게임과 자동 백업은 게임 폴더의 saves 폴더에 보관됩니다. 게임을 옮길 때 saves 폴더도 함께 옮겨 주세요.</p>
     </>
@@ -567,6 +575,7 @@ function SaveOptions({ league, store, busy, onExport, onImport, onSave, onLoad }
 
 /** 2.0.13 (board.ts setRule): the board off, the rules by hand, each from the coming season. */
 function RuleEditor({ league, busy, onAct }: { league: LeagueState; busy: boolean; onAct: (a: Action) => void }) {
+  if (!boardRulesAvailable(league)) return <p class="muted small">{profileSettingsText('fixedRules')}</p>;
   const season = ruleSeason(league);
   const list = items(league, season);
   const valuesOf = (item: BoardItem) => {
@@ -603,6 +612,8 @@ function RuleEditor({ league, busy, onAct }: { league: LeagueState; busy: boolea
 
 /** 1.9.9: the board on or off (from the coming winter), the rules it changed and its votes. */
 function BoardOptions({ league, busy, onAct }: { league: LeagueState; busy: boolean; onAct: (a: Action) => void }) {
+  if (hasProfileBoard(league)) return <ProfileBoardOptions league={league} busy={busy} onAct={onAct} />;
+  if (!boardRulesAvailable(league)) return <p class="muted small">{profileSettingsText('fixedRules')}</p>;
   const b = league.board;
   const on = !!b?.on;
   const log = [...(b?.log ?? [])].reverse();

@@ -24,23 +24,38 @@ let board: readonly { from: number; item: string; value: number }[] = [];
 /** League profile plan, step 1 (rules/profile.ts): the league whose rules are in force; the KBO when a league does
     not name one (every save before the profiles). Only the id lives here, so this module imports nothing at run time. */
 let league: LeagueId = 'kbo';
+let boardSeason = Infinity;
+let boardRevision = 0;
+/** Transient context only; never serialized into a save. */
+export const profileBoardContext = () => ({ changes: board, season: boardSeason, revision: boardRevision });
+export const profileBoardRevision = () => boardRevision;
+
+// Preserve standalone legacy era readers before profiles are loaded. The profile module installs a lazy
+// capability reader at initialization; no profile object or runtime profile import belongs in this module.
+let boardPolicyAllows: (id: LeagueId) => boolean = () => true;
+export function setBoardPolicyReader(reader: (id: LeagueId) => boolean) {
+  boardPolicyAllows = reader;
+}
 
 /** Sets the calendar from a league (its `era`, 0 when missing, and whether it plays history) or a shift in years. */
-export function setEra(from: { era?: number; historical?: boolean; league?: LeagueId; board?: { changes: { from: number; item: string; value: number }[] } } | number | null | undefined) {
+export function setEra(from: { era?: number; historical?: boolean; league?: LeagueId; year?: number; offseason?: { year: number } | null; board?: { changes: { from: number; item: string; value: number }[] } } | number | null | undefined) {
   shift = typeof from === 'number' ? from : (from?.era ?? 0);
   historical = typeof from === 'object' && !!from?.historical;
   board = (typeof from === 'object' && from?.board?.changes) || [];
   league = (typeof from === 'object' && from?.league) || 'kbo';
+  boardSeason = typeof from === 'object' && from ? (from.offseason ? from.offseason.year + 1 : from.year ?? Infinity) : Infinity;
+  boardRevision++;
 }
 
 /** 2.0.73: `fn` under another league's calendar and board (a save being carried forward), the current ones kept. */
 export function withEra<T>(from: Parameters<typeof setEra>[0], fn: () => T): T {
-  const keep = { shift, historical, board, league };
+  const keep = { shift, historical, board, league, boardSeason };
   setEra(from);
   try {
     return fn();
   } finally {
-    ({ shift, historical, board, league } = keep);
+    ({ shift, historical, board, league, boardSeason } = keep);
+    boardRevision++;
   }
 }
 
@@ -50,11 +65,13 @@ export const leagueId = (): LeagueId => league;
 /** 2.0.13 (board.ts setRule): the board's changes alone, for a moment, keeping the calendar. */
 export function setEraBoard(changes: readonly { from: number; item: string; value: number }[]) {
   board = changes;
+  boardRevision++;
 }
 
 /** 1.9.9: the value the board set for `item` in force in `season` (the latest voted when omitted: a winter's signings
     are for the season the change starts), or undefined when it never changed it. */
 export function boardValue(item: string, season = Infinity): number | undefined {
+  if (board.length && !boardPolicyAllows(league)) return undefined;
   let out: number | undefined;
   for (const c of board) if (c.item === item && c.from <= season) out = c.value;
   return out;

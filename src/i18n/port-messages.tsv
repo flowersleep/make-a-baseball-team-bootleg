@@ -641,3 +641,160 @@ profile.npbLeague	일본형 리그	Japanese-style league	日本型リーグ
 profile.npbFarm	팜 리그	Farm league	ファームリーグ
 profile.npbFinal	일본 챔피언십	Japan Championship	日本チャンピオンシップ
 profile.unitManyen	만 엔	10,000 JPY	万円
+profile.mlbLeague	미국형 리그	American-style league	米国型リーグ
+profile.mlbFarm	트리플A	Triple-A	トリプルA
+profile.mlbFinal	세계 챔피언십	World Championship	世界チャンピオンシップ
+profile.unitThousandDollars	천 달러	1,000 USD	千ドル
+mlb.ownerEntryContribution	가입비 구단주 별도 출자	Separate owner contribution for the expansion fee	加盟費のオーナー別途出資
+profile.contractTermsIncomplete	선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.	選手契約の適用期間または金額の記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。
+profile.financeHistoryIncomplete	과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup.	過去の財務推計と給与基準の締め記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。
+profile.cash.monthly.title	월별 현금 흐름	Monthly cash flow	月別キャッシュフロー
+profile.cash.monthly.description	입장·매점 수입은 경기 당일, 고정 수입·운영비는 월말, 급여는 15일과 말일에 반영합니다. 가용액에서는 미지급 급여와 확정된 미납 의무를 제외합니다.	Game-day receipts are recorded on the day of play, fixed income and costs at month-end, and wages on the 15th and month-end. Available cash excludes accrued unpaid wages and confirmed unpaid obligations.	入場料・売店収入は試合当日、固定収入・運営費は月末、給与は15日と月末に反映します。利用可能額からは未払給与と確定した未払債務を差し引きます。
+profile.cash.monthly.caption	최근 12개월 · 각 행의 표시일까지 실제 반영된 금액	Last 12 months · Amounts actually recorded through the date shown in each row	直近12か月・各行の表示日までに実際に反映された金額
+profile.cash.monthly.month	월 · 기준일	Month · As of	月・基準日
+profile.cash.monthly.inflow	입금	Cash in	入金
+profile.cash.monthly.outflow	지급	Cash out	支払
+profile.cash.monthly.balance	현금 잔액	Cash balance	現金残高
+profile.cash.monthly.available	영입 가용액	Available for signings	獲得に使える金額
+profile.cash.monthly.empty	아직 반영된 월별 현금 기록이 없습니다.	No monthly cash activity has been recorded yet.	月別の現金記録はまだありません。
+content.lboard.npb.centralDH.name	{league} 지명타자	Designated hitter in {league}	{league}の指名打者
+content.lboard.npb.centralDH.desc	{league} 구단도 투수 대신 지명타자를 씁니다. 그 리그 구단만 투표합니다.	Clubs in {league} use a designated hitter (DH) for the pitcher. Only that league votes.	{league}でも投手の代わりに指名打者を使います。そのリーグの球団だけが投票します。
+content.lboard.npb.reverseNomination.name	드래프트 전 직접 계약	Signing amateurs before the draft	ドラフト前の直接契約
+content.lboard.npb.reverseNomination.desc	구단이 드래프트 전에 상위 아마추어와 직접 계약할 수 있는 인원입니다. 0이면 모두 드래프트로 갑니다.	How many top amateurs a club may sign before the draft. At 0, all of them go through the draft.	ドラフト前に球団が上位アマチュアと直接契約できる人数です。0なら全員がドラフトを経ます。
+content.lboard.npb.draftMethod.name	1라운드 지명 방식	First-round method	1巡目の指名方式
+content.lboard.npb.draftMethod.desc	0은 같은 선수를 지명한 구단끼리 추첨, 1은 하위 구단부터 완전 역순입니다.	0: clubs that name the same player draw lots. 1: straight reverse order, worst club first.	0は同じ選手を指名した球団で抽選、1は下位球団からの完全ウェーバーです。
+content.lboard.npb.amateurOverseasBan.name	아마추어 해외 직행 제한	Limit on amateurs going straight abroad	アマチュアの海外直行制限
+content.lboard.npb.amateurOverseasBan.desc	드래프트를 거치지 않고 해외로 간 아마추어가 돌아왔을 때 지명할 수 없는 연수입니다.	Years a returning amateur who went abroad without the draft cannot be drafted.	ドラフトを経ずに海外へ渡ったアマチュアが戻った時、指名できない年数です。
+content.lboard.npb.postingSeasons.name	포스팅 허용 연차	Seasons before posting	ポスティング容認年数
+content.lboard.npb.postingSeasons.desc	구단이 선수의 포스팅 요청을 받아들일 수 있게 되는 1군 등록 연수입니다.	First-team seasons before a club may accept a player's posting request.	球団が選手のポスティング申請を受け入れられる一軍登録年数です。
+content.lboard.npb.faDomestic.name	국내 FA 연차	Seasons for domestic free agency	国内FA年数
+content.lboard.npb.faDomestic.desc	국내 다른 구단과 자유롭게 계약할 수 있게 되는 1군 등록 연수입니다. 0이면 FA가 없습니다.	First-team seasons before a player may sign freely with another club at home. At 0, there is no free agency.	国内の他球団と自由に契約できるようになる一軍登録年数です。0ならFAはありません。
+content.lboard.npb.faOverseas.name	해외 FA 연차	Seasons for overseas free agency	海外FA年数
+content.lboard.npb.faOverseas.desc	해외 구단과 자유롭게 계약할 수 있게 되는 1군 등록 연수입니다. 0이면 FA가 없습니다.	First-team seasons before a player may sign freely abroad. At 0, there is no free agency.	海外球団と自由に契約できるようになる一軍登録年数です。0ならFAはありません。
+content.lboard.npb.foreignActive.name	1군 외국인 선수 등록 한도	Foreign players on the first-team roster	一軍の外国人選手登録枠
+content.lboard.npb.foreignActive.desc	1군에 동시에 등록할 수 있는 외국인 선수 수입니다.	Foreign players a club may have on the first-team roster at once.	一軍に同時に登録できる外国人選手の数です。
+content.lboard.npb.developmentRoster.name	육성선수 인원	Development players	育成選手の人数
+content.lboard.npb.developmentRoster.desc	구단이 보유할 수 있는 육성선수 수입니다. 0이면 제도가 없습니다.	Development players a club may hold. At 0, there is no development roster.	球団が保有できる育成選手の数です。0なら制度がありません。
+content.lboard.npb.activeDraft.name	현역 드래프트	Active-player draft	現役ドラフト
+content.lboard.npb.activeDraft.desc	출전 기회가 적은 선수를 구단끼리 한 명씩 주고받는 겨울 드래프트입니다.	A winter draft where clubs swap one player each who gets little playing time.	出場機会の少ない選手を球団同士で一人ずつ移籍させる冬のドラフトです。
+content.lboard.npb.climax.name	리그 포스트시즌	League postseason	リーグのポストシーズン
+content.lboard.npb.climax.desc	1이면 각 리그 3위까지 포스트시즌을 치러 우승 결정전 진출 팀을 정합니다.	At 1, the top three in each league play off for the place in the final series.	1なら各リーグ3位までがポストシーズンを戦い、優勝決定戦の出場球団を決めます。
+content.lboard.npb.interleague.name	교류전 경기 수	Interleague games	交流戦の試合数
+content.lboard.npb.interleague.desc	두 리그 구단끼리 치르는 정규 시즌 경기 수입니다.	Regular-season games between the two leagues' clubs.	両リーグの球団同士で行うレギュラーシーズンの試合数です。
+content.lboard.npb.extras.name	연장 규정	Extra innings	延長規定
+content.lboard.npb.extras.desc	0은 12회까지 하고 무승부, 1은 10회부터 승부치기입니다.	0: play to the 12th, then a tie. 1: from the 10th, each inning starts with a runner on second.	0は12回まで行い引き分け、1は10回からタイブレークです。
+content.lboard.npb.salaryReduction.name	연봉 감액 제한	Limit on salary cuts	減額制限
+content.lboard.npb.salaryReduction.desc	선수 동의 없이 줄일 수 있는 연봉의 비율(%)입니다.	How far (%) a salary may be cut without the player's consent.	選手の同意なしに減額できる年俸の割合（%）です。
+content.lboard.npb.farmExpansion.name	2군 신규 참가 구단	New clubs in the farm leagues	二軍の新規参加球団
+content.lboard.npb.farmExpansion.desc	1군 없이 2군 리그에만 참가하는 구단 수입니다.	Clubs that play only in the farm leagues, with no first team.	一軍を持たず二軍リーグにだけ参加する球団の数です。
+content.lboard.npb.expansion.name	1군 확장	First-team expansion	一軍の拡張
+content.lboard.npb.expansion.desc	1군 구단을 늘립니다. 통과되면 리그 프로필의 확장 규칙으로 신생 구단이 들어옵니다.	Adds first-team clubs. If carried, new clubs join under the profile's expansion rules.	一軍球団を増やします。可決されるとリーグ設定の拡張規則で新球団が加わります。
+content.lboard.mlb.cbRounds.name	경쟁균형 라운드	Competitive-balance rounds	戦力均衡ラウンド
+content.lboard.mlb.cbRounds.desc	시장과 수입이 작은 구단에 1라운드 뒤(A)와 2라운드 뒤(B) 지명권을 더 줍니다.	Extra picks after the first round (A) and the second (B) for clubs with the smallest markets and revenues.	市場と収入の小さい球団に、1巡目の後（A）と2巡目の後（B）の指名権を追加します。
+content.lboard.mlb.ppi.name	유망주 승격 보상 지명	Prospect promotion pick	有望株昇格の補償指名
+content.lboard.mlb.ppi.desc	개막 명단에 올린 상위 유망주가 신인왕이나 최고 선수·최고 투수 투표 상위에 들면 다음 드래프트 1라운드 뒤 지명권을 줍니다.	A pick after the next draft's first round when a top prospect on the opening roster wins top rookie or places high in the player or pitcher of the year vote.	開幕ロースターに入れた上位有望株が新人王や最優秀選手・最優秀投手の投票上位に入ると、次のドラフト1巡目の後に指名権を与えます。
+content.lboard.mlb.alDH.name	{league} 지명타자	Designated hitter in {league}	{league}の指名打者
+content.lboard.mlb.alDH.desc	{league} 구단이 투수 대신 지명타자를 씁니다. 그 리그 구단만 투표합니다.	Clubs in {league} use a designated hitter (DH) for the pitcher. Only that league votes.	{league}の球団が投手の代わりに指名打者を使います。そのリーグの球団だけが投票します。
+content.lboard.mlb.universalDH.name	양대 리그 지명타자	Designated hitter in both leagues	両リーグの指名打者
+content.lboard.mlb.universalDH.desc	두 리그 모두 투수 대신 지명타자를 씁니다.	Both leagues use a designated hitter (DH) for the pitcher.	両リーグとも投手の代わりに指名打者を使います。
+content.lboard.mlb.amateurDraft.name	신인 드래프트 도입	An amateur draft	新人ドラフトの導入
+content.lboard.mlb.amateurDraft.desc	아마추어 선수를 자유 경쟁 대신 역순 드래프트로 나눕니다.	Amateurs are shared out by a reverse-order draft instead of open bidding.	アマチュア選手を自由競争ではなく逆順のドラフトで振り分けます。
+content.lboard.mlb.draftRounds.name	드래프트 라운드 수	Draft rounds	ドラフトの巡数
+content.lboard.mlb.draftRounds.desc	신인 드래프트의 라운드 수입니다.	Rounds in the amateur draft.	新人ドラフトの巡数です。
+content.lboard.mlb.lottery.name	드래프트 추첨 순번	Draft lottery picks	ドラフト抽選の順位数
+content.lboard.mlb.lottery.desc	1라운드 앞 순번 중 하위권 구단 추첨으로 정하는 순번 수입니다. 0이면 추첨 없이 역순입니다.	How many of the first picks a lottery among the weakest clubs decides. At 0, straight reverse order.	1巡目の上位のうち、下位球団の抽選で決める順位の数です。0なら抽選なしの逆順です。
+content.lboard.mlb.internationalDraft.name	국제 드래프트	International draft	国際ドラフト
+content.lboard.mlb.internationalDraft.desc	해외 아마추어도 자유 계약 대신 드래프트로 나눕니다.	International amateurs are drafted too, instead of signed in open bidding.	海外のアマチュアも自由契約ではなくドラフトで振り分けます。
+content.lboard.mlb.qualifyingOffer.name	FA 보상 제안	Qualifying offer	クオリファイング・オファー
+content.lboard.mlb.qualifyingOffer.desc	FA를 잃는 구단이 1년 계약을 제안했다면 그 선수와 계약한 구단에게서 지명권 보상을 받습니다.	A club that made its departing free agent a one-year offer gets a pick from the club that signs him.	FA選手に1年契約を提示した球団は、その選手と契約した球団から指名権の補償を受けます。
+content.lboard.mlb.salaryFloor.name	연봉 하한	Payroll floor	年俸総額の下限
+content.lboard.mlb.salaryFloor.desc	구단 연봉 총액의 최저선(리그 평균 대비 %)입니다. 0이면 하한이 없습니다.	The lowest payroll a club may carry, in % of the league average. At 0, there is none.	球団の年俸総額の下限（リーグ平均比%）です。0なら下限はありません。
+content.lboard.mlb.cap.name	사치세 기준	Tax threshold	課徴金の基準額
+content.lboard.mlb.cap.desc	연봉 총액이 이 기준(지금 대비 %)을 넘으면 사치세를 냅니다.	Payrolls over this threshold (in % of today's) pay the tax.	年俸総額がこの基準額（現在比%）を超えると課徴金を払います。
+content.lboard.mlb.faSeasons.name	FA 서비스 연수	Service years for free agency	FA取得の在籍年数
+content.lboard.mlb.faSeasons.desc	FA가 되기까지 필요한 메이저 서비스 연수입니다.	Years of major-league service before a player becomes a free agent.	FAになるまでに必要なメジャー在籍年数です。
+content.lboard.mlb.bonusBaby.name	고액 신인 의무 등록	Big-bonus rookies on the roster	高額新人の登録義務
+content.lboard.mlb.bonusBaby.desc	큰 계약금을 받은 신인은 2년 동안 현역 명단에 두어야 합니다.	A rookie who got a big signing bonus must stay on the active roster for two years.	高額の契約金を受け取った新人は2年間アクティブ・ロースターに置く必要があります。
+content.lboard.mlb.reserveClause.name	보류 조항	Reserve clause	保留条項
+content.lboard.mlb.reserveClause.desc	구단이 선수를 해마다 계속 묶어 둘 수 있습니다. 1이면 FA가 없습니다.	Clubs may hold their players year after year. At 1, there is no free agency.	球団が選手を毎年保留し続けられます。1ならFAはありません。
+content.lboard.mlb.postseason.name	포스트시즌 구단 수	Postseason clubs	ポストシーズン進出球団数
+content.lboard.mlb.postseason.desc	포스트시즌에 나가는 구단 수입니다.	Clubs that reach the postseason.	ポストシーズンに進む球団の数です。
+content.lboard.mlb.ghostRunner.name	연장 승부치기	Runner on second in extra innings	延長タイブレーク
+content.lboard.mlb.ghostRunner.desc	연장 10회부터 2루에 주자를 두고 시작합니다.	From the 10th inning, each half starts with a runner on second.	延長10回から二塁に走者を置いて始めます。
+content.lboard.mlb.pitchClock.name	투구 시간 제한	Pitch clock	ピッチクロック
+content.lboard.mlb.pitchClock.desc	투수와 타자에게 투구 사이 시간 제한을 둡니다.	A time limit between pitches for pitcher and batter.	投手と打者に投球間の時間制限を設けます。
+content.lboard.mlb.shiftBan.name	수비 시프트 제한	Limits on shifts	守備シフトの制限
+content.lboard.mlb.shiftBan.desc	내야수는 2루 양쪽에 두 명씩, 내야 흙 위에 있어야 합니다.	Two infielders on each side of second base, all on the infield dirt.	内野手は二塁の両側に二人ずつ、内野の土の上にいなければなりません。
+content.lboard.mlb.abs.name	볼·스트라이크 판정	Ball and strike calls	ボール・ストライク判定
+content.lboard.mlb.abs.desc	0은 심판, 1은 챌린지만 자동 판정, 2는 전부 자동 판정입니다.	0: the umpire calls them. 1: challenges go to the automatic system. 2: the system calls every pitch.	0は審判、1はチャレンジのみ自動判定、2はすべて自動判定です。
+content.lboard.mlb.rosterLimit.name	현역 명단 인원	Active roster size	アクティブ・ロースターの人数
+content.lboard.mlb.rosterLimit.desc	경기에 나설 수 있는 현역 명단 인원입니다.	Players on the active roster who may play.	試合に出られるアクティブ・ロースターの人数です。
+content.lboard.mlb.games.name	정규 시즌 경기 수	Regular-season games	レギュラーシーズンの試合数
+content.lboard.mlb.games.desc	구단당 정규 시즌 경기 수입니다.	Regular-season games per club.	球団ごとのレギュラーシーズンの試合数です。
+content.lboard.mlb.expansion.name	리그 확장	League expansion	リーグの拡張
+content.lboard.mlb.expansion.desc	구단을 늘리고 가입비를 기존 구단에 나눕니다. 통과되면 리그 프로필의 확장 규칙으로 신생 구단이 들어옵니다.	Adds clubs and shares their entry fees among the others. If carried, new clubs join under the profile's expansion rules.	球団を増やし、加盟料を既存球団で分け合います。可決されるとリーグ設定の拡張規則で新球団が加わります。
+content.lboard.ui.bargaining	노사 협약 안건	Bargaining item	労使協定の議題
+content.lboard.ui.bargainingNote	구단주가 통과시킨 뒤 선수협이 동의해야 바뀝니다. 노사 협약 해({year})에만 다룹니다.	Changes only if the players' association agrees after the owners carry it. Taken up only in a bargaining year ({year}).	オーナーが可決した後、選手会が同意して初めて変わります。労使協定の年（{year}）にだけ扱います。
+content.lboard.ui.sideOnly	{league} 구단만 투표	Voting: {league} only	{league}の球団のみ投票
+content.lboard.ui.needed	통과: {voters}구단 중 {needed}표 이상	Needed to carry: {needed} of {voters, plural, one {# club} other {# clubs}}	可決：{voters}球団中{needed}票以上
+content.lboard.ui.passed	{item}: {year}년부터 {value}(으)로 바뀝니다	{item}: {value} from {year}	{item}：{year}年から{value}に変わります
+content.lboard.ui.failed	{item}: 부결 ({yes}/{voters})	{item}: defeated ({yes}/{voters})	{item}：否決（{yes}/{voters}）
+content.lboard.ui.unionRefused	{item}: 선수협이 동의하지 않아 무산됐습니다	{item}: the players' association refused, so it falls	{item}：選手会が同意せず、不成立になりました
+content.lboard.ui.cbA	경쟁균형 A	Balance round A	戦力均衡A
+content.lboard.ui.cbB	경쟁균형 B	Balance round B	戦力均衡B
+content.lboard.ui.ppi	승격 보상	Promotion pick	昇格補償
+mlb.trade.pending	웨이버 절차가 진행 중인 선수는 트레이드할 수 없습니다.	A player with a pending waiver procedure cannot be traded.	ウェイバー手続き中の選手はトレードできません。
+mlb.trade.rule5	룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.	The receiving club needs an active-roster place for the Rule 5 player.	ルール5選手の出場選手登録を維持する枠が必要です。
+mlb.trade.cash	현금 지급 구단의 영입 가용액이 부족합니다.	The paying club has insufficient acquisition cash available.	支払い側球団の補強可能資金が不足しています。
+mlb.return.title	룰 5 선수 반환	Rule 5 player returns	ルール5選手の返還
+mlb.return.unavailable	이 선수의 반환 절차를 지금 진행할 수 없습니다.	This player cannot enter the return procedure now.	この選手の返還手続きは現在行えません。
+mlb.return.trial	실제로 참가한 캠프·현역 활동이 15일 이상 필요합니다.	At least 15 recorded camp or active-roster trial days are required.	実際に参加したキャンプ・出場選手登録の試行期間が15日以上必要です。
+mlb.return.evidence	부상 상태이거나 이전 급여 증빙을 확인할 수 없습니다.	The player is injured or prior salary evidence is unavailable.	選手が負傷中か、以前の給与記録を確認できません。
+mlb.return.capacity	반환료·급여 예산과 조직 정원을 확인해 주세요.	Check the return fee, payroll budget and organizational roster space.	返還料・年俸予算と組織の選手枠を確認してください。
+mlb.return.request	반환 웨이버 신청	Request return waivers	返還ウェイバーを申請
+mlb.return.accept	반환 수락	Accept return	返還を受け入れる
+mlb.return.decline	반환 거절	Decline return	返還を断る
+mlb.return.offer	{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.	{club} offers to return {name}. The return fee is {fee}.	{club}から{name}選手の返還の申し出がありました。返還料は{fee}です。
+mlb.return.salary	기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.	The existing contract remains in force. Salary is split between the original club and the returning club.	既存の契約を維持し、元の球団の給与負担額と返還元球団の差額を分けて支払います。
+mlb.return.transfer	반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다.	This version does not support another transfer of a contract with shared return salary.	返還給与を分担する契約の再移籍は、このバージョンでは対応していません。
+mlb.market.guide	신인 계약·국제계약·웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다.	Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality.	新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。
+mlb.release.rule5	룰 5 지명 선수는 반환 절차를 이용해 주세요.	Use the return procedure for a Rule 5 selection.	ルール5指名選手は返還手続きを利用してください。
+mlb.release.confirm	{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.	Release {name}? Players on the 40-man roster go through waivers first. If unclaimed, approximately {cost} in remaining salary is paid on the existing schedule.	{name}選手を自由契約にしますか？40人枠の選手は先にウェイバーを経ます。獲得球団がない場合、残りの給与約{cost}を従来の支払日に支払います。
+mlb.pool.budget	이 계약을 체결할 연봉 예산이 부족합니다.	There is not enough payroll budget for this contract.	この契約を結ぶための年俸予算が不足しています。
+board.sideName	리그 {number}	League {number}	リーグ{number}
+board.finalOnlyNote	각 리그 정규시즌 1위가 최종 시리즈에서 만납니다.	The regular-season winner of each league advances directly to the final series.	各リーグのレギュラーシーズン1位が最終シリーズに直接進出します。
+scenario.titleWithin	1군 참가 후 {years}시즌 안에 {series} 우승	Win the {series} within {years} major-league seasons	一軍参加から{years}シーズン以内に{series}で優勝
+scenario.comebackStory	한때 주목받던 단장에게 부유한 구단주가 재기의 기회를 줍니다. 자금은 넉넉하지만 인내심은 짧습니다. 시즌 중 감독 교체, 스타 영입, 입장료 인하 요구에 응하거나 거절하고, 높아진 기대를 우승으로 증명하세요.	A wealthy owner gives a once-promising GM a chance to return. Money is plentiful, patience is not. Respond to demands to replace the manager, sign a star or cut ticket prices, and meet higher expectations by winning a title.	裕福なオーナーが、かつて注目されたGMに再起の機会を与えます。資金は豊富ですが、辛抱強くはありません。監督交代、スター獲得、入場料値下げの要求に応じるか断るかを選び、優勝で期待に応えましょう。
+scenario.fantasyStory	1군 참가 직전 겨울, 그해 입단한 신인을 포함해 리그의 계약 선수를 다시 지명합니다. 외국인 전용 계약과 진행 중인 이적 절차는 유지됩니다. 추첨한 순서를 매 라운드 뒤집는 스네이크 방식이며, 기존 계약을 인계합니다. 직접 지명하거나 스카우트에게 맡기세요.	In the winter before your major-league debut, redraft the league's signed players, including that year's rookies. Foreign-player contracts and pending transfers stay in place. A drawn order reverses each round in a snake draft, and contracts transfer with the players. Pick yourself or delegate to your scouts.	一軍参加直前の冬、その年に入団した新人を含めてリーグの契約選手を指名し直します。外国人専用契約と進行中の移籍手続きは維持します。抽選した順番を毎ラウンド逆転するスネーク方式で、契約も引き継ぎます。自分で指名するか、スカウトに任せましょう。
+scenario.fantasyGoal	재분배 뒤 3시즌의 순위·포스트시즌 성적으로 평가	Earn a grade from standings and postseason results over the three seasons after the redraft	再分配後の3シーズンの順位とポストシーズン成績で評価
+scenario.rescueStory	자칭 천재 단장 AI가 창단부터 5년 동안 구단을 운영합니다. 유망주를 베테랑과 바꾸고, 계약과 자체 사업에 돈을 쓰며, 입장료를 올립니다. 다섯 번째 해 겨울에 구단을 넘겨받아 3시즌 안에 정상에 오르세요.	A self-proclaimed genius AI runs the club for its first five years, trading youth for veterans, spending on contracts and pet projects, and raising ticket prices. Take over in the fifth winter and reach the top within three seasons.	自称天才GMのAIが創設から5年間、球団を運営します。若手をベテランと交換し、契約や独自の事業に資金を使い、入場料を値上げします。5年目の冬に球団を引き継ぎ、3シーズン以内に頂点を目指しましょう。
+scenario.rescueGoal	구단 인수 후 3시즌 안에 {series} 우승	Win the {series} within three seasons of taking over	球団を引き継いでから3シーズン以内に{series}で優勝
+scenario.fantasyDate	{year}년 겨울에 선수 재분배를 진행합니다.	The redraft takes place in the winter of {year}.	{year}年の冬に選手の再分配を行います。
+scenario.starPending	스타 영입 특별 지원 {amount}을 받았습니다. 영입 마감일까지 결과를 보여 주세요.	You received {amount} in special support to sign a star. Deliver before the acquisition deadline.	スター獲得の特別支援として{amount}を受け取りました。獲得期限までに結果を示しましょう。
+scenario.starOrder	공개평가 {grade} 이상 스타 영입에 {amount}을 특별 지원합니다.	The owner provides {amount} to acquire a star with a public grade of at least {grade}.	公開評価{grade}以上のスター獲得に{amount}を特別支援します。
+scenario.starReceived	스타 영입 지원 {amount} 입금	Received {amount} to acquire a star	スター獲得支援{amount}を受領
+scenario.won	{year}년 {series} 우승! 시나리오 목표를 달성했습니다.	You won the {series} in {year}! Scenario goal achieved.	{year}年の{series}で優勝！ シナリオの目標を達成しました。
+scenario.pickLimit	이 선수를 지명하면 리그 선수단 정원을 지킬 수 없습니다.	Picking this player would prevent the league from meeting its roster limits.	この選手を指名すると、リーグの選手登録枠を守れなくなります。
+scenario.rogueExtension	{name}에게 {years}년 계약, 연봉 {amount}	{name}: a {years}-year contract at {amount} per year	{name}と{years}年契約、年俸{amount}
+scenario.rogueProject	단장 자체 사업에 {amount} 지출	Spent {amount} on the GM's pet project	GM独自の事業に{amount}を支出
+scenario.fantasyRanking	평가는 공개 능력·잠재력, 포지션 수요, 나이와 구단 연봉 예산을 반영합니다. 마지막 지명 후 선수단이 한 번에 재편됩니다.	Ranking reflects public ability and potential, positional needs, age and the club payroll budget. Rosters change together after the final pick.	評価は公開能力・将来性、補強ポイント、年齢と球団の年俸予算を反映します。最後の指名後に選手団を一括で再編します。
+mlbManual.intro	창단하고 선수를 모아 시즌을 진행하세요. 기본 조작은 한국형과 같으며, 미국형 리그의 규칙을 적용합니다.	Build your club, assemble a roster and play through the seasons. The controls are shared with the Korean format, with American league rules.	球団を創設し、選手を集めてシーズンを進めましょう。基本操作は韓国型と共通で、米国型リーグの規則が適用されます。
+mlbManual.start.title	창단과 참가	Founding and entry	球団創設と参加
+mlbManual.start.body	도시와 운영 예산을 고르고 즉시 참가 또는 마이너 준비 1년을 선택합니다. 확장 드래프트로 35명을 지명하고 남은 자리를 채웁니다. 가입비는 구단주의 별도 출자로 처리합니다.	Choose a city, an operating budget and immediate entry or one preparation year in the minors. Select 35 players in the expansion draft, then fill the remaining places. The owner funds the entry fee separately.	都市と運営予算を選び、翌年の参加かマイナーでの準備期間1年を選択します。拡張ドラフトで35人を指名し、残りの枠を補充します。加盟金はオーナーが別途出資します。
+mlbManual.season.title	시즌과 포스트시즌	Season and postseason	シーズンとポストシーズン
+mlbManual.season.body	확장 후 32구단이 팀당 {games}경기를 치릅니다. 양대 리그에서 각각 지구 우승 4팀과 와일드카드 2팀이 진출합니다. 지구 우승 상위 2팀은 첫 라운드를 면제받습니다. 정규시즌 연장전은 2루 주자로 시작하며, 포스트시즌에는 적용하지 않습니다.	After expansion, 32 clubs each play {games, plural, one {# game} other {# games}}. Each league sends four division winners and two wild cards to the postseason. The top two division winners receive first-round byes. Regular-season extra innings start with a runner on second; postseason innings do not.	拡張後は32球団が各{games}試合を行います。各リーグの地区優勝4球団とワイルドカード2球団が進出し、上位の地区優勝2球団は初戦免除となります。レギュラーシーズンの延長は二塁走者を置いて開始し、ポストシーズンには適用しません。
+mlbManual.roster.title	선수단과 배치	Rosters and assignments	選手名簿と配置
+mlbManual.roster.body	조직 정원은 175명이며 메이저 40인 명단은 {reserve}명까지입니다. 현역은 보통 {active}명, 9월에는 {september}명입니다. AAA는 실제 경기를 하고 하위 마이너는 훈련으로 성장합니다. 배치 화면에서 40인 명단과 웨이버가 필요한 이동을 확인할 수 있습니다.	The organization holds 175 players and the major reserve roster allows {reserve}. The active roster normally holds {active}, rising to {september} in September. AAA plays games; lower minor levels develop through training. The assignment screen identifies moves requiring reserve registration or waivers.	組織全体は175人、メジャー保有名簿は最大{reserve}人です。現役名簿は通常{active}人、9月は{september}人です。AAAは試合を行い、下位マイナーは練習で成長します。配置画面で保有名簿への登録やウェーバーが必要な移動を確認できます。
+mlbManual.contracts.title	연봉과 계약	Salaries and contracts	年俸と契約
+mlbManual.contracts.body	메이저 등록 기간에 따라 연봉조정과 FA 자격을 계산합니다. 보장계약은 유지되며, 사용자는 재계약·FA 제안을 직접 선택합니다. 연봉 예산과 영입 가용액을 확인한 뒤 계약하세요.	Major service time determines arbitration and free-agency eligibility. Guaranteed contracts remain in force. You choose renewals and free-agent offers. Check the payroll budget and available acquisition funds before signing.	メジャー登録期間に応じて年俸調停とFA資格を計算します。保証契約は維持され、更新とFAへの提示はプレイヤーが選択します。契約前に年俸予算と獲得可能資金を確認してください。
+mlbManual.draft.title	신인 드래프트	Amateur draft	新人ドラフト
+mlbManual.draft.body	기본 드래프트는 20라운드이며 1라운드 상위 6순번을 추첨합니다. 1·2라운드 미계약 보상과 구단별 계약금 한도를 적용합니다. 한도 초과분에는 75% 부담금이 붙고, 5% 넘게 초과하면 다음 해 1라운드 지명권을 잃습니다.	The base draft has 20 rounds, with a lottery for the first six picks of round one. Unsigned first- and second-round picks receive compensation, and each club has a bonus pool. Overspending carries a 75% charge; exceeding the pool by more than 5% forfeits next year's first-round pick.	基本は20巡で、1巡目の上位6順位を抽選します。1・2巡目の未契約補償と球団別契約金枠を適用します。超過額には75%の負担金が加わり、枠を5%超えて支出すると翌年の1巡目指名権を失います。
+mlbManual.markets.title	FA와 선수 영입	Free agency and recruitment	FAと選手獲得
+mlbManual.markets.body	겨울과 시즌 중 FA 시장에서 선수를 영입할 수 있습니다. 신인 드래프트·국제계약·룰 5 지명은 해당 일정에 열립니다. 등록 자리가 부족하면 먼저 배치나 명단을 정리하세요.	Recruit players through free agency in winter and during the season. Amateur drafting, international signings and the Rule 5 draft follow their calendars. Make roster space before signing when registration places are full.	冬とシーズン中のFA市場で選手を獲得できます。新人ドラフト・国際契約・ルール5ドラフトはそれぞれの日程で開かれます。登録枠が足りない場合は、先に配置や名簿を整理してください。
+mlbManual.finance.title	자금 관리	Club finances	資金管理
+mlbManual.finance.body	입장·매점 수입은 경기 당일, 구단주 지원과 고정 수입·비용은 월말에 반영합니다. 선수 급여는 15일과 말일에 지급하며 미지급 급여와 확정 의무는 영입 가용액에서 제외합니다. 사치세는 연봉 예산과 별도로 계산합니다.	Gate and concession income arrives on game day. Owner support and fixed income and costs are posted at month-end. Salaries are paid on the 15th and last day; accrued unpaid pay and committed obligations reduce acquisition funds. Competitive balance tax is separate from the payroll budget.	入場料と売店収入は試合当日、オーナー支援と固定収入・費用は月末に反映します。給与は15日と月末に払い、未払い給与と確定債務は獲得可能資金から差し引きます。ぜいたく税は年俸予算とは別に計算します。
+mlbManual.board.title	리그 이사회	League board	リーグ理事会
+mlbManual.board.body	이사회에서 리그 규정 변경을 제안하고 투표합니다. 경쟁균형 추가 지명과 유망주 보상 지명은 기본적으로 꺼져 있으며, 관련 안건이 통과하면 적용됩니다. 진행 중인 리그의 현행 규정은 이사회 화면에서 확인하세요.	Propose and vote on league rule changes at board meetings. Competitive-balance and prospect-incentive picks are off by default and apply if their motions pass. Check the board screen for your league's current rules.	理事会でリーグ規則の変更を提案し、投票します。戦力均衡の追加指名と有望選手の報奨指名は初期設定では無効で、議案が可決されると適用されます。現在の規則は理事会画面で確認してください。
+mlbManual.saves.title	저장과 불러오기	Saving and loading	セーブとロード
+mlbManual.saves.body	저장 화면에서 이름을 붙여 저장하고 원하는 슬롯을 불러오세요. 자동 저장과 백업도 같은 화면에서 확인할 수 있습니다. 데스크톱에서는 게임 폴더의 saves 폴더에 보관합니다.	Name and save your game in the save screen, then load the slot you want. Autosaves and backups appear in the same screen. The desktop version stores them in the game's saves folder.	セーブ画面で名前を付けて保存し、読み込みたいスロットを選んでください。自動セーブとバックアップも同じ画面で確認できます。デスクトップ版はゲームフォルダー内のsavesフォルダーに保存します。
+profile.mlb.disclaimer	미국의 가상 프로야구 리그에서 구단을 운영하는 시뮬레이션입니다. 선수·학교·기록·사건과 일부 운영 규정은 게임용으로 구성했습니다.	Manage a club in a fictional professional baseball league in the United States. Players, schools, records, events, and some operating rules are created for the game.	米国の架空プロ野球リーグで球団を運営するシミュレーションです。選手・学校・記録・出来事と一部の運営規定はゲーム用に構成しています。

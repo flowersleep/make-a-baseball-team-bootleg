@@ -34,9 +34,43 @@ const dateAt = (year: number, md: string) => new Date(`${year}-${md}T00:00:00Z`)
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 const playable = (day: Date, calendar: ScheduleCalendar) => !calendar.offWeekdays.includes(day.getUTCDay()) && !calendar.breaks.some((b) => iso(day).slice(5) >= b.from && iso(day).slice(5) <= b.through);
 
+/** Reassign whole game-day groups without changing pairings, IDs, order, or random draws.
+ * For N occupied days and M available dates, M >= N makes the rounded index map strictly
+ * increasing. Check that invariant for every invocation, rather than relying on particular seeds. */
+export function spreadScheduleDates<T extends { date: string }>(games: readonly T[], year: number, calendar: ScheduleCalendar): T[] {
+  const opening = `${year}-${calendar.opening}`, closing = `${year}-${calendar.closing}`;
+  const valid = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+  if (!Number.isSafeInteger(year) || !valid(opening) || !valid(closing) || opening > closing) throw new Error('Spread schedule requires valid dated endpoints');
+  const dates: string[] = [];
+  for (let index = 0; index < games.length; index++) {
+    const date = games[index]!.date;
+    if (!valid(date) || date < opening || date > closing || (index > 0 && date < games[index - 1]!.date)) throw new Error('Spread schedule requires ordered game dates inside its window');
+    if (date !== dates.at(-1)) dates.push(date);
+  }
+  const available: string[] = [];
+  for (const day = dateAt(year, calendar.opening); iso(day) <= closing; day.setUTCDate(day.getUTCDate() + 1)) if (playable(day, calendar)) available.push(iso(day));
+  if (!dates.length || dates.length > available.length) throw new Error('Spread schedule has more game days than available dates');
+  if (available[0] !== opening || available.at(-1) !== closing || (dates.length === 1 && available.length > 1)) throw new Error('Spread schedule cannot represent both endpoints');
+  const mapped = dates.map((_, index) => available[dates.length === 1 ? 0 : Math.round(index * (available.length - 1) / (dates.length - 1))]!);
+  if (mapped.some((date, index) => index > 0 && date <= mapped[index - 1]!)) throw new Error('Spread schedule dates must increase strictly');
+  const byDate = new Map(dates.map((date, index) => [date, mapped[index]!]));
+  return games.map(game => ({ ...game, date: byDate.get(game.date)! }));
+}
+
 /** Explicit profile pairing/calendar path. KBO continues to use its untouched series scheduler. */
 export function profileSchedule(ids: string[], year: number, seed: string, shape: LeagueSchedule): ScheduledGame[] {
   validateSchedule(shape, ids);
+  if (shape.opponents.kind === 'fixtures') {
+    // Preserve the official source order within the same date, including two games for one club.
+    return shape.opponents.fixtures.map((game) => {
+      const date = `${year}-${game.monthDay}`;
+      const day = new Date(`${date}T00:00:00Z`);
+      if (!Number.isFinite(day.valueOf()) || day.toISOString().slice(0, 10) !== date) throw new Error('Fixture date is invalid in the requested year');
+      return { id: `${year}-${game.id}`, date, home: game.home, away: game.away,
+        ...(game.regulationInnings === undefined ? {} : { regulationInnings: game.regulationInnings }),
+        ...(game.gameNumber === undefined ? {} : { gameNumber: game.gameNumber }) };
+    }).sort((a, b) => a.date.localeCompare(b.date));
+  }
   if (shape.opponents.kind !== 'matrix') throw new Error('A profile schedule needs a pairing matrix');
   const { counts, calendar } = shape.opponents;
   const homes = homeCounts(counts);
@@ -48,7 +82,7 @@ export function profileSchedule(ids: string[], year: number, seed: string, shape
     const out: { a: number; b: number; date: string }[] = [];
     const day = dateAt(year, calendar.opening);
     for (let guard = 0; remaining.some((x) => x > 0); guard++, day.setUTCDate(day.getUTCDate() + 1)) {
-      if (guard > 365 || day.getUTCFullYear() !== year) throw new Error('Profile schedule does not fit its calendar');
+      if (guard > 365 || day.getUTCFullYear() !== year || (calendar.closing !== undefined && iso(day).slice(5) > calendar.closing)) throw new Error('Profile schedule does not fit its calendar');
       if (!playable(day, calendar)) continue;
       const md = iso(day).slice(5);
       const window = shape.interleague.kind === 'window' ? shape.interleague : undefined;
@@ -73,8 +107,9 @@ export function profileSchedule(ids: string[], year: number, seed: string, shape
   for (let attempt = 0; attempt < 8; attempt++) {
     try { const next = build(); if (!best || next.at(-1)!.date < best.at(-1)!.date) best = next; } catch (error) { if (attempt === 7 && !best) throw error; }
   }
+  const dated = calendar.distribution === 'spread-over-window' ? spreadScheduleDates(best!, year, calendar) : best!;
   const played = counts.map((row) => row.map(() => 0));
-  return best!.map(({ a, b, date }, i) => {
+  return dated.map(({ a, b, date }, i) => {
     // Spread each pair's home games across its meetings, preserving the exact Euler quotas.
     const k = played[a]![b]!++;
     const aHome = Math.floor((k + 1) * homes[a]![b]! / counts[a]![b]!) > Math.floor(k * homes[a]![b]! / counts[a]![b]!);

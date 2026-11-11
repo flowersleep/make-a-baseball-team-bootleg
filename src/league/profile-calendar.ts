@@ -1,4 +1,4 @@
-import type { DraftDeadlinePathway, LeagueCalendarPolicy, MonthDay } from '../rules/calendar';
+import type { DeclarationCalendarPolicy, DraftDeadlinePathway, LeagueCalendarPolicy, MonthDay } from '../rules/calendar';
 import { leagueProfile } from '../rules/profile';
 import type { DraftState, LeagueState } from './state';
 
@@ -12,9 +12,17 @@ export interface ProfileCalendarState {
   draft?: DraftState;
   seriesEndedOn?: string;
   freeAgency?: ReturnType<typeof freeAgencyDates>;
+  sequentialFreeAgency?: ReturnType<typeof import('../rules/profiles/mlb-calendar').mlbFreeAgencyDates>;
 }
 
 export const calendarPolicy = () => leagueProfile().calendar;
+export function npbCalendarPolicy(): DeclarationCalendarPolicy | undefined {
+  const policy = calendarPolicy();
+  return policy && policy.kind !== 'mlb' ? policy : undefined;
+}
+function requireDeclarationCalendar(policy: LeagueCalendarPolicy): asserts policy is DeclarationCalendarPolicy {
+  if (policy.kind === 'mlb') throw new Error('This procedure requires a declaration calendar; sequential MLB progression is not connected here');
+}
 function requiredCalendarPolicy(): LeagueCalendarPolicy {
   const policy = calendarPolicy();
   if (!policy) throw new Error('This league has no calendar policy');
@@ -44,6 +52,7 @@ export function addCalendarDays(value: string, days: number): string {
 }
 
 export function profileYearDates(year: number, policy = requiredCalendarPolicy()) {
+  requireDeclarationCalendar(policy);
   return {
     draftOn: calendarDate(year, policy.annual.draft),
     postingOpensOn: policy.posting.applicationStart ? calendarDate(year, policy.posting.applicationStart) : undefined,
@@ -103,6 +112,7 @@ export function addCalendarBusinessDays(value: string, days: number, policy = re
 }
 
 export function freeAgencyDates(seriesEndedOn: string, policy = requiredCalendarPolicy()) {
+  requireDeclarationCalendar(policy);
   const declarationOpensOn = addCalendarDays(seriesEndedOn, 1);
   const declarationDeadline = addCalendarBusinessDays(seriesEndedOn, policy.freeAgency.declarationBusinessDays, policy);
   const publishedOn = addCalendarDays(declarationDeadline, policy.freeAgency.announcementAfterDeadline);
@@ -111,6 +121,7 @@ export function freeAgencyDates(seriesEndedOn: string, policy = requiredCalendar
 
 /** Last eligible civil date, inclusive. Pathway comes from explicit biography, never nationality inference. */
 export function draftRightDeadline(draftYear: number, pathway: DraftDeadlinePathway, development = false, policy = requiredCalendarPolicy()): string {
+  requireDeclarationCalendar(policy);
   const rule = (development ? policy.draftRights.development : policy.draftRights.regular)[pathway];
   if (!rule) throw new Error('Missing draft-right deadline pathway');
   return calendarDate(draftYear + rule.yearOffset, rule);
@@ -118,6 +129,7 @@ export function draftRightDeadline(draftYear: number, pathway: DraftDeadlinePath
 
 /** openedOn is day one of negotiation; deadline is its last day and expiresOn the first ineligible day. */
 export function postingWindow(openedOn: string, policy = requiredCalendarPolicy()) {
+  requireDeclarationCalendar(policy);
   const days = policy.posting.negotiationDays;
   if (!Number.isInteger(days) || days < 1) throw new Error('Posting negotiation days must be positive');
   return { openedOn, deadline: addCalendarDays(openedOn, days - 1), expiresOn: addCalendarDays(openedOn, days) };
@@ -130,6 +142,11 @@ export function profileCalendarDate(s: LeagueState): string {
   if (s.phase === 'regular') return (ex && !ex.done && ex.year === s.year && s.next === 0 ? ex.games[ex.next]?.date : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
   if (s.phase === 'postseason') return s.bracket?.live.map((series) => series.date).sort()[0] ?? s.schedule.at(-1)?.date ?? `${s.year}-10-01`;
   return `${s.year}-11-01`;
+}
+
+export function profileAcquisitionDate(s: LeagueState): string {
+  const date = profileCalendarDate(s), through = s.profileCash?.through;
+  return through && date <= through ? addCalendarDays(through, 1) : date;
 }
 
 export const currentProfileDraft = (s: LeagueState) => s.offseason?.draft ?? s.profileCalendar?.draft;

@@ -121,6 +121,9 @@ it('anchors contract pressure to the yen salary curve and monetary threshold wit
   p.contract!.salaries = [{ season: 2027, amount: 5_999 }];
   seasonMoods(s); expect(s.moods?.of[p.id]).toBeUndefined();
   p.contract!.salaries[0]!.amount = 6_000;
+  seasonMoods(s); expect(s.moods?.of[p.id]).toBeUndefined();
+  // v4's WAR-zero price is 3,840: the unchanged 1.6 ratio now binds above the 6,000 floor.
+  p.contract!.salaries[0]!.amount = 6_144;
   seasonMoods(s); expect(s.moods?.of[p.id]?.kind).toBe('pressure');
   const repeated = JSON.stringify(s.moods); seasonMoods(s); expect(JSON.stringify(s.moods)).toBe(repeated);
 });

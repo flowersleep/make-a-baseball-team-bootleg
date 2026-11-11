@@ -1,0 +1,40 @@
+{
+  "capturedUtc": "2026-11-07T09:43:50.211Z",
+  "head": "8612e0b8936d65b9784278a9d44203f7b81c3e8b",
+  "status": "actual-production-v2-codec-capture",
+  "scope": "Generated source cohort is an explicit administrative/benchmark fixture, not a completed playable historical season. No profile version string was rewritten.",
+  "sources": {
+    "src/rules/profiles/mlb.ts": "7d8da578cdb3bca904d56fa1fe03d3465a31a86f40fe60a0eb8b1296be33fbcc",
+    "src/save/format.ts": "8031117bcc6f011431bc847be63d67332063b243835cc0c74c5e4bf3ae3e9cc7",
+    "src/save/profile.ts": "216a72766dd52f76a300431a36f5b5245c6bd352b2ae8b03eff66850a04fbb5d",
+    "src/save/profile-migrate.ts": "c85b1701a27a0b3e77b6c90bd295e32013aecf42a439be96dbe183bfb7705319",
+    "src/league/history.ts": "3eb4e5bc7188d1568cf4abbc01c58be6bb9a5c4674bcd7faed242a7c311e3eda",
+    "src/league/offseason.ts": "33565c24faabc6c39040d931ee73c6f16df97fae86c18d50aeab4f70ed68b4a3",
+    "src/league/profile-service-contracts.ts": "38b1ca5c33e0fe9b6d908a124509be84bddc7a552d5a58339848dd8b640cb98d",
+    "tests/fixtures/mlb-perf-fixture.ts": "e677fae079d8fb1fe14606c23b2f3bf2fd74a94b2dafbea4aa3ec908e2955e21"
+  },
+  "snapshots": [
+    {
+      "name": "untouched-initial",
+      "file": "untouched-initial.json.gz",
+      "bytes": 1961,
+      "gzipSha256": "c5ecebc427507d2d57f9113152f6d029234407c58410508c21de31c1d3019f69",
+      "serializedSha256": "f8b368b395493cde1b3589bd0439c2bc4641175508e6ea152e2c9e7aa4e3e87a",
+      "profileVersion": "mlb-2026-v2",
+      "players": 0,
+      "year": 1995,
+      "financeBookPresent": false
+    },
+    {
+      "name": "generated-cohort",
+      "file": "generated-cohort.json.gz",
+      "bytes": 1854972,
+      "gzipSha256": "3eedaf83e0aa2b56f79ae6e60c1011f4999180f59256141eb714ebb540786a7e",
+      "serializedSha256": "ea93808ac9b2baeebfa3dc7fbedb1a58e2a28af7ef267ec92bf6ed1420308d09",
+      "profileVersion": "mlb-2026-v2",
+      "players": 5250,
+      "year": 2026,
+      "financeBookPresent": false
+    }
+  ]
+}

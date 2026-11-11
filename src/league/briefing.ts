@@ -75,7 +75,7 @@ function spotGrade(s: LeagueState, teamId: TeamId, spot: Spot, date: string): { 
 }
 
 /** The briefing: up to three items, most pressing first. */
-export function briefing(s: LeagueState): BriefItem[] {
+export function briefing(s: LeagueState, formatMoney: (amount: number) => string = won): BriefItem[] {
   const u = s.user;
   if (!u || u.fired) return [];
   const me = u.teamId;
@@ -149,7 +149,7 @@ export function briefing(s: LeagueState): BriefItem[] {
               ? __i18n_k("league.briefing.briefing.facts.ceab4fb3", { label: label, name: worst.who.name, ours: worst.ours, value: lineOf(s, worst.who) ? `, ${lineOf(s, worst.who)}` : '', avg: avg })
               : __i18n_k("league.briefing.briefing.facts.cd2ca467", { label: label, avg: avg }),
           prospect ? __i18n_k("league.briefing.briefing.facts.1b9b8dac", { name: prospect.name, ageIn: ageIn(prospect, s.year), current: prospect.scouting.current, futureValue: prospect.scouting.futureValue }) : __i18n_k("league.briefing.briefing.facts.e7071735"),
-          __i18n_k("league.briefing.briefing.facts.afe64a9e", { label: label, others: others, value: best ? __i18n_k("league.briefing.briefing.facts.00fafe48", { name: best.name, current: best.scouting.current, won: won(poolAsk(s, best)) }) : '' }),
+          __i18n_k("league.briefing.briefing.facts.afe64a9e", { label: label, others: others, value: best ? __i18n_k("league.briefing.briefing.facts.00fafe48", { name: best.name, current: best.scouting.current, won: formatMoney(poolAsk(s, best)) }) : '' }),
         ],
         options: [
           { label: __i18n_k("league.briefing.options.label.4fdc1049", { label: label }), note: s.phase === 'regular' && date > `${s.year}-${rules().trade.deadline}` ? __i18n_k("league.briefing.options.note.c9708ec9") : __i18n_k("league.briefing.options.note.ca7714ff"), go: { tab: 'market', view: 'search', spot } },
@@ -185,8 +185,8 @@ export function briefing(s: LeagueState): BriefItem[] {
     items.push({
       id: 'payroll-over',
       tone: 'warn',
-      title: __i18n_k("league.briefing.briefing.title.d47ba9cf", { payYear: payYear, won: won(payroll - u.payrollBudget) }),
-      facts: [__i18n_k("league.briefing.briefing.facts.3390601a", { won: won(payroll), won2: won(u.payrollBudget) }), __i18n_k("league.briefing.briefing.facts.5dd2fb46")],
+      title: __i18n_k("league.briefing.briefing.title.d47ba9cf", { payYear: payYear, won: formatMoney(payroll - u.payrollBudget) }),
+      facts: [__i18n_k("league.briefing.briefing.facts.3390601a", { won: formatMoney(payroll), won2: formatMoney(u.payrollBudget) }), __i18n_k("league.briefing.briefing.facts.5dd2fb46")],
       options: [
         { label: __i18n_k("league.briefing.options.label.e1df1ebf"), note: __i18n_k("league.briefing.options.note.3e669a26"), go: { tab: 'market', view: 'release' } },
         { label: __i18n_k("league.briefing.options.label.428749ee"), note: __i18n_k("league.briefing.options.note.4f6740e9"), go: { tab: 'market', view: 'trade' } },
@@ -198,7 +198,7 @@ export function briefing(s: LeagueState): BriefItem[] {
       id: 'fund-negative',
       tone: 'warn',
       title: __i18n_k("league.briefing.briefing.title.f461f238"),
-      facts: [__i18n_k("league.briefing.briefing.facts.2c61708c", { won: won(u.fund) }), __i18n_k("league.briefing.briefing.facts.c6ea5aa8")],
+      facts: [__i18n_k("league.briefing.briefing.facts.2c61708c", { won: formatMoney(u.fund) }), __i18n_k("league.briefing.briefing.facts.c6ea5aa8")],
       options: [{ label: __i18n_k("league.briefing.options.label.d22c5d41"), note: __i18n_k("league.briefing.options.note.2160336b"), go: { tab: 'club', view: 'office' } }],
       weight: 80,
     });

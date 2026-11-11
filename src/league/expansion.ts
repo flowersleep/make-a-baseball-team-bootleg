@@ -1,3 +1,8 @@
+import { hasProfileBoard, profileBoardDecision, resolveProfileBoard } from './profile-board-meeting';
+import { recordOwnerFundedEntry } from './profile-entry-funding';
+import { openProfileFoundingCash } from './profile-cash-state';
+import { createProfileMinorSigning } from './profile-service-contracts';
+import { beginProfileSeasonDay } from './season';
 import { foreignOwnershipRoom } from './profile-registration';
 import { profileDistributionDecision, submitProfileDistribution } from './profile-distribution';
 import { foundingAssignments, foundingSavedMessage } from './profile-founding';
@@ -21,6 +26,7 @@ import { cityById } from '../club/cities';
 import { scenarioDef, supportFactor } from './scenarios';
 import { WARD } from './ward';
 import { addAlert } from './alerts';
+import { profileFantasyPickAllowed } from './profile-fantasy';
 import { aiFantasyChoice, isFantasyWinter, makeFantasyPick } from './fantasy';
 import { baseSupport, electMayor } from './parent';
 import { capPlayers, foreignCap, foreignCost, slotForeigners } from './foreigncap';
@@ -28,7 +34,7 @@ import { milestone, unlock } from './milestones';
 import type { ParentCompanyType } from '../club/types';
 import { fromDraftProspect, placeClass } from '../model/player';
 import type { Player, PlayerId, Team, TeamId } from '../model/types';
-import { foreignNewCapUsd, minimumSalaryFor, expansionTerms, leagueProfile, rules } from '../rules/profile';
+import { boardRulesAvailable, foreignNewCapUsd, minimumSalaryFor, expansionTerms, leagueProfile, rules } from '../rules/profile';
 import { foreignContract, storedFromUsd, renewSalary, salaryIn, usdTotal } from './contracts';
 import { splitContract, usd } from './foreign';
 import { dealTotal, reply, signsElsewhere, suggestedOffer, termsFor, type ForeignOffer } from './foreigntalks';
@@ -124,7 +130,7 @@ export const STADIUM_PLANS = {
 
 export function budgetFor(settings: ExpansionSettings) {
   const policy = leagueProfile().founding;
-  const m = policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
+  const m = policy?.budgetPlans?.[settings.financePlan ?? 'standard'] ?? policy?.budgets[settings.parentType] ?? PARENT_MONEY[settings.parentType];
   const city = cityById(settings.cityId)!;
   const k = DIFFICULTY_MONEY[settings.difficulty];
   const marketAdj = (city.market - 60) * (policy?.marketPayrollPerPoint ?? 400); // ±0.4억 per market point
@@ -196,10 +202,13 @@ const spend = (s: LeagueState, label: string, amount: number, capital = false) =
 
 export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (s.user) throw new Error('a club is already founded');
-  const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID);
+  if (settings.scenario && !leagueProfile().scenarios.includes(settings.scenario)) throw new Error('Scenario is not supported by this league');
+  if (leagueProfile().founding?.entryFeeFunding === 'pending') throw new Error('MLB entry-fee funding decision is pending');
+  const assignments = foundingAssignments(settings, EXPANSION_ID, RIVAL_ID, { seed: s.seed, firstTeamYear: startYear() + (settings.promotion === 'immediate' ? 1 : 2) });
   const city = cityById(settings.cityId);
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
   const y0 = startYear();
+  if (s.profileCash && !beginProfileSeasonDay(s, foundingDate())) throw new Error('The league paused before the founding day');
   const firstTeamYear = settings.promotion === 'immediate' ? y0 + 1 : y0 + 2;
   const plan = STADIUM_PLANS[settings.stadium];
   const team: Team = {
@@ -217,15 +226,15 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   };
   if (assignments) {
     s.profileAssignments = assignments;
-    s.leagueSides = { sides: Object.fromEntries(Object.entries(assignments.leagues).map(([id, league]) => [id, league === leagueProfile().founding!.leagues[0] ? 'dream' : 'magic'])), playoffs: 'npb' };
+    s.leagueSides = { sides: Object.fromEntries(Object.entries(assignments.leagues).map(([id, league]) => [id, league === leagueProfile().founding!.leagues[0] ? 'dream' : 'magic'])), playoffs: leagueProfile().postseason.style === 'mlb12' ? 'kbo' : 'npb' };
   }
   s.teams.push(team);
   s.rosters[EXPANSION_ID] = emptyRoster();
   const b = budgetFor(settings);
-  s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
+  s.user = { teamId: EXPANSION_ID, settings, fund: b.fund, payrollBudget: b.payrollBudget, firstTeamYear, ledger: [], support: Math.round(baseSupport(settings.parentType, settings.financePlan) * DIFFICULTY_MONEY[settings.difficulty] * supportFactor(settings)), trust: scenarioDef(settings.scenario)?.owner?.startTrust ?? PARENT.startTrust, budgetScale: 1 };
   if (settings.scenario) s.user.scenario = { status: 'active' };
   // 1.9.9: the board changes the rules by vote; in a legacy game only once the KBO's own history is played out.
-  if (settings.board) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
+  if (settings.board && (boardRulesAvailable(s) || hasProfileBoard(s))) s.board = { on: true, since: s.legacy ? LEGACY_BOARD_FROM : y0, changes: [], log: [] };
   // 1.8.1, scenario 돌아온 탕아: SSG has moved to its dome in 청라, leaving 문학 to us (game fiction).
   if (settings.scenario === 'prodigal') {
     const ssg = s.teams.find((t) => t.id === 'ssg');
@@ -246,14 +255,22 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (settings.scenario === 'unified' || settings.scenario === 'unifiedFree') foundNorthClubs(s, y0, firstTeamYear, settings.cityId, settings.twelve && settings.twelve.mode !== 'off' ? NORTH_AI_CLUBS - 1 : NORTH_AI_CLUBS);
   // A citizen club is founded by the mayor elected in June 2026 (parent.ts).
   if (settings.parentType === 'citizen') s.user.mayor = electMayor(s, y0);
-  spend(s, __i18n_k("league.expansion.foundClub.b77f9a73"), b.entryFee, true);
+  if (leagueProfile().founding?.entryFeeFunding === 'owner-contribution') recordOwnerFundedEntry(s, EXPANSION_ID, foundingDate());
+  else spend(s, __i18n_k("league.expansion.foundClub.b77f9a73"), b.entryFee, true);
   spend(s, __i18n_k("league.expansion.foundClub.db42ddad"), b.developmentFund, true);
   const founding = leagueProfile().founding;
   if (founding) {
     spend(s, foundingSavedMessage('deposit'), b.deposit, true);
     s.user.foundingDeposit = { amount: b.deposit, paidIn: y0, returnIn: y0 + founding.depositReturnAfter };
     if (founding.simultaneousCompanion) foundRival(s, { ...suggestRival(s, y0), format: 'two' }, y0, firstTeamYear);
+    if (founding.entryFeeFunding === 'owner-contribution' && s.twelve) recordOwnerFundedEntry(s, s.twelve.teamId, foundingDate());
   } else s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.6c985efe", { value: b.deposit / 10000 }), amount: 0 });
+  if (s.profileCash) {
+    openProfileFoundingCash(s, foundingDate());
+    const reserve = (s.majorRoster ??= { reserve: {} }).reserve;
+    reserve[EXPANSION_ID] ??= [];
+    if (s.twelve) reserve[s.twelve.teamId] ??= [];
+  }
   if (plan.opens) s.user.ledger.push({ year: s.year, label: __i18n_k("league.expansion.foundClub.label.4fa11646", { label: plan.label, opens: plan.opens }), amount: 0 });
   // 1.6.0, scenario 강철야구: the first squad is retired players and players nobody drafted, and a bigger tryout.
   s.pending = settings.scenario === 'steel' ? { kind: 'tryout', candidates: [...comebackPool(s), ...tryoutPool(s).filter((p) => p.status === 'amateur')].map((p) => p.id), max: STEEL.tryout } : { kind: 'tryout', candidates: tryoutPool(s).map((p) => p.id), max: 20 };
@@ -397,7 +414,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
   switch (step) {
     case 'board':
       // 1.9.9: the winter's board meeting, when it meets and our club is in the first team.
-      return boardDecision(s, o.year);
+      return hasProfileBoard(s) ? profileBoardDecision(s, o.year) : boardDecision(s, o.year);
     case 'military':
       return militaryDecision(s);
     case 'international':
@@ -431,7 +448,7 @@ export function decide(s: LeagueState, step: OffseasonStep): Decision | null {
       // The March tournament's squad (V0.12), then the camp plans.
       return nextNationalDecision(s, marchEvents(next)) ?? campDecision(s);
     case 'freeAgency': {
-      if (isFantasyWinter(s, o.year)) return null;
+      if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, o.year)) return null;
       // 2.0.37: our free agents Japan wants first (abroad.ts), then the club options.
       return abroadDecision(s, next) ?? faOptionsDecision(s, next);
     }
@@ -547,7 +564,10 @@ setOffseasonHooks({ begin: yearlyGrant, draftSlots, decide, rookies: rookieBonus
 
 // ── Resolving decisions ──────────────────────────────────────────────────────────────────────────
 
+import { answerProfileRule5Return, canAcceptProfileRule5Return } from './profile-rule5-return';
+
 export type DecisionInput =
+  | { kind: 'rule5Return'; accept: boolean }
   | { kind: 'tryout'; ids: PlayerId[] }
   | { kind: 'draftPick'; id: PlayerId | null; pass?: boolean; prefer?: import('./offseason').DraftPrefer } // null: let the scouts pick (2.0.60: under the priority)
   /** 판타지 드래프트 (1.6.0): a player, or null for the scouts' pick; `autoUntil` hands our picks to the scouts through that round. */
@@ -570,6 +590,7 @@ export type DecisionInput =
   | { kind: 'rivalProtect'; ids: PlayerId[] }
   /** 1.9.9: our vote on each motion, and the motion we put (an index into the options), if any. */
   | { kind: 'board'; votes: BoardVote[]; own: number | null }
+  | { kind: 'profileBoard'; votes: BoardVote[]; own: number | null }
   | AnnualInput;
 
 const isAnnualInput = (input: DecisionInput): input is AnnualInput => isAnnual(input.kind);
@@ -583,9 +604,13 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
   const d = s.pending;
   const u = user(s);
   if (!d || d.kind !== input.kind) return __i18n_k("league.expansion.checkDecision.d443b36f");
+  if (input.kind === 'rule5Return') {
+    if (d.kind !== 'rule5Return' || typeof input.accept !== 'boolean' || s.profileMlbRule5Holds?.[d.id]?.from !== u.teamId) return __i18n_k('port.mlb.return.unavailable');
+    return !input.accept || canAcceptProfileRule5Return(s, d.id) ? null : __i18n_k('port.mlb.return.capacity');
+  }
   if (isAnnualInput(input)) return checkAnnual(s, d, input);
   const next = nextSeasonOf(s);
-  const payrollAfter = (ids: PlayerId[]) => projectedPayroll(s, u.teamId, next) + ids.reduce((a, id) => a + (salaryIn(s.players[id]!, next) || renewSalary(s.players[id]!, next)), 0);
+  const payrollAfter = (ids: PlayerId[]) => projectedPayroll(s, u.teamId, next) + ids.reduce((a, id) => a + (salaryIn(s.players[id]!, next) || renewSalary(s.players[id]!, next, s)), 0);
   switch (input.kind) {
     case 'naturalize':
       return input.answer === 'support' || input.answer === 'decline' ? null : __i18n_k("league.userclub.checkAnnual.db09d1ab");
@@ -599,8 +624,9 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
       if (input.ids.length > dd.max) return __i18n_k("league.expansion.checkDecision.3c960698", { max: dd.max });
       return null;
     }
+    case 'profileBoard':
     case 'board': {
-      const dd = d as Extract<Decision, { kind: 'board' }>;
+      const dd = d as Extract<Decision, { kind: 'board' | 'profileBoard' }>;
       if (input.votes.length !== dd.motions.length || input.votes.some((v) => v !== 'yes' && v !== 'no' && v !== 'abstain')) return __i18n_k("league.expansion.text.8e93d31b");
       if (input.own != null && !dd.options[input.own]) return __i18n_k("league.expansion.text.9d756aea");
       return null;
@@ -608,6 +634,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     case 'fantasyPick': {
       const f = s.offseason?.fantasy;
       if (!f) return __i18n_k("league.expansion.checkDecision.3fa20ab1");
+      if (input.id && s.league && s.league !== 'kbo' && f.pool.includes(input.id) && !profileFantasyPickAllowed(s, f, s.user!.teamId, s.players[input.id]!)) return __i18n_k('port.scenario.pickLimit');
       if (input.id && !f.pool.includes(input.id)) return __i18n_k("league.expansion.checkDecision.11dcd2b0");
       if (input.autoUntil != null && (!Number.isInteger(input.autoUntil) || input.autoUntil < 1)) return __i18n_k("league.expansion.checkDecision.67c59ed1");
       return null;
@@ -696,12 +723,26 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     return;
   }
   switch (input.kind) {
+    case 'rule5Return':
+      answerProfileRule5Return(s, (d as Extract<Decision, { kind: 'rule5Return' }>).id, input.accept);
+      break;
     case 'tryout': {
       for (const id of input.ids) {
         const p = s.players[id]!;
+        if (s.profileCash) {
+          const date = profileCalendarDate(s);
+          const signing = createProfileMinorSigning(s, p, u.teamId, date, 0);
+          if (!p.career.length) p.proSince = Number(date.slice(0, 4));
+          p.profileMinorPayroll = signing.minorPayroll;
+          sign(s, p, u.teamId, signing.contract);
+          const roster = s.rosters[u.teamId]!;
+          roster[farmLevel().rosterKey] = roster[farmLevel().rosterKey].filter(playerId => playerId !== id);
+          roster.third.push(id);
+          continue;
+        }
         const first = startYear() + 1;
         p.proSince = Math.max(p.proSince, first);
-        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: first - 1, signingBonus: 0, salaries: [{ season: first, amount: p.career.length ? renewSalary(p, first) : minimumSalaryFor(first) }] });
+        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: first - 1, signingBonus: 0, salaries: [{ season: first, amount: p.career.length ? renewSalary(p, first, s) : minimumSalaryFor(first) }] });
       }
       // Unchosen amateurs leave; unchosen released pros stay retired.
       for (const id of (d as Extract<Decision, { kind: 'tryout' }>).candidates) if (!input.ids.includes(id) && s.players[id]?.status === 'amateur') delete s.players[id];
@@ -747,7 +788,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     case 'released':
       for (const id of input.ids) {
         const p = s.players[id]!;
-        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] });
+        sign(s, p, u.teamId, { teamId: u.teamId, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next, s) }] });
         noteMove(s, p, 'signReleased', null, u.teamId);
       }
       if (s.offseason) s.offseason.released = s.offseason.released.filter((id) => !input.ids.includes(id));
@@ -755,6 +796,9 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
     case 'rival':
       resolveRival(s, d as Extract<Decision, { kind: 'rival' }>, input.settings);
       if (input.move && input.settings && s.twelve) moveToClub(s, s.twelve.teamId, s.twelve.founded, input.settings, s.twelve.firstTeam);
+      break;
+    case 'profileBoard':
+      resolveProfileBoard(s, d as Extract<Decision, { kind: 'profileBoard' }>, input.votes, input.own);
       break;
     case 'board':
       resolveBoard(s, d as Extract<Decision, { kind: 'board' }>, input.votes, input.own);
@@ -825,7 +869,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   }
   s.pending = null;
   if (s.offseason) advanceOffseason(s);
-  else if (['draftPick', 'developmentRights'].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
+  else if (['draftPick', 'rule5Return', 'developmentRights', ...(leagueProfile().majorRoster ? ['rookieBonus'] : [])].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */
@@ -922,6 +966,9 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
   const next = nextSeasonOf(s);
   const best = (ids: PlayerId[], n: number) => [...ids].sort((a, b) => keepValue(s.players[b]!, next) - keepValue(s.players[a]!, next)).slice(0, Math.max(0, n));
   switch (d.kind) {
+    case 'rule5Return': return { kind: 'rule5Return', accept: canAcceptProfileRule5Return(s, d.id) };
+    case 'profileBoard':
+      return { kind: 'profileBoard', votes: d.expected.map(row => row[s.user!.teamId] ?? 'abstain'), own: null };
     case 'board':
       return { kind: 'board', votes: autoBoard(s, d), own: null };
     case 'tryout':

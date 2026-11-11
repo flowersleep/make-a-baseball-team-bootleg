@@ -1,4 +1,5 @@
 import { k as __i18n_k } from '../i18n/index';
+import { payProfileUserExpense } from './profile-user-payment';
 /* Staff contracts in detail (1.8.0, from the 1.7 feedback: 감독/코치 계약 세분화). A KBO manager signs for two to
    three years as "3년 총액 21억 (계약금 5억 · 연봉 5억)"; coaches sign for a year or two on salary alone. The club
    now chooses the length when it hires or renews (a manager one to four years, a head coach one to three), a
@@ -69,7 +70,7 @@ export function extendStaff(s: LeagueState, role: StaffRole, years: number) {
   m.bonus = bonus;
   const year = seasonNow(s);
   if (bonus) {
-    u.fund -= bonus;
+    if (!payProfileUserExpense(s, bonus, 'staff-contract', `staff-extend:${m.id}`, 'obligation')) u.fund -= bonus;
     u.ledger.push({ year, label: __i18n_k("league.staffdeals.text.b381fdab", { role: STAFF_LABELS[role], name: m.name }), amount: -bonus });
   }
   (u.log ??= []).push({ year, text: __i18n_k("league.staffdeals.text.6be6a14d", { role: STAFF_LABELS[role], name: wagwa(m.name), years, salary: money(salary), until: m.until }) });

@@ -26,6 +26,7 @@ export function resolveProfileStandings(teamIds: string[], games: GameScore[], s
   for (const league of schedule.leagues) {
     const members = new Set(league.divisions.flat());
     for (const id of members) leagueOf.set(id, league.id);
+    const divisionOf = new Map(league.divisions.flatMap((ids) => ids.map((id) => [id, new Set(ids)] as const)));
     const criteria = policy.byLeague[league.id];
     if (!criteria) throw new Error(`Missing standings policy for ${league.id}`);
     const rank = new Map(previous.filter((row) => members.has(row.teamId)).map((row) => [row.teamId, row.rank]));
@@ -43,7 +44,8 @@ export function resolveProfileStandings(teamIds: string[], games: GameScore[], s
       const tied = new Set(rows.map((row) => row.teamId));
       const value = (row: StandingRow) => criterion === 'percentage' ? row.pct : criterion === 'wins' ? row.w
         : criterion === 'tiedPercentage' ? percentage(row.teamId, tied, games)
-          : criterion === 'leaguePercentage' ? percentage(row.teamId, members, games) : -rank.get(row.teamId)!;
+          : criterion === 'leaguePercentage' ? percentage(row.teamId, members, games)
+            : criterion === 'divisionPercentage' ? percentage(row.teamId, divisionOf.get(row.teamId)!, games) : -rank.get(row.teamId)!;
       const groups = new Map<number, StandingRow[]>();
       for (const row of rows) { const key = value(row); groups.set(key, [...(groups.get(key) ?? []), row]); }
       return [...groups].sort(([a], [b]) => b - a).flatMap(([, group]) => resolve(group, step + 1));
@@ -63,7 +65,7 @@ export function profileStandings(s: LeagueState): StandingRow[] {
   if (!policy) return standings(teamIds, s.scores);
   const founding = leagueProfile().founding;
   const sides = founding ? teamIds.map((id) => founding.leagues.indexOf(s.profileAssignments?.leagues[id] ?? founding.baseLeagues[id]!)) : undefined;
-  const schedule = scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}) });
+  const schedule = scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}), ...(s.profileAssignments ? { assignments: s.profileAssignments } : {}) });
   const previous = s.history.findLast((season) => season.year === s.year - 1)?.table ?? [];
   return resolveProfileStandings(teamIds, s.scores, schedule, policy, previous, s.seed, s.year);
 }

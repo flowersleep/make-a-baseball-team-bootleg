@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 /* The dark side (V0.12; user's club only, like life.ts). Now and then one of our players drives drunk, gets into a
    fight, is caught doping, or is found fixing games. The KBO's penalties are the real ones (RULES.md §9, S73–S75):
@@ -203,7 +204,7 @@ function clubTroubleDay(s: LeagueState, kind: ClubTrouble, date: string) {
   const fine = S.club.fine[kind];
   clubState(s, u.teamId).interest -= S.club.mood[kind];
   if (fine) {
-    u.fund -= fine;
+    if (!payProfileUserExpense(s, fine, 'club-discipline', 'club-fine', 'obligation')) u.fund -= fine;
     u.ledger.push({ year: s.year, label: __i18n_k("league.scandals.text.c7c25019"), amount: -fine });
   }
   const particle = iga(club).slice(club.length);
@@ -292,7 +293,7 @@ export function checkInspect(s: LeagueState, id: PlayerId): string | null {
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || p.teamId !== u.teamId) return __i18n_k("league.scandals.checkInspect.3b1be98c");
-  if (u.fund < S.doping.inspectCost) return __i18n_k("league.scandals.checkInspect.2ffbf119");
+  if (profileUserSpendingCash(s) < S.doping.inspectCost) return __i18n_k("league.scandals.checkInspect.2ffbf119");
   if (p.life?.inspected === s.year) return __i18n_k("league.scandals.checkInspect.215d2598");
   return null;
 }
@@ -303,7 +304,7 @@ export function inspect(s: LeagueState, id: PlayerId) {
   const u = s.user!;
   const p = s.players[id]!;
   const date = s.phase === 'regular' ? (s.schedule[s.next]?.date ?? `${s.year}-10-01`) : `${s.year}-12-15`;
-  u.fund -= S.doping.inspectCost;
+  if (!payProfileUserExpense(s, S.doping.inspectCost, 'club-operations', 'inspection', 'elective')) u.fund -= S.doping.inspectCost;
   u.ledger.push({ year: s.year, label: __i18n_k("league.scandals.inspect.label.688d712a", { name: p.name }), amount: -S.doping.inspectCost });
   const life = (p.life ??= {});
   life.inspected = s.year;

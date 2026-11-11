@@ -127,8 +127,15 @@ function setSolid(on) { solidOn = !!on; }
 function solid() { return solidOn; }
 
 const solidCache = new Map();
+const solidBytes = new Map();
 /* club-content C7: images kept (each 2560-wide JPEG data URL is several hundred KB). */
 const SOLID_CACHE_MAX = 24;
+function clearCache() { clearImages(); }
+function cacheInfo() {
+  let encodedChars = 0;
+  solidCache.forEach(function (url) { encodedChars += url.length; });
+  return { entries: solidCache.size, encodedChars: encodedChars, blobBytes: Array.from(solidBytes.values()).reduce((sum, size) => sum + size, 0) };
+}
 const SOLID_W = 1500, SOLID_H = 750;      // SVGの地の比（1320:660）と同じ 2:1
 
 /* 何画素で焼くか。**窓の幅と画面の細かさから決める。**
@@ -231,9 +238,9 @@ function requestPark(o) {
     const url = URL.createObjectURL(blob);
     while (solidCache.size >= SOLID_CACHE_MAX) {
       const oldest = solidCache.keys().next().value;
-      URL.revokeObjectURL(solidCache.get(oldest)); solidCache.delete(oldest);
+      URL.revokeObjectURL(solidCache.get(oldest)); solidCache.delete(oldest); solidBytes.delete(oldest);
     }
-    solidCache.set(spec.key, url); bakeStats.baked++;
+    solidCache.set(spec.key, url); solidBytes.set(spec.key, blob.size); bakeStats.baked++;
     return url;
   }).catch(() => null).finally(() => { if (pendingImages.get(spec.key) === job) pendingImages.delete(spec.key); bakeStats.pending = pendingImages.size; });
   pendingImages.set(spec.key, job); bakeStats.pending = pendingImages.size; bakeQueue = job;
@@ -252,6 +259,7 @@ function clearImages() {
   cancelPending();
   for (const url of solidCache.values()) URL.revokeObjectURL(url);
   solidCache.clear();
+  solidBytes.clear();
 }
 
 /* 世界の座標 → その絵の中の百分率。**絵と同じカメラから作る。** */
@@ -470,6 +478,6 @@ function artSolid(url, opt, pal, home) {
 }
 
 P.stadium = { art, timeOf, setImage, imageOf, setCrowd, crowdOf, TIME, setSolid, solid,
-  parkImage, requestPark, projectorFor, clearImages, cancelPending,
+  parkImage, requestPark, projectorFor, clearImages, cancelPending, clearCache, cacheInfo,
   setWorkerBake: fn => { workerBake = fn; }, bakeStats, meshFor, renderOptions };
 })(window.KaspenaPresentation = window.KaspenaPresentation || {});

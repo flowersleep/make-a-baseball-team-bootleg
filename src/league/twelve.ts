@@ -31,7 +31,7 @@ export function sidesOf(s: LeagueState, year = s.year): Record<TeamId, LeagueSid
   if (s.twelve?.format === 'two' && twelveClubs(s, year) && s.twelve.leagues) return s.twelve.leagues;
   const sides = s.leagueSides?.sides;
   if (sides && firstTeamIds(s, year).every((id) => sides[id])) return sides;
-  const shape = scheduleShapes().plan({ teamIds: firstTeamIds(s, year), year, seed: s.seed });
+  const shape = scheduleShapes().plan({ teamIds: firstTeamIds(s, year), year, seed: s.seed, ...(s.profileAssignments ? { assignments: s.profileAssignments } : {}) });
   if (shape.opponents.kind === 'legacy' || shape.leagues.length !== 2) return undefined;
   return Object.fromEntries(shape.leagues.flatMap((l, i) => l.divisions.flat().map((id) => [id, i === 0 ? 'dream' : 'magic'])));
 }

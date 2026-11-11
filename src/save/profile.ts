@@ -1,5 +1,8 @@
+import { profileRule5ReturnSaveProblem } from '../league/profile-rule5-return-validation';
 import { k } from '../i18n';
 import { isLeagueId, profileOf } from '../rules/profile';
+import { profileContractTermProblem } from '../league/profile-contract-term';
+import { profileSavedFinanceProblem } from '../league/profile-finance-validation';
 
 export interface LeagueSaveProblem {
   problem: 'leagueUnavailable' | 'leagueVersion' | 'damaged';
@@ -23,5 +26,20 @@ export function leagueSaveProblem(raw: unknown): LeagueSaveProblem | null {
     problem: 'leagueVersion',
     message: k('port.profile.saveVersion', { league: state.league, version: String(state.leagueVersion ?? ''), current: profile.version }),
   };
+  if (state.league === 'mlb') {
+    const players = (raw as { players?: unknown }).players;
+    if (players && typeof players === 'object' && !Array.isArray(players)) {
+      for (const player of Object.values(players)) {
+        if (!player || typeof player !== 'object') continue; // The common schema owns invalid players.
+        const contract = (player as { contract?: unknown }).contract;
+        if (contract != null && profileContractTermProblem(contract)) {
+          return { problem: 'damaged', message: k('port.profile.contractTermsIncomplete') };
+        }
+      }
+    }
+  }
+  if (state.league === 'mlb' && (profileSavedFinanceProblem(raw, profile) || profileRule5ReturnSaveProblem(raw))) {
+    return { problem: 'damaged', message: k('port.profile.financeHistoryIncomplete') };
+  }
   return null;
 }

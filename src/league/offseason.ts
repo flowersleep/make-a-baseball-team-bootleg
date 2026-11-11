@@ -1,8 +1,17 @@
+import { closeProfileBoardProspects } from './profile-board-prospects';
+import { invalidateMajorOwnership } from './profile-ownership-scope';
+import { hasProfileBoard, holdProfileBoardMeeting } from './profile-board-meeting';
+import type { MlbLedgerValidationBatch } from './profile-mlb-draft-ledger';
+import { openMlbCalendarDraft, openMlbDraftFromSlots, mlbDraftBonus, mlbDraftEligible, validateMlbPick, passMlbPick, runMlbDraft } from './profile-mlb-draft';
+import { profileCalendarDate } from './profile-calendar';
+import { createProfileMajorPromotion, profileServiceContractQuote, profileTransferPromotionDate, recordProfileContract } from './profile-service-contracts';
+import { profileServiceFreeAgent } from './profile-service-free-agency';
+import { createProfileContractTerm } from './profile-contract-term';
 import { refundFoundingDeposit } from './profile-founding';
 import { pendingProfileWaiver } from './profile-waivers';
 import { profileActivityBlocked } from './profile-registration';
 import { foreignOwnershipRoom, revokeProfilePostEligibility } from './profile-registration';
-import { draftPolicy, draftMessage, profileDraftSlots, openProfileDraft, profileDraftEligible, nominationPending, submitProfileNomination, recordProfilePick, passProfilePick, runProfileRegular, runProfileDevelopment } from './profile-draft';
+import { draftPolicy, npbDraftPolicy, draftMessage, profileDraftSlots, openProfileDraft, profileDraftEligible, nominationPending, submitProfileNomination, recordProfilePick, passProfilePick, runProfileRegular, runProfileDevelopment } from './profile-draft';
 import { asiaQuotaValue } from '../rules/access';
 import { militaryServiceOn } from '../rules/access';
 import { farmLevel, farmSettings } from './farm';
@@ -33,7 +42,7 @@ import { draftRegionOf } from './territorial';
 import { moodWinter } from './contractmood';
 import { schoolBoost, schoolPick } from './schools';
 import { hashUnit, observe, overall, rng, toGrade, type Tools } from '../draftroom';
-import type { Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
+import type { Contract, Player, PlayerId, SeasonRecord, TeamId } from '../model/types';
 import { leagueProfile, minimumSalaryFor, salaryCapFor, rules } from '../rules/profile';
 import { developmentOpen } from './features';
 import { budgetBonus, contractPolicy, foreignContract, usdFromStored, renewSalary, rookieContract, salaryIn, slotBonus, usdTotal } from './contracts';
@@ -71,6 +80,8 @@ import { seasonFans } from './fans';
 import { aiStaffWinter } from './staff';
 import { runAiPosting } from './posting';
 import { mlbWinter } from './mlb';
+import { finishRecordedProfileHistoryWinter } from './profile-major-history';
+import { runProfileRule5 } from './profile-mlb-rule5';
 import { GROWTH, OFFSEASON as O, STAFF } from './tuning';
 import { aiTakesKnown, expireForeignPool, foreignPoolAsk, leavePool, poolChoice, toForeignPool } from './foreignpool';
 import { draftReturnees, overseasDirects } from './returnees';
@@ -80,6 +91,7 @@ import { staffEdge, staffRating } from './staff';
 import { gmDraftWeights, gmOf, sidesOf } from './twelve';
 import { closeRivalry } from './rivalry';
 import { facilityAging, facilityGrowth } from './facilities';
+import { settleProfileAnnualCbt } from './profile-annual-cbt';
 import { declineOf, growTools, matureAge, traitsOf } from './traits';
 import { heroInterview } from './interviews';
 import { applyCombine } from './combine';
@@ -176,6 +188,7 @@ export function closeSeason(s: LeagueState) {
   }
   s[farmLevel().seasonKey] = null;
   payIncentives(s, s.year);
+  settleProfileAnnualCbt(s);
   applyDemotionCuts(s, s.year);
   judgeStarterPromises(s, s.year);
   settleCap(s, s.year);
@@ -203,6 +216,7 @@ export function closeSeason(s: LeagueState) {
   const summary = s.history[s.history.length - 1]!;
   seasonAlert(s, s.year);
   summary.awards = computeAwards(s, s.year, summary.table, summary.champion);
+  if (s.league === 'mlb') closeProfileBoardProspects(s);
   awardHonours(s, s.year, summary.awards);
   nicknameWinter(s, s.year);
   awardAlert(s, s.year, summary.awards);
@@ -366,8 +380,10 @@ export function rescout(p: Player, season: number, yearIndex: number, r: () => n
 // ── Leaving the league ───────────────────────────────────────────────────────────────────────────
 
 function removeFromRoster(s: LeagueState, p: Player) {
+  invalidateMajorOwnership(s);
   if (!p.teamId) return;
   revokeProfilePostEligibility(s, p.id, p.teamId);
+  if (s.majorRoster?.reserve[p.teamId]) s.majorRoster.reserve[p.teamId] = s.majorRoster.reserve[p.teamId]!.filter(id => id !== p.id);
   const r = s.rosters[p.teamId];
   if (r) {
     r.active = r.active.filter((id) => id !== p.id);
@@ -516,6 +532,8 @@ export function faSeasonsFor(p: Player, season: number): number {
 }
 
 export function isFreeAgent(p: Player, next: number) {
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (servicePolicy) return profileServiceFreeAgent(p, next, servicePolicy);
   if (isForeign(p) || p.status !== 'active' || !p.teamId) return false;
   if (p.contract && p.contract.salaries.some((x) => x.season >= next)) return false;
   const s = p.service;
@@ -541,6 +559,10 @@ export function payroll(s: LeagueState, teamId: TeamId, season: number) {
 
 /** Players who reach free agency this winter and have a market (the rest re-sign as usual). */
 export function freeAgentsFor(s: LeagueState, next: number): Player[] {
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (servicePolicy) return Object.values(s.players)
+    .filter(p => !pendingProfilePosting(s, p.id) && profileServiceFreeAgent(p, next, servicePolicy))
+    .sort((a, b) => b.scouting.current - a.scouting.current);
   return Object.values(s.players)
     // 2.0.74: and, under the game option, long-serving foreign players (foreignfa.ts).
     .filter((p) => !pendingProfilePosting(s, p.id) && (isFreeAgent(p, next) || isForeignFreeAgent(s, p, next) || (homeFreeAgent(p, next) && !!lastKboClub(s, p))))
@@ -551,20 +573,62 @@ export function freeAgentsFor(s: LeagueState, next: number): Player[] {
 
 
 /** Sets next season's pay for a player: keeps the last few salaries, development players stay development until they play. */
-export function setSalary(p: Player, next: number, amount: number) {
+export function setSalary(p: Player, next: number, amount: number, s?: LeagueState) {
+  const quote = profileServiceContractQuote(s, p, next);
+  if (quote && p.contract?.major?.majorSalaryGuaranteed) {
+    const term = p.contract.major.term;
+    if (!term) throw new Error('Guaranteed renewal requires the recorded contract term');
+    const existing = term.salaries.find(row => row.season === next);
+    if (existing) {
+      if (existing.amount !== amount) throw new Error('Cannot replace an existing guaranteed salary');
+      return; // Preserve every remaining guaranteed year and its original bonus allocation.
+    }
+  }
   const kind = p.contract?.kind === 'development' && !lastRecord(p, next - 1)?.days ? 'development' : 'standard';
-  p.contract = { teamId: p.teamId!, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(p.contract?.salaries ?? []).slice(-3), { season: next, amount }] };
+  const prior = p.contract?.salaries ?? [];
+  const contract: Contract = { teamId: p.teamId!, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(quote ? prior.filter(row => row.season !== next) : prior).slice(-3), { season: next, amount }] };
+  if (quote) {
+    const date = profileCalendarDate(s!);
+    recordProfileContract(s!, p, contract, next, date, quote, { guarantee: false, basis: 'C1-T1-C2',
+      term: createProfileContractTerm({ signedOn: date, salaries: [{ season: next, amount }], signingBonus: 0 }) });
+  }
+  p.contract = contract;
 }
 
 function renewContracts(s: LeagueState, next: number) {
   for (const p of Object.values(s.players)) {
     if (profileDomesticFaReserved(p) || pendingProfilePosting(s, p.id) || pendingProfileDevelopmentRight(s, p.id, next - 1)) continue;
-    if (!p.teamId || isForeign(p) || (p.status !== 'active' && p.status !== 'military')) continue;
+    if (!p.teamId || (isForeign(p) && !leagueProfile().serviceArbitration) || (p.status !== 'active' && p.status !== 'military')) continue;
     if (p.contract?.salaries.some((x) => x.season === next)) continue;
-    const amount = renewSalary(p, next);
+    if (leagueProfile().serviceArbitration) {
+      setSalary(p, next, renewSalary(p, next, s), s);
+      continue;
+    }
+    const amount = renewSalary(p, next, s);
     // A development player who reached the first team becomes a regular contract player.
     const kind = p.contract?.kind === 'development' && !lastRecord(p, next - 1)?.days ? 'development' : 'standard';
     p.contract = { teamId: p.teamId, kind, signedIn: next - 1, signingBonus: 0, salaries: [...(p.contract?.salaries ?? []).slice(-3), { season: next, amount }] };
+  }
+}
+
+/** Start paying controlled players at the civil-year boundary, even while FA talks continue. */
+export function renewControlledMlbContracts(s: LeagueState, date: string): void {
+  const next = (s.offseason?.year ?? s.year) + 1;
+  if (!s.profileCash || date !== `${next}-01-01`) return;
+  const servicePolicy = leagueProfile().serviceArbitration;
+  if (!servicePolicy) return;
+  const controlled = Object.values(s.players).filter(p =>
+    p.status === 'active' && p.teamId && !p.contract?.salaries.some(row => row.season === next) &&
+    !profileServiceFreeAgent(p, next, servicePolicy));
+  for (const p of controlled) {
+    if (p.contract?.major?.kind === 'minor' && s.majorRoster?.reserve[p.teamId!]?.includes(p.id) &&
+        profileTransferPromotionDate(s, p, next) === date) {
+      const promotion = createProfileMajorPromotion(s, p, next, date);
+      recordProfileContract(s, p, promotion.contract, next, date, promotion.quote, {
+        guarantee: promotion.contract.major!.majorSalaryGuaranteed, basis: 'C1-T1-C2', term: promotion.contract.major!.term!,
+      });
+      p.contract = promotion.contract;
+    } else setSalary(p, next, renewSalary(p, next, s), s);
   }
 }
 
@@ -580,6 +644,7 @@ export const standardSlots = (order: TeamId[], draftYear?: number): DraftSlot[] 
 
 /** Puts the September draft of `draftYear` on the board. */
 export function openDraft(s: LeagueState, draftYear: number, slots: DraftSlot[]): DraftState {
+  if (draftPolicy()?.firstRound === 'weighted-order-lottery') return openMlbDraftFromSlots(s, draftYear, slots);
   if (draftPolicy()) {
     const pool = draftClass(s.seed, draftYear);
     for (const p of pool) s.players[p.id] = p;
@@ -655,18 +720,27 @@ export function preferredDraftChoice(s: LeagueState, d: DraftState, teamId: Team
   return aiDraftChoice(s, d, teamId, pickNo);
 }
 
-export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pickNo: number, profileKey?: string): Player | null {
+/** Public scouting values are stable within a synchronous round's selections. */
+export type DraftScoutingSnapshot = Map<Player, { current: number; future: number }>;
+export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pickNo: number, profileKey?: string, scouting?: DraftScoutingSnapshot): Player | null {
   const r = rng(profileKey ? `${s.seed}|profile-draft-picks|${d.year}|${profileKey}` : `${s.seed}|draft-picks|${d.year}|${pickNo}`);
   const counts = orgCounts(s, teamId);
   // The twelfth club's front office leans to upside or to readiness (V0.9).
   const weights = gmDraftWeights(gmOf(s, teamId));
+  const needs = scouting ? Object.fromEntries(DRAFT_ROLES.map(role => [role,
+    clamp(((TARGET_SHARE[role] ?? 0.2) - (counts[role] ?? 0) / (Object.values(counts).reduce((a, b) => a + b, 0) || 1)) * 40, -4, 4)])) : undefined;
   let best: Player | null = null,
     bestScore = -Infinity;
   const territorial = !!d.slots[pickNo - 1]?.territorial;
   for (const id of d.pool) {
     const p = s.players[id]!;
     if (territorial && !territorialEligible(s, teamId, p)) continue;
-    const v = draftScore(s, p, counts, r, weights);
+    let v: number;
+    if (scouting) {
+      let value = scouting.get(p);
+      if (!value) { value = { current: currentValue(p), future: futureValue(p) }; scouting.set(p, value); }
+      v = value.future * weights[0] + value.current * weights[1] - p.amateur.draftRank * 0.02 + needs![p.role]! + normal(r) * 2;
+    } else v = draftScore(s, p, counts, r, weights);
     if (v > bestScore) {
       bestScore = v;
       best = p;
@@ -675,8 +749,12 @@ export function aiDraftChoice(s: LeagueState, d: DraftState, teamId: TeamId, pic
   return best;
 }
 
-export function makePick(s: LeagueState, d: DraftState, p: Player) {
+export function makePick(s: LeagueState, d: DraftState, p: Player, ledgerBatch?: MlbLedgerValidationBatch) {
   const slot = d.slots[d.next]!;
+  if (d.sequential) {
+    validateMlbPick(s, d, p);
+    recordDraftRight(s, d, p, slot, mlbDraftBonus(slot), ledgerBatch);
+  }
   if (d.profile) {
     if (!d.pool.includes(p.id)) throw new Error(draftMessage('invalidPick'));
     recordProfilePick(d, p);
@@ -690,27 +768,28 @@ export function makePick(s: LeagueState, d: DraftState, p: Player) {
   else if (before) p.origin.secondPick = overall - before;
   logPick(s, p, slot.teamId, d.year, overall, slot.label);
   // 2.0.6: now and then a coach's son, a player's younger brother or a twin.
-  if (!d.profile) familyAtPick(s, p, slot.teamId, d.year, overall, (s.draftLog ?? []).filter((x) => x.year === d.year && x.id !== p.id).map((x) => x.id));
+  if (!d.profile && !d.sequential) familyAtPick(s, p, slot.teamId, d.year, overall, (s.draftLog ?? []).filter((x) => x.year === d.year && x.id !== p.id).map((x) => x.id));
   logGrades(p, d.year + 1);
   if (slot.via) p.origin.pickVia = slot.via;
-  if (!d.profile) schoolPick(s, p, slot.teamId);
+  if (!d.profile && !d.sequential) schoolPick(s, p, slot.teamId);
   d.pool = d.pool.filter((id) => id !== p.id);
-  const clubs = new Set(d.slots.map((x) => x.teamId)).size;
-  // AI clubs pay the slot value; the user's club negotiates each bonus after the draft (rookieBonus).
-  // 2.0.67: one back from a club abroad takes no signing bonus (returnees.ts).
-  const bonus = slot.development ? draftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
-  if (d.profile) recordDraftRight(s, d, p, slot, bonus);
-  else sign(s, p, slot.teamId, rookieContract(slot.teamId, d.year + 1, bonus, !!slot.development));
+  if (!d.sequential) {
+    const clubs = new Set(d.slots.map((x) => x.teamId)).size;
+    // 2.0.67: one back from a club abroad takes no signing bonus (returnees.ts).
+    const bonus = slot.development ? npbDraftPolicy()!.development.bonus : p.origin.overseasDirect ? 0 : slotBonus(overall, clubs);
+    if (d.profile) recordDraftRight(s, d, p, slot, bonus);
+    else sign(s, p, slot.teamId, rookieContract(slot.teamId, d.year + 1, bonus, !!slot.development));
+  }
   d.next++;
 }
 
 /** The existing user decision submits a nomination or commits an ordinary pick. Null remains auto-pick. */
 export function submitDraftPick(s: LeagueState, d: DraftState, player: Player | null, pass = false) {
-  if (pass) { passProfilePick(d); return; }
+  if (pass) { if (d.sequential) passMlbPick(s, d); else passProfilePick(d); return; }
   const userTeam = s.user?.teamId;
   const teamId = nominationPending(d) ? userTeam : d.slots[d.next]?.teamId;
   if (!teamId) throw new Error(draftMessage('invalidPick'));
-  const eligible = d.profile ? profileDraftEligible(s, d) : d.pool;
+  const eligible = d.sequential ? mlbDraftEligible(s, d) : d.profile ? profileDraftEligible(s, d) : d.pool;
   const p = player ?? preferredDraftChoice(s, { ...d, pool: eligible }, teamId, d.next + 1);
   if (!p || !eligible.includes(p.id)) throw new Error(draftMessage('invalidPick'));
   if (nominationPending(d)) submitProfileNomination(s, d, teamId, p.id);
@@ -719,6 +798,14 @@ export function submitDraftPick(s: LeagueState, d: DraftState, player: Player | 
 
 /** Runs AI picks until the user's club is on the clock or the draft is over. */
 export function runDraft(s: LeagueState, d: DraftState): 'wait' | 'done' {
+  if (d.sequential) {
+    const result = runMlbDraft(s, d, {
+      choose: (teamId, eligible, key) => aiDraftChoice(s, { ...d, pool: eligible }, teamId, d.next + 1, key),
+      commit: player => makePick(s, d, player), bonuses: () => hooks.rookies?.(s, d) ?? null,
+    });
+    if (result === 'later') throw new Error('A multi-day MLB draft must advance through the civil calendar');
+    return result;
+  }
   const profileHandlers = {
     choose: (teamId: TeamId, eligible: PlayerId[], key: string) => aiDraftChoice(s, { ...d, pool: eligible }, teamId, d.next + 1, key),
     commit: (p: Player) => makePick(s, d, p),
@@ -871,7 +958,7 @@ export function placeReleased(s: LeagueState, released: Player[], next: number, 
       p.teamId = to.id;
       noteMove(s, p, 'signReleased', null, to.id);
       s.rosters[to.id]![farmLevel().rosterKey].push(p.id);
-      p.contract = { teamId: to.id, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next) }] };
+      p.contract = { teamId: to.id, kind: 'standard', signedIn: next - 1, signingBonus: 0, salaries: [{ season: next, amount: renewSalary(p, next, s) }] };
     } else leaveLeague(s, p, 'retired');
   }
 }
@@ -1031,8 +1118,8 @@ const hooks: OffseasonHooks = {};
 export const setOffseasonHooks = (h: OffseasonHooks) => Object.assign(hooks, h);
 
 export const OFFSEASON_STEPS = ['board', 'international', 'develop', 'retire', 'military', 'posting', 'freeAgency', 'renew', 'draft', 'special', 'secondDraft', 'limits', 'released', 'foreign', 'check', 'camp'] as const;
-export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish';
-export const offseasonSteps = (_s: LeagueState): readonly OffseasonStep[] => leagueProfile().calendar ? PROFILE_OFFSEASON_STEPS : OFFSEASON_STEPS;
+export type OffseasonStep = (typeof OFFSEASON_STEPS)[number] | 'retentionPlan' | 'retention' | 'rookieContracts' | 'faAfterDraft' | 'faBeforeRegistration' | 'faBeforeActiveDraft' | 'faFinish' | 'fantasy';
+export const offseasonSteps = (s: LeagueState): readonly OffseasonStep[] => leagueProfile().calendar ? profileOffseasonSteps(s) : OFFSEASON_STEPS;
 
 export function beginOffseason(s: LeagueState) {
   s.offseason = { year: s.year, step: 0, draft: leagueProfile().calendar ? s.profileCalendar?.draft ?? null : null, released: [], done: [] };
@@ -1052,10 +1139,13 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
     prepareProfileOffseasonStep(s, step);
     if (leagueProfile().calendar && !o.draft && s.profileCalendar?.draft) o.draft = s.profileCalendar.draft;
     if (s.pending) return 'waiting';
+    // Both calendar segments share one market's options/declarations. A migrated draft-first winter
+    // can reach the second segment before that original decision, so key it by its original meaning.
+    const decisionStep = step === 'faAfterDraft' ? 'freeAgency' : step;
     // A user decision that belongs before the automatic part of this step.
-    if (!o.done.includes(step)) {
-      const d = hooks.decide?.(s, step) ?? null;
-      o.done.push(step);
+    if (!o.done.includes(decisionStep)) {
+      const d = hooks.decide?.(s, decisionStep) ?? null;
+      o.done.push(decisionStep);
       if (d) {
         s.pending = d;
         return 'waiting';
@@ -1068,7 +1158,8 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
     switch (step) {
       case 'board':
         // 1.9.9: the winter's board meeting (board.ts), when our club did not hold it through its decision.
-        if (boardMeets(s, year) && !o.boardHeld) holdMeeting(s, year, committeeMotions(s, year));
+        if (hasProfileBoard(s)) { if (!o.boardHeld) holdProfileBoardMeeting(s, year); }
+        else if (boardMeets(s, year) && !o.boardHeld) holdMeeting(s, year, committeeMotions(s, year));
         o.boardHeld = true;
         break;
       case 'international':
@@ -1140,12 +1231,14 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         mlbWinter(s, year);
         runAiPosting(s, next);
         break;
+      case 'faAfterDraft':
       case 'faBeforeRegistration':
       case 'faBeforeActiveDraft':
       case 'faFinish':
       case 'freeAgency': {
-        // No market in the fantasy draft's winter (1.6.0): every player is on the board anyway.
-        if (isFantasyWinter(s, year)) {
+        // KBO redrafts before recruitment. Profiles redistribute signed contracts
+        // after their ordinary winter, including FA and budget admission checks.
+        if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, year)) {
           o.faDone = true;
           break;
         }
@@ -1168,13 +1261,13 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
             break;
           }
           if (!profileMarketRoundBeforeBoundary(s, m, step)) break;
-          if (s.user && !m.run) {
-            s.pending = roundDecision(m);
-            return 'waiting';
-          }
           if (!advanceProfileMarketRound(s, m, step)) {
             if (s.pending) return 'waiting';
             break;
+          }
+          if (s.user && !m.run) {
+            s.pending = roundDecision(m);
+            return 'waiting';
           }
           const touched = playRound(s, m, next);
           if (m.run === 'round' || (m.run === 'news' && touched)) delete m.run;
@@ -1192,13 +1285,18 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         runProfileAdministrativeStep(s, step);
         break;
       case 'renew':
+        if (s.profileCash && s.profileHistory?.kind === 'simulated') finishRecordedProfileHistoryWinter(s, next);
         renewContracts(s, next);
         // 2.0.73: the free agents signed and the salaries set, each club names its Larry Bird player (bird.ts).
         nameBirds(s, next);
         break;
+      case 'fantasy':
+        o.fantasy ??= openFantasy(s, year);
+        if (runFantasy(s, o.fantasy) === 'wait') return 'waiting';
+        break;
       case 'draft': {
         // 판타지 드래프트 (1.6.0): the whole league and this year's class, in place of the rookie draft.
-        if (isFantasyWinter(s, year)) {
+        if ((!s.league || s.league === 'kbo') && isFantasyWinter(s, year)) {
           o.fantasy ??= openFantasy(s, year);
           if (runFantasy(s, o.fantasy) === 'wait') return 'waiting';
           break;
@@ -1227,6 +1325,10 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
         if (leagueProfile().founding) finishProfileFoundingRoster(s, year);
         break; // expansion special draft: entirely a user decision (see expansion.ts)
       case 'secondDraft': {
+        if (leagueProfile().serviceArbitration) {
+          if (runProfileRule5(s, year) === 'waiting') return 'waiting';
+          break;
+        }
         if (!isSecondDraftYear(year) || isFantasyWinter(s, year)) break;
         if (!o.second) o.second = openSecondDraft(s, year);
         const u = s.user;
@@ -1287,7 +1389,7 @@ export function advanceOffseason(s: LeagueState): 'waiting' | 'done' {
 /** 1.9.9: a club with more foreign players than next season's places (the board cut them, board.ts) lets the least
     valuable go, ours too (with a notice): they join the market of KBO-experienced foreigners or go abroad. */
 function trimForeigners(s: LeagueState, next: number) {
-  if (leagueProfile().registration?.foreign.ownershipLimit === null) return;
+  if (leagueProfile().majorRoster || leagueProfile().registration?.foreign.ownershipLimit === null) return;
   for (const t of s.teams) {
     if (!s.rosters[t.id] || t.firstTeamFrom === null || t.firstTeamFrom > next) continue;
     const slots = foreignSlots(s, t.id, next);
@@ -1322,12 +1424,13 @@ export { lastRecord, removeFromRoster };
 
 import { recordDraftRight } from './profile-draft-rights';
 
-import { PROFILE_OFFSEASON_STEPS, initializeProfileOffseason, prepareProfileOffseasonStep, runProfileAdministrativeStep, profileMarketRoundBeforeBoundary, advanceProfileMarketRound, settleProfileBootstrapDraft } from './profile-offseason';
+import { profileOffseasonSteps, initializeProfileOffseason, prepareProfileOffseasonStep, runProfileAdministrativeStep, profileMarketRoundBeforeBoundary, advanceProfileMarketRound, settleProfileBootstrapDraft } from './profile-offseason';
 import { finishProfileFoundingRoster } from './rival';
 import { profileDomesticFaReserved } from './profile-free-agency';
 
 /** The same profile draft hooks are usable on the civil calendar, before the postseason ends. */
 export function openProfileCalendarDraft(s: LeagueState, year: number): DraftState {
+  if (draftPolicy()?.firstRound === 'weighted-order-lottery') return openMlbCalendarDraft(s, year);
   const order = [...currentStandings(s)].reverse().map((row) => row.teamId);
   return openDraft(s, year, hooks.draftSlots?.(s, year, order) ?? standardSlots(order, year));
 }

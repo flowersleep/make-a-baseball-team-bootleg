@@ -13,6 +13,7 @@ import { k as __i18n_k } from '../i18n/index';
 
    Velocity is public (a radar gun), so it follows the hidden 구위 as it grows or fades. */
 import { pitcherLift } from './battedball';
+import { leagueId } from './era';
 import { hashUnit, rng } from '../draftroom';
 import type { Player } from '../model/types';
 import { isForeign } from './players';
@@ -323,11 +324,20 @@ export function developPitches(p: Player, year: number, age: number) {
 }
 
 /** Platoon multiplier the engine applies to the same-side advantage. */
+const mlbPlatoon = new WeakMap<Player, { id: string; role: Player['role']; foreign: boolean; velocity: Player['velocity'];
+  best: PitchType | undefined; breaking: boolean; fastball: FastballType | undefined; archetype: string; value: number }>();
 export function platoonFactor(p: Player): number {
   const best = repertoire(p)[0];
+  const memo = leagueId() === 'mlb' ? mlbPlatoon.get(p) : undefined;
+  const foreign = isForeign(p), breaking = p.hidden.current.breaking != null;
+  if (memo && memo.id === p.id && memo.role === p.role && memo.foreign === foreign && memo.velocity === p.velocity &&
+      memo.best === best?.type && memo.breaking === breaking && memo.fastball === p.custom?.fastball && memo.archetype === p.archetype) return memo.value;
   const variant = best ? pitchVariant(p, best.type) : null;
   // 2.0.0: a low arm slot widens the split (tracking.ts).
-  return (best ? (variant ? VARIANT_PLATOON[variant] : PLATOON[best.type]) : 1) * FASTBALL_PLATOON[fastballOf(p)] * slotPlatoon(p);
+  const value = (best ? (variant ? VARIANT_PLATOON[variant] : PLATOON[best.type]) : 1) * FASTBALL_PLATOON[fastballOf(p)] * slotPlatoon(p);
+  if (leagueId() === 'mlb') mlbPlatoon.set(p, { id: p.id, role: p.role, foreign, velocity: p.velocity, best: best?.type,
+    breaking, fastball: p.custom?.fastball, archetype: p.archetype, value });
+  return value;
 }
 
 const VELO_PER_STUFF = 0.35;

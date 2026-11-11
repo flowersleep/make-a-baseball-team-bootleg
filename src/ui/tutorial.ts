@@ -8,6 +8,8 @@ import { GENERATIVE_STORY_ENABLED } from '../core/distribution';
 import { steamCopy } from '../presentation/steam-copy';
 import { regularOver } from '../league/actions';
 import type { Decision, LeagueState } from '../league/state';
+import { npbUi } from './profile-copy';
+import { npbDecisionTip, npbDecisionTips, npbGuide } from './profile-help';
 
 export interface Lesson {
   id: string;
@@ -195,12 +197,13 @@ const DECISION_TIPS: Partial<Record<Decision['kind'], { title: string; body: str
 
 /** The short explanation of a decision (V0.15): the tutorial's tip, also folded into every decision screen. */
 export const decisionTip = (kind: Decision['kind']) => {
+  if (npbUi()) return npbDecisionTip(kind);
   const t = DECISION_TIPS[kind];
   return t ? { title: t.title, body: t.body.map(shiftYears) } : null;
 };
 
 /** Every decision's tip, for the help page. */
-export const decisionTips = () => Object.entries(DECISION_TIPS) as [Decision['kind'], { title: string; body: string[] }][];
+export const decisionTips = () => npbUi() ? npbDecisionTips() : Object.entries(DECISION_TIPS) as [Decision['kind'], { title: string; body: string[] }][];
 
 const inTutorial = (s: LeagueState) => {
   const u = s.user;
@@ -399,6 +402,14 @@ export function nextLesson(s: LeagueState, ctx: Ctx): (Lesson & { index: number 
   if (!inTutorial(s)) return null;
   const seen = s.user!.tutorialSeen ?? [];
   if (seen.includes('graduate')) return null;
+  if (npbUi()) {
+    const base = RULES.filter((rule) => !rule.id.startsWith('decision-')).map((rule) => ({ ...rule,
+      ...(npbGuide(rule.id) ?? {}), ...(rule.id === 'welcome' ? { when: () => true } : {}) }));
+    const decisions: Rule[] = npbDecisionTips().map(([kind, tip]) => ({ id: `decision-${kind}`, when: (state) => state.pending?.kind === kind, ...tip }));
+    const guides = [...base.slice(0, 5), ...decisions, ...base.slice(5)];
+    const rule = guides.find((entry) => !seen.includes(entry.id) && entry.when(s, ctx));
+    return rule ? { id: rule.id, title: rule.title, body: typeof rule.body === 'function' ? rule.body(s) : rule.body, index: seen.length + 1 } : null;
+  }
   const rule = RULES.find((r) => !seen.includes(r.id) && r.when(s, ctx));
   // 1.6.0: written for 2026; a game started earlier reads its own years.
   return rule ? { id: rule.id, title: shiftYears(rule.title), body: (typeof rule.body === 'function' ? rule.body(s) : rule.body).map(shiftYears), index: seen.length + 1 } : null;

@@ -1,3 +1,4 @@
+import { profileAllStarSide } from './profile-story-text';
 import { Icon } from '../presentation/Icon';
 import { IconText } from '../presentation/IconText';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';
@@ -5,7 +6,7 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
    candidates marked), our club's voting drive, the squads once the 베스트12 are in, the game and the home run race,
    and every year before. */
 import type { Action } from '../league/actions';
-import { allStarView, checkCampaign, SEATS, SIDE_LABEL, SIDES, SPOT_LABEL, SPOTS, type TallyRow } from '../league/allstar';
+import { allStarView, campaignCost, checkCampaign, SEATS, SIDE_LABEL, SIDES, SPOT_LABEL, SPOTS, type TallyRow } from '../league/allstar';
 import type { LeagueState } from '../league/state';
 import { ALL_STAR } from '../league/tuning';
 import { shortName } from '../league/views';
@@ -41,7 +42,7 @@ export function AllStar({ league, onPlayer, onBox, onAct }: { league: LeagueStat
           {a.game?.derby.bracket && <DerbyBracket league={league} bracket={a.game.derby.bracket} who={who} />}
           {__i18n_display(league.user && !a.elected && onAct && (
             <p class="inline-form">
-              <button type="button" disabled={!!blocked} title={__i18n_displayText(blocked ?? '')} onClick={() => onAct({ kind: 'allStarCampaign' })}>{__i18n_t("ui.allStar.allStar.b3b449a4", { money: money(ALL_STAR.campaign.cost) })}</button>
+              <button type="button" disabled={!!blocked} title={__i18n_displayText(blocked ?? '')} onClick={() => onAct({ kind: 'allStarCampaign' })}>{__i18n_t("ui.allStar.allStar.b3b449a4", { money: money(campaignCost()) })}</button>
               <span class="muted small">
                 {__i18n_display(a.campaign ? __i18n_k("ui.allStar.allStar.6ea729d3") : __i18n_k("ui.allStar.allStar.ef5ecf65", { value: Math.round(ALL_STAR.campaign.boost * 100) }))}
               </span>
@@ -92,11 +93,11 @@ function Votes({ league, rows, mine, who, counted }: { league: LeagueState; rows
   return (
     <div class="allstar-sides">
       {__i18n_display(SIDES.map((side) => (
-        <section key={side} aria-label={__i18n_displayText(SIDE_LABEL[side])}>
-          <h3>{__i18n_display(SIDE_LABEL[side])}</h3>
+        <section key={side} aria-label={__i18n_displayText(profileAllStarSide(league, side, SIDE_LABEL[side]))}>
+          <h3>{__i18n_display(profileAllStarSide(league, side, SIDE_LABEL[side]))}</h3>
           <div class="table-wrap" tabIndex={0}>
             <table class="record-table">
-              <caption class="sr-only">{__i18n_t("ui.allStar.votes.02a8ec4c", { value: SIDE_LABEL[side] })}</caption>
+              <caption class="sr-only">{__i18n_t("ui.allStar.votes.02a8ec4c", { value: profileAllStarSide(league, side, SIDE_LABEL[side]) })}</caption>
               <thead>
                 <tr>
                   <th>{__i18n_t("ui.allStar.votes.81922a91")}</th>
@@ -139,8 +140,8 @@ function Squads({ league, who }: { league: LeagueState; who: (id: string) => pre
   return (
     <div class="allstar-sides">
       {__i18n_display(SIDES.map((side) => (
-        <section key={side} aria-label={__i18n_displayText(SIDE_LABEL[side])}>
-          <h3>{__i18n_display(SIDE_LABEL[side])}</h3>
+        <section key={side} aria-label={__i18n_displayText(profileAllStarSide(league, side, SIDE_LABEL[side]))}>
+          <h3>{__i18n_display(profileAllStarSide(league, side, SIDE_LABEL[side]))}</h3>
           <ul class="plain allstar-squad">
             {__i18n_display(a.squads![side].map((id) => {
               const c = a.candidates.find((x) => x.id === id);

@@ -3,14 +3,20 @@ import messages from '../i18n/profiles/npb-founding.json';
 import { leagueProfile } from '../rules/profile';
 import type { ExpansionSettings, LeagueState } from './state';
 import type { GameRuleContext } from '../rules/game';
+import type { ProfileClubAssignments } from '../rules/founding';
 
 export const foundingMessage = (key: 'deposit' | 'depositRefund' | 'assignmentRequired') => messages[key][getLocale()];
 export const foundingSavedMessage = (key: 'deposit' | 'depositRefund') => messages[key].ko;
 
 /** Validate before mutation: an expansion ID never implies a league or farm group. */
-export function foundingAssignments(settings: ExpansionSettings, userId: string, companionId: string) {
+export function foundingAssignments(settings: ExpansionSettings, userId: string, companionId: string,
+  context?: { seed: string; firstTeamYear: number }): ProfileClubAssignments | undefined {
   const policy = leagueProfile().founding;
   if (!policy) return undefined;
+  if (policy.resolveAssignments) {
+    if (!context) throw new Error('Automatic founding assignments need the saved seed and first-team year');
+    return policy.resolveAssignments({ ...context, cityId: settings.cityId, userId, companionId });
+  }
   const choice = settings.profileAssignment;
   if (!choice || !policy.leagues.includes(choice.league) || !policy.expansionFarmGroups.includes(choice.farmGroup)) throw new Error(foundingMessage('assignmentRequired'));
   const otherLeague = policy.leagues.find((id) => id !== choice.league)!;

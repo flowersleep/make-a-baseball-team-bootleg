@@ -21,6 +21,8 @@ import { isDevForeign, slotOpen } from './devforeign';
 import { noteProfileDemotions, profileActivityBlocked, profileDevelopmentProblem, profileRegistration, profileRosterProblem, promoteProfileDevelopment, registrationAvailable, registrationDate, registrationProblemText } from './profile-registration';
 import { settleProfileRegistrationDays } from './season';
 import { pendingProfileWaiver, waiverText } from './profile-waivers';
+import { majorRosterPolicy, majorRosterLimits, majorActiveProblem, majorRosterProblemText } from './profile-major-roster';
+import type { MajorOwnershipIndex } from './profile-major-ownership';
 
 export const REREGISTER_DAYS = 10;
 /** The fewest players the general manager may leave on the first team (game assumption). */
@@ -62,13 +64,16 @@ export function canMove(s: LeagueState, id: PlayerId, to: Squad): string | null 
         if (list && !list.includes(id)) return registrationProblemText({ kind: 'unavailable' });
       }
     }
+    const majorProblem = majorActiveProblem(s, u.teamId, [...r.active, id], date);
+    if (majorProblem) return majorRosterProblemText(majorProblem);
     // 1.9.6: overseas Korean players on the first team (kyopo.ts).
     const limit = kyopoLimit(s.year);
     if (limit !== null && isKyopo(p) && r.active.filter((x) => isKyopo(s.players[x]!)).length >= limit) return __i18n_k("league.entry.text.bf471176", { limit });
     const back = s.demoted?.[id];
-    if (back && date < addDays(back, REREGISTER_DAYS)) return __i18n_k("league.entry.canMove.a9a51986", { rEREGISTER_DAYS: REREGISTER_DAYS, addDays: addDays(back, REREGISTER_DAYS) });
+    if (!majorRosterPolicy(s) && back && date < addDays(back, REREGISTER_DAYS)) return __i18n_k("league.entry.canMove.a9a51986", { rEREGISTER_DAYS: REREGISTER_DAYS, addDays: addDays(back, REREGISTER_DAYS) });
   }
-  if (from === 'active' && r.active.length <= MIN_FIRST_TEAM) return __i18n_k("league.entry.canMove.65a191aa", { mIN_FIRST_TEAM: MIN_FIRST_TEAM });
+  const minimum = majorRosterLimits(s, date)?.minimum ?? MIN_FIRST_TEAM;
+  if (from === 'active' && r.active.length <= minimum) return __i18n_k("league.entry.canMove.65a191aa", { mIN_FIRST_TEAM: minimum });
   return null;
 }
 
@@ -108,7 +113,7 @@ export function registerPlayer(s: LeagueState, id: PlayerId) {
 }
 
 /** The general manager's first team in manual mode: players who cannot play are replaced by the best available. */
-export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]) => PlayerId | undefined) {
+export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]) => PlayerId | undefined, ownership?: MajorOwnershipIndex) {
   const u = s.user!;
   const r = s.rosters[u.teamId]!;
   const size = firstTeamSize(s, u.teamId);
@@ -116,10 +121,11 @@ export function manualReplacements(s: LeagueState, pick: (candidates: PlayerId[]
   settleProfileRegistrationDays(s, today(s));
   noteProfileDemotions(s, u.teamId, r.active.filter((id) => !removed.includes(id)), today(s));
   for (const id of removed) moveTo(s, id, farmLevel().rosterKey);
-  while (r.active.length < Math.min(size, MIN_FIRST_TEAM)) {
+  while (r.active.length < (majorRosterLimits(s, today(s))?.minimum ?? Math.min(size, MIN_FIRST_TEAM))) {
     const candidates = [...r[farmLevel().rosterKey], ...r.third].filter((x) => !offRoster(s, x) && !isDevelopment(s.players[x]!))
       .filter((id) => !profileRegistration() || (registrationAvailable(s, id, today(s)) && !profileRosterProblem(s, u.teamId, [...r.active, id], 'registered', today(s))));
-    const next = pick(candidates);
+    const legal = majorRosterPolicy(s) ? candidates.filter(id => !majorActiveProblem(s, u.teamId, [...r.active, id], today(s), false, ownership)) : candidates;
+    const next = pick(legal);
     if (!next) break;
     moveTo(s, next, 'active');
   }

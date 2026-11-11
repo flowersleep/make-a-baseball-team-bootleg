@@ -1,4 +1,4 @@
-import type { PlayerId, TeamId } from '../model/types';
+import type { Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile, minimumSalaryFor } from '../rules/profile';
 import { rulesFor } from '../rules/history';
 import { registeredIds, orgPlayers, type LeagueState } from './state';
@@ -6,6 +6,7 @@ import { keepValue } from './players';
 import { renewSalary, salaryIn } from './contracts';
 import { noteMove } from './moves';
 import { farmLevel } from './farm';
+import { mlbExpansionPolicy } from './profile-mlb-expansion';
 
 /** Explicit non-renewal, separate from an in-contract release or a unilateral development conversion. */
 export interface ProfileRetention { year: number; teamId: TeamId; date: string; released: PlayerId[]; reservedRookies: number; reservedDistribution: number }
@@ -14,7 +15,8 @@ export function distributionPlaces(s: LeagueState, teamId: TeamId, year: number)
   const policy = leagueProfile().founding;
   if (!policy || !s.user || !s.twelve || ![s.user.teamId, s.twelve.teamId].includes(teamId)) return 0;
   if (s.teams.find((team) => team.id === teamId)?.founded !== year) return 0;
-  const target = Object.keys(policy.baseLeagues).length * policy.distribution.rounds * policy.distribution.perClubPerRound / 2;
+  const target = leagueProfile().serviceArbitration ? mlbExpansionPolicy.picksPerNewClub.reduce((sum, picks) => sum + picks, 0) :
+    Object.keys(policy.baseLeagues).length * policy.distribution.rounds * policy.distribution.perClubPerRound / 2;
   return Math.max(0, target - (s.profileDistribution?.picks.filter((pick) => pick.to === teamId).length ?? 0));
 }
 
@@ -43,8 +45,8 @@ export function profilePayrollBudget(s: LeagueState, teamId: TeamId): number {
   return policy.budgets[team.parent.type].payroll;
 }
 
-export function profilePlannedPayroll(s: LeagueState, teamId: TeamId, next: number, without: readonly PlayerId[] = []): number {
-  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || renewSalary(p, next)), 0);
+export function profilePlannedPayroll(s: LeagueState, teamId: TeamId, next: number, without: readonly PlayerId[] = [], quoteAnnual?: (p: Player) => number): number {
+  return orgPlayers(s, teamId).filter((p) => !without.includes(p.id) && !profileFaAwaitingContract(p, next)).reduce((sum, p) => sum + (salaryIn(p, next) || (quoteAnnual ? quoteAnnual(p) : renewSalary(p, next, leagueProfile().serviceArbitration ? s : undefined))), 0);
 }
 
 /** Only expiring contracts can be left unreserved. Future guaranteed salaries and pending waivers survive. */
@@ -59,6 +61,10 @@ export function retentionCandidates(s: LeagueState, teamId: TeamId, year: number
 export function recommendedRetentionCuts(s: LeagueState, teamId: TeamId, year: number): PlayerId[] {
   const reserve = pendingRookiePlaces(s, teamId, year) + distributionPlaces(s, teamId, year);
   const candidates = retentionCandidates(s, teamId, year);
+  if (s.league === 'npb' && teamId !== s.user?.teamId && profilePlannedPayroll(s, teamId, year + 1) + pendingRookiePayroll(s, teamId, year) > profilePayrollBudget(s, teamId)) {
+    const price = (id: PlayerId) => Math.max(1, (salaryIn(s.players[id]!, year + 1) || renewSalary(s.players[id]!, year + 1)) - minimumSalaryFor(year + 1));
+    candidates.sort((a, b) => keepValue(s.players[a]!, year + 1) / price(a) - keepValue(s.players[b]!, year + 1) / price(b) || a.localeCompare(b));
+  }
   const cuts: PlayerId[] = [];
   for (const id of candidates) {
     const placesFit = registeredIds(s, teamId).length - cuts.length + reserve <= rulesFor(year + 1).rosterLimit;

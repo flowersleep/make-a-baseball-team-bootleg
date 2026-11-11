@@ -21,6 +21,8 @@ import {
   checkTrade,
   pickValue,
   tradablePicks,
+  tradableOf,
+  tradeCashTerms,
   tradeDraftYear,
   foreignMarket,
   foreignPriceNow,
@@ -49,6 +51,14 @@ import { TRADES } from '../league/tuning';
 import { BLOCK, liveOffers, notForSale, tradeBlock, type TradeOffer } from '../league/offers';
 import { aiNotForSale, clubNotForSale } from '../league/nfs';
 import { NameLinks } from './NameLinks';
+import { profileTransactionText } from './profile-record-text';
+import { leagueProfile } from '../rules/profile';
+import { profileCalendarDate } from '../league/profile-calendar';
+import { profileDevelopmentReentry, profileDevelopmentAsk } from '../league/profile-development';
+import { waiverPolicy, profileWaiverParticipation } from '../league/profile-waivers';
+import { ProfileRule5Returns } from './ProfileRule5Returns';
+import { HeldRookieRights, ProfileInternationalMarket, ProfileMlbDfaWaivers, ProfileWaivers } from './ProfileMarketAdmin';
+import { profileAdminText as adminText } from './profile-admin';
 
 type View = 'trade' | 'search' | 'release' | 'foreign' | 'news';
 
@@ -64,7 +74,9 @@ export function Market({
   /** 1.5.0: opened from the briefing at a view (and a position for the search). */
   intent?: { view: View; spot?: string };
 }) {
-  const [view, setView] = useState<View>(intent?.view ?? 'trade');
+  const mlb = league.league === 'mlb';
+  const initialView = mlb && intent?.view === 'foreign' ? 'release' : intent?.view ?? 'trade';
+  const [view, setView] = useState<View>(initialView);
   // A player picked in the search goes straight into a trade proposal with his club (0.10.1).
   const [target, setTarget] = useState<{ teamId: TeamId; id: PlayerId } | null>(null);
   const u = league.user!;
@@ -87,7 +99,7 @@ export function Market({
               ['foreign', __i18n_k("ui.market.market.c49c1d92")],
               ['news', __i18n_k("ui.market.market.fae81774")],
             ] as [View, string][]
-          ).map(([id, label]) => (
+          ).filter(([id]) => !mlb || id !== 'foreign').map(([id, label]) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
               {__i18n_display(label)}
             </button>
@@ -117,7 +129,7 @@ export function Market({
         />
       ))}
       {__i18n_display(view === 'release' && <Release league={league} onPlayer={onPlayer} onAct={onAct} />)}
-      {__i18n_display(view === 'foreign' && <Foreign league={league} onPlayer={onPlayer} onAct={onAct} />)}
+      {__i18n_display(!mlb && view === 'foreign' && <Foreign league={league} onPlayer={onPlayer} onAct={onAct} />)}
       {__i18n_display(view === 'news' && <News league={league} onPlayer={onPlayer} />)}
     </section>
   );
@@ -223,7 +235,7 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
   const ownPicks = tradablePicks(league, u.teamId);
   const theirPicks = tradablePicks(league, teamId);
   const draft = tradeDraftYear(league) + 1;
-  const tradable = (id: string) =>
+  const tradable = (id: string) => leagueProfile().registration ? tradableOf(league, id) :
     registeredIds(league, id)
       .map((x) => league.players[x]!)
       .filter((p) => !isForeign(p) && p.proSince <= league.year && !(p.origin.pickVia && p.proSince >= league.year));
@@ -237,6 +249,10 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
     else s.add(id);
     return s;
   };
+  const cashTerms = tradeCashTerms();
+  const cashSteps = (max: number) => Array.from({ length: Math.floor(max / cashTerms.step) + 1 }, (_, i) => i * cashTerms.step);
+  const cashInSteps = leagueProfile().economy ? cashSteps(cashTerms.max) : CASH_STEPS;
+  const cashOutSteps = leagueProfile().economy ? cashSteps(cashTerms.userMax) : CASH_OUT_STEPS;
   const closed = tradeWindow(league);
   const extras = { cashOut, cashIn, picksOut: [...picksOut], picksIn: [...picksIn] };
   const anything = give.size || get.size || cashOut || cashIn || picksOut.size || picksIn.size;
@@ -269,7 +285,7 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
       <TradeBlock league={league} onPlayer={onPlayer} onAct={onAct} closed={!!closed} />
       <NotForSale league={league} onPlayer={onPlayer} onAct={onAct} />
       <Help title={__i18n_t("ui.market.trade.a8916b94")}>
-        {__i18n_t("ui.market.trade.39de664b", { money: money(TRADES.cash.max) })}
+        {__i18n_t("ui.market.trade.39de664b", { money: money(cashTerms.max) })}
         {next && ` ${__i18n_t("ui.market.text.bf73bbd7")}`}
       </Help>
       {__i18n_display(closed && <p class="notice">{__i18n_display(closed)}</p>)}
@@ -291,9 +307,9 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
       </div>
       <div class="trade-extras">
         <label>
-          우리가 줄 현금
+          {leagueProfile().economy ? adminText('cashOut') : '우리가 줄 현금'}
           <select value={cashOut} onChange={(e) => setCashOut(Number((e.currentTarget as HTMLSelectElement).value))}>
-            {__i18n_display(CASH_OUT_STEPS.map((v) => (
+            {__i18n_display(cashOutSteps.map((v) => (
               <option key={v} value={v}>
                 {__i18n_display(v ? money(v) : __i18n_k("ui.market.trade.d58fa73a"))}
               </option>
@@ -301,9 +317,9 @@ function Trade({ league, onPlayer, onAct, initial }: { league: LeagueState; onPl
           </select>
         </label>
         <label>
-          받을 현금
+          {leagueProfile().economy ? adminText('cashIn') : '받을 현금'}
           <select value={cashIn} onChange={(e) => setCashIn(Number((e.currentTarget as HTMLSelectElement).value))}>
-            {__i18n_display(CASH_STEPS.map((v) => (
+            {__i18n_display(cashInSteps.map((v) => (
               <option key={v} value={v}>
                 {__i18n_display(v ? money(v) : __i18n_k("ui.market.trade.d58fa73a"))}
               </option>
@@ -484,27 +500,35 @@ function TradeBlock({ league, onPlayer, onAct, closed }: { league: LeagueState; 
 
 function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (id: string) => void; onAct: (a: Action) => void }) {
   const u = league.user!;
-  const ours = orgPlayers(league, u.teamId).filter((p) => !isForeign(p));
+  const mlb = league.league === 'mlb';
+  const ours = orgPlayers(league, u.teamId).filter((p) => mlb || waiverPolicy() || !isForeign(p));
+  const profile = !!profileDevelopmentReentry();
   const pool = (league.pool ?? []).map((id) => league.players[id]!).filter(Boolean);
   const release = (p: Player) => {
     const cost = releaseCost(league, p);
     const later = cost.later.reduce((a, x) => a + x.amount, 0);
     const text = __i18n_k("ui.market.release.text.fb352fa8", { name: eulreul(p.name), value: league.phase === 'regular' ? __i18n_k("ui.market.release.text.33e70ae8") : '', money: money(cost.now + later) });
-    if (window.confirm(text)) onAct({ kind: 'release', id: p.id });
+    const profileText = profile ? profileWaiverParticipation(profileCalendarDate(league)) && p.contract?.kind !== 'development' && p.contract?.salaries.some((row) => row.season === Number(profileCalendarDate(league).slice(0, 4)))
+      ? adminText('releaseWaiverConfirm', { name: p.name }) : adminText('releaseFreeConfirm', { name: p.name, cost: money(cost.now + later) }) : text;
+    if (window.confirm(mlb ? __i18n_t('port.mlb.release.confirm', { name: p.name, cost: money(cost.now + later) }) : profileText)) onAct({ kind: 'release', id: p.id });
   };
   return (
     <>
-      <p class="muted">{__i18n_t("ui.market.release.7d952a9b")}</p>
+      {(profile || mlb) && <HeldRookieRights league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileRule5Returns league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileMlbDfaWaivers league={league} onPlayer={onPlayer} onAct={onAct} />}
+      {mlb && <ProfileInternationalMarket league={league} onPlayer={onPlayer} onAct={onAct} />}
+      <p class="muted">{mlb ? __i18n_t('port.mlb.market.guide') : profile ? adminText('developmentGuide') : __i18n_t("ui.market.release.7d952a9b")}</p>
       {__i18n_display((league.waivers ?? []).length > 0 && (
         <>
           <h3>{__i18n_t("ui.market.release.c9d6954d")}</h3>
-          <ul class="club-log">
+          {waiverPolicy() ? <ProfileWaivers league={league} onPlayer={onPlayer} onAct={onAct} /> : <ul class="club-log">
             {__i18n_display((league.waivers ?? []).map((w) => (
               <li key={w.id}>
                 {__i18n_display(league.players[w.id]?.name)} <span class="muted">{__i18n_t("ui.market.release.15dcb4fb", { shortName: shortName(league, w.from), until: w.until })}</span>
               </li>
             )))}
-          </ul>
+          </ul>}
         </>
       ))}
       <h3>{__i18n_t("ui.market.release.0cd908a5")}</h3>
@@ -513,7 +537,12 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
         players={pool}
         onPlayer={onPlayer}
         extra={{ title: __i18n_k("ui.market.release.title.138d1c03"), value: (p) => (p.origin.kyopo ? `${money(poolAsk(league, p))} · ${__i18n_t("ui.market.text.74fb91a0")}` : money(poolAsk(league, p))), sort: (p) => poolAsk(league, p) }}
-        action={(p) => (
+        action={(p) => profile ? (
+          <span class="row-actions">
+          {profile && <button type="button" disabled={!!canMakeDevelopment(league, p.id)} title={__i18n_displayText(canMakeDevelopment(league, p.id) ?? '')} onClick={() => window.confirm(adminText('developmentConfirm', { name: p.name, pay: money(profileDevelopmentAsk(league, p.id)) })) && onAct({ kind: 'toDevelopment', id: p.id })}>{adminText('developmentSign')} · {money(profileDevelopmentAsk(league, p.id))}</button>}
+          <button type="button" disabled={!!canSignFromPool(league, p.id)} title={__i18n_displayText(canSignFromPool(league, p.id) ?? '')} onClick={() => onAct({ kind: 'signPool', id: p.id })}>{__i18n_t("ui.market.release.b4116369")}</button>
+          </span>
+        ) : (
           <button type="button" disabled={!!canSignFromPool(league, p.id)} title={__i18n_displayText(canSignFromPool(league, p.id) ?? '')} onClick={() => onAct({ kind: 'signPool', id: p.id })}>{__i18n_t("ui.market.release.b4116369")}</button>
         )}
       />
@@ -530,7 +559,7 @@ function Release({ league, onPlayer, onAct }: { league: LeagueState; onPlayer: (
         action={(p) =>
           // 2.0.48 (the user's request): in the winter, a move to a development contract (육성선수) any time.
           // 2.0.67: a development player is let go instead (방출).
-          league.phase === 'offseason' && p.contract?.kind !== 'development' ? (
+          !profile && !mlb && league.phase === 'offseason' && p.contract?.kind !== 'development' ? (
             <button
               type="button"
               disabled={!!canMakeDevelopment(league, p.id)}
@@ -695,7 +724,10 @@ function News({ league, onPlayer }: { league: LeagueState; onPlayer: (id: string
       {__i18n_display(items.map((t, i) => (
         <li key={i}>
           {/* 2.0.71: the players it names, as links. */}
-          <span class="num muted">{__i18n_display(t.date)}</span> <NameLinks league={league} text={t.text} ids={t.ids} onPlayer={onPlayer} />
+          <span class={league.league === 'npb' ? 'num muted profile-transaction-date' : 'num muted'}>{__i18n_display(t.date)}</span>{' '}
+          {league.league === 'npb' ? (
+            <span class="profile-transaction-text"><NameLinks league={league} text={profileTransactionText(league, t.text)} ids={t.ids} onPlayer={onPlayer} /></span>
+          ) : <NameLinks league={league} text={profileTransactionText(league, t.text)} ids={t.ids} onPlayer={onPlayer} />}
         </li>
       )))}
     </ul>

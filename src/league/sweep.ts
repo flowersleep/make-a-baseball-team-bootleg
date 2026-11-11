@@ -1,3 +1,4 @@
+import { payProfileUserExpense } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { formatStored } from './contracts';
 import { k as __i18n_k } from '../i18n/index';
@@ -62,7 +63,7 @@ export function ownerSweep(s: LeagueState, year: number): number {
   const step = money?.round ?? 10_000;
   const amount = Math.round(((u.fund - (money?.keep[type] ?? SWEEP.keep[type])) * SWEEP.share[type]) / step) * step;
   if (amount <= 0) return 0;
-  u.fund -= amount;
+  if (!payProfileUserExpense(s, amount, 'owner-withdrawal', 'owner-sweep', 'obligation')) u.fund -= amount;
   const who = type === 'citizen' ? __i18n_k("league.sweep.text.a7762a23") : type === 'namingRights' ? __i18n_k("league.sweep.text.455b9ad1") : __i18n_k("league.sweep.text.cf76b767");
   const label = type === 'citizen' ? __i18n_k("league.sweep.text.10be9b03") : type === 'namingRights' ? __i18n_k("league.sweep.text.ac0c0577") : __i18n_k("league.sweep.text.c0de68bc");
   u.ledger.push({ year, label, amount: -amount, sweep: true });

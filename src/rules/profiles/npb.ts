@@ -1,3 +1,4 @@
+import { NPB_WEATHER } from './npb-weather';
 import { NPB_POSTING_MARKET } from './npb-posting-market';
 import { NPB_TRAVEL } from './npb-travel';
 import { NPB_CALENDAR } from './npb-calendar';
@@ -39,9 +40,13 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
 
 /** Data assembly only: every NPB numeric rule is explicit. Shared FUTURES/INJURY are the original
  * growth/injury model, not Korean roster rules. Availability is controlled by the build registry. */
+import { COMMON_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
+
 export const NPB_PROFILE: LeagueProfile = {
+  scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.npb,
   id: 'npb',
-  version: 'npb-2026-v1',
+  board: { ruleChanges: true, agenda: 'npb' },
+  version: 'npb-2026-v4',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,
   money: {
@@ -56,10 +61,11 @@ export const NPB_PROFILE: LeagueProfile = {
   terms: { league: 'port.profile.npbLeague', farm: 'port.profile.npbFarm', finalSeries: 'port.profile.npbFinal', currencyUnit: 'port.profile.unitManyen' },
   clubs: npbClubs,
   clubData: NPB_CLUB_DATA,
+  weather: NPB_WEATHER,
   names: NPB_NAMES,
   farm: {
     levels: [{ id: 'npb-farm', rosterKey: 'futures', seasonKey: 'futures', summaryKey: 'futures', careerLevel: 'futures',
-      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true }],
+      scheduleSeed: 'npb-farm-schedule', gamePrefix: 'F', rotationSuffix: 'futures', gamesForYear: () => NPB_POLICY.farm.commonGamesTemplate, groups: npbFarmGroups, schedule: npbFarmSchedule, includeEstablished: true, emergencyRegisteredPitcher: true, emergencyRegisteredBatter: true }],
     reserveKey: 'third',
     militaryTeam: null,
     militaryLabel: () => '',
@@ -70,7 +76,8 @@ export const NPB_PROFILE: LeagueProfile = {
   features: NPB_FEATURES,
   featureYears: NPB_FEATURE_FROM,
   disabledFeatures: NPB_UNAVAILABLE_FEATURES,
-  engine: { bb: 1, hbp: 1, k: 1, hr: 1, babip: 1 },
+  engine: { bb: .80, hbp: .55, k: .985, hr: 1.06, babip: .930, advance: .20, pitcherContact: .65 },
+  umpiring: NPB_POLICY.umpiring,
   expansion: NPB_EXPANSION,
   founding: NPB_FOUNDING,
   postingMarket: NPB_POSTING_MARKET,

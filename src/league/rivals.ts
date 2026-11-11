@@ -53,22 +53,21 @@ export function rivalText(s: LeagueState, me: PlayerId, other: PlayerId, why: Ri
   return isPitcher(p) ? __i18n_k("league.rivals.text.86d1981a") : __i18n_k("league.rivals.text.208e7ab2");
 }
 
-const inLeague = (s: LeagueState, id: PlayerId) => {
-  const p = s.players[id];
-  return !!p && p.status === 'active' && !!p.teamId && firstTeamIds(s).includes(p.teamId);
-};
-
 /** The season's rivalries: the old ones that hold, new ones up to the limit (ours first). */
 export function drawRivals(s: LeagueState, year: number) {
-  const old = rivalriesOf(s).filter((x) => inLeague(s, x.a) && inLeague(s, x.b));
+  const clubs = new Set(firstTeamIds(s));
+  const inLeague = (p: Player | undefined) => !!p && p.status === 'active' && !!p.teamId && clubs.has(p.teamId);
+  const old = rivalriesOf(s).filter((x) => inLeague(s.players[x.a]) && inLeague(s.players[x.b]));
   const taken = new Set(old.flatMap((x) => [x.a, x.b]));
   const seen = new Set(old.map((x) => key(x.a, x.b)));
   const me = s.user?.teamId ?? null;
-  const pool = Object.values(s.players).filter((p) => inLeague(s, p.id) && p.scouting.current >= RIVALS.grade);
+  const pool = Object.values(s.players).filter((p) => inLeague(s.players[p.id]) && p.scouting.current >= RIVALS.grade);
   const found: (Rivalry & { score: number })[] = [];
   const offer = (a: Player, b: Player, why: RivalWhy, score: number) => {
-    if (a.id === b.id || seen.has(key(a.id, b.id))) return;
-    seen.add(key(a.id, b.id));
+    if (a.id === b.id) return;
+    const pair = key(a.id, b.id);
+    if (seen.has(pair)) return;
+    seen.add(pair);
     found.push({ a: a.id, b: b.id, why, since: year, score: score + (a.teamId === me || b.teamId === me ? 100 : 0) });
   };
   // 동갑내기 at the same post, on different clubs.
@@ -87,12 +86,14 @@ export function drawRivals(s: LeagueState, year: number) {
     for (let i = 0; i < sorted.length; i++) for (let j = i + 1; j < sorted.length; j++) offer(sorted[i]!, sorted[j]!, 'draft', sorted[i]!.scouting.current + sorted[j]!.scouting.current - 5);
   }
   // 천적: a hitter and a pitcher who have met often.
-  for (const [k, m] of Object.entries(s.matchupsAll ?? {})) {
+  const matchups = s.matchupsAll ?? {};
+  for (const k of Object.keys(matchups)) {
+    const m = matchups[k]!;
     if ((m[0] ?? 0) < RIVALS.duelPa) continue;
     const [b, p] = k.split('|') as [PlayerId, PlayerId];
     const hb = s.players[b],
       hp = s.players[p];
-    if (!hb || !hp || !inLeague(s, b) || !inLeague(s, p) || hb.teamId === hp.teamId) continue;
+    if (!hb || !hp || !inLeague(hb) || !inLeague(hp) || hb.teamId === hp.teamId) continue;
     if (hb.scouting.current < RIVALS.grade && hp.scouting.current < RIVALS.grade) continue;
     offer(hp, hb, 'duel', hb.scouting.current + hp.scouting.current + (m[0] ?? 0) / 5);
   }
@@ -147,11 +148,13 @@ export function rivalDay(s: LeagueState, date: string) {
   if (s.playerRivals?.year !== s.year) drawRivals(s, s.year);
   const me = s.user?.teamId;
   if (!me) return;
+  let dateBoxes: NonNullable<LeagueState['boxes']>[string][] | undefined;
   for (const r of rivalriesOf(s)) {
     const a = s.players[r.a],
       b = s.players[r.b];
     if (!a || !b || (a.teamId !== me && b.teamId !== me)) continue;
-    const box = Object.values(s.boxes ?? {}).find((x) => x.date === date && ((x.home === a.teamId && x.away === b.teamId) || (x.home === b.teamId && x.away === a.teamId)));
+    if (s.league === 'mlb') dateBoxes ??= Object.values(s.boxes ?? {}).filter(x => x.date === date);
+    const box = (dateBoxes ?? Object.values(s.boxes ?? {})).find((x) => x.date === date && ((x.home === a.teamId && x.away === b.teamId) || (x.home === b.teamId && x.away === a.teamId)));
     if (!box) continue;
     const score = (p: Player) => {
       const side = box.home === p.teamId ? 1 : 0;

@@ -8,6 +8,7 @@ import type { DevLine } from '../league/development';
 import type { Player } from '../model/types';
 import { careerStages } from '../league/amateur';
 import { innings } from './format';
+import { profileBiographyText } from './profile-biography';
 
 const n = (x: unknown) => (typeof x === 'number' ? x : 0);
 const rate3 = (x: unknown) => (typeof x === 'number' ? x.toFixed(3).replace(/^0/, '') : '-');
@@ -74,7 +75,7 @@ export function CareerStages({ player, seed }: { player: Pick<Player, 'id' | 'ro
                   <span class="muted small stage-period">{__i18n_display(s.period)}</span>
                 </td>
                 <td>
-                  {__i18n_display(s.name)}
+                  {__i18n_display(profileBiographyText(s.name))}
                   <span class="muted small stage-period">{__i18n_display(s.status)}</span>
                 </td>
                 <Stats r={s.record} pitcher={pitcher} />
@@ -111,7 +112,7 @@ export function CareerStages({ player, seed }: { player: Pick<Player, 'id' | 'ro
             .filter((s) => s.note)
             .map((s, i) => (
               <li key={i}>
-                {__i18n_display(s.name)}: {__i18n_display(s.note)}
+                {__i18n_display(profileBiographyText(s.name))}: {__i18n_display(profileBiographyText(s.note!))}
               </li>
             ))}
         </ul>

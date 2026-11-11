@@ -20,6 +20,8 @@ import { twelveClubs } from './twelve';
 import { DEMOTION, FANS, FINANCE as F, POSTSEASON_GATE } from './tuning';
 import { concessionsShare, facilityUpkeep, premiumShare } from './facilities';
 import { favouritesMerch } from './life';
+import { profileActualClubReport } from './profile-cash-state';
+import { profileCashToNative } from './profile-cash-book';
 
 /** The league's broadcast money for `year` (990억 for 2024–26; the next deal assumed 10% higher, then flat: V0.16). */
 export function broadcastPool(year: number): number {
@@ -66,6 +68,15 @@ function between(pts: [number, number][], year: number): number {
  */
 export function postseasonTakes(s: LeagueState): Record<TeamId, number> {
   const out: Record<TeamId, number> = {};
+  if (s.profileCash) {
+    for (const receipt of Object.values(s.profileCash.cash.operations)) {
+      const request = receipt.request;
+      if (receipt.status !== 'paid' || request.kind !== 'payment' || request.category !== 'postseason' ||
+          request.accountingYear !== s.year || !request.toClubId) continue;
+      out[request.toClubId] = (out[request.toClubId] ?? 0) + profileCashToNative(receipt.paidCents);
+    }
+    return out;
+  }
   const add = (id: TeamId, x: number) => (out[id] = (out[id] ?? 0) + Math.round(x));
   const gateOf = (g: { att?: number; gate?: number }) => g.gate ?? Math.round((g.att ?? 0) * leaguePrice(s.year) * FANS.postseasonPrice);
   for (const x of s.postseason)
@@ -143,6 +154,8 @@ export function applyDemotionCuts(s: LeagueState, year: number) {
 
 /** The season's report for one club. `extra` adds cash already spent or received during the year (the user's ledger). */
 export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares: Record<TeamId, number>): ClubReport {
+  const actual=profileActualClubReport(s,teamId,year);
+  if(actual) return actual;
   const team = s.teams.find((t) => t.id === teamId)!;
   const c = clubState(s, teamId);
   const E = leagueProfile().economy;
@@ -186,6 +199,7 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
 
 /** What the parent pays to cover a deficit. AI parents always cover it; the user's covers up to its approved support. */
 export function parentSupport(s: LeagueState, teamId: TeamId, deficit: number, year = s.year): number {
+  if(leagueProfile().serviceArbitration) return 0;
   if (deficit <= 0) return 0;
   if (teamId !== s.user?.teamId) return deficit;
   // The founding years (before the first-team debut) are the owner's investment: all covered.
@@ -200,6 +214,15 @@ export function parentSupport(s: LeagueState, teamId: TeamId, deficit: number, y
  * what it already spent from the fund, covered by the parent up to its approved support).
  */
 export function settleFinances(s: LeagueState, year: number, _table?: { teamId: TeamId; rank: number }[]) {
+  if(s.profileCash) {
+    for(const team of s.teams) {
+      const report=profileActualClubReport(s,team.id,year)!;
+      const reports=clubState(s,team.id).reports,index=reports.findIndex(row=>row.year===year);
+      if(index<0) reports.push(report);else reports[index]=report;
+      if(reports.length>F.keepReports) reports.splice(0,reports.length-F.keepReports);
+    }
+    s.gate={};s.postseasonGate=0;return;
+  }
   // 1.8.4: each club's take of the postseason games it played (the final table no longer decides prize shares).
   const shares = postseasonTakes(s);
   const u = s.user;
@@ -264,6 +287,7 @@ function emergencySupport(s: LeagueState, year: number): number {
  * sold for the season come in too (③). Before the first first-team season the owner still covers everything after it.
  */
 export function openBooks(s: LeagueState) {
+  if(leagueProfile().serviceArbitration) return;
   const u = s.user;
   if (!u || s.year < u.firstTeamYear || !firstTeamIds(s, s.year).includes(u.teamId)) return;
   // The owner budgets on an ordinary season; the season-ticket discount is the club's own bet.
@@ -350,6 +374,7 @@ export const ticketPriceWon = (s: LeagueState, teamId: TeamId, year = s.year) =>
     bonuses and the free agents. None before the first first-team season (the founding fund covers it) or for an
     independent club. */
 export function advanceSupport(s: LeagueState, year: number) {
+  if(leagueProfile().serviceArbitration) return;
   const u = s.user;
   const next = year + 1;
   if (!u || u.independent || u.support == null || next < u.firstTeamYear || !firstTeamIds(s, next).includes(u.teamId)) return;

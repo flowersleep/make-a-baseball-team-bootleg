@@ -6,6 +6,8 @@ import { applyLocale, compactAmount, loadLocale, messageFor, translateFor } from
 import { parsePortMessageRows } from '../scripts/port-message-rows.mjs';
 import { createOverseasClubs, overseasClubName } from '../src/league/overseas-clubs';
 import { NPB_CLUBS, npbClubName } from '../src/rules/profiles/npb-clubs';
+import { MLB_CLUBS, mlbClubName, mlbParkName, mlbOwnerName } from '../src/rules/profiles/mlb-clubs';
+import { npbText } from '../src/ui/profile-copy';
 import { competitionText } from '../src/league/profile-competition-view';
 import { loadCatalog } from '../src/i18n/locale-loader';
 
@@ -42,6 +44,15 @@ describe('pending Spanish display language', () => {
     for (const club of clubs) expect(overseasClubName(club, 'es')).toBe(overseasClubName(club, 'en'));
     expect(JSON.stringify(clubs)).toBe(before);
     for (const club of NPB_CLUBS) expect(npbClubName(club, 'es')).toBe(npbClubName(club, 'en'));
+    const mlbBefore = JSON.stringify(MLB_CLUBS);
+    for (const club of MLB_CLUBS) {
+      for (const label of [mlbClubName, mlbParkName, mlbOwnerName]) {
+        expect(label(club, 'es')).toBe(label(club, 'en'));
+        expect(label(club, 'es')).not.toMatch(/undefined/);
+      }
+    }
+    expect(JSON.stringify(MLB_CLUBS)).toBe(mlbBefore);
+    expect(npbText('disclaimer', {}, 'es')).toBe(npbText('disclaimer', {}, 'en'));
     expect(competitionText('central', {}, 'es')).toBe(competitionText('central', {}, 'en'));
   });
 });

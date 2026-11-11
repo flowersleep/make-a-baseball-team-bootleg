@@ -1,11 +1,12 @@
 import { display as __i18n_display, t as __i18n_t } from '../i18n/index';
 /* The general manager's briefing on the club overview (1.5.0): the few things that matter most now, each with what
    was seen, the choices and what they cost, and buttons to the screens that make them. */
-import { briefing, type BriefGo } from '../league/briefing';
+import { type BriefGo } from '../league/briefing';
+import { profileBriefing } from './profile-briefing';
 import type { LeagueState } from '../league/state';
 
 export function Briefing({ league, onGo }: { league: LeagueState; onGo: (g: BriefGo) => void }) {
-  const items = briefing(league);
+  const items = profileBriefing(league);
   return (
     <section class="briefing" aria-labelledby="briefing-title">
       <h3 id="briefing-title">{__i18n_t("ui.briefing.briefing.e1cca07a")}</h3>

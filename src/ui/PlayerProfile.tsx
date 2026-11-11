@@ -12,7 +12,8 @@ import type { TraitReport } from '../league/reports';
 import { handedness, militaryLabel, roleLabel, toolKeysFor } from './format';
 import { TraitReportBox } from './PlayerPanel';
 import { CareerStages } from './CareerStages';
-import { pathwayLabel } from '../league/amateur';
+import { profileBiographyText, profilePathway } from './profile-biography';
+import { militaryServiceOn } from '../rules/access';
 import { useFocusTrap } from './modal';
 import { useUi } from './useDisplay';
 import type { prospectPitches } from '../league/views';
@@ -67,7 +68,7 @@ export function PlayerProfile({ player: p, age, draftYear, ours, combine, combin
             <span class="prospect-rank-label">{__i18n_t("ui.playerProfile.text.ee320476")}</span>
           </div>
           <div class={next ? 'pp-id' : undefined}>
-            <p class="muted">{__i18n_t("ui.playerProfile.text.c63d35fe", { year: draftYear + 1, pathway: pathwayLabel(p), school: p.education.school })}</p>
+            <p class="muted">{__i18n_t("ui.playerProfile.text.c63d35fe", { year: draftYear + 1, pathway: profilePathway(p), school: profileBiographyText(p.education.school) })}</p>
             <h2 id="profile-name" tabIndex={-1}>
               {__i18n_display(p.name)}
               {__i18n_display(p.twoWay && <span class="tag">{__i18n_t("ui.draftBoard.draftBoard.62cb0192")}</span>)}
@@ -245,17 +246,17 @@ export function PlayerProfile({ player: p, age, draftYear, ours, combine, combin
             <section class={next ? 'sheet-box' : undefined}>
               <h3>{__i18n_t("ui.playerProfile.text.3095fa46")}</h3>
               <p>
-                {__i18n_display(p.education.pathText)} <span class="muted">({__i18n_display(p.education.qualification)})</span>
+                {__i18n_display(profileBiographyText(p.education.pathText))} <span class="muted">({__i18n_display(profileBiographyText(p.education.qualification))})</span>
               </p>
               <dl class="facts">
                 <div>
                   <dt>{__i18n_t("ui.playerProfile.playerProfile.98633e27")}</dt>
-                  <dd>{__i18n_display(p.birthplace)}</dd>
+                  <dd>{__i18n_display(profileBiographyText(p.birthplace))}</dd>
                 </div>
-                <div>
+                {militaryServiceOn() && <div>
                   <dt>{__i18n_t("ui.playerProfile.playerProfile.82af035c")}</dt>
                   <dd>{__i18n_display(militaryLabel[p.service.military])}</dd>
-                </div>
+                </div>}
               </dl>
             </section>
           </div>

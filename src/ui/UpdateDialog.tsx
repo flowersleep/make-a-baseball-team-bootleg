@@ -4,6 +4,11 @@ import { useFocusTrap } from './modal';
 import { RELEASE } from '../core/version';
 import { getLocale, t as __i18n_t } from '../i18n/index';
 import { type UpdateNote, UPDATE_NOTES } from './updates';
+import { registerKept } from '../i18n/runtime';
+
+// This archive is explicitly labelled Korean-only. Do not run its long prose
+// through the stored-game-message matcher when opening translated settings.
+registerKept(UPDATE_NOTES.map(note => note.text));
 
 function NoteList({ notes }: { notes: UpdateNote[] }) {
   return (

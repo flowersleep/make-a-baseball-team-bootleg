@@ -8,6 +8,7 @@ import { isForeign, isPitcher } from './players';
 import { hasBenefits, isDevelopment, orgPlayers, registeredIds, type LeagueState } from './state';
 import { pendingProfileWaiver } from './profile-waivers';
 import { profileDomesticFaReserved } from './profile-free-agency';
+import { pendingMlbDfa } from './profile-mlb-dfa';
 
 export type RegistrationScope = 'registered' | 'game' | 'candidates';
 export interface RegistrationProblem { kind: keyof typeof messages; values?: Record<string, string | number> }
@@ -15,7 +16,18 @@ export const profileRegistration = () => leagueProfile().registration;
 /** Retained ownership alone does not authorize game participation or training. */
 export function profileActivityBlocked(s: LeagueState, id: PlayerId): boolean {
   const p = s.players[id];
-  return pendingProfileWaiver(s, id) || !!(profileRegistration() && p && profileDomesticFaReserved(p));
+  return pendingProfileWaiver(s, id) || pendingMlbDfa(s, id) || !!(profileRegistration() && p && profileDomesticFaReserved(p));
+}
+
+/** Snapshot only for a synchronous accounting pass that cannot resolve transactions. */
+export function profileActivityCheck(s: LeagueState): (id: PlayerId) => boolean {
+  if (s.league !== 'mlb') return id => profileActivityBlocked(s, id);
+  const profile = leagueProfile();
+  const blocked = new Set(s.profileMlbDfa?.filter(row => row.status === 'pending' || row.status === 'return-offered').map(row => row.playerId));
+  if (profile.waivers) for (const row of s.waivers ?? []) if (row.profile) blocked.add(row.id);
+  return profile.registration
+    ? id => blocked.has(id) || !!(s.players[id] && profileDomesticFaReserved(s.players[id]!))
+    : id => blocked.has(id);
 }
 const addDays = (date: string, days: number) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
 export const registrationDate = (s: LeagueState) => (profileRegistration() ? s.profileCalendar?.date : undefined) ?? (s.phase === 'postseason' ? s.bracket?.live.map((x) => x.date).sort()[0] : undefined) ?? s.schedule[s.next]?.date ?? s.schedule.at(-1)?.date ?? `${s.year}-03-01`;

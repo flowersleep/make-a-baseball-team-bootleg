@@ -1,0 +1,22 @@
+{
+  "repair": {
+    "ko": "구장 피해 복구비 {amount}가 구단 자금에서 차감되었습니다.",
+    "en": "Ballpark repairs cost {amount}, deducted from the club’s funds.",
+    "ja": "球場の修復費{amount}を球団資金から支払いました。"
+  },
+  "weatherTitle": {
+    "ko": "구장과 기상 모형",
+    "en": "Ballparks and weather model",
+    "ja": "球場と天候モデル"
+  },
+  "weatherModel": {
+    "ko": "기상 확률·지역 계수·태풍 경로와 수리비는 게임용 가정이며 실제 예보나 관측값이 아닙니다. 돔구장은 기상 취소·경기 중 강우·태풍 피해 계산에서 제외하고, 3D 지붕은 표시하지 않습니다. 재편성·콜드게임은 원본 공통 모형을 유지합니다.",
+    "en": "Weather probabilities, regional weights, typhoon paths and repair costs are game assumptions, not observations or forecasts. Domes are excluded from weather cancellations, in-game rain and typhoon damage; their roofs are not rendered in 3D. Rescheduling and rain-shortened games retain the original common model.",
+    "ja": "天候確率・地域係数・台風経路・修復費はゲーム上の仮定であり、観測値や予報ではありません。ドームは天候中止・試合中の降雨・台風被害の計算対象外とし、3Dでは屋根を描画しません。再編成と降雨コールドは原作共通モデルを維持します。"
+  },
+  "geometryModel": {
+    "ko": "기존 구장은 공개 치수를 참조한 5지점 근사입니다. 미확인 중간 거리는 116m, 높이는 3m인 가상 값이며 실제 측량 형상이 아닙니다. 신생 구장은 별도의 중립 가상 형상입니다. 사용자 편집 형상이 우선하고, 현재 형상을 과거 경기 당시 형상으로 단정하지 않습니다.",
+    "en": "Existing parks use five-point approximations based on public dimensions. Unverified middle distances use a fictional 116 m and unknown walls 3 m; these are not surveyed layouts. Expansion parks use a separate neutral fictional layout. User edits take priority, and the current layout is not evidence of a past game’s layout.",
+    "ja": "既存球場は公開寸法を参考にした5点近似です。未確認の中間距離は116m、壁高は3mという架空値で、実測形状ではありません。新球団は別の中立的な架空形状を使います。ユーザー編集を優先し、現在の形状を過去の試合当時の形状とは扱いません。"
+  }
+}

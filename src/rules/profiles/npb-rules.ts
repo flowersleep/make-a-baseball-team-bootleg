@@ -89,6 +89,9 @@ export const NPB_EXPANSION: ExpansionTerms = {
 /** NPB-only details that cannot be represented by the original shared scalar rule contract. */
 export const NPB_POLICY = {
   ruleBasis: '2026-modern' as const,
+  // 2026 official plate-umpire practice; the original human framing model is retained.
+  // See docs/NPB-UMPIRING-NOTES.md; unconfirmed future ABS proposals are not activated.
+  umpiring: { absLevel: 0 as const },
   roster: { regular: 70, developmentSeparate: true, deregistrationDays: 10, developmentRegistrationUntil: '07-31' },
   foreign: {
     ownershipLimit: null,

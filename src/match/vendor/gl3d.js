@@ -126,6 +126,16 @@ Mesh.prototype.box = function (cx, cy, cz, sx, sy, sz, col) {
    同梱の画像は canvas を汚して書き出せなくするので使わない。
    ここで作った物は**ミップマップを持つ**ので、遠くでも砂嵐にならない。 */
 const texCache = new Map();
+/* Host lifecycle: discard retained texture canvases when a league/view closes. */
+function clearTextureCache() {
+  texCache.forEach(function (canvas) { canvas.width = 0; canvas.height = 0; });
+  texCache.clear();
+}
+function textureCacheInfo() {
+  let pixels = 0;
+  texCache.forEach(function (canvas) { pixels += canvas.width * canvas.height; });
+  return { entries: texCache.size, backingBytes: pixels * 4 };
+}
 function hash2(a, b) {
   let h = 2166136261 ^ ((a | 0) * 374761393) ^ ((b | 0) * 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -495,10 +505,10 @@ function makeTex(gl, kind) {
 }
 
 function supported() {
-  try {
-    const c = document.createElement('canvas');
-    return !!c.getContext('webgl2');
-  } catch (e) { return false; }
+  let c;
+  try { c = document.createElement('canvas'); return !!c.getContext('webgl2'); }
+  catch (e) { return false; }
+  finally { if (c) releaseCanvas(c); }
 }
 
 // C7: the render call chooses shadow resolution; other callers keep the original defaults.
@@ -556,6 +566,7 @@ function render(scene, w, h, o) {
   const SHADOW_SIZE = opt.shadowSize === 1024 ? 1024 : 2048;
   const bloom = opt.bloom !== false, dof = opt.dof !== false;
   const cv = opt.canvas || document.createElement('canvas');
+  try {
   cv.width = w; cv.height = h;
   const gl = cv.getContext('webgl2', {
     antialias: false, preserveDrawingBuffer: true, alpha: false,
@@ -827,11 +838,28 @@ function render(scene, w, h, o) {
   drawQuad(postProg);
   gl.finish();
   return cv;
+  } catch (error) {
+    // A failed bake never reaches stadium's JPEG-finally block.
+    releaseCanvas(cv);
+    throw error;
+  }
+}
+
+/* A baked JPEG owns its pixels; its temporary WebGL attachments are no longer needed. */
+function releaseCanvas(canvas) {
+  try {
+    const gl = canvas.getContext('webgl2');
+    if (gl) {
+      const lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+    }
+  } catch (e) { /* Disposal cannot mask the original render failure or successful JPEG. */ }
+  finally { canvas.width = 0; canvas.height = 0; }
 }
 
 P.gl3d = {
   supported: supported, render: render, Mesh: Mesh, texCanvas: texCanvas,
-  projector: projector,
+  projector: projector, clearTextureCache: clearTextureCache, textureCacheInfo: textureCacheInfo, releaseCanvas: releaseCanvas,
   mat: { mul: mul, perspective: perspective, ortho: ortho, lookAt: lookAt },
 };
 })(window.KaspenaPresentation = window.KaspenaPresentation || {});

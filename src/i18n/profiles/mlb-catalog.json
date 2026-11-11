@@ -1,0 +1,660 @@
+{
+  "patterns": {
+    "club": {
+      "ko": "{city} {nickname}",
+      "en": "{city} {nickname}",
+      "ja": "{city}・{nickname}"
+    },
+    "park": {
+      "ko": "{city} 베이스볼 파크",
+      "en": "{city} Baseball Park",
+      "ja": "{city}・ベースボールパーク"
+    },
+    "owner": {
+      "ko": "{nickname} 스포츠 그룹",
+      "en": "{nickname} Sports Group",
+      "ja": "{nickname}・スポーツグループ"
+    }
+  },
+  "cityModelNote": {
+    "ko": "인구와 시장 점수는 반올림한 게임용 시장 지표이며 공식 인구통계가 아닙니다. 구장은 가상 35,000석입니다.",
+    "en": "Population and market scores are rounded game market inputs, not official census statistics. The fictional park seats 35,000.",
+    "ja": "人口と市場スコアは丸めたゲーム用市場指標で、公式人口統計ではありません。球場は架空の35,000席です。"
+  },
+  "clubs": [
+    {
+      "id": "mlb-bal",
+      "sourceId": "us:bal",
+      "officialId": 110,
+      "league": "al",
+      "historyDivision": "east",
+      "city": {
+        "ko": "볼티모어",
+        "en": "Baltimore",
+        "ja": "ボルチモア"
+      },
+      "nickname": {
+        "ko": "오스프리스",
+        "en": "Ospreys",
+        "ja": "オスプレイズ"
+      },
+      "color": "#814d32"
+    },
+    {
+      "id": "mlb-bos",
+      "sourceId": "us:bos",
+      "officialId": 111,
+      "league": "al",
+      "historyDivision": "east",
+      "city": {
+        "ko": "보스턴",
+        "en": "Boston",
+        "ja": "ボストン"
+      },
+      "nickname": {
+        "ko": "센티널스",
+        "en": "Sentinels",
+        "ja": "センチネルズ"
+      },
+      "color": "#328164",
+      "catalogId": "overseas:mlb:5"
+    },
+    {
+      "id": "mlb-nya",
+      "sourceId": "us:nya",
+      "officialId": 147,
+      "league": "al",
+      "historyDivision": "east",
+      "city": {
+        "ko": "뉴욕",
+        "en": "New York",
+        "ja": "ニューヨーク"
+      },
+      "nickname": {
+        "ko": "코멧츠",
+        "en": "Comets",
+        "ja": "コメッツ"
+      },
+      "color": "#7b3281",
+      "catalogId": "overseas:mlb:1"
+    },
+    {
+      "id": "mlb-tb",
+      "sourceId": "us:tb",
+      "officialId": 139,
+      "league": "al",
+      "historyDivision": "east",
+      "city": {
+        "ko": "탬파베이",
+        "en": "Tampa Bay",
+        "ja": "タンパベイ"
+      },
+      "nickname": {
+        "ko": "스팅어스",
+        "en": "Stingers",
+        "ja": "スティンガーズ"
+      },
+      "color": "#6f8132",
+      "catalogId": "overseas:mlb:9"
+    },
+    {
+      "id": "mlb-tor",
+      "sourceId": "us:tor",
+      "officialId": 141,
+      "league": "al",
+      "historyDivision": "east",
+      "city": {
+        "ko": "토론토",
+        "en": "Toronto",
+        "ja": "トロント"
+      },
+      "nickname": {
+        "ko": "노바스",
+        "en": "Novas",
+        "ja": "ノヴァズ"
+      },
+      "color": "#325881",
+      "catalogId": "overseas:mlb:8"
+    },
+    {
+      "id": "mlb-cha",
+      "sourceId": "us:cha",
+      "officialId": 145,
+      "league": "al",
+      "historyDivision": "central",
+      "city": {
+        "ko": "시카고",
+        "en": "Chicago",
+        "ja": "シカゴ"
+      },
+      "nickname": {
+        "ko": "라크스",
+        "en": "Larks",
+        "ja": "ラークス"
+      },
+      "color": "#813241"
+    },
+    {
+      "id": "mlb-cle",
+      "sourceId": "us:cle",
+      "officialId": 114,
+      "league": "al",
+      "historyDivision": "central",
+      "city": {
+        "ko": "클리블랜드",
+        "en": "Cleveland",
+        "ja": "クリーブランド"
+      },
+      "nickname": {
+        "ko": "울브스",
+        "en": "Wolves",
+        "ja": "ウルブズ"
+      },
+      "color": "#32813a"
+    },
+    {
+      "id": "mlb-det",
+      "sourceId": "us:det",
+      "officialId": 116,
+      "league": "al",
+      "historyDivision": "central",
+      "city": {
+        "ko": "디트로이트",
+        "en": "Detroit",
+        "ja": "デトロイト"
+      },
+      "nickname": {
+        "ko": "리벳츠",
+        "en": "Rivets",
+        "ja": "リベッツ"
+      },
+      "color": "#513281",
+      "catalogId": "overseas:mlb:17"
+    },
+    {
+      "id": "mlb-kc",
+      "sourceId": "us:kc",
+      "officialId": 118,
+      "league": "al",
+      "historyDivision": "central",
+      "city": {
+        "ko": "캔자스시티",
+        "en": "Kansas City",
+        "ja": "カンザスシティ"
+      },
+      "nickname": {
+        "ko": "폭시스",
+        "en": "Foxes",
+        "ja": "フォクシズ"
+      },
+      "color": "#816832"
+    },
+    {
+      "id": "mlb-min",
+      "sourceId": "us:min",
+      "officialId": 142,
+      "league": "al",
+      "historyDivision": "central",
+      "city": {
+        "ko": "미네소타",
+        "en": "Minnesota",
+        "ja": "ミネソタ"
+      },
+      "nickname": {
+        "ko": "오로크스",
+        "en": "Aurochs",
+        "ja": "オーロックス"
+      },
+      "color": "#32817f",
+      "catalogId": "overseas:mlb:18"
+    },
+    {
+      "id": "mlb-hou",
+      "sourceId": "us:hou",
+      "officialId": 117,
+      "league": "al",
+      "historyDivision": "west",
+      "city": {
+        "ko": "휴스턴",
+        "en": "Houston",
+        "ja": "ヒューストン"
+      },
+      "nickname": {
+        "ko": "크레인스",
+        "en": "Cranes",
+        "ja": "クレーンズ"
+      },
+      "color": "#81326b",
+      "catalogId": "overseas:mlb:15"
+    },
+    {
+      "id": "mlb-laa",
+      "sourceId": "us:laa",
+      "officialId": 108,
+      "league": "al",
+      "historyDivision": "west",
+      "city": {
+        "ko": "로스앤젤레스",
+        "en": "Los Angeles",
+        "ja": "ロサンゼルス"
+      },
+      "nickname": {
+        "ko": "오비츠",
+        "en": "Orbits",
+        "ja": "オービッツ"
+      },
+      "color": "#558132"
+    },
+    {
+      "id": "mlb-sac",
+      "sourceId": "us:sac",
+      "officialId": 133,
+      "league": "al",
+      "historyDivision": "west",
+      "city": {
+        "ko": "새크라멘토",
+        "en": "Sacramento",
+        "ja": "サクラメント"
+      },
+      "nickname": {
+        "ko": "오크스",
+        "en": "Oaks",
+        "ja": "オークス"
+      },
+      "color": "#323e81"
+    },
+    {
+      "id": "mlb-sea",
+      "sourceId": "us:sea",
+      "officialId": 136,
+      "league": "al",
+      "historyDivision": "west",
+      "city": {
+        "ko": "시애틀",
+        "en": "Seattle",
+        "ja": "シアトル"
+      },
+      "nickname": {
+        "ko": "세퀘이아스",
+        "en": "Sequoias",
+        "ja": "セコイアズ"
+      },
+      "color": "#813d32",
+      "catalogId": "overseas:mlb:4"
+    },
+    {
+      "id": "mlb-tex",
+      "sourceId": "us:tex",
+      "officialId": 140,
+      "league": "al",
+      "historyDivision": "west",
+      "city": {
+        "ko": "텍사스",
+        "en": "Texas",
+        "ja": "テキサス"
+      },
+      "nickname": {
+        "ko": "메테오스",
+        "en": "Meteors",
+        "ja": "ミーティアズ"
+      },
+      "color": "#328154",
+      "catalogId": "overseas:mlb:7"
+    },
+    {
+      "id": "mlb-atl",
+      "sourceId": "us:atl",
+      "officialId": 144,
+      "league": "nl",
+      "historyDivision": "east",
+      "city": {
+        "ko": "애틀랜타",
+        "en": "Atlanta",
+        "ja": "アトランタ"
+      },
+      "nickname": {
+        "ko": "템페스트스",
+        "en": "Tempests",
+        "ja": "テンペスツ"
+      },
+      "color": "#6b3281",
+      "catalogId": "overseas:mlb:16"
+    },
+    {
+      "id": "mlb-mia",
+      "sourceId": "us:mia",
+      "officialId": 146,
+      "league": "nl",
+      "historyDivision": "east",
+      "city": {
+        "ko": "마이애미",
+        "en": "Miami",
+        "ja": "マイアミ"
+      },
+      "nickname": {
+        "ko": "스파크스",
+        "en": "Sparks",
+        "ja": "スパークス"
+      },
+      "color": "#7f8132"
+    },
+    {
+      "id": "mlb-nyn",
+      "sourceId": "us:nyn",
+      "officialId": 121,
+      "league": "nl",
+      "historyDivision": "east",
+      "city": {
+        "ko": "뉴욕",
+        "en": "New York",
+        "ja": "ニューヨーク"
+      },
+      "nickname": {
+        "ko": "아틀라스",
+        "en": "Atlas",
+        "ja": "アトラス"
+      },
+      "color": "#326881",
+      "catalogId": "overseas:mlb:12"
+    },
+    {
+      "id": "mlb-phi",
+      "sourceId": "us:phi",
+      "officialId": 143,
+      "league": "nl",
+      "historyDivision": "east",
+      "city": {
+        "ko": "필라델피아",
+        "en": "Philadelphia",
+        "ja": "フィラデルフィア"
+      },
+      "nickname": {
+        "ko": "팔콘즈",
+        "en": "Falcons",
+        "ja": "ファルコンズ"
+      },
+      "color": "#813251",
+      "catalogId": "overseas:mlb:13"
+    },
+    {
+      "id": "mlb-was",
+      "sourceId": "us:was",
+      "officialId": 120,
+      "league": "nl",
+      "historyDivision": "east",
+      "city": {
+        "ko": "워싱턴",
+        "en": "Washington",
+        "ja": "ワシントン"
+      },
+      "nickname": {
+        "ko": "타이즈",
+        "en": "Tides",
+        "ja": "タイズ"
+      },
+      "color": "#3a8132"
+    },
+    {
+      "id": "mlb-chn",
+      "sourceId": "us:chn",
+      "officialId": 112,
+      "league": "nl",
+      "historyDivision": "central",
+      "city": {
+        "ko": "시카고",
+        "en": "Chicago",
+        "ja": "シカゴ"
+      },
+      "nickname": {
+        "ko": "스위프트스",
+        "en": "Swifts",
+        "ja": "スウィフツ"
+      },
+      "color": "#413281",
+      "catalogId": "overseas:mlb:6"
+    },
+    {
+      "id": "mlb-cin",
+      "sourceId": "us:cin",
+      "officialId": 113,
+      "league": "nl",
+      "historyDivision": "central",
+      "city": {
+        "ko": "신시내티",
+        "en": "Cincinnati",
+        "ja": "シンシナティ"
+      },
+      "nickname": {
+        "ko": "파인스",
+        "en": "Pines",
+        "ja": "パインズ"
+      },
+      "color": "#815732"
+    },
+    {
+      "id": "mlb-mil",
+      "sourceId": "us:mil",
+      "officialId": 158,
+      "league": "nl",
+      "historyDivision": "central",
+      "city": {
+        "ko": "밀워키",
+        "en": "Milwaukee",
+        "ja": "ミルウォーキー"
+      },
+      "nickname": {
+        "ko": "글라이더스",
+        "en": "Gliders",
+        "ja": "グライダーズ"
+      },
+      "color": "#32816e",
+      "catalogId": "overseas:mlb:19"
+    },
+    {
+      "id": "mlb-pit",
+      "sourceId": "us:pit",
+      "officialId": 134,
+      "league": "nl",
+      "historyDivision": "central",
+      "city": {
+        "ko": "피츠버그",
+        "en": "Pittsburgh",
+        "ja": "ピッツバーグ"
+      },
+      "nickname": {
+        "ko": "포지스",
+        "en": "Forges",
+        "ja": "フォージズ"
+      },
+      "color": "#81327c",
+      "catalogId": "overseas:mlb:10"
+    },
+    {
+      "id": "mlb-stl",
+      "sourceId": "us:stl",
+      "officialId": 138,
+      "league": "nl",
+      "historyDivision": "central",
+      "city": {
+        "ko": "세인트루이스",
+        "en": "St. Louis",
+        "ja": "セントルイス"
+      },
+      "nickname": {
+        "ko": "폴라리스",
+        "en": "Polaris",
+        "ja": "ポラリス"
+      },
+      "color": "#658132",
+      "catalogId": "overseas:mlb:14"
+    },
+    {
+      "id": "mlb-ari",
+      "sourceId": "us:ari",
+      "officialId": 109,
+      "league": "nl",
+      "historyDivision": "west",
+      "city": {
+        "ko": "애리조나",
+        "en": "Arizona",
+        "ja": "アリゾナ"
+      },
+      "nickname": {
+        "ko": "크레스츠",
+        "en": "Crests",
+        "ja": "クレスツ"
+      },
+      "color": "#324e81",
+      "catalogId": "overseas:mlb:11"
+    },
+    {
+      "id": "mlb-col",
+      "sourceId": "us:col",
+      "officialId": 115,
+      "league": "nl",
+      "historyDivision": "west",
+      "city": {
+        "ko": "콜로라도",
+        "en": "Colorado",
+        "ja": "コロラド"
+      },
+      "nickname": {
+        "ko": "서미츠",
+        "en": "Summits",
+        "ja": "サミッツ"
+      },
+      "color": "#813237"
+    },
+    {
+      "id": "mlb-lan",
+      "sourceId": "us:lan",
+      "officialId": 119,
+      "league": "nl",
+      "historyDivision": "west",
+      "city": {
+        "ko": "로스앤젤레스",
+        "en": "Los Angeles",
+        "ja": "ロサンゼルス"
+      },
+      "nickname": {
+        "ko": "오로라",
+        "en": "Auroras",
+        "ja": "オーロラズ"
+      },
+      "color": "#328144",
+      "catalogId": "overseas:mlb:0"
+    },
+    {
+      "id": "mlb-sd",
+      "sourceId": "us:sd",
+      "officialId": 135,
+      "league": "nl",
+      "historyDivision": "west",
+      "city": {
+        "ko": "샌디에이고",
+        "en": "San Diego",
+        "ja": "サンディエゴ"
+      },
+      "nickname": {
+        "ko": "콘도르스",
+        "en": "Condors",
+        "ja": "コンドルズ"
+      },
+      "color": "#5b3281",
+      "catalogId": "overseas:mlb:2"
+    },
+    {
+      "id": "mlb-sf",
+      "sourceId": "us:sf",
+      "officialId": 137,
+      "league": "nl",
+      "historyDivision": "west",
+      "city": {
+        "ko": "샌프란시스코",
+        "en": "San Francisco",
+        "ja": "サンフランシスコ"
+      },
+      "nickname": {
+        "ko": "트리톤스",
+        "en": "Tritons",
+        "ja": "トリトンズ"
+      },
+      "color": "#817232",
+      "catalogId": "overseas:mlb:3"
+    }
+  ],
+  "cities": [
+    {
+      "id": "portland",
+      "name": {
+        "ko": "포틀랜드",
+        "en": "Portland",
+        "ja": "ポートランド"
+      },
+      "province": {
+        "ko": "오리건",
+        "en": "Oregon",
+        "ja": "オレゴン"
+      },
+      "populationModel": 650000,
+      "market": 70
+    },
+    {
+      "id": "nashville",
+      "name": {
+        "ko": "내슈빌",
+        "en": "Nashville",
+        "ja": "ナッシュビル"
+      },
+      "province": {
+        "ko": "테네시",
+        "en": "Tennessee",
+        "ja": "テネシー"
+      },
+      "populationModel": 700000,
+      "market": 70
+    },
+    {
+      "id": "charlotte",
+      "name": {
+        "ko": "샬럿",
+        "en": "Charlotte",
+        "ja": "シャーロット"
+      },
+      "province": {
+        "ko": "노스캐롤라이나",
+        "en": "North Carolina",
+        "ja": "ノースカロライナ"
+      },
+      "populationModel": 900000,
+      "market": 70
+    },
+    {
+      "id": "salt-lake-city",
+      "name": {
+        "ko": "솔트레이크시티",
+        "en": "Salt Lake City",
+        "ja": "ソルトレイクシティ"
+      },
+      "province": {
+        "ko": "유타",
+        "en": "Utah",
+        "ja": "ユタ"
+      },
+      "populationModel": 200000,
+      "market": 70
+    }
+  ],
+  "companionNicknames": [
+    {
+      "ko": "보이저스",
+      "en": "Voyagers",
+      "ja": "ボイジャーズ"
+    },
+    {
+      "ko": "타이탄스",
+      "en": "Titans",
+      "ja": "タイタンズ"
+    }
+  ]
+}

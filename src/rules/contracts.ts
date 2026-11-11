@@ -1,6 +1,8 @@
 /** Optional policy for a league whose contract administration differs from the original game.
  * Amounts use that profile's storage currency. No unspecified field selects another league's values. */
 export interface LeagueContractPolicy {
+  /** Reject a legacy WAR quote when a profile requires explicit service-time prices. */
+  requiredSalaryModel?: 'service-grade';
   salary: {
     developmentMinimum: number;
     rounding: { small: number; large: number; threshold: number };

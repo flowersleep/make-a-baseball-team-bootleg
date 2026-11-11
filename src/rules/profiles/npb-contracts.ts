@@ -9,7 +9,7 @@ export const NPB_CONTRACTS: LeagueContractPolicy = {
   salary: {
     developmentMinimum: 240,
     rounding: { small: 10, large: 100, threshold: 1_000 },
-    model: { raisePerWar: 1_500, perServiceYear: 200, freeAgentBase: 1_200, freeAgentPerWar: 5_000, freeAgentMax: 100_000, veteranStar: 10_000, estimatedGrowth: 2_200 },
+    model: { raisePerWar: 4_800, perServiceYear: 640, freeAgentBase: 3_840, freeAgentPerWar: 16_000, freeAgentMax: 100_000, veteranStar: 10_000, estimatedGrowth: 2_200 },
     reduction: { threshold: 10_000, atOrBelow: 0.25, above: 0.4 },
     firstTeamSupplement: { annualMinimum: 1_600, divisor: 150 },
     demotionCut: null,
@@ -27,7 +27,7 @@ export const NPB_CONTRACTS: LeagueContractPolicy = {
     overseasYears: 9,
     foreignEligibility: true,
     foundingCompensationExempt: false,
-    price: { base: 1_000, perWar: 5_500, max: 65_000, min: 800, ageFrom: 32, perAge: 0.05 },
+    price: { base: 3_200, perWar: 17_600, max: 65_000, min: 800, ageFrom: 32, perAge: 0.05 },
     negotiationMoney: { bonusDemandThreshold: 15_000, minimumRaise: 50, guaranteeStep: 100 },
     bonus: [{ from: 100_000, share: [0.15, 0.25] }, { from: 30_000, share: [0.1, 0.2] }, { from: 0, share: [0, 0.15] }],
   },

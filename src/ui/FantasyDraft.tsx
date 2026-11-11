@@ -2,6 +2,7 @@ import { display as __i18n_display, k as __i18n_k, t as __i18n_t } from '../i18n
 /* 판타지 드래프트의 지명판 (1.6.0): the whole league on the board, our scouts' order first, with where each played,
    his pay next season and how many years he is signed for. */
 import { useMemo, useState } from 'preact/hooks';
+import { profileFantasyTargets } from '../league/profile-fantasy';
 import { fantasyBoard, fantasyKinds, fantasyPay, fantasyRound, fantasyTeamAt, type FantasyDraft } from '../league/fantasy';
 import { salaryIn } from '../league/contracts';
 import { ageIn } from '../league/players';
@@ -27,6 +28,7 @@ export function FantasyBoard({ league, onPlayer, onPick }: { league: LeagueState
   const f = league.offseason!.fantasy as FantasyDraft;
   const u = league.user!;
   const next = f.year + 1;
+  const targets = league.league && league.league !== 'kbo' ? profileFantasyTargets(next) : KIND_TARGET;
   const [kind, setKind] = useState('all');
   const board = useMemo(() => fantasyBoard(league, f, 400), [f.next]);
   const rows = useMemo(() => board.filter((x) => kind === 'all' || (kind === 'rookie' ? !x.from : x.kind === kind)).slice(0, 150), [board, kind]);
@@ -55,8 +57,8 @@ export function FantasyBoard({ league, onPlayer, onPick }: { league: LeagueState
         {__i18n_display((['SP', 'RP', 'C', 'IF', 'OF'] as const).map((k) => (
           <div key={k}>
             <dt>{__i18n_display(KINDS.find((x) => x[0] === k)![1])}</dt>
-            <dd class={(counts[k] ?? 0) < KIND_TARGET[k]! / 2 ? 'warn' : undefined}>
-              {__i18n_display(counts[k] ?? 0)} / {__i18n_display(KIND_TARGET[k])}
+            <dd class={(counts[k] ?? 0) < targets[k]! / 2 ? 'warn' : undefined}>
+              {__i18n_display(counts[k] ?? 0)} / {__i18n_display(targets[k])}
             </dd>
           </div>
         )))}
@@ -69,13 +71,13 @@ export function FantasyBoard({ league, onPlayer, onPick }: { league: LeagueState
         <p class="muted small">{__i18n_t("ui.fantasyDraft.fantasyBoard.bd1a75b2", { length: ours.length, value: ours.slice(-8).map((x) => league.players[x.id]?.name ?? '').join(', '), value2: ours.length > 8 ? ' …' : '' })}</p>
       ))}
       <div class="segmented" role="group" aria-label={__i18n_t("ui.fantasyDraft.fantasyBoard.81922a91")}>
-        {__i18n_display(KINDS.map(([k, label]) => (
+        {__i18n_display(KINDS.filter(([key]) => key !== 'rookie' || !league.league || league.league === 'kbo').map(([k, label]) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
             {__i18n_display(label)}
           </button>
         )))}
       </div>
-      <p class="muted small">{__i18n_t("ui.fantasyDraft.fantasyBoard.b1c1f810")}</p>
+      <p class="muted small">{__i18n_t(league.league && league.league !== 'kbo' ? 'port.scenario.fantasyRanking' : 'ui.fantasyDraft.fantasyBoard.b1c1f810')}</p>
       <div class="table-wrap" tabIndex={0}>
         <table class="record-table pick-table">
           <thead>

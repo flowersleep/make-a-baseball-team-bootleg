@@ -1,0 +1,7 @@
+{
+  "loaded": {
+    "ko": "리그 규정을 {from}에서 {to}(으)로 업데이트했습니다. 이미 진행한 경기와 이력은 보존됩니다.",
+    "en": "League rules were updated from {from} to {to}. Completed games and recorded history are preserved.",
+    "ja": "リーグ規則を{from}から{to}に更新しました。終了済みの試合と記録は保持されます。"
+  }
+}

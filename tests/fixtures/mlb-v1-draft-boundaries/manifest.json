@@ -1,0 +1,53 @@
+{
+  "basis": "synthetic-administrative-MLB-v1-save-boundaries",
+  "profile": "mlb-2026-v1",
+  "sourceHash": "0de8677e518c89b012df5257677000b94121e69dcbcad4ded2a4cef924edbfc7",
+  "note": "Unmodified saves captured before explicit contract terms. Synthetic administrative fixtures; no played history or games. Runtime capture and complete evidence remain in the step8 audit directory.",
+  "snapshots": [
+    {
+      "name": "00-before-opening",
+      "file": "00-before-opening-mlb-2026-v1.json.gz",
+      "gzipSha256": "0054a975d575910b8e35295965deb53f98e8f1f92ac24dfedbc7f9769cd5eb42",
+      "serializedSha256": "6ea40e7f074127c7a4bab4f4d846099668a169c7cc93415f84d144a92c6c6812",
+      "lotterySha256": "71c033bed8175a1a747f0db75b20e2527cf9a06ee9b9d4acbc93929a35716f9e",
+      "organization": 175,
+      "fund": 100000
+    },
+    {
+      "name": "01-before-first-pick",
+      "file": "01-before-first-pick-mlb-2026-v1.json.gz",
+      "gzipSha256": "050514848ae3dfaaa2e32fd373713c82d0b5495e0bb1ae082d8d5de722e906e7",
+      "serializedSha256": "3eb4f83e7429521723d2fe724d36300d9f8cf86d0389bb3f0339781729ea808c",
+      "lotterySha256": "71c033bed8175a1a747f0db75b20e2527cf9a06ee9b9d4acbc93929a35716f9e",
+      "organization": 175,
+      "fund": 100000
+    },
+    {
+      "name": "02-first-pick-no-agreement",
+      "file": "02-first-pick-no-agreement-mlb-2026-v1.json.gz",
+      "gzipSha256": "c1ebcd7fc1a239bf27ab78f1867a23560a0e1cc8f3bb7e3b18588ab1ea2092ab",
+      "serializedSha256": "fb552b0031dea218e6b2bf8b5064e7172a3b15df15da6e44a62b2fa40f97509d",
+      "lotterySha256": "71c033bed8175a1a747f0db75b20e2527cf9a06ee9b9d4acbc93929a35716f9e",
+      "organization": 175,
+      "fund": 100000
+    },
+    {
+      "name": "03-agreed-held-full-175",
+      "file": "03-agreed-held-full-175-mlb-2026-v1.json.gz",
+      "gzipSha256": "f0d1cb7a6cd767448ef9608745a35c915344b75ca434d0c12375b1d8a79ed263",
+      "serializedSha256": "0f6123c137817d52b9021d557fe4decf3ca2fb78a33fec7b7ff55f4d8d501c95",
+      "lotterySha256": "71c033bed8175a1a747f0db75b20e2527cf9a06ee9b9d4acbc93929a35716f9e",
+      "organization": 175,
+      "fund": 100000
+    },
+    {
+      "name": "04-signed-vacancy-clone",
+      "file": "04-signed-vacancy-clone-mlb-2026-v1.json.gz",
+      "gzipSha256": "da6cc170b29d0587ee23bf52c8bd7f21a97ced601ee313d4cd2a0ba96ccbaeea",
+      "serializedSha256": "f9cd485707f7e7ffdb25e5bba272739e8a727e6a524357b42a40553ea54ac380",
+      "lotterySha256": "71c033bed8175a1a747f0db75b20e2527cf9a06ee9b9d4acbc93929a35716f9e",
+      "organization": 175,
+      "fund": 88649.4
+    }
+  ]
+}

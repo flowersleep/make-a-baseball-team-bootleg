@@ -33,7 +33,7 @@ export function Standings({ league, onTeam, onBox, onAct }: { league: LeagueStat
   const two = sides ? leagueTables(rows, sides) : null;
   const profileSchedule = profileCompetitionSchedule(league);
   const profileFormat = leagueProfile().postseason;
-  const profileNote = profileSchedule ? competitionText(profileFormat.style === 'mlb12' ? 'mlbNote' : 'climaxNote', {}, getLocale()) : null;
+  const profileNote = profileSchedule && profileFormat.style !== 'legacy' && profileFormat.leagueChampionsOnly ? __i18n_k('port.board.finalOnlyNote') : profileSchedule ? competitionText(profileFormat.style === 'mlb12' ? 'mlbNote' : 'climaxNote', {}, getLocale()) : null;
   const groups: { title: string | null; rows: Row[]; cut: number }[] = profileSchedule ? competitionTables(rows, profileSchedule, profileFormat, getLocale()) : two
     ? [
         { title: LEAGUE_NAMES.dream, rows: two.dream, cut: 3 },

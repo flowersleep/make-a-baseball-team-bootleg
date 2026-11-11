@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { formatStored } from './contracts';
 import { calendarPolicy, profileCalendarDate } from './profile-calendar';
@@ -154,7 +155,7 @@ export function checkTrip(s: LeagueState, id: PlayerId, site: SiteId): string | 
     if (Object.keys(s.abroad ?? {}).length >= T.seasonMax) return __i18n_k("league.training.checkTrip.3a50fcd9", { seasonMax: T.seasonMax });
     if (s.away[id]) return __i18n_k("league.training.checkTrip.8695a35f");
   } else if (trips.filter((t) => t.season === when.season && !t.inSeason).length >= T.winterMax) return __i18n_k("league.training.checkTrip.7bf1b328", { winterMax: T.winterMax });
-  if (S.cost > u.fund) return __i18n_k("league.training.checkTrip.2e725bb1", { eok: eok(S.cost) });
+  if (S.cost > profileUserSpendingCash(s)) return __i18n_k("league.training.checkTrip.2e725bb1", { eok: eok(S.cost) });
   return null;
 }
 
@@ -167,13 +168,13 @@ export function sendTrip(s: LeagueState, id: PlayerId, site: SiteId) {
   const S = trainingSite(site);
   const when = tripSeason(s)!;
   const dates = tripDates(s, site)!;
+  if (!payProfileUserExpense(s, S.cost, 'training', 'training-trip', 'elective')) u.fund -= S.cost;
   if (when.inSeason) {
     settleProfileRegistrationDays(s, dates.from);
     noteProfileDemotions(s, u.teamId, s.rosters[u.teamId]!.active.filter((pid) => pid !== id), dates.from);
   }
   const trip: TrainingTrip = { id, site, season: when.season, from: dates.from, until: dates.until, cost: S.cost, inSeason: when.inSeason };
   (u.trips ??= []).push(trip);
-  u.fund -= S.cost;
   u.ledger.push({ year: when.inSeason ? s.year : when.season - 1, label: __i18n_k("league.training.sendTrip.label.c9fa004b", { name: p.name, name2: S.name }), amount: -S.cost });
   if (when.inSeason) {
     (s.abroad ??= {})[id] = dates.until;

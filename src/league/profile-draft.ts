@@ -2,6 +2,7 @@ import { rng } from '../draftroom';
 import { getLocale } from '../i18n';
 import messages from '../i18n/profiles/npb-draft.json';
 import { leagueProfile } from '../rules/profile';
+import type { SimultaneousDraftPolicy } from '../rules/draft';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { developmentIds, registeredIds, type DraftSlot, type DraftState, type LeagueState } from './state';
 
@@ -25,10 +26,19 @@ export interface ProfileDraftState {
 
 export const draftMessage = (key: keyof typeof messages) => messages[key][getLocale()];
 export const draftPolicy = () => leagueProfile().draftPolicy;
+export function npbDraftPolicy(): SimultaneousDraftPolicy | undefined {
+  const policy = draftPolicy();
+  return policy?.firstRound === 'simultaneous-repeat-lottery' ? policy : undefined;
+}
+export function requireNpbDraftPolicy(): SimultaneousDraftPolicy {
+  const policy = npbDraftPolicy();
+  if (!policy) throw new Error('This procedure requires a simultaneous draft policy; sequential MLB progression is not connected here');
+  return policy;
+}
 
 /** Interleave each league's supplied reverse-standing order. A saved expansion side is authoritative. */
 export function profileDraftSlots(s: LeagueState | null, year: number, order: TeamId[], priorityTeams: TeamId[] = []): DraftSlot[] {
-  const policy = draftPolicy();
+  const policy = npbDraftPolicy();
   if (!policy) throw new Error('A profile draft policy is required');
   const clubs = [...new Set([...priorityTeams, ...order])];
   const side = (id: string) => policy.baseSides[id] ?? (s?.leagueSides?.sides[id] === 'dream' ? 0 : s?.leagueSides?.sides[id] === 'magic' ? 1 : undefined);
@@ -36,28 +46,30 @@ export function profileDraftSlots(s: LeagueState | null, year: number, order: Te
   const groups = [policy.prioritySide, 1 - policy.prioritySide].map((n) => clubs.filter((id) => side(id) === n));
   const later = Array.from({ length: Math.max(...groups.map((group) => group.length)) }, (_, i) => groups.map((group) => group[i]).filter((id): id is string => !!id)).flat();
   const priority = priorityTeams.filter((id) => clubs.includes(id));
-  const slots: DraftSlot[] = [...priority, ...later.filter((id) => !priority.includes(id))].map((teamId) => ({ teamId, label: '1R', round: 1, ...(priority.includes(teamId) ? { priority: true } : {}) }));
+  const firstOrder = policy.firstRoundMode === 'reverse' ? clubs : later;
+  const slots: DraftSlot[] = [...priority, ...firstOrder.filter((id) => !priority.includes(id))].map((teamId) => ({ teamId, label: '1R', round: 1, ...(priority.includes(teamId) ? { priority: true } : {}) }));
   for (let round = 2; round <= policy.normalRounds; round++) for (const teamId of round % 2 === 0 ? later : [...later].reverse()) slots.push({ teamId, label: `${round}R`, round });
   return slots;
 }
 
 export function openProfileDraft(slots: DraftSlot[]): ProfileDraftState {
+  const policy = requireNpbDraftPolicy();
   const firstSlots = slots.filter((slot) => slot.round === 1);
   const clubs = firstSlots.map((slot) => slot.teamId);
   const order = slots.filter((slot) => slot.round === 2).map((slot) => slot.teamId);
   if (!clubs.length || new Set(clubs).size !== clubs.length) throw new Error('Profile draft needs one first-round slot per club');
-  return { phase: 'first', clubs, order: order.length ? order : clubs, first: { attempt: 0, clubs: firstSlots.filter((slot) => !slot.priority).map((slot) => slot.teamId), nominations: {}, awarded: {}, draws: [] }, passed: [], counted: 0, selections: {}, developmentPassed: [], developmentOpened: false };
+  return { phase: policy.firstRoundMode === 'reverse' ? 'regular' : 'first', clubs, order: order.length ? order : clubs, first: { attempt: 0, clubs: firstSlots.filter((slot) => !slot.priority).map((slot) => slot.teamId), nominations: {}, awarded: {}, draws: [] }, passed: [], counted: 0, selections: {}, developmentPassed: [], developmentOpened: false };
 }
 
 export function draftCountsTowardTotal(player: Player): boolean {
   const category = player.origin.draftTotalCategory;
-  return !category || !draftPolicy()?.exemptCategories.includes(category);
+  return !category || !npbDraftPolicy()?.exemptCategories.includes(category);
 }
 
 export function profileDraftEligible(_s: LeagueState, d: DraftState): PlayerId[] {
   const state = d.profile;
   if (!state) return d.pool;
-  if (state.phase !== 'development' && state.counted >= draftPolicy()!.countedMaximum) return [];
+  if (state.phase !== 'development' && state.counted >= requireNpbDraftPolicy().countedMaximum) return [];
   const awarded = new Set(Object.values(state.first.awarded));
   return d.pool.filter((id) => !awarded.has(id));
 }
@@ -124,7 +136,7 @@ export function passProfilePick(d: DraftState): void {
 }
 
 export function runProfileRegular(s: LeagueState, d: DraftState, handlers: ProfileDraftHandlers): 'wait' | 'done' {
-  const state = d.profile!, policy = draftPolicy()!;
+  const state = d.profile!, policy = requireNpbDraftPolicy();
   if (state.phase === 'development' || state.phase === 'done') return 'done';
   while (state.phase === 'first') {
     const slot = d.slots[d.next];
@@ -167,9 +179,12 @@ export function runProfileRegular(s: LeagueState, d: DraftState, handlers: Profi
     if (!eligible.length) break;
     if (slot.teamId === s.user?.teamId) return offerDecision(s, d, eligible);
     const guaranteedPlaces = registeredIds(s, slot.teamId).length - retentionCandidates(s, slot.teamId, d.year).length;
-    if (guaranteedPlaces + distributionPlaces(s, slot.teamId, d.year) + pendingRookiePlaces(s, slot.teamId, d.year) >= leagueProfile().rules.league.rosterLimit) { passProfilePick(d); continue; }
+    if (slot.round !== 1 && guaranteedPlaces + distributionPlaces(s, slot.teamId, d.year) + pendingRookiePlaces(s, slot.teamId, d.year) >= leagueProfile().rules.league.rosterLimit) { passProfilePick(d); continue; }
     const p = handlers.choose(slot.teamId, eligible, `regular|${slot.round}|${slot.teamId}`);
-    if (!p) { passProfilePick(d); continue; }
+    if (!p) {
+      if (slot.round === 1) throw new Error('No eligible first-round prospect');
+      passProfilePick(d); continue;
+    }
     handlers.commit(p);
   }
   d.slots = d.slots.slice(0, d.next);
@@ -178,7 +193,7 @@ export function runProfileRegular(s: LeagueState, d: DraftState, handlers: Profi
 }
 
 export function runProfileDevelopment(s: LeagueState, d: DraftState, handlers: ProfileDraftHandlers): 'wait' | 'done' {
-  const state = d.profile!, policy = draftPolicy()!;
+  const state = d.profile!, policy = requireNpbDraftPolicy();
   // The development meeting is held only when the counted regular total is below the official cap.
   if (state.counted >= policy.countedMaximum) {
     d.slots = d.slots.slice(0, d.next);

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { PitchFrame } from '../league/pitchfeed';
 import type { PlayResult } from '../league/engine/types';
-import { NEUTRAL } from '../league/layout';
-import { renderer } from './renderer';
+import type { ParkLayout } from '../league/layout';
+import { relayFieldLayout } from './relay-context';
+import { renderer, rendererCaches } from './renderer';
 import { baseMask, parkFor, RESULT } from './view-model';
 import { tracePresentation } from './trace-adapter';
 import { fictionalColor } from '../presentation/fictional-labels';
@@ -10,21 +11,21 @@ import { displayText, getDisplayLocale } from '../i18n/index';
 import { localizeField } from './localize-field';
 import './field.css';
 import { relaySize, type RelayCamera, type RelayQuality } from './quality';
-import { stopBakeWorker } from './bake-worker';
 
-export function FieldStage({ frame, previous, result, capacity, homeColor, awayColor, speed, playing, nameOf, leftBat, camera, quality, crowd, numberOf }: {
+export function FieldStage({ frame, previous, result, capacity, homeColor, awayColor, speed, playing, nameOf, leftBat, camera, quality, crowd, numberOf, leagueIdentity, fallbackLayout }: {
   frame: PitchFrame; previous?: PitchFrame; capacity: number; homeColor: string; awayColor: string; speed: number; playing: boolean;
   result?: PlayResult;
   nameOf: (id: string) => string;
+  leagueIdentity: string; fallbackLayout: ParkLayout;
   leftBat: boolean; camera: RelayCamera; quality: RelayQuality; crowd?: number; numberOf: (id: string) => number | undefined;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const locale = getDisplayLocale();
-  const park = useMemo(() => parkFor(frame.park ?? NEUTRAL, capacity), [frame.park, capacity]);
+  const park = useMemo(() => parkFor(relayFieldLayout(frame, fallbackLayout), capacity), [frame.park, fallbackLayout, capacity, leagueIdentity]);
   const [width] = useState(() => typeof innerWidth === 'number' ? Math.min(1000, innerWidth < 600 ? innerWidth - 64 : innerWidth * 0.65) : 1000);
   const imageOptions = useMemo(() => ({ park, parkId: 0, timeOfDay: 'day', cam: camera, quality, crowd, ...relaySize(width, quality) }), [park, camera, quality, crowd, width]);
-  useEffect(() => () => { renderer().stadium.cancelPending(); stopBakeWorker(); }, []);
+  useEffect(() => rendererCaches.acquire(leagueIdentity), [leagueIdentity]);
   // club-content C7 (R5): whether the field is on screen; a play off screen shows its final board without animating.
   const onScreen = useRef(true);
   useEffect(() => {
@@ -92,7 +93,7 @@ export function FieldStage({ frame, previous, result, capacity, homeColor, awayC
       console.error('Match field rendering failed', e);
     }
     return () => { cancelled = true; r.fieldLive.stop(); };
-  }, [frame, previous, result, park, homeColor, awayColor, speed, playing, nameOf, leftBat, locale, imageOptions, numberOf]);
+  }, [frame, previous, result, park, homeColor, awayColor, speed, playing, nameOf, leftBat, locale, imageOptions, numberOf, leagueIdentity]);
   return <div class="match-field" aria-label="카스페나 경기 연출" data-camera={camera} data-trace={frame.trace ? 'recorded' : 'legacy'} data-trace-segment={frame.trace?.kind ?? 'none'} data-trace-phase={frame.tracePhase ?? 'unknown'}>
     <div ref={root} />
     {error && <p role="status">구장 연출을 표시하지 못했습니다. 점수와 문자 중계는 계속 확인할 수 있습니다.</p>}

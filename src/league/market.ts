@@ -1,3 +1,4 @@
+import { projectProfileMajorPayroll } from './profile-major-payroll';
 import { farmLevel } from './farm';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -96,11 +97,13 @@ export const foundingCompensationExempt = () => contractPolicy()?.fa.foundingCom
  * owed to players it let go. `without` leaves players out (deals being decided).
  */
 export function projectedPayroll(s: LeagueState, teamId: TeamId, season: number, without: PlayerId[] = []) {
+  const major = projectProfileMajorPayroll(s, teamId, season, { without, quoteAnnual: player => renewSalary(player, season, s) });
+  if (major) return major.major + (teamId === s.user?.teamId ? deadMoney(s, season) : 0);
   const players = orgIds(s, teamId)
     .filter((id) => !without.includes(id))
     .reduce((sum, id) => {
       const p = s.players[id]!;
-      return sum + (salaryIn(p, season) || (isForeign(p) ? 0 : renewSalary(p, season))) + budgetBonus(p, season);
+      return sum + (salaryIn(p, season) || (isForeign(p) ? 0 : renewSalary(p, season, s))) + budgetBonus(p, season);
     }, 0);
   return players + (teamId === s.user?.teamId ? deadMoney(s, season) : 0);
 }

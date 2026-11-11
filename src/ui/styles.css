@@ -1132,6 +1132,14 @@ h3 {
   display: flex;
   gap: 10px;
 }
+/* Native-profile transaction links belong to one wrapping text column. */
+.profile-transaction-date {
+  flex: 0 0 auto;
+}
+.profile-transaction-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 /* Tables: a framed card as wide as its columns need (up to the page), zebra rows, more room per row. */
 .table-wrap {

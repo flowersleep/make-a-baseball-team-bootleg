@@ -20,7 +20,7 @@ export function profileCompetitionSchedule(s: LeagueState): LeagueSchedule | nul
   if (profile.postseason.style === 'legacy') return null;
   const teamIds = firstTeamIds(s), founding = profile.founding;
   const sides = founding ? teamIds.map((id) => founding.leagues.indexOf(s.profileAssignments?.leagues[id] ?? founding.baseLeagues[id]!)) : undefined;
-  return scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}) });
+  return scheduleShapes().plan({ teamIds, year: s.year, seed: s.seed, ...(sides ? { sides } : {}), ...(s.profileAssignments ? { assignments: s.profileAssignments } : {}) });
 }
 
 export interface CompetitionTable<T extends StandingRow> {
@@ -40,6 +40,7 @@ export function competitionTables<T extends StandingRow>(rows: readonly T[], sch
   };
   return schedule.leagues.flatMap((league, index) => {
     const name = competitionLeagueLabel(league.id, index, locale);
+    if (format.style !== 'legacy' && format.leagueChampionsOnly) return [{ id: league.id, leagueId: league.id, title: name, rows: table(league.divisions.flat()), cut: 1 }];
     if (format.style !== 'mlb12') return [{ id: league.id, leagueId: league.id, title: name, rows: table(league.divisions.flat()), cut: 3 }];
     const divisions = league.divisions.map((ids, n) => ({ id: `${league.id}-${n}`, leagueId: league.id,
       title: competitionText('division', { league: name, number: n + 1 }, locale), rows: table(ids), cut: 1 }));

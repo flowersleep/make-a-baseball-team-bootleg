@@ -1,9 +1,9 @@
-import type { LeagueCalendarPolicy } from '../calendar';
+import type { DeclarationCalendarPolicy } from '../calendar';
 
 /** Recurring game template based on 2026. Equinox month/days are deliberately frozen at 2026 values.
  * Development-right deadlines repeat the corresponding regular pathway pending a current primary text.
  * Sources and the explicit assumptions are recorded in docs/NPB-CALENDAR-NOTES.md. */
-export const NPB_CALENDAR: LeagueCalendarPolicy = {
+export const NPB_CALENDAR: DeclarationCalendarPolicy = {
   annual: {
     draft: { month: 10, day: 22 },
     developmentAnnouncement: { month: 10, day: 30 },

@@ -1,4 +1,8 @@
+import { recordProfileExtension } from './profile-extension';
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
+import { profileAvailableAcquisitionCash } from './profile-cash-state';
+import { payProfileUserExpense } from './profile-user-payment';
+import { fileProfileRule5, pickProfileRule5 } from './profile-mlb-rule5';
 import { militaryServiceOn } from '../rules/access';
 import { k as __i18n_k } from '../i18n/index';
 import { noteMove } from './moves';
@@ -240,7 +244,7 @@ export function yearlyGrant(s: LeagueState) {
   const h = handicap(s);
   const b = nextBudget(
     // 2.0.23: and the conditions added to the game (conditions.ts).
-    { support: baseSupport(u.settings.parentType) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
+    { support: baseSupport(u.settings.parentType, u.settings.financePlan) * k * supportFactor(u.settings) * conditionMoney(s, 'support') * (1 - DYNAMIC.support * h), payroll: rules().salaryCap ? (budgetFor(u.settings).payrollBudget * salaryCapFor(next) * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h)) / salaryCapFor(startYear() + 1) : budgetFor(u.settings).payrollBudget * conditionMoney(s, 'payroll') * (1 - DYNAMIC.payroll * h) },
     u.budgetScale ?? 1,
     event,
   );
@@ -293,6 +297,7 @@ export function militaryDecision(s: LeagueState): Decision | null {
 /** The rookie's asking bonus: Draft Room's demand (slot of the pick blended with the slot his rank would get). */
 export function bonusAsk(p: Player, clubs?: number, heldSlot?: number): number {
   const slot = heldSlot ?? p.contract?.signingBonus ?? 0;
+  if (leagueProfile().draftPolicy?.firstRound === 'weighted-order-lottery') return slot;
   const policy = contractPolicy()?.salary.rookieBonus.negotiation;
   if (policy) {
     const rankSlot = slotBonus(p.amateur.draftRank, clubs ?? leagueProfile().clubs().length);
@@ -305,7 +310,7 @@ export function bonusAsk(p: Player, clubs?: number, heldSlot?: number): number {
 export function rookieBonusDecision(s: LeagueState, d: DraftState): Decision | null {
   const u = s.user!;
   const clubs = new Set(d.slots.map((x) => x.teamId)).size;
-  if (d.profile) {
+  if (d.profile || d.sequential) {
     const picks = heldDraftRights(s, u.teamId, d.year).filter((right) => right.kind === 'registered' && right.agreedBonus === undefined).map((right) => ({ id: right.id, slot: right.bonus, ask: bonusAsk(s.players[right.id]!, clubs, right.bonus) }));
     return picks.length ? { kind: 'rookieBonus', picks, final: false } : null;
   }
@@ -410,11 +415,13 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       const dd = d as Extract<Decision, { kind: 'rookieBonus' }>;
       const ids = dd.picks.map((x) => x.id);
       if (Object.keys(input.offers).some((id) => !ids.includes(id))) return __i18n_k("league.userclub.checkAnnual.98ce3a2b");
-      if (Object.values(input.offers).some((x) => !Number.isFinite(x) || x < 0)) return __i18n_k("league.userclub.checkAnnual.f8e21e1a");
+      if (Object.values(input.offers).some((x) => !Number.isFinite(x) || x < 0 ||
+          s.profileCash && Math.round(x * 1_000) / 1_000 !== x)) return __i18n_k("league.userclub.checkAnnual.f8e21e1a");
       const total = Object.values(input.offers).reduce((a, b) => a + b, 0);
       // V0.16: up to the slot a pick can always be paid, into the red if need be (the owner tops up an empty fund
       // after the season, at a cost in trust); only more than that needs the money.
-      if (leagueProfile().draftPolicy && total > Math.max(0, u.fund)) return draftMessage('budget');
+      const available = profileAvailableAcquisitionCash(s, u.teamId) ?? u.fund;
+      if (leagueProfile().draftPolicy && total > Math.max(0, available)) return draftMessage('budget');
       const slots = dd.picks.reduce((a, pk) => a + Math.min(input.offers[pk.id] ?? 0, pk.slot), 0);
       if (total > 0 && total > Math.max(0, u.fund) + slots) return __i18n_k("league.userclub.checkAnnual.610ce349", { value: Math.round(total / 1000) / 10 });
       return null;
@@ -507,7 +514,7 @@ export function checkAnnual(s: LeagueState, d: Decision, input: AnnualInput): st
       return checkEntry(s, u.teamId, input.ids, (d as Extract<Decision, { kind: 'postEntry' }>).from);
     case 'secondProtect': {
       const dd = d as Extract<Decision, { kind: 'secondProtect' }>;
-      if (input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.userclub.checkAnnual.ac069ce3");
+      if ((dd.rule5 && new Set(input.ids).size !== input.ids.length) || input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.userclub.checkAnnual.ac069ce3");
       if (input.ids.length > dd.protect) return __i18n_k("league.userclub.checkAnnual.a472dff3", { protect: dd.protect });
       return null;
     }
@@ -634,8 +641,9 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           : offer > 0 &&
             (() => {
               const unit = contractPolicy()?.salary.rookieBonus.negotiation.responseUnit ?? 100;
-              const res = draftContracts.respond({ id: p.id, intent: p.amateur.intent ?? null }, offer / unit, pick.ask / unit, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
-              if (res.result === 'counter') counters.push({ ...pick, ask: Math.round(res.counter! * unit) });
+              const sequential = leagueProfile().draftPolicy?.firstRound === 'weighted-order-lottery';
+              const res = draftContracts.respond({ id: p.id, intent: sequential ? p.origin.sourceAmateurIntent ?? null : p.amateur.intent ?? null }, offer / unit, pick.ask / unit, u.settings.difficulty as Difficulty, false, `${s.seed}|bonus|${year}`);
+              if (res.result === 'counter') counters.push({ ...pick, ask: sequential ? Math.round(res.counter! * unit * 1000) / 1000 : Math.round(res.counter! * unit) });
               return res.result === 'signed';
             })();
         if (signs) {
@@ -716,7 +724,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
         const hire = id ? row.candidates.find((c) => c.id === id) : undefined;
         if (hire) {
           if (row.buyout) {
-            u.fund -= row.buyout;
+            if (!payProfileUserExpense(s, row.buyout, 'staff-contract', `staff-buyout:${row.current.id}`, 'obligation')) u.fund -= row.buyout;
             u.ledger.push({ year, label: __i18n_k("league.userclub.resolveAnnual.label.2903e874", { value: STAFF_LABELS[row.role], name: row.current.name }), amount: -row.buyout });
             legendFired(s, u.teamId, row.current, `${year}-11-20`);
           }
@@ -728,7 +736,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           const bonus = signingBonus(row.role, chosen.salary, years);
           club.staff![row.role] = { ...chosen, id: `st-${u.teamId}-${row.role}-${year}`, until: year + years, since: year + 1, years, bonus, interim: undefined };
           if (bonus) {
-            u.fund -= bonus;
+            if (!payProfileUserExpense(s, bonus, 'staff-contract', `staff-sign:${chosen.id}`, 'obligation')) u.fund -= bonus;
             u.ledger.push({ year, label: __i18n_k("league.userclub.text.e19c3799", { role: STAFF_LABELS[row.role], name: hire.name }), amount: -bonus });
           }
           note(u, year, __i18n_k("league.userclub.resolveAnnual.4b2b440d", { value: STAFF_LABELS[row.role], name: hire.name, rating: hire.rating, money: money(hire.salary) }));
@@ -744,7 +752,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
           // An interim kept on loses the tag (대행 꼬리표를 뗀다).
           delete m.interim;
           if (m.bonus) {
-            u.fund -= m.bonus;
+            if (!payProfileUserExpense(s, m.bonus, 'staff-contract', `staff-renew:${m.id}`, 'obligation')) u.fund -= m.bonus;
             u.ledger.push({ year, label: __i18n_k("league.userclub.text.5aaee79b", { role: STAFF_LABELS[row.role], name: m.name }), amount: -m.bonus });
           }
           note(u, year, __i18n_k("league.userclub.resolveAnnual.15d746b1", { value: STAFF_LABELS[row.role], name: m.name, money: money(m.salary) }));
@@ -837,6 +845,10 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       applyEntry(s, u.teamId, input.ids, (d as Extract<Decision, { kind: 'postEntry' }>).round);
       return null;
     case 'secondProtect': {
+      if (d.kind === 'secondProtect' && d.rule5) {
+        fileProfileRule5(s, year, u.teamId, input.ids);
+        return null;
+      }
       const sd = s.offseason?.second;
       if (sd) sd.protected[u.teamId] = input.ids;
       return null;
@@ -845,6 +857,10 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
       submitSecondCandidates(s, s.offseason!.second!, u.teamId, input.ids);
       return null;
     case 'secondPick': {
+      if (d.kind === 'secondPick' && d.rule5) {
+        pickProfileRule5(s, s.profileMlbRule5![year]!, u.teamId, input.id);
+        return null;
+      }
       const sd = s.offseason?.second;
       if (sd) makeSecondPick(s, sd, input.id);
       return null;
@@ -951,7 +967,7 @@ export function autoAnnual(s: LeagueState, d: Decision): AnnualInput | null {
     }
     case 'rookieBonus': {
       const offers: Record<PlayerId, number> = {};
-      let left = u.fund;
+      let left = profileAvailableAcquisitionCash(s, u.teamId) ?? u.fund;
       for (const pick of d.picks) {
         // The slot even with an empty fund (V0.16): a club short of money no longer loses its whole draft class.
         const amount = leagueProfile().draftPolicy ? left >= pick.ask ? pick.ask : left >= pick.slot ? pick.slot : 0 : left >= pick.ask ? pick.ask : pick.slot;
@@ -1097,7 +1113,7 @@ export function salariesDecision(s: LeagueState): Decision | null {
     if (profileDomesticFaReserved(p) || isForeign(p) || p.contract?.kind === 'development' || p.contract?.salaries.some((x) => x.season === next)) continue;
     if (p.proSince >= next) continue; // rookies are on the minimum
     const prev = salaryIn(p, next - 1);
-    const merit = renewSalary(p, next);
+    const merit = renewSalary(p, next, s);
     const war = lastWarOf(p, next - 1);
     const step = contractPolicy()?.salary.rounding.small ?? 100;
     const ask = Math.max(prev, Math.round((merit * (1 + Math.min(T.ask.max, T.ask.base + T.ask.perWar * Math.max(0, war)))) / step) * step);
@@ -1134,34 +1150,36 @@ function settleSalaries(s: LeagueState, d: Extract<Decision, { kind: 'salaries' 
     const easier = DIFFICULTY.salaryAccept[u.settings.difficulty];
     if (choice === 'extension' && row.extension) {
       if (r() < T.extension.accept + easier) {
-        p.contract = { teamId: u.teamId, kind: 'multiYear', signedIn: year, signingBonus: 0, salaries: Array.from({ length: row.extension.years }, (_, i) => ({ season: next + i, amount: row.extension!.annual })) };
+        const contract = { teamId: u.teamId, kind: 'multiYear' as const, signedIn: year, signingBonus: 0, salaries: Array.from({ length: row.extension.years }, (_, i) => ({ season: next + i, amount: row.extension!.annual })) };
+        recordProfileExtension(s, p, contract, next);
+        p.contract = contract;
         note(u, year, __i18n_k("league.userclub.settleSalaries.0e9e90de", { name: p.name, years: row.extension.years, value: Math.round(row.extension.annual / 1000) / 10 }));
         continue;
       }
       note(u, year, __i18n_k("league.userclub.settleSalaries.20d4d62f", { name: p.name }));
-      setSalary(p, next, row.merit);
+      setSalary(p, next, row.merit, s);
       continue;
     }
     const quoted = salaryOffer(row, choice);
     const offer = contractPolicy() ? Math.max(quoted, Math.ceil(renewalFloor(row.prev, next))) : quoted;
     if (offer >= row.ask) {
-      setSalary(p, next, offer);
+      setSalary(p, next, offer, s);
       continue;
     }
     const accept = (choice === 'freeze' ? T.acceptFreeze : T.acceptMerit) + easier;
     if (r() < accept) {
-      setSalary(p, next, offer);
+      setSalary(p, next, offer, s);
       continue;
     }
     // No agreement: an eligible player may go to arbitration; the committee usually sides with the merit figure.
     if (row.arbitration && r() < T.arbitrationChance) {
       const playerWins = (row.ask - row.merit) / Math.max(1, row.merit) <= T.arbitrationWithin && offer < row.merit;
       const amount = playerWins ? row.ask : offer;
-      setSalary(p, next, amount);
+      setSalary(p, next, amount, s);
       note(u, year, __i18n_k("league.userclub.settleSalaries.bf05ad03", { name: p.name, value: playerWins ? __i18n_k("league.userclub.settleSalaries.c37450d6") : __i18n_k("league.userclub.settleSalaries.58756112"), money: money(amount) }));
       continue;
     }
-    setSalary(p, next, offer);
+    setSalary(p, next, offer, s);
     if (row.ask >= 10000) note(u, year, __i18n_k("league.userclub.settleSalaries.e7c156c0", { name: p.name, money: money(offer), money2: money(row.ask) }));
   }
 }

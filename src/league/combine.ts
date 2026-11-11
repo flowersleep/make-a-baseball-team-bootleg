@@ -1,3 +1,4 @@
+import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { k as __i18n_k } from '../i18n/index';
 /* The draft combine (1.3.0, from the 1.1 feedback; a game assumption — the KBO holds no combine, only a tryout for
    players outside the school system). On August 25 of the draft year the best of the class — about sixty by the
@@ -155,7 +156,7 @@ export function checkWorkout(s: LeagueState, draftYear: number, id: PlayerId): s
   const done = workoutsOf(s, draftYear);
   if (done.includes(id)) return __i18n_k("league.combine.checkWorkout.e11fce5e");
   if (done.length >= C.workouts) return __i18n_k("league.combine.checkWorkout.35a057be", { workouts: C.workouts });
-  if (u.fund < C.workoutCost) return __i18n_k("league.combine.checkWorkout.2ffbf119");
+  if (profileUserSpendingCash(s) < C.workoutCost) return __i18n_k("league.combine.checkWorkout.2ffbf119");
   return null;
 }
 
@@ -163,7 +164,7 @@ export function checkWorkout(s: LeagueState, draftYear: number, id: PlayerId): s
 export function workout(s: LeagueState, draftYear: number, id: PlayerId, name: string) {
   if (checkWorkout(s, draftYear, id)) return;
   const u = s.user!;
+  if (!payProfileUserExpense(s, C.workoutCost, 'club-operations', 'private-workout', 'elective')) u.fund -= C.workoutCost;
   ((u.workouts ??= {})[draftYear] ??= []).push(id);
-  u.fund -= C.workoutCost;
   u.ledger.push({ year: s.year, label: __i18n_k("league.combine.workout.label.79216ba4", { name: name }), amount: -C.workoutCost });
 }

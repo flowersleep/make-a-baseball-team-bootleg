@@ -13,6 +13,8 @@ import type { StoryHooks } from './MyClub';
 import { markWatched, spoilerHidden } from './display';
 import { MatchRelay as PitchRelay } from '../match/MatchRelay';
 import { useUi } from './useDisplay';
+import { profileBoxView } from './profile-record-text';
+import { getLocale } from '../i18n';
 
 type Tab = 'box' | 'pbp' | 'story';
 const SPEEDS: [string, number][] = [
@@ -39,7 +41,8 @@ export function BoxScore({
   /** 1.7.1: opened to watch our game live — the score hidden, a pitch at a time from the first pitch. */
   live?: boolean;
 }) {
-  const v = useMemo(() => boxView(league, id), [league, id]);
+  const locale = getLocale();
+  const v = useMemo(() => profileBoxView(league, boxView(league, id), locale), [league, id, locale]);
   // 2.0.62 (새 UI): the two clubs' sheets side by side, the parts as index tabs.
   const next = useUi() === 'new';
   const ours = !!league.user && !!v && (v.home.teamId === league.user.teamId || v.away.teamId === league.user.teamId);
