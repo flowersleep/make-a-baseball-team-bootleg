@@ -174,8 +174,14 @@ async function playSeason(page, log = []) {
   let stops = 0;
   for (let i = 0; i < 30; i++) {
     // 2.0.27: a slow runner may still be simulating the last days, or a decision may have come up meanwhile (CI once
-    // timed out on the click): wait for the controls, answer what is pending, then go on.
-    await page.waitForFunction(() => !!document.querySelector('#decision-title') || !document.querySelector('fieldset.controls')?.disabled, null, { timeout: 90_000 });
+    // timed out on the click): wait for the controls, answer what is pending, then go on. 2.0.78: the controls there
+    // and enabled, not merely not disabled — a decision's page has neither for a moment before its title renders, and
+    // a loaded runner clicked into that moment.
+    await page.waitForFunction(
+      () => !!document.querySelector('#decision-title') || [...document.querySelectorAll('button')].some((b) => b.textContent === '정규시즌 끝까지' && !b.disabled && !b.closest('fieldset')?.disabled),
+      null,
+      { timeout: 90_000 },
+    );
     if (await page.locator('#decision-title').count()) {
       await decideAll(page, log);
       continue;
@@ -690,7 +696,7 @@ try {
   // 2.0.46: their not-for-sale players are refused with the reason; anyone else gets the club's verdict.
   const theirRows = page.locator('.pick-table').nth(1).locator('tbody tr');
   const kept = theirRows.filter({ has: page.locator('.tag.nfs') }).first();
-  check((await theirRows.filter({ has: page.locator('.tag.nfs') }).count()) === 3, 'the other club keeps three not for sale');
+  check((await theirRows.filter({ has: page.locator('.tag.nfs') }).count()) >= 3, 'the other club keeps three not for sale (2.0.81: and its franchise icons)');
   await kept.locator('input[type=checkbox]').check();
   check((await page.locator('.trade-bar').textContent())?.includes('NFS'), 'a not-for-sale player is refused');
   await kept.locator('input[type=checkbox]').uncheck();
@@ -939,7 +945,26 @@ try {
       await noOverflow(page, `new ${width} player ${name}`);
       await axeCheck(page, `new ${width} player ${name}`);
     }
+    // 2.0.78: his page as a workbook (every tab opened in turn, the page put back on the tab it was on).
+    if (width === 1440) {
+      const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), pp.locator('button.pp-export').click()]);
+      check(file.suggestedFilename().endsWith('.xlsx'), `the player's page exports a workbook (${file.suggestedFilename()})`);
+      await page.waitForFunction(() => !document.querySelector('button.pp-export')?.disabled);
+      check(/^몸 상태/.test((await pp.locator('[role=tab][aria-selected=true]').textContent()) ?? ''), "the player's page is back on its tab after the export");
+    }
     await page.keyboard.press('Escape');
+    // 2.0.78: and the squad's, the standings' and the season's records'.
+    if (width === 1440) {
+      const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('button.squad-export').click()]);
+      check(file.suggestedFilename().endsWith('.xlsx'), `the squad exports a workbook (${file.suggestedFilename()})`);
+      for (const [menu, kind] of [['순위표', 'standings'], ['리그 기록실', 'records']]) {
+        await page.locator('nav.tabs').getByRole('button', { name: menu, exact: true }).click();
+        const [book] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('button.export-button').first().click()]);
+        check(book.suggestedFilename().startsWith(`kbo-${kind}-`), `${menu} exports a workbook (${book.suggestedFilename()})`);
+      }
+      check((await page.locator('.leader-views button[aria-pressed=true]').textContent()) === '부문별 순위', 'the records page is back on its view after the export');
+      await page.locator('nav.tabs').getByRole('button', { name: '우리 구단', exact: true }).click();
+    }
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.locator('.sidebar-foot').getByRole('button', { name: '설정', exact: true }).click();

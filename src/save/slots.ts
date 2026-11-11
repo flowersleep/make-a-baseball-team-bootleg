@@ -2,7 +2,7 @@ import type { LeagueId } from '../rules/profile';
 import type { SaveFile } from './format';
 import { k } from '../i18n/index';
 import { AUTO_SLOT, BACKUP_SLOTS, UNDO_SLOT, type SaveStore } from './store';
-import {saveIdentity,catalogIdentity,currentSaveCatalog} from './summary';
+import {saveIdentity,catalogIdentity,displaySaveCatalog} from './summary';
 
 export interface NamedSaveSummary {
   slot: string;
@@ -72,7 +72,7 @@ export async function listNamedSaves(store: SaveStore): Promise<NamedSaveSummary
     };
     try {
       if(row.problem)throw new Error(row.problem);
-      if(store.kind==='native'&&currentSaveCatalog(row.catalog)&&row.catalog.seed===row.seed&&row.catalog.savedAt===row.savedAt){
+      if(store.kind==='native'&&displaySaveCatalog(row.catalog)&&row.catalog.seed===row.seed&&row.catalog.savedAt===row.savedAt){
         const catalog=row.catalog;
         if(summary.kind==='manual'&&catalog.name!==null){try{summary.name=validName(catalog.name)}catch{/* Keep legacy labels usable. */}}
         Object.assign(summary,catalogIdentity(catalog));summary.year=catalog.at?.year??null;

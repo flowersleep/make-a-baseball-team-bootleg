@@ -14,6 +14,7 @@ import { stateProblem } from '../src/save/check';
 import { parseSave, parseSaveValue, serializeSave } from '../src/save/format';
 import { memoryStore } from '../src/save/store';
 import { buildNpbProfileFixture, NPB_FIXTURE_DATE, NPB_FIXTURE_SEED } from './fixtures/npb-profile-fixture';
+import { SIM_VERSION } from '../src/core/version';
 
 const fixtureText = () => gunzipSync(readFileSync(new URL('./fixtures/save-npb-npb-2026-v1.json.gz', import.meta.url))).toString('utf8');
 afterEach(() => { vi.unstubAllEnvs(); setEra(null); });
@@ -59,11 +60,13 @@ it('recreates the versioned native NPB fixture deterministically and round-trips
   const text = fixtureText();
   expect(createHash('sha256').update(text).digest('hex')).toBe('31108c6a96dab9c160faebc2342ff04cd3c6f8f36e6c16f7c033367096d0224d');
   const rebuilt = buildNpbProfileFixture();
+  rebuilt.sim = rebuilt.release = '2.0.77';
+  (rebuilt.snapshot!.state as LeagueState).sim = '2.0.77';
   (rebuilt.snapshot!.state as LeagueState).leagueVersion = 'npb-2026-v1';
   expect(serializeSave(rebuilt)).toBe(text);
   const saved = parseSave(text);
   const state = saved.snapshot!.state as LeagueState;
-  expect(saved).toMatchObject({ sim: '2.0.77', seed: NPB_FIXTURE_SEED, savedAt: NPB_FIXTURE_DATE, inputs: [] });
+  expect(saved).toMatchObject({ sim: SIM_VERSION, migratedFrom: '2.0.77', seed: NPB_FIXTURE_SEED, savedAt: NPB_FIXTURE_DATE, inputs: [] });
   expect(state).toMatchObject({ league: 'npb', leagueVersion: NPB_PROFILE.version, phase: 'offseason', year: 2026, history: [], scores: [], schedule: [], user: null });
   expect(stateProblem(state)).toBeNull();
   expect(state.teams.map((team) => team.id)).toEqual(NPB_CLUBS.map((team) => team.id));
@@ -83,6 +86,8 @@ it('recreates the versioned native NPB fixture deterministically and round-trips
     expect(roster.active).toHaveLength(1); expect(roster.futures).toHaveLength(1); expect(roster.third).toHaveLength(1);
   }
   const expected = JSON.parse(text);
+  expected.sim = expected.snapshot.state.sim = SIM_VERSION;
+  expected.migratedFrom = '2.0.77';
   expected.snapshot.state.leagueVersion = NPB_PROFILE.version;
   expected.migratedProfileFrom = { league: 'npb', from: 'npb-2026-v1', to: NPB_PROFILE.version };
   expect(saved).toEqual(expected);

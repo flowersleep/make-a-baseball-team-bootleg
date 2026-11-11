@@ -20,7 +20,7 @@ import { ageIn, batValue, currentValue, isForeign, isPitcher, keepValue, starter
 import { staffEdge, staffRating } from './staff';
 import { firstTeamIds, hasBenefits, registeredIds, type LeagueState, type LineupSlot, type ManagerStyle } from './state';
 import { expansionTerms, rules, leagueProfile } from '../rules/profile';
-import { pitchingLift, platoonFactor } from './pitches';
+import { oppositeFactor, pitchingLift, platoonFactor } from './pitches';
 import { ENGINE, STAFF } from './tuning';
 import { formOf } from './life';
 import { adaptPenalty } from './adapt';
@@ -441,7 +441,7 @@ export function pitcherBatter(p: Player): BatterIn {
 }
 
 export function armIn(p: Player, pitchLimit: number): PitcherIn {
-  return { id: p.id, throws: p.throws === '좌' ? 'L' : 'R', stuff: t(p, 'stuff'), command: t(p, 'command'), breaking: t(p, 'breaking'), stamina: t(p, 'stamina'), pitchLimit, platoon: platoonFactor(p), lift: pitchingLift(p) };
+  return { id: p.id, throws: p.throws === '좌' ? 'L' : 'R', stuff: t(p, 'stuff'), command: t(p, 'command'), breaking: t(p, 'breaking'), stamina: t(p, 'stamina'), pitchLimit, platoon: platoonFactor(p), oppo: oppositeFactor(p), lift: pitchingLift(p) };
 }
 
 /** Pitchers set as starters come first: a reliever only starts when there are not five starters. */

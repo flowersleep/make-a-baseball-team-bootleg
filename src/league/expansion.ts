@@ -63,7 +63,7 @@ import {
 } from './offseason';
 import { ageIn, currentValue, DRAFT_ROOM_YEAR, isForeign, isPitcher, keepValue, makeForeign, shiftProspect, veteranOnMarket, withEra } from './players';
 import { DIFFICULTY, FOREIGN_TALKS, OFFSEASON, PARENT } from './tuning';
-import { foreignPoolAsk, foreignPoolPlayers, leavePool, poolEntry } from './foreignpool';
+import { balancedForeign, FOREIGN_KINDS, FOREIGN_LIST, foreignPoolAsk, foreignPoolPlayers, leavePool, poolEntry } from './foreignpool';
 import { marchEvents, nextNationalDecision, novemberEvents } from './national';
 import { devDecision } from './development';
 import { developmentClosed } from './features';
@@ -369,18 +369,13 @@ export function protectedLists(s: LeagueState, next: number) {
 
 function foreignCandidates(s: LeagueState, next: number): Player[] {
   const out: Player[] = [];
-  const specs: ['pitcher' | 'hitter', boolean, number][] = [
-    ['pitcher', false, 8],
-    ['hitter', false, 6],
-    ['pitcher', true, 4],
-    ['hitter', true, 2],
-  ];
-  let k = 0;
+  // 2.0.81: balanced by kind (foreignpool.ts): at most so many released players of a kind, new faces filling the rest.
+  const { shown, fresh } = balancedForeign(foreignPoolPlayers(s, EXPANSION_ID), FOREIGN_LIST.winter);
   const r = rng(`${s.seed}|foreign-offer|${next}`);
-  for (const [kind, asia, n] of specs)
-    for (let i = 0; i < n; i++) {
+  for (const [key, kind, asia] of FOREIGN_KINDS)
+    for (let i = 0; i < fresh[key]; i++) {
       if (leagueProfile().registration && asia && !asiaQuotaValue('asiaQuotaCapUSD')) continue;
-      const p = makeForeign(s.seed, `fc${next}-${k++}`, next, { kind, asiaQuota: asia });
+      const p = makeForeign(s.seed, `fc${next}-${key}${i}`, next, { kind, asiaQuota: asia });
       p.status = 'amateur';
       // Asking price from the scout's grade and his background; new signings are capped at 100만 달러 (20만 for the Asia quota).
       p.contract = foreignContract(EXPANSION_ID, next, splitContract(p.origin.background!.ask, r), asia);
@@ -397,7 +392,7 @@ function foreignCandidates(s: LeagueState, next: number): Player[] {
     out.unshift(p);
   }
   // Foreign players with KBO experience other clubs let go (V0.7.3): the same cap, priced by their KBO record.
-  for (const p of foreignPoolPlayers(s, EXPANSION_ID)) {
+  for (const p of shown) {
     p.contract = foreignContract(EXPANSION_ID, next, splitContract(foreignPoolAsk(s, p), rng(`${s.seed}|foreign-pool-offer|${next}|${p.id}`)), !!p.origin.asiaQuota);
     out.push(p);
   }
@@ -746,6 +741,13 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
       }
       // Unchosen amateurs leave; unchosen released pros stay retired.
       for (const id of (d as Extract<Decision, { kind: 'tryout' }>).candidates) if (!input.ids.includes(id) && s.players[id]?.status === 'amateur') delete s.players[id];
+      // 2.0.79 (the user's request: 첫해 코칭스태프를 직접): the founding staff are ours to choose — the posts' candidates,
+      // no buyout of the staff the club was set up with (whoever is not replaced stays on a new deal).
+      const staff = foundingStaffDecision(s);
+      if (staff) {
+        s.pending = staff;
+        return;
+      }
       break;
     }
     case 'draftPick': {
@@ -870,6 +872,15 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   s.pending = null;
   if (s.offseason) advanceOffseason(s);
   else if (['draftPick', 'rule5Return', 'developmentRights', ...(leagueProfile().majorRoster ? ['rookieBonus'] : [])].includes(d.kind) && leagueProfile().calendar) runProfileCalendarEvents(s, profileCalendarDate(s));
+}
+
+/** 2.0.79: the founding winter's staff choice (staffDecision), with nothing to buy out. */
+function foundingStaffDecision(s: LeagueState): Decision | null {
+  const u = s.user;
+  if (!u || u.staffSeen) return null;
+  const d = staffDecision(s, s.year);
+  if (!d || d.kind !== 'staff') return null;
+  return { ...d, rows: d.rows.map((r) => ({ ...r, expiring: true, buyout: 0 })), founding: true };
 }
 
 /** The cap on a new foreign signing, transfer fee included (RULES.md §5). */

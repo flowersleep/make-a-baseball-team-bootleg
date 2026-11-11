@@ -78,6 +78,13 @@ const STEPS: readonly Step[] = [{
 }, {
   league: 'mlb', from: 'mlb-2026-v3', to: 'mlb-2026-v4',
   apply: () => true,
+}, {
+  league: 'npb', from: 'npb-2026-v4', to: 'npb-2026-v5',
+  // Upstream 2.0.84 changes the common game engine. Keep all already-played facts.
+  apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v4', to: 'mlb-2026-v5',
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {
@@ -98,6 +105,9 @@ function pathFor(raw: unknown): Step[] | null {
   }
   return path;
 }
+
+/** Metadata-only lookup. An available route is not proof that a full snapshot can migrate. */
+export const hasProfileMigrationRoute = (raw: unknown): boolean => !!pathFor(raw)?.length;
 
 /** The caller validates the new state before accepting it. Failure cannot mutate the source snapshot. */
 export function migrateLeagueSnapshot(raw: unknown): { state: LeagueState; info: ProfileMigrationInfo } | null {

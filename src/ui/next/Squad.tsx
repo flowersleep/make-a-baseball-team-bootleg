@@ -19,6 +19,10 @@ import { money, toolKeysFor } from '../format';
 import { gradeClass, rowFuture, showsFutureDetail } from '../grades';
 import { positionKey, useSort } from '../sort';
 import type { Row, SquadKey } from '../Squad';
+import { cellValue, type XlsxCell, type XlsxSheet } from '../xlsx';
+import { downloadWorkbook } from '../ExportButton';
+import { BAT_LABEL, PIT_LABEL, VALUE_LABEL } from '../Savant';
+import { percentilesOf, valuesOf, type PercentileKey, type ValueKey } from '../../league/savant';
 
 type View = 'season' | 'detail' | 'ratings';
 type Page = 1 | 2;
@@ -121,6 +125,8 @@ function Sheet({ title, rows, cols, onPlayer, actions, initial }: { title: strin
 /** Name, role or position, age, the grades now and to come: every view starts with them. */
 function headCols(ctx: Ctx, pitchers: boolean, posControl?: (r: Row) => ComponentChildren): Col[] {
   const hand = (r: Row) => ctx.league.players[r.id]?.throws ?? '';
+  // 2.0.78 (the user's request): a hitter's side of the plate, as a pitcher's arm (좌타·우타·양타).
+  const bats = (r: Row) => ctx.league.players[r.id]?.bats ?? '';
   return [
     {
       key: 'pos',
@@ -140,7 +146,7 @@ function headCols(ctx: Ctx, pitchers: boolean, posControl?: (r: Row) => Componen
           </>
         ) : (
           <>
-            {r.pos}
+            {r.pos} {bats(r) && <span class="muted small">({bats(r)}{__i18n_t("ui.next.squad.text.8198fd54")})</span>}
             {r.also.length > 0 && <span class="muted small"> · {r.also.join(' · ')}</span>}
             {posControl?.(r) ?? (r.platoon && <span class="muted"> ({r.platoon === 'L' ? __i18n_t("ui.squad.hitterTable.67500ef8") : __i18n_t("ui.squad.hitterTable.04afaad8")})</span>)}
           </>
@@ -284,6 +290,114 @@ function ratingCols(ctx: Ctx, pitchers: boolean): Col[] {
   ];
 }
 
+// ── 2.0.78 (the user's request): the squad as an Excel workbook ─────────────────────────────────────
+
+/** The text a cell shows (its spans and fragments flattened). */
+function textOf(node: ComponentChildren): string {
+  if (node === null || node === undefined || typeof node === 'boolean') return '';
+  if (typeof node === 'number') return String(node);
+  // (In the display locale, as on screen.)
+  if (typeof node === 'string') return __i18n_displayText(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  const props = (node as { props?: { children?: ComponentChildren } }).props;
+  return props ? textOf(props.children) : '';
+}
+
+/** One sheet: number, name, then the columns (each once, by key) as they read on screen. */
+function exportSheet(name: string, rows: Row[], cols: Col[]): XlsxSheet {
+  const seen = new Set<string>();
+  const use = cols.filter((c) => !seen.has(c.key) && seen.add(c.key));
+  const head: XlsxCell[] = [__i18n_displayText(__i18n_t("ui.next.squad.text.7fab4c51")), __i18n_displayText(__i18n_t("ui.next.squad.text.9aa18e50")), ...use.map((c) => textOf(c.label))];
+  const body = rows.map((r): XlsxCell[] => [r.number ?? '', __i18n_displayText(r.name), ...use.map((c) => cellValue(textOf(c.cell(r))))]);
+  return { name, rows: [head, ...body], widths: [7, 12, ...use.map(() => 10)] };
+}
+
+/** Ratings: each tool now and, where the scouts' view is shown, what he becomes. */
+function ratingSheet(ctx: Ctx, name: string, rows: Row[], pitchers: boolean): XlsxSheet {
+  const keys = toolKeysFor(pitchers ? 'SP' : 'C');
+  const head = headCols(ctx, pitchers);
+  const tools = keys.flatMap((k) => [__i18n_displayText(TOOL_LABELS[k]), `${__i18n_displayText(TOOL_LABELS[k])} ${__i18n_displayText(__i18n_t("ui.next.squad.text.6e0caec5"))}`]);
+  const header: XlsxCell[] = [__i18n_displayText(__i18n_t("ui.next.squad.text.7fab4c51")), __i18n_displayText(__i18n_t("ui.next.squad.text.9aa18e50")), ...head.map((c) => textOf(c.label)), ...tools, ...(pitchers ? [textOf(__i18n_t("ui.squad.text.b8c2e079"))] : []), ...moneyCols.map((c) => textOf(c.label))];
+  const body = rows.map((r): XlsxCell[] => {
+    const p = ctx.league.players[r.id]!;
+    const fut = showsFutureDetail(p);
+    return [
+      r.number ?? '',
+      __i18n_displayText(r.name),
+      ...head.map((c) => cellValue(textOf(c.cell(r)))),
+      ...keys.flatMap((k) => [p.scouting.tools[k] ?? '', fut ? (p.scouting.futureTools[k] ?? '') : '']),
+      ...(pitchers ? [p.velocity ?? ''] : []),
+      ...moneyCols.map((c) => cellValue(textOf(c.cell(r)))),
+    ];
+  });
+  return { name, rows: [header, ...body], widths: [7, 12, ...header.slice(2).map(() => 10)] };
+}
+
+/** 2.0.78 (the user's request: 세이버 스탯도): the Savant numbers — each measure as shown and his percentile among the
+    league's regulars, and his run values — for those with a line this season. */
+function saberSheet(ctx: Ctx, name: string, rows: Row[], pitchers: boolean): XlsxSheet {
+  const bat = BAT_LABEL(),
+    pit = PIT_LABEL(),
+    val = VALUE_LABEL();
+  const label = (k: PercentileKey) => __i18n_displayText((pitchers ? pit[k] : undefined) ?? bat[k]);
+  const pct = __i18n_displayText(__i18n_t("ui.next.squad.text.330be145"));
+  const data = rows.map((r) => {
+    const pc = percentilesOf(ctx.league, r.id);
+    return { r, pcs: (pitchers ? pc.pitching : pc.batting) ?? [], values: valuesOf(ctx.league, r.id)?.rows ?? [] };
+  });
+  // The measures any of them has, in the order the page shows them.
+  const keys: PercentileKey[] = [],
+    vkeys: ValueKey[] = [];
+  for (const d of data) {
+    for (const x of d.pcs) if (!keys.includes(x.key)) keys.push(x.key);
+    for (const x of d.values) if (!vkeys.includes(x.key)) vkeys.push(x.key);
+  }
+  const head = headCols(ctx, pitchers);
+  const header: XlsxCell[] = [
+    __i18n_displayText(__i18n_t("ui.next.squad.text.7fab4c51")),
+    __i18n_displayText(__i18n_t("ui.next.squad.text.9aa18e50")),
+    ...head.map((c) => textOf(c.label)),
+    ...keys.flatMap((k) => [label(k), `${label(k)} ${pct}`]),
+    ...vkeys.flatMap((k) => [__i18n_displayText(val[k]), `${__i18n_displayText(val[k])} ${pct}`]),
+  ];
+  const body = data.map(({ r, pcs, values }): XlsxCell[] => [
+    r.number ?? '',
+    __i18n_displayText(r.name),
+    ...head.map((c) => cellValue(textOf(c.cell(r)))),
+    ...keys.flatMap((k): XlsxCell[] => {
+      const x = pcs.find((y) => y.key === k);
+      return x ? [cellValue(x.value), x.pct] : ['', ''];
+    }),
+    ...vkeys.flatMap((k): XlsxCell[] => {
+      const x = values.find((y) => y.key === k);
+      return x ? [x.value, x.pct] : ['', ''];
+    }),
+  ]);
+  return { name, rows: [header, ...body], widths: [7, 12, ...header.slice(2).map(() => 10)] };
+}
+
+/** The squad's workbook: pitchers' and hitters' records (the season and both detail pages) and ratings. */
+export function squadWorkbook(league: LeagueState, rows: Row[]): XlsxSheet[] {
+  const t = seasonTotals(league);
+  const ctx: Ctx = { league, rc: rateContextFor(league, league.year), lg: t.bat.pa ? leagueContext(t.bat, t.pit) : null };
+  const pitchers = rows.filter((r) => r.pitcher),
+    hitters = rows.filter((r) => !r.pitcher);
+  const record = (pit: boolean) => [...headCols(ctx, pit), ...(pit ? pitcherCols : hitterCols)(ctx, 'season', 1), ...(pit ? pitcherCols : hitterCols)(ctx, 'detail', 1), ...(pit ? pitcherCols : hitterCols)(ctx, 'detail', 2)];
+  return [
+    exportSheet(__i18n_displayText(__i18n_t("ui.next.squad.text.fab1018c")), pitchers, record(true)),
+    exportSheet(__i18n_displayText(__i18n_t("ui.next.squad.text.3f5b4170")), hitters, record(false)),
+    ratingSheet(ctx, __i18n_displayText(__i18n_t("ui.next.squad.text.982407a2")), pitchers, true),
+    ratingSheet(ctx, __i18n_displayText(__i18n_t("ui.next.squad.text.d6ffee65")), hitters, false),
+    // 2.0.78: and the Savant numbers.
+    saberSheet(ctx, __i18n_displayText(__i18n_t("ui.next.squad.text.3aea4ca4")), pitchers, true),
+    saberSheet(ctx, __i18n_displayText(__i18n_t("ui.next.squad.text.d18f6080")), hitters, false),
+  ];
+}
+
+function downloadSquad(league: LeagueState, teamId: string, squad: SquadKey, rows: Row[]) {
+  downloadWorkbook(squadWorkbook(league, rows), `kbo-${teamId}-${league.year}-${squad}`);
+}
+
 export function NextSquad({
   league,
   teamId,
@@ -349,6 +463,11 @@ export function NextSquad({
               </button>
             ))}
           </div>
+        )}
+        {rows.length > 0 && (
+          <button type="button" class="small squad-export" title={__i18n_displayText(__i18n_t("ui.next.squad.text.e505356a"))} onClick={() => downloadSquad(league, teamId, key, rows)}>
+            {__i18n_t("ui.next.squad.text.8c338f8c")}
+          </button>
         )}
         {toolbar && <div class="squad-aside">{toolbar}</div>}
       </div>

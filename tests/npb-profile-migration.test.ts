@@ -9,6 +9,7 @@ import { parseSave, parseSaveValue, serializeSave, type SaveFile } from '../src/
 import { nativeStore } from '../src/save/native';
 import { memoryStore } from '../src/save/store';
 import { loadNamedSave, listNamedSaves } from '../src/save/slots';
+import { SIM_VERSION } from '../src/core/version';
 import { NPB_PROFILE } from '../src/rules/profiles/npb';
 import { profileMigrationNotice } from '../src/ui/profile-migration';
 import { setLocale } from '../src/i18n';
@@ -31,6 +32,9 @@ it('updates only the named profile version and a retired pending board decision,
   const before = structuredClone(raw);
   const result = parseSaveValue(raw);
   const expected = structuredClone(before);
+  expected.sim = SIM_VERSION;
+  expected.snapshot.state.sim = SIM_VERSION;
+  expected.migratedFrom = before.sim;
   expected.snapshot.state.leagueVersion = NPB_PROFILE.version;
   expected.snapshot.state.pending = null;
   expected.snapshot.state.offseason.boardHeld = true;
@@ -50,7 +54,7 @@ it('refuses unknown versions, trailing old-rule actions and damaged data without
     if (change === 'inputs') raw.inputs = [{ at: raw.snapshot.at, kind: 'advance', data: {} }];
     if (change === 'damaged') delete raw.snapshot.state.rosters;
     const before = JSON.stringify(raw);
-    expect(() => parseSaveValue(raw)).toThrow(expect.objectContaining({ problem: change === 'damaged' ? 'damaged' : 'leagueVersion' }));
+    expect(() => parseSaveValue(raw)).toThrow(expect.objectContaining({ problem: change === 'damaged' ? 'damaged' : change === 'inputs' ? 'otherSim' : 'leagueVersion' }));
     expect(JSON.stringify(raw)).toBe(before);
   }
 });

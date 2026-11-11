@@ -37,7 +37,7 @@ export interface SaveFile {
   inputs: InputEntry[];
   /** Set when the save came from an older simulation version and its snapshot was carried forward. */
   migratedFrom?: string;
-  /** A profile-only update leaves the common simulation version and completed history unchanged. */
+  /** Explicit profile migration notice. Completed history stays unchanged; an approved upstream update may also carry the SIM stamp. */
   /** Ephemeral result of this read, omitted when serializing so it cannot overwrite a raw migration backup later. */
   migratedProfileFrom?: ProfileMigrationInfo;
   /** Optional UI label, committed atomically with the saved league. Does not affect simulation. */
@@ -99,20 +99,29 @@ export function parseSaveValue(raw:unknown):SaveFile {
     throw new SaveError('damaged', __i18n_k("save.format.parseSave.9d8aef42"));
   const profileProblem = leagueSaveProblem(s.snapshot?.state);
   if (profileProblem) {
-    // Only snapshots without queued old-version inputs can be carried forward safely.
-    const migrated = profileProblem.problem === 'leagueVersion' && !migrate && !s.inputs!.length
+    // Profile saves made before this upstream update use SIM 2.0.77. Carry their
+    // explicit profile route and simulation stamp forward together; never use KBO repair.
+    const snapshotState = s.snapshot?.state as { sim?: unknown } | undefined;
+    const profileSimUpdate = migrate && s.sim === '2.0.77' && snapshotState?.sim === s.sim;
+    const migrated = profileProblem.problem === 'leagueVersion' && (!migrate || profileSimUpdate) && !s.inputs!.length
       ? migrateLeagueSnapshot(s.snapshot?.state) : null;
     if (!migrated) throw new SaveError(profileProblem.problem, profileProblem.message);
+    if (profileSimUpdate) migrated.state.sim = SIM_VERSION;
     const migratedProblem = leagueSaveProblem(migrated.state);
     if (migratedProblem) throw new SaveError(migratedProblem.problem, migratedProblem.message);
     const problem = stateProblem(migrated.state);
     if (problem) throw new SaveError('damaged', __i18n_k('save.format.parseSave.7796c03c', { problem }));
     repairState(migrated.state);
-    return { ...(s as SaveFile), snapshot: { ...s.snapshot!, state: migrated.state }, migratedProfileFrom: migrated.info };
+    return { ...(s as SaveFile), ...(profileSimUpdate ? { sim: SIM_VERSION, migratedFrom: String(s.sim) } : {}),
+      snapshot: { ...s.snapshot!, state: migrated.state }, migratedProfileFrom: migrated.info };
   }
   if (migrate) {
     const from = String(s.sim);
-    const state = (s.snapshot as Snapshot).state as { teams?: unknown; rosters?: unknown } | undefined;
+    const state = (s.snapshot as Snapshot).state as { teams?: unknown; rosters?: unknown; league?: unknown } | undefined;
+    // A profile with an old common SIM stamp still needs the explicit route above.
+    // A current-profile/old-SIM pair cannot be repaired with Korean migration rules.
+    if (state?.league !== undefined && state.league !== 'kbo')
+      throw new SaveError('otherSim', __i18n_k('save.format.parseSave.4d5932b0', { string: from }), from);
     if (!state?.teams || !state.rosters) throw new SaveError('damaged', __i18n_k("save.format.parseSave.8f84f785"));
     try {
       migrateState(state, from);

@@ -16,6 +16,7 @@ import { makeSave, parseSave, parseSaveValue, serializeSave } from '../src/save/
 import { migrateLeagueSnapshot } from '../src/save/profile-migrate';
 import type { LeagueState } from '../src/league/state';
 import manifest from './fixtures/mlb-v2-finance-boundary/manifest.json';
+import { SIM_VERSION } from '../src/core/version';
 
 let restore: () => void;
 let template: LeagueState | undefined;
@@ -66,11 +67,11 @@ it('has genuine pre-runtime v2 codec evidence and rejects its populated cohort w
       expect(migrateLeagueSnapshot(raw.snapshot.state)).toBeNull();
     }else{
       const loaded=parseSaveValue(raw);
-      expect(loaded.migratedProfileFrom).toEqual({league:'mlb',from:'mlb-2026-v2',to:'mlb-2026-v4'});
-      expect(loaded.snapshot!.state).toEqual({...raw.snapshot.state,leagueVersion:'mlb-2026-v4'});
+      expect(loaded.migratedProfileFrom).toEqual({league:'mlb',from:'mlb-2026-v2',to:MLB_PROFILE.version});
+      expect(loaded.snapshot!.state).toEqual({...raw.snapshot.state,sim:SIM_VERSION,leagueVersion:MLB_PROFILE.version});
       expect((loaded.snapshot!.state as LeagueState).profileFinanceEstimates).toBeUndefined();
       raw.inputs.push({at:raw.snapshot.at,kind:'advance',data:null});
-      expect(()=>parseSaveValue(raw)).toThrow(expect.objectContaining({problem:'leagueVersion'}));raw.inputs=[];
+      expect(()=>parseSaveValue(raw)).toThrow(expect.objectContaining({problem:'otherSim'}));raw.inputs=[];
     }
     expect(JSON.stringify(raw)).toBe(before);
   }

@@ -22,7 +22,7 @@ import { movePlayer } from './market';
 import { developmentContract, faSeasonsFor, leaveLeague, removeFromRoster, rosterLimit } from './offseason';
 import { ageIn, currentValue, isForeign, isPitcher, keepValue, makeForeign, veteranOnMarket } from './players';
 import { currentStandings } from './season';
-import { developmentIds, firstTeamIds, orgPlayers, registeredIds, type DraftSlot, type LeagueState, type TradeExtras } from './state';
+import { developmentIds, firstTeamIds, hurtOffMarket, orgPlayers, registeredIds, type DraftSlot, type LeagueState, type TradeExtras } from './state';
 import { crossing } from './rivalry';
 import { farewell } from './life';
 import { OFFSEASON, TRADES, DIFFICULTY } from './tuning';
@@ -31,7 +31,7 @@ import { cashFactor, clubStrategy, createClubStrategyContext, pickFactor, planFa
 import { capRoom, chargeForeign, slotForeigners } from './foreigncap';
 import { failedToAdapt } from './adapt';
 import { firstTeamSize, foreignSlots } from './manager';
-import { foreignPoolAsk, foreignPoolPlayers, leavePool, poolEntry, toForeignPool } from './foreignpool';
+import { balancedForeign, FOREIGN_KINDS, FOREIGN_LIST, foreignPoolAsk, foreignPoolPlayers, leavePool, poolEntry, toForeignPool } from './foreignpool';
 import { developmentClosed, featureOpen } from './features';
 import { rulesFor } from '../rules/history';
 import { allianceAgainst, tradeBarred } from './dynasty';
@@ -148,7 +148,9 @@ interface TradeOfferInputs {
   kept: readonly PlayerId[];
 }
 
-export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}, offer?: TradeOfferInputs): TradeCheck {
+/** 2.0.79: `eager` — the club came to us for him (offers.ts): it asks no premium over what he is worth to it, only not
+    to lose by its own lights. */
+export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}, eager = false, offer?: TradeOfferInputs): TradeCheck {
   const u = s.user;
   const no = (problem: string): TradeCheck => ({ problem, margin: 0, accepted: false });
   if (!u) return no(__i18n_k("league.trade.checkTrade.272add95"));
@@ -212,7 +214,7 @@ export function checkTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get
     .reduce((a, v, i) => a + (v > 0 ? v * (depth[i] ?? depth[depth.length - 1]!) : v), 0);
   const inValue = players + cashValue(cashOut) * cashFactor(plan) + picksOut.reduce((a, r) => a + pickValue(s, u.teamId, r) * pickFactor(plan), 0);
   const outValue = gets.reduce((a, p) => a + tradeValue(s, p!), 0) + cashValue(cashIn) + picksIn.reduce((a, r) => a + pickValue(s, teamId, r) * pickFactor(plan), 0);
-  const margin = Math.round((inValue - outValue * TRADES.accept.premium * DIFFICULTY.tradePremium[u.settings.difficulty] - TRADES.accept.fixed) * 10) / 10;
+  const margin = eager ? Math.round((inValue - outValue) * 10) / 10 : Math.round((inValue - outValue * TRADES.accept.premium * DIFFICULTY.tradePremium[u.settings.difficulty] - TRADES.accept.fixed) * 10) / 10;
   return { problem: null, margin, accepted: margin >= 0, reasons };
 }
 
@@ -233,8 +235,9 @@ export function extrasText(s: LeagueState, cash: number, picks: number[]) {
   return [cash > 0 ? __i18n_k("league.trade.extrasText.51455c09", { eok: eok(cash) }) : '', picks.length ? pickText(tradeDraftYear(s), picks) : ''].filter(Boolean).join(' + ');
 }
 
-export function makeTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}) {
-  const c = checkTrade(s, teamId, give, get, extras);
+export function makeTrade(s: LeagueState, teamId: TeamId, give: PlayerId[], get: PlayerId[], extras: TradeExtras = {}, eager = false) {
+  // (2.0.79: an offer the club made us is taken on its own terms — eager, checkTrade.)
+  const c = checkTrade(s, teamId, give, get, extras, eager);
   if (c.problem) throw new Error(c.problem);
   const u = s.user!;
   if (!c.accepted) {
@@ -493,6 +496,8 @@ export function releasePlayer(s: LeagueState, id: PlayerId) {
   if (profileDevelopmentReentry()) noteProfileFreeContract(s, p, u.teamId, profileCalendarDate(s), 'release');
   removeFromRoster(s, p);
   p.teamId = null;
+  // 2.0.84: release does not heal an injury or retain injured-list service.
+  if (s.injuries[id]) s.injuries[id] = { ...s.injuries[id]!, onList: false };
   if (s.phase === 'regular' && !waiverPolicy()) {
     (s.waivers ??= []).push({ id, from: u.teamId, until: addDays(today(s), rules().waiver.days) });
     (u.log ??= []).push({ year: s.year, text: __i18n_k("league.trade.releasePlayer.text.3ced2e91", { name: p.name, addDays: addDays(today(s), rules().waiver.days) }) });
@@ -539,8 +544,9 @@ export function processWaivers(s: LeagueState, date: string) {
   for (const w of due) {
     const p = s.players[w.id];
     if (!p || p.status !== 'active') continue;
+    // 2.0.84: nobody claims a player out for long.
     const claimer = order.find((t) => {
-      if (t === w.from || t === s.user?.teamId) return false;
+      if (t === w.from || t === s.user?.teamId || hurtOffMarket(s, p.id, date)) return false;
       if (registeredIds(s, t).length >= rosterLimit(s.year)) return false;
       const weakest = Math.min(...registeredIds(s, t).map((id) => keepValue(s.players[id]!, s.year)));
       return keepValue(p, s.year) >= weakest + TRADES.waiverMargin;
@@ -592,6 +598,8 @@ export function canSignFromPool(s: LeagueState, id: PlayerId): string | null {
   if ((s.pending && !winter) || s.pending?.kind === 'roster' || s.phase === 'postseason') return __i18n_k("league.trade.canSignFromPool.f547701d");
   if (s.league === 'mlb') return profileMlbPoolProblem(s, p);
   if (registeredIds(s, u.teamId).length >= rosterLimit(s.phase === 'regular' ? s.year : s.year + 1)) return __i18n_k("league.trade.canSignFromPool.c4dade95");
+  // 2.0.84: not while a long injury lasts.
+  if (hurtOffMarket(s, id)) return __i18n_k("league.trade.text.764313b5", { until: s.injuries[id]!.until });
   return null;
 }
 
@@ -651,13 +659,38 @@ export const replacementsLeft = (s: LeagueState, teamId: TeamId) => ({
 /** Why the club cannot replace a foreign player now: of the Asia quota (`asia` true), of the others (false), or any
     (left out: closed only when both counts are spent). */
 export function foreignWindow(s: LeagueState, teamId: TeamId, asia?: boolean): string | null {
-  if (!rules().foreign) return ruleUnavailable();
-  if (s.phase !== 'regular') return __i18n_k("league.trade.foreignWindow.8f1829b0");
-  if (today(s) > `${s.year}-${requiredRule('foreign').replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
+  const season = foreignSeasonWindow(s);
+  if (season) return season;
   const left = replacementsLeft(s, teamId);
   if (asia === true && !left.asia) return __i18n_k("league.trade.text.0786eecf", { n: asiaReplacements() });
   if (asia !== true && !left.regular && (asia === false || !left.asia)) return __i18n_k("league.trade.foreignWindow.1f6cbcf8", { replacementsPerSeason: foreignReplacements() });
   return null;
+}
+
+/** The season's window for foreign signings: the regular season, up to the deadline. */
+export function foreignSeasonWindow(s: LeagueState): string | null {
+  if (!rules().foreign) return ruleUnavailable();
+  if (s.phase !== 'regular') return __i18n_k("league.trade.foreignWindow.8f1829b0");
+  if (today(s) > `${s.year}-${requiredRule('foreign').replacementDeadline}`) return __i18n_k("league.trade.foreignWindow.0d58f649");
+  return null;
+}
+
+/** 2.0.79 (the user's report: 시즌 중 빈자리 첫 영입이 교체 1회로 소진): whether a foreign place of the club (the Asia
+    quota's or a regular one) has not been filled at all this season — no one in it now, and no one let go from it since
+    the spring. Signing into such a place is a first registration, not a replacement, and uses none of the season's. */
+export function firstForeignSigning(s: LeagueState, teamId: TeamId, asia: boolean): boolean {
+  const slots = foreignSlots(s, teamId, s.year);
+  const here = slotForeigners(s, teamId, s.year).filter((p) => !!p.origin.asiaQuota === asia).length;
+  const since = `${s.year}-03-01`;
+  // Gone since: let go (a move noted from the club), or with a line of this season at the club (one who retired).
+  const lineHere = (id: PlayerId) => {
+    const l = s.lines[id];
+    return !!l && (l.teamId === teamId || !!l.parts?.some((x) => x.teamId === teamId));
+  };
+  const gone = Object.values(s.players).filter(
+    (p) => isForeign(p) && !!p.origin.asiaQuota === asia && p.teamId !== teamId && ((p.moves ?? []).some((m) => m.from === teamId && m.date >= since && (m.kind === 'release' || m.kind === 'foreignOut')) || lineHere(p.id)),
+  ).length;
+  return here + gone < (asia ? slots.asia : slots.regular);
 }
 
 /** Counts one replacement against the right count. */
@@ -673,16 +706,12 @@ export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
   if (!rules().foreign) return [];
   const used = (s.foreignChanges?.[teamId] ?? 0) + (s.asiaChanges?.[teamId] ?? 0);
   const out: Player[] = [];
-  const specs: ['pitcher' | 'hitter', boolean, number][] = [
-    ['pitcher', false, 5],
-    ['hitter', false, 4],
-    ['pitcher', true, 2],
-    ['hitter', true, 1],
-  ];
-  let k = 0;
-  for (const [kind, asia, n] of specs.filter(([, asia]) => !profileRegistration() || !asia || !!rulesFor(s.year).foreign.asia))
-    for (let i = 0; i < n; i++) {
-      const p = makeForeign(s.seed, `fm${s.year}-${teamId}-${used}-${k++}`, s.year, { kind, asiaQuota: asia });
+  // 2.0.81: balanced by kind (foreignpool.ts); each kind's new faces have ids of their own, so a list that grows or
+  // shrinks as the released players come and go keeps the ones it showed.
+  const { shown, fresh } = balancedForeign(foreignPoolPlayers(s, teamId), FOREIGN_LIST.season);
+  for (const [key, kind, asia] of FOREIGN_KINDS.filter(([, , asia]) => !profileRegistration() || !asia || !!rulesFor(s.year).foreign.asia))
+    for (let i = 0; i < fresh[key]; i++) {
+      const p = makeForeign(s.seed, `fm${s.year}-${teamId}-${used}-${key}${i}`, s.year, { kind, asiaQuota: asia });
       p.status = 'amateur';
       out.push(p);
     }
@@ -693,7 +722,7 @@ export function foreignMarket(s: LeagueState, teamId: TeamId): Player[] {
     p.status = 'amateur';
     out.unshift(p);
   }
-  const candidates = [...foreignPoolPlayers(s, teamId), ...out];
+  const candidates = [...shown, ...out];
   return waiverPolicy() ? candidates.filter((p) => !profileWaiverSigningProblem(s, p.id, s.year, profileCalendarDate(s))) : candidates;
 }
 
@@ -720,15 +749,18 @@ export function openForeign(s: LeagueState, teamId: TeamId): { regular: number; 
 }
 
 export function canReplaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId, inId: string): string | null {
-  const closed = foreignWindow(s, teamId);
+  // (An open place's own counts are checked below: a first signing needs none.)
+  const closed = out === OPEN_SLOT ? foreignSeasonWindow(s) : foreignWindow(s, teamId);
   if (closed) return closed;
   if (out === OPEN_SLOT) {
     const cand = foreignMarket(s, teamId).find((p) => p.id === inId);
     if (!cand) return __i18n_k("league.trade.canReplaceForeign.668bfef3");
-    const spent = foreignWindow(s, teamId, !!cand.origin.asiaQuota);
+    const asia = !!cand.origin.asiaQuota;
+    // 2.0.79: a place not filled at all this season takes a first signing, whatever replacements are left.
+    const spent = firstForeignSigning(s, teamId, asia) ? foreignSeasonWindow(s) : foreignWindow(s, teamId, asia);
     if (spent) return spent;
     const open = openForeign(s, teamId);
-    return (cand.origin.asiaQuota ? open.asia : open.regular) > 0 ? null : cand.origin.asiaQuota ? __i18n_k("league.trade.text.e55cc372") : __i18n_k("league.trade.text.09801599");
+    return (asia ? open.asia : open.regular) > 0 ? null : asia ? __i18n_k("league.trade.text.e55cc372") : __i18n_k("league.trade.text.09801599");
   }
   const old = s.players[out];
   if (!old || old.teamId !== teamId || !isForeign(old)) return __i18n_k("league.trade.canReplaceForeign.e3af4ea8");
@@ -751,6 +783,8 @@ export function replaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId, in
   if (problem) throw new Error(problem);
   const old = out === OPEN_SLOT ? null : s.players[out]!;
   const p = foreignMarket(s, teamId).find((x) => x.id === inId)!;
+  // 2.0.79: into a place not filled at all this season, a first signing (no replacement used).
+  const first = !old && firstForeignSigning(s, teamId, !!p.origin.asiaQuota);
   if (old && s.user?.teamId === teamId && !waiverPolicy()) {
     const owed = Math.round(salaryIn(old, s.year) * seasonShareLeft(s));
     if (owed) (s.user.deadMoney ??= []).push({ season: s.year, amount: owed, label: __i18n_k("league.trade.replaceForeign.label.9f76e5f8", { name: old.name }), id: old.id });
@@ -771,7 +805,7 @@ export function replaceForeign(s: LeagueState, teamId: TeamId, out: PlayerId, in
   chargeForeign(s, teamId, p);
   const active = wasActive && (!profileRegistration() || !profileRosterProblem(s, teamId, [...s.rosters[teamId]!.active, p.id], 'registered', today(s)));
   s.rosters[teamId]![active ? 'active' : farmLevel().rosterKey].push(p.id);
-  countReplacement(s, teamId, !!p.origin.asiaQuota);
+  if (!first) countReplacement(s, teamId, !!p.origin.asiaQuota);
   const text = old
     ? __i18n_k("league.trade.replaceForeign.text.979c0f32", { shortOf: shortOf(s, teamId), name: old.name, name2: p.name, text: p.origin.background!.text })
     : __i18n_k("league.trade.text.c476cd4b", { shortOf: shortOf(s, teamId), name: p.name, text: p.origin.background!.text });

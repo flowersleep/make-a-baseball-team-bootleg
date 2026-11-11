@@ -46,7 +46,7 @@ export const NPB_PROFILE: LeagueProfile = {
   scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.npb,
   id: 'npb',
   board: { ruleChanges: true, agenda: 'npb' },
-  version: 'npb-2026-v4',
+  version: 'npb-2026-v5',
   rules: NPB_RULES,
   rulesOfYear: npbRulesOfYear,
   money: {

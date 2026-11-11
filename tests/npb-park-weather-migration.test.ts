@@ -7,6 +7,7 @@ import { layoutOf } from '../src/league/layout';
 import { NPB_PROFILE } from '../src/rules/profiles/npb';
 import { NPB_LAYOUTS } from '../src/rules/profiles/npb-parks';
 import type { LeagueState } from '../src/league/state';
+import { SIM_VERSION } from '../src/core/version';
 
 const rawSave = () => JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/save-npb-npb-2026-v2.json.gz', import.meta.url))).toString('utf8'));
 beforeEach(() => { vi.stubEnv('VITE_LEAGUES', 'npb'); setEra(null); });
@@ -15,7 +16,7 @@ afterEach(() => { setEra(null); vi.unstubAllEnvs(); });
 it('migrates the actual v2 browser checkpoint without altering recorded games, contracts, ledgers or pending state', () => {
   const raw = rawSave(), before = structuredClone(raw);
   expect(raw.snapshot.state.leagueVersion).toBe('npb-2026-v2');
-  expect(NPB_PROFILE.version).toBe('npb-2026-v4');
+  expect(NPB_PROFILE.version).toBe('npb-2026-v5');
   expect(raw.snapshot.state.teams).toHaveLength(14);
   expect(raw.snapshot.state.scores).toHaveLength(0);
   expect(raw.snapshot.state.exhibition.scores).toHaveLength(7);
@@ -23,6 +24,8 @@ it('migrates the actual v2 browser checkpoint without altering recorded games, c
     game.home === raw.snapshot.state.user.teamId || game.away === raw.snapshot.state.user.teamId)).toHaveLength(1);
   const migrated = parseSaveValue(raw);
   const expected = structuredClone(before);
+  expected.sim = expected.snapshot.state.sim = SIM_VERSION;
+  expected.migratedFrom = before.sim;
   expected.snapshot.state.leagueVersion = NPB_PROFILE.version;
   expected.migratedProfileFrom = { league: 'npb', from: 'npb-2026-v2', to: NPB_PROFILE.version };
   expect(migrated).toEqual(expected);

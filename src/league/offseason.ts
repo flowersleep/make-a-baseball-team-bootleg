@@ -62,7 +62,7 @@ import { dynastyWinter } from './dynasty';
 import { applyForeignPickDrop, asiaCapFor, capPlayers, foreignCap, settleForeignCap, slotExempt, slotForeigners } from './foreigncap';
 import { isSecondDraftYear, openSecondDraft, runSecondDraft, secondProtectDecision } from './seconddraft';
 import { standings } from './standings';
-import { addInto, developmentIds, emptyBat, emptyPit, firstTeamIds, orgIds, orgPlayers, registeredIds, type Decision, type DraftSlot, type DraftState, type LeagueState, type SeasonSummary } from './state';
+import { addInto, developmentIds, emptyBat, emptyPit, firstTeamIds, hurtOffMarket, orgIds, orgPlayers, registeredIds, type Decision, type DraftSlot, type DraftState, type LeagueState, type SeasonSummary } from './state';
 import { batterWar, leagueContext, pitcherWar } from './stats';
 import { maybeRetireNumber } from './numbers';
 import { balanceDepth, changePosition, learnPositions, positionMove } from './positions';
@@ -567,7 +567,39 @@ export function freeAgentsFor(s: LeagueState, next: number): Player[] {
     // 2.0.74: and, under the game option, long-serving foreign players (foreignfa.ts).
     .filter((p) => !pendingProfilePosting(s, p.id) && (isFreeAgent(p, next) || isForeignFreeAgent(s, p, next) || (homeFreeAgent(p, next) && !!lastKboClub(s, p))))
     .filter((p) => p.scouting.current >= O.freeAgency.minGrade || (lastRecord(p, next - 1)?.war ?? 0) >= 1 || p.service.optionFree === next - 1 || homeFreeAgent(p, next))
+    // 2.0.80: and who files (FA 신청); the rest stay on a one-year deal, eligible again next winter.
+    .filter((p) => leagueProfile().id !== 'kbo' || filesForFa(s, p, next))
     .sort((a, b) => b.scouting.current - a.scouting.current);
+}
+
+/** 2.0.80: an eligible player's chance to file for free agency this winter (1: he always does). One whose option was
+    declined, one home from abroad and a foreign player who declared are free agents whatever. */
+export function filingChance(p: Player, next: number): number {
+  if (isForeign(p) || p.service.optionFree === next - 1 || homeFreeAgent(p, next)) return 1;
+  const F = O.faFiling;
+  const recs = p.career.filter((r) => !r.level).slice(-3);
+  // The last three first-team seasons, weighted 1:2:3.
+  const war = recs.length ? recs.reduce((a, r, i) => a + r.war * (i + 1), 0) / ((recs.length * (recs.length + 1)) / 2) : 0;
+  if (war >= F.starWar || p.scouting.current >= F.starGrade) return 1;
+  let c = F.base + F.perWar * Math.max(0, war) + F.perGrade * (p.scouting.current - 50);
+  if (ageIn(p, next) >= 35) c -= F.old;
+  if (p.service.lastFreeAgencyAt !== undefined) c -= F.again;
+  return Math.min(F.max, Math.max(F.min, c));
+}
+
+/** 2.0.80: whether he files this winter (his own draw for the year). */
+export const filesForFa = (s: LeagueState, p: Player, next: number) => {
+  const c = filingChance(p, next);
+  return c >= 1 || hashUnit(`${s.seed}|fa-file|${next - 1}|${p.id}`) < c;
+};
+
+/** 2.0.80: the eligible players who did not file this winter (they stay with their clubs). */
+export function unfiledFor(s: LeagueState, next: number): Player[] {
+  if (leagueProfile().id !== 'kbo') return [];
+  return Object.values(s.players)
+    .filter((p) => isFreeAgent(p, next) && !isForeign(p))
+    .filter((p) => p.scouting.current >= O.freeAgency.minGrade || (lastRecord(p, next - 1)?.war ?? 0) >= 1)
+    .filter((p) => !filesForFa(s, p, next));
 }
 
 
@@ -953,7 +985,8 @@ export function placeReleased(s: LeagueState, released: Player[], next: number, 
     if (p.teamId) continue; // signed by the user
     const age = ageIn(p, next);
     const room = s.teams.filter((t) => t.id !== s.user?.teamId && registeredIds(s, t.id).length < rosterLimit(next) - O.openSpots);
-    if (room.length && age <= O.release.maxAge && keepValue(p, next) >= O.release.minValue && r() < O.release.signChance) {
+    // 2.0.84: not one out for long into next season.
+    if (room.length && age <= O.release.maxAge && keepValue(p, next) >= O.release.minValue && !hurtOffMarket(s, p.id, `${next}-03-20`) && r() < O.release.signChance) {
       const to = room[Math.floor(r() * room.length)]!;
       p.teamId = to.id;
       noteMove(s, p, 'signReleased', null, to.id);

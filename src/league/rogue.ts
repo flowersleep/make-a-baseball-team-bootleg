@@ -1,3 +1,4 @@
+import { fillProfileReserveByTrade } from './profile-reserve-trades';
 import { leagueProfile } from '../rules/profile';
 import { scenarioMoney, scenarioMoneyText } from './profile-scenarios';
 import { currentProfileDraft, profileAcquisitionDate } from './profile-calendar';
@@ -124,12 +125,20 @@ export function runRogue(s: LeagueState): LeagueState {
   if (!u || u.settings.scenario !== 'rescue' || u.scenario?.takeover) return s;
   const end = takeoverYear();
   const damage: string[] = [];
-  let winter = -1;
+  let winter = -1, reserveYear = -1;
   for (let guard = 0; guard < 40_000; guard++) {
     if (s.phase === 'offseason' && s.offseason?.year === end) break;
     if (s.phase === 'offseason' && s.offseason && s.offseason.year !== winter) {
       winter = s.offseason.year;
       damage.push(...rogueWinter(s, winter));
+    }
+    // The unattended GM still needs a legal September roster. The MLB reserve limit is
+    // separate from the organization limit; use existing accepted trades before the deadline,
+    // keeping the scenario's debts and every acquired contract instead of granting cash.
+    if (s.league === 'mlb' && s.phase === 'regular' && !s.pending &&
+        s.year >= u.firstTeamYear && reserveYear !== s.year) {
+      fillProfileReserveByTrade(s);
+      reserveYear = s.year;
     }
     if (s.pending) {
       const input = rogueInput(s);
