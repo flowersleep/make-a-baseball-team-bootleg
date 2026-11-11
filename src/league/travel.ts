@@ -1,3 +1,4 @@
+import { campusEffect } from './club-campus';
 import { leagueProfile } from '../rules/profile';
 import type { TravelCoordinates } from '../rules/travel';
 /* 2.0.22 (the user's request): the road. A club that comes to a new city for a series plays its first game there
@@ -135,7 +136,8 @@ export function travelCost(s: LeagueState, gameId: string, homeId: TeamId, awayI
     return Math.min(TRAVEL.max, Math.round((km / TRAVEL.kmPerPoint) * 10) / 10);
   };
   // 2.0.39: a club on charters feels half of it (spending.ts).
-  return { home: cost(before.home) * (1 - charterShare(s, homeId)), away: cost(before.away) * (1 - charterShare(s, awayId)) };
+  const relief = (id: TeamId) => Math.min(.5, charterShare(s,id) - campusEffect(s,'fatigue.road',id));
+  return { home: cost(before.home) * (1 - relief(homeId)), away: cost(before.away) * (1 - relief(awayId)) };
 }
 
 /** A side as tired as the trip made it. */

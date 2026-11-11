@@ -90,6 +90,7 @@ import { applyInternational, asianGamesSoon, marchEvents, novemberEvents, winter
 import { staffEdge, staffRating } from './staff';
 import { gmDraftWeights, gmOf, sidesOf } from './twelve';
 import { closeRivalry } from './rivalry';
+import { campusGrowth } from './club-growth';
 import { facilityAging, facilityGrowth } from './facilities';
 import { settleProfileAnnualCbt } from './profile-annual-cbt';
 import { declineOf, growTools, matureAge, traitsOf } from './traits';
@@ -275,7 +276,7 @@ export function coachingFor(s: LeagueState, p: Player, year: number): Coaching {
   // The user's club's training facilities (V0.10; none for AI clubs, whose staff ratings stand for theirs).
   const built = facilityGrowth(s, p, year);
   const out: Coaching = {};
-  for (const [k, role] of Object.entries(TOOL_COACH)) out[k as keyof Tools] = STAFF.growth * staffEdge(staffRating(s, p.teamId, role)) + farm + built;
+  for (const [k, role] of Object.entries(TOOL_COACH)) out[k as keyof Tools] = STAFF.growth * staffEdge(staffRating(s, p.teamId, role)) + farm + campusGrowth(s, p, year, k, built);
   return out;
 }
 

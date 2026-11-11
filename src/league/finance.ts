@@ -1,3 +1,4 @@
+import { campusEffect } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* Club finances (V0.6, RULES.md §13). After every season each club gets a report: revenue from the gate,
    sponsors (and a naming-rights fee), the league's broadcast money shared equally, merchandise,
@@ -176,6 +177,8 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
     concessions: Math.round(fans * (longTerm ? (E?.concessions.operator ?? F.concessions.operator) : (E?.concessions.tenant ?? F.concessions.tenant)) * (1 + concessionsShare(s, teamId))),
     postseason: shares[teamId] ?? 0,
   };
+  revenue.sponsors = Math.round(revenue.sponsors * (1 + campusEffect(s,'sponsorRevenue',teamId,year)));
+  revenue.merchandise = Math.round(revenue.merchandise * (1 + campusEffect(s,'merchRevenue',teamId,year)));
   const homeGames = gate?.games ?? 0;
   const dome = team.stadium.size === 'dome';
   const upkeep = facilityUpkeep(s, teamId);

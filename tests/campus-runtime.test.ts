@@ -47,6 +47,7 @@ describe('campus approved runtime behind C8 gate', () => {
     const s = state();
     expect(campusActionProblem(s,{ ...pitch, x: 1, y: 3 })).toBe('reserved');
     actCampus(s,{ op: 'move', building: 'gym', site: 'stadium', x: 9, y: 1, turned: false });
+    expect(campusActionProblem(s,{ ...pitch, building: 'visionLab', x:3, y:6 })).toBe('reserved');
     const fund = s.user!.fund;
     startFacility(s,'gym'); openFacilities(s,2031);
     expect(s.user!.campus!.placements.find(p => p.building === 'gym')).toMatchObject({ x: 9, y: 1, level: 2 });

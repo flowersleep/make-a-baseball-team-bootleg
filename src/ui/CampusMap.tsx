@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayText, onLocale, t } from '../i18n';
 import { buildingDef } from '../content/campus/catalog';
 import { DEFAULT_SPOTS } from '../content/campus/legacy';
-import { cellsOf, activeSynergies, type CampusState } from '../content/campus/layout';
+import { cellsOf, activeSynergies, type CampusState, type Placement } from '../content/campus/layout';
 import { campusCell, campusWorld } from '../content/iso/worlds';
 import { createSceneCanvas, glyph, badgeColor, type Time } from '../content/iso/scene';
 import { SIGNATURES } from '../content/iso/signatures';
@@ -28,10 +28,12 @@ export function CampusGlyph({ id }: { id: string }) {
 /** A view of saved buildings, never a second simulation. Drawing stops after each interaction. */
 const EMPTY_NAMES: Readonly<Record<string, string>> = {};
 
-export function CampusMap({ campus, season, initialTime = 'day', names = EMPTY_NAMES, selected, onSelect, onCell }: {
+export function CampusMap({ campus, season, initialTime = 'day', names = EMPTY_NAMES, selected, onSelect, onCell, focusSite, preview }: {
   campus: CampusState; season: number; initialTime?: Time; names?: Readonly<Record<string, string>>;
   selected: string | null; onSelect: (id: string) => void;
   onCell?: (site: string, x: number, y: number) => void;
+  focusSite?: string;
+  preview?: Pick<Placement,'building'|'site'|'x'|'y'|'turned'>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const painter = useRef<ReturnType<typeof createSceneCanvas> | null>(null);
@@ -48,6 +50,7 @@ export function CampusMap({ campus, season, initialTime = 'day', names = EMPTY_N
     const target = placement?.site ?? DEFAULT_SPOTS[selected]?.site ?? (buildingDef(selected).attach ? 'stadium' : null);
     if (target && campus.sites.some(site => site.id === target)) setSite(target);
   }, [selected, campus]);
+  useEffect(() => { if(focusSite) setSite(focusSite); }, [focusSite]);
   const site = campus.sites.find(p => p.id === siteId) ?? campus.sites[0]!;
   const placements = campus.placements.filter(p => p.site === site.id);
   const label = (id: string) => displayText(names[id] ?? buildingDef(id).label);
@@ -56,12 +59,15 @@ export function CampusMap({ campus, season, initialTime = 'day', names = EMPTY_N
     const rows = site.rows.map((row, y) => [...row].map((cell, x) =>
       owned.has(`${site.id}:${x},${y}`) && cell !== 'x' ? 'o' : cell).join(''));
     const synergy = new Set(activeSynergies(campus, season).flatMap(pair => [pair.a, pair.b]));
-    const world = campusWorld({ site: { ...site, rows }, placements: placements.map(p => ({ ...p,
+    const ghost = preview?.site===site.id && preview.x>=0 && preview.y>=0 && preview.x<site.w && preview.y<site.d &&
+      !placements.some(p=>p.building===preview.building && p.x===preview.x && p.y===preview.y && p.turned===preview.turned) ? preview : undefined;
+    const shown = ghost ? [...placements.filter(p=>p.building!==ghost.building),{...ghost,level:1,readyIn:season+1}] : placements;
+    const world = campusWorld({ site: { ...site, rows }, placements: shown.map(p => ({ ...p,
       work: p.readyIn > season || !!p.upgrade && p.upgrade.readyIn > season })),
       parts: campus.parts, selected: selected && buildingDef(selected).attach ? 'ballpark' : selected, synergy, time, text: displayText });
     for (const item of world.items) if (names[item.id]) item.label = displayText(names[item.id]!);
     return world;
-  }, [campus, site.id, season, selected, time, names, localeRevision]);
+  }, [campus, site.id, season, selected, time, names, localeRevision, preview]);
   redraw.current = () => {
     const node = canvas.current; if (!node || !painter.current || !node.clientWidth) return;
     const fit = Math.min((node.clientWidth - 24) * 2 / (world.w + world.d),

@@ -1,3 +1,4 @@
+import { campusEffect } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.38 (the user's request): managers and coaches age and retire. Each winter, before the clubs settle their staff,
    every head (our club's too) grows a year older in the trade: a young one (45 or under) now and then gets better at
@@ -50,7 +51,7 @@ export function staffAgeWinter(s: LeagueState, year: number) {
       if (!m || m.interim) continue;
       const r = rng(`${s.seed}|staff-age|${year}|${t.id}|${role}`);
       const A = STAFF_AGE;
-      if (m.age <= A.grow.until && r() < A.grow.chance) m.rating = Math.min(80, m.rating + 5);
+      if (m.age <= A.grow.until && r() < A.grow.chance * (1 + campusEffect(s,'coachGrowth',t.id,year))) m.rating = Math.min(80, m.rating + 5);
       else if (m.age >= A.fade.from && r() < A.fade.chance) m.rating = Math.max(20, m.rating - 5);
       if (r() < retireChance(m, year)) retire(s, t.id, role, m, year);
     }

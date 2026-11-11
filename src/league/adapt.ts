@@ -1,3 +1,4 @@
+import { campusEffect } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* Adapting to the KBO (1.7.0, from the 1.6 feedback: 외국인 선수 적응 실패, 숨겨진 능력치 적응력). Every foreign
    player has a hidden 적응력 (adaptability): how easily he settles into a new country, its food, its strike zone and
@@ -68,7 +69,7 @@ export function adaptDay(s: LeagueState, date: string) {
       if (!isForeign(p) || p.adaptFail || kboSeasons(p, s.year) > 0) continue;
       const r = rng(`${s.seed}|adapt|${p.id}|${date}`);
       // 2.0.72: the club's foreign manager and coach help him settle.
-      if (r() >= failChance(adaptabilityOf(p) + foreignStaffHelp(s, teamId, isPitcher(p)))) continue;
+      if (r() >= failChance(adaptabilityOf(p) + foreignStaffHelp(s, teamId, isPitcher(p))) * (1 - campusEffect(s,'rookieAdapt',teamId))) continue;
       const delta = ADAPT.drop[0] + Math.floor(r() * (ADAPT.drop[1] - ADAPT.drop[0] + 1));
       p.adaptFail = { year: s.year, date, delta };
       const mine = teamId === s.user?.teamId;

@@ -17,10 +17,10 @@ export function syncLegacyCampus(user: Pick<UserClub, 'campus' | 'facilities' | 
       })] };
 }
 
-/** Empty legacy plots stay available so a new optional building cannot block an old facility action. */
+/** Original plots stay reserved even after a move: rebuilding a storm-destroyed facility must remain possible. */
 export function coversLegacyPlot(campus: CampusState, placement: Pick<Placement,'building'|'site'|'x'|'y'|'turned'>): boolean {
   return Object.entries(DEFAULT_SPOTS).some(([building, spot]) => {
-    if (placement.building === building || placement.site !== spot.site || campus.placements.some(p => p.building === building)) return false;
+    if (placement.building === building || placement.site !== spot.site) return false;
     const protectedCells = new Set(cellsOf({ building, ...spot, turned: false }).map(([x,y]) => `${x},${y}`));
     return cellsOf(placement).some(([x,y]) => protectedCells.has(`${x},${y}`));
   });

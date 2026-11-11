@@ -1,3 +1,4 @@
+import { campusEffect } from './club-campus';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Fans and attendance (V0.6, RULES.md §13). Every club has a fan base (`popularity`: how many would
@@ -101,7 +102,7 @@ export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'h
     const day = DAY_FACTOR[new Date(`${g.date}T12:00:00Z`).getUTCDay()]!;
     const month = MONTH_FACTOR[Number(g.date.slice(5, 7))] ?? 1;
     const random = rng(`${s.seed}|gate|${g.id}`)();
-    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16);
+    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16) * (1 + Math.min(.2, campusEffect(s, 'attendance', g.home) + campusEffect(s, 'fanInterest', g.home) * .01));
     return Math.round(Math.min(capacity, demand));
   }
   const home = clubState(s, g.home),

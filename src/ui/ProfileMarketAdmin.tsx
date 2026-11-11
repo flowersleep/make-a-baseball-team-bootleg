@@ -1,3 +1,5 @@
+import { campusEffect } from '../league/club-campus';
+import { scoutView } from '../league/staff';
 import type { Action } from '../league/actions';
 import { t } from '../i18n';
 import type { LeagueState } from '../league/state';
@@ -98,6 +100,7 @@ export function ProfileInternationalMarket({ league, onPlayer, onAct }: Props) {
   const club = league.user.teamId, date = profileAcquisitionDate(league);
   const market = league.profileMlbInternational[Number(date.slice(0, 4))];
   if (!market || market.closedOn || !market.pools[club]) return null;
+  const ownScout = campusEffect(league,'scouting.foreign') > 0;
   const rows = Object.entries(market.prospects).filter(([id]) => league.players[id]?.status === 'amateur' &&
     !market.signings[id] && !market.refused[club]?.includes(id)).slice(0, 50);
   return <section aria-labelledby="profile-international-market">
@@ -107,10 +110,11 @@ export function ProfileInternationalMarket({ league, onPlayer, onAct }: Props) {
       <dt>{t('port.us.amateur.cash')}</dt><dd>{money(profileAvailableAcquisitionCash(league, club) ?? 0)}</dd>
     </dl>
     {rows.length ? <div class="table-wrap" tabIndex={0}><table class="record-table">
-      <thead><tr><th>{t('port.us.amateur.player')}</th><th>{t('port.us.amateur.ask')}</th><th aria-label={t('port.us.amateur.sign')} /></tr></thead>
+      <thead><tr><th>{t('port.us.amateur.player')}</th><th>{t('port.us.amateur.ask')}</th>{ownScout && <th>{t('ui.draftBoard.draftBoard.03c90563')}</th>}<th aria-label={t('port.us.amateur.sign')} /></tr></thead>
       <tbody>{rows.map(([id, row]) => <tr key={id}>
         <td><button type="button" class="link" onClick={() => onPlayer(id)}>{league.players[id]!.name}</button></td>
         <td class="num">{money(row.askUSD / 1_000)}</td>
+        {ownScout && <td class="num">{scoutView(league,league.players[id]!,'foreign')}</td>}
         <td><button type="button" disabled={!canSignProfileInternational(league, market, club, id, date)}
           onClick={() => { if (confirmed(t('port.us.amateur.accepted', { amount: money(row.askUSD / 1_000) }))) onAct({ kind: 'internationalSign', id }); }}>
           {t('port.us.amateur.sign')}

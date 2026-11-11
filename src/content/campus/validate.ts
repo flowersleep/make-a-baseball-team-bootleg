@@ -55,9 +55,9 @@ export function validCampus(raw: unknown): boolean {
     const def = BUILDINGS.find(b => b.id === p.id && b.attach);
     if (!def || !integer(p.level,1,levelsOf(def).length) || !integer(p.readyIn)) return false;
   }
+  const active = new Set<string>();
   if (raw.leases !== undefined) {
     if (!Array.isArray(raw.leases) || raw.leases.length > 10000) return false;
-    const active = new Set<string>();
     for (const l of raw.leases) {
       if (!object(l) || !cellValid(l.cell) || !integer(l.from) || l.until !== undefined && !integer(l.until,Number(l.from)-1)) return false;
       const match = /^(stadium|farm):(\d+),(\d+)$/.exec(l.cell)!;
@@ -68,5 +68,9 @@ export function validCampus(raw: unknown): boolean {
       }
     }
   }
+  if (campus.acquired.some(cell => {
+    const match = /^(stadium|farm):(\d+),(\d+)$/.exec(cell)!;
+    return campus.sites.find(s => s.id === match[1])!.rows[Number(match[3])]![Number(match[2])] === 'c' && !active.has(cell);
+  })) return false;
   return true;
 }

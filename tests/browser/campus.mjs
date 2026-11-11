@@ -35,8 +35,8 @@ try {
     await page.locator('.campus-sites button').first().click();
     await page.getByRole('button',{name:messages['port.content.campus.rotate'],exact:true}).focus();
     await page.keyboard.press('Enter');
-    await page.locator('.campus-toolbar select').selectOption('night');
-    await page.locator('.campus-toolbar select').selectOption('day');
+    await page.locator('.campus-map .campus-toolbar select').selectOption('night');
+    await page.locator('.campus-map .campus-toolbar select').selectOption('day');
     for(const width of [1280,390]) {
       await page.setViewportSize({width,height:1000});
       await page.getByRole('button',{name:messages['port.content.campus.fit'],exact:true}).click();

@@ -41,6 +41,8 @@ export interface ProfileCashOperatingPlan {
   startedOn?: string;
   /** Scenario effect, computed from existing settings, never saved as a new policy. */
   supportMultiplier?: number;
+  /** Derived from active content, never a saved financial fact. */
+  content?: { maintenance: number; training: number; sponsorShare: number; merchShare: number };
 }
 export function profileMonthlyFixedCash(date: string, plan: ProfileCashOperatingPlan) {
   if (!Object.hasOwn(MLB_FOUNDING_BUDGETS, plan.plan) || !['major', 'preparation', 'founding'].includes(plan.phase) ||
@@ -51,12 +53,13 @@ export function profileMonthlyFixedCash(date: string, plan: ProfileCashOperating
   return {
     support: installment(MLB_FOUNDING_BUDGETS[plan.plan].support * (plan.supportMultiplier ?? 1)),
     broadcast: installment(active ? e.localBroadcast.base : 0),
-    sponsors: installment(active ? e.sponsor.base : 0),
-    merchandise: installment(active ? major.annualMerchandise : 0),
+    sponsors: installment(active ? e.sponsor.base * (1 + (plan.content?.sponsorShare ?? 0)) : 0),
+    merchandise: installment(active ? major.annualMerchandise * (1 + (plan.content?.merchShare ?? 0)) : 0),
     staff: installment(major.annualStaff), maintenance: installment(major.annualMaintenance),
     benefits: installment(major.cashBenefits),
     // This is a budget envelope, not another payroll charge. The consumer offsets actual minor pay.
     minorInclusiveBudget: installment(e.farm),
+    ...(plan.content ? { 'campus-maintenance':installment(plan.content.maintenance), 'campus-training':installment(plan.content.training) } : {}),
   };
 }
 
