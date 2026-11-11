@@ -1,5 +1,5 @@
 import { profileRosterUi, profileRosterText } from './profile-roster-ui';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The club at a glance (V0.7.7), always in the sidebar: standing, the next game, money and who is out. */
 import { projectedPayroll } from '../league/expansion';

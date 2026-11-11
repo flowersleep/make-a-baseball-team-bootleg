@@ -1,4 +1,4 @@
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { requireNpbDraftPolicy } from '../league/profile-draft';
 import { weatherMessage } from '../league/weather-messages';
 /** Japanese-profile help consumes existing policy data; it never supplies simulation defaults. */

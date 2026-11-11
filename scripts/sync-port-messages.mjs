@@ -25,8 +25,8 @@ const typed='// Literal return types preserve existing Korean discriminated unio
 const typedPath=path.join(root,'src/i18n/ko-types.ts');
 if(process.argv.includes('--check')){if(fs.readFileSync(typedPath,'utf8')!==typed)throw new Error('Stale ko-types.ts');}
 else fs.writeFileSync(typedPath,typed);
-console.log(`Validated ${rows.length} port messages in ko/en/ja (optional es).`);
-const native = Object.fromEntries(['ko','en','ja'].map(lc=>[lc,Object.fromEntries(Object.entries(catalogs[lc]).filter(([key])=>key.startsWith('port.native.')).map(([key,value])=>[key.slice(12),value]))]));
+console.log(`Validated ${rows.length} port messages in ko/en/ja/es.`);
+const native = Object.fromEntries(['ko','en','ja','es'].map(lc=>[lc,Object.fromEntries(Object.entries(catalogs[lc]).filter(([key])=>key.startsWith('port.native.')).map(([key,value])=>[key.slice(12),value]))]));
 const nativePath=path.join(root,'desktop/messages.json'), nativeText=JSON.stringify(native,null,2)+'\n';
 if(process.argv.includes('--check')){if(fs.readFileSync(nativePath,'utf8')!==nativeText)throw new Error('Stale desktop messages');}
 else fs.writeFileSync(nativePath,nativeText);

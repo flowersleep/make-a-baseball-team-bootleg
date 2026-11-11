@@ -1,6 +1,6 @@
 import { nameLocale } from '../i18n';
 /** Native-profile story display. Read stored numbers and templates; never recalculate records or contracts. */
-import { getLocale, k, type Locale, type MessageKey } from '../i18n';
+import { getDisplayLocale as getLocale, k, type Locale, type MessageKey } from '../i18n';
 import { messageFor, translateFor } from '../i18n/runtime';
 import messages from '../i18n/profiles/npb-story.json';
 import { profileOf } from '../rules/profile';
@@ -15,7 +15,7 @@ import { npbNameLabel } from '../rules/profiles/npb-names';
 import { profileBrawlBody } from './profile-brawl-text';
 
 export const storyText=(key:keyof typeof messages,values:Record<string,string|number>={},locale:Locale=getLocale())=>
-  messages[key][nameLocale(locale)].replace(/\{(\w+)\}/g,(token,name:string)=>String(values[name]??token));
+  messages[key][locale].replace(/\{(\w+)\}/g,(token,name:string)=>String(values[name]??token));
 const formatted=(locale:Locale,key:MessageKey,values:Record<string,unknown>)=>messageFor(locale,key,values)??k(key,values);
 const number=(value:string)=>Number(value.replace(/,/g,''));
 export const storyYen=(stored:number,locale:Locale=getLocale())=>storyText('amount',{value:Math.round(stored*10_000).toLocaleString(locale)},locale);
@@ -67,7 +67,7 @@ function storedText(s:LeagueState,item:NewsItem,value:string,locale:Locale):stri
     // The producer records the reason in facts under a Korean key; the id plus canonical fine sentence anchors this path.
     raw=raw.replace(/제재금 (\d[\d,]*(?:\.\d+)?)만 원\./g,(_,amount:string)=>storyText('fine',{amount:storyYen(number(amount),locale)},locale));
   }
-  if(/^protest-/.test(item.id))for(const key of ['outSafe','homeRunFoul','fairFoul','ballStrike'] as const)raw=raw.split(messages[key].ko).join(messages[key][nameLocale(locale)]);
+  if(/^protest-/.test(item.id))for(const key of ['outSafe','homeRunFoul','fairFoul','ballStrike'] as const)raw=raw.split(messages[key].ko).join(messages[key][locale]);
   if(/^mv-home-/.test(item.id))raw=raw.replace('KBO',formatted(locale,profileOf('npb').terms.league,{}));
   if(/^series-mvp-\d{4}-ks-/.test(item.id)&&item.facts.round===k('league.postseason.rOUND_NAME.ks.3c8e7785'))raw=raw.replace(String(item.facts.round),formatted(locale,profileOf('npb').terms.finalSeries,{}));
   if(/^allstar-/.test(item.id)) {
@@ -77,7 +77,7 @@ function storedText(s:LeagueState,item:NewsItem,value:string,locale:Locale):stri
   if(locale!=='ko')raw=raw.replace(/\d+경기 (?:타율 [\d.]+ 홈런 \d+개 \d+타점 도루 \d+개 OPS (?:\d*\.)?\d+|\d+승 \d+패(?: \d+세이브)?(?: \d+홀드)? \d+(?: [12]\/3)?이닝 평균자책점 [\d.]+ 삼진 \d+개)/g,(record)=>recordText(record,locale)??record);
   raw=identity(raw);
   let whole=translate(raw);
-  if(/^other-sport-/.test(item.id)&&value.includes(k('league.othersport.text.1d5a2765')))whole=whole.split(formatted(locale,'league.othersport.text.1d5a2765',{})).join(messages.domesticCombat[nameLocale(locale)].replace(/[.。]$/,''));
+  if(/^other-sport-/.test(item.id)&&value.includes(k('league.othersport.text.1d5a2765')))whole=whole.split(formatted(locale,'league.othersport.text.1d5a2765',{})).join(messages.domesticCombat[locale].replace(/[.。]$/,''));
   if(locale==='ko'||!/[가-힣]/.test(whole))return whole;
   // Long composed text is translated sentence by sentence, preserving numbers with decimal points.
   const parts=raw.split(/(?<=[.!?])\s+(?=[가-힣A-Za-z])/);

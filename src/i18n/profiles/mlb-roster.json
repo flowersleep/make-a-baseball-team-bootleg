@@ -1,11 +1,56 @@
 {
-  "invalid": { "ko": "명단에 중복되거나 다른 구단 소속인 선수가 있습니다.", "en": "The roster contains duplicate or ineligible club members.", "ja": "名簿に重複または他球団所属の選手がいます。" },
-  "organization": { "ko": "구단 보유 정원 {maximum}명을 초과했습니다.", "en": "The organization exceeds its {maximum}-player limit.", "ja": "球団の保有上限{maximum}人を超えています。" },
-  "reserve": { "ko": "보호 명단은 {maximum}명까지 등록할 수 있습니다.", "en": "The reserve roster permits at most {maximum} players.", "ja": "保護名簿に登録できるのは{maximum}人までです。" },
-  "missingReserve": { "ko": "메이저 보호 명단이 아직 등록되지 않았습니다.", "en": "The major reserve roster has not been registered yet.", "ja": "メジャー保護名簿がまだ登録されていません。" },
-  "active": { "ko": "현역 명단은 {maximum}명까지 등록할 수 있습니다.", "en": "The active roster permits at most {maximum} players.", "ja": "現役名簿に登録できるのは{maximum}人までです。" },
-  "notReserved": { "ko": "현역 등록 전에 메이저 보호 명단에 등록해야 합니다.", "en": "A player must join the major reserve roster before active registration.", "ja": "現役登録には先にメジャー保護名簿への登録が必要です。" },
-  "unavailable": { "ko": "부상·훈련·출장 제한으로 등록할 수 없는 선수가 있습니다.", "en": "A player is unavailable because of injury, training or an active restriction.", "ja": "けが・研修・出場制限により登録できない選手がいます。" },
-  "pitchers": { "ko": "현역 투수는 {maximum}명까지 등록할 수 있습니다.", "en": "The active roster permits at most {maximum} pitchers.", "ja": "現役投手は{maximum}人まで登録できます。" },
-  "incomplete": { "ko": "경기 진행에는 현역 선수 {maximum}명 이상이 필요합니다.", "en": "At least {maximum} active players are required to proceed.", "ja": "試合を進めるには現役選手が{maximum}人以上必要です。" }
+  "invalid": {
+    "ko": "명단에 중복되거나 다른 구단 소속인 선수가 있습니다.",
+    "en": "The roster contains duplicate or ineligible club members.",
+    "ja": "名簿に重複または他球団所属の選手がいます。",
+    "es": "El plantilla contiene miembros del club duplicados o no elegibles."
+  },
+  "organization": {
+    "ko": "구단 보유 정원 {maximum}명을 초과했습니다.",
+    "en": "The organization exceeds its {maximum}-player limit.",
+    "ja": "球団の保有上限{maximum}人を超えています。",
+    "es": "la organización supera su límite de reproductor {maximum}."
+  },
+  "reserve": {
+    "ko": "보호 명단은 {maximum}명까지 등록할 수 있습니다.",
+    "en": "The reserve roster permits at most {maximum} players.",
+    "ja": "保護名簿に登録できるのは{maximum}人までです。",
+    "es": "la reserva plantilla permite a los jugadores como máximo {maximum}."
+  },
+  "missingReserve": {
+    "ko": "메이저 보호 명단이 아직 등록되지 않았습니다.",
+    "en": "The major reserve roster has not been registered yet.",
+    "ja": "メジャー保護名簿がまだ登録されていません。",
+    "es": "aún no se ha registrado la reserva principal plantilla."
+  },
+  "active": {
+    "ko": "현역 명단은 {maximum}명까지 등록할 수 있습니다.",
+    "en": "The active roster permits at most {maximum} players.",
+    "ja": "現役名簿に登録できるのは{maximum}人までです。",
+    "es": "el activo plantilla permite a los jugadores como máximo {maximum}."
+  },
+  "notReserved": {
+    "ko": "현역 등록 전에 메이저 보호 명단에 등록해야 합니다.",
+    "en": "A player must join the major reserve roster before active registration.",
+    "ja": "現役登録には先にメジャー保護名簿への登録が必要です。",
+    "es": "Un jugador debe unirse a la reserva principal plantilla antes del registro activo."
+  },
+  "unavailable": {
+    "ko": "부상·훈련·출장 제한으로 등록할 수 없는 선수가 있습니다.",
+    "en": "A player is unavailable because of injury, training or an active restriction.",
+    "ja": "けが・研修・出場制限により登録できない選手がいます。",
+    "es": "Un jugador no está disponible debido a lesiones, entrenamiento o una restricción activa."
+  },
+  "pitchers": {
+    "ko": "현역 투수는 {maximum}명까지 등록할 수 있습니다.",
+    "en": "The active roster permits at most {maximum} pitchers.",
+    "ja": "現役投手は{maximum}人まで登録できます。",
+    "es": "el activo plantilla permite como máximo {maximum} lanzadores."
+  },
+  "incomplete": {
+    "ko": "경기 진행에는 현역 선수 {maximum}명 이상이 필요합니다.",
+    "en": "At least {maximum} active players are required to proceed.",
+    "ja": "試合を進めるには現役選手が{maximum}人以上必要です。",
+    "es": "Los reproductores activos de como mínimo {maximum} deben proceder."
+  }
 }

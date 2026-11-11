@@ -1,6 +1,6 @@
 import { hasProfileBoard } from '../league/profile-board-meeting';
 import { ProfileBoardOptions } from './ProfileBoard';
-import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t, getLocale } from '../i18n/index';
+import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, rich as __i18n_rich, t as __i18n_t, getDisplayLocale as getLocale } from '../i18n/index';
 /* The settings tab (V0.13): everything the player sets in one place — display, the game, the clubs' names,
    saves, AI articles and what the game is. Display and AI settings stay in this browser; the game and the
    clubs' names travel with the save. */

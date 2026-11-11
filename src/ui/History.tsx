@@ -1,4 +1,4 @@
-import { getLocale, display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
+import { getDisplayLocale as getLocale, display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 import { profileDraftLabel } from '../league/profile-draft-label';
 import { startYear } from '../league/era';
 import { HALL_VOTE, type HallVoteRow } from '../league/hallvote';

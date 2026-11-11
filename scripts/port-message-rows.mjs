@@ -1,9 +1,9 @@
-/** Four required columns, one optional Spanish column until ES3. */
+/** All new messages require Korean, English, Japanese and Spanish (ES3+). */
 export function parsePortMessageRows(sources) {
   const rows = sources.flatMap(source => source.trimEnd().split(/\r?\n/).slice(1)).map((line, i) => {
     const cells = line.split('\t');
-    if (![4, 5].includes(cells.length) || cells.slice(0, 4).some(x => !x.trim()))
-      throw new Error(`Incomplete three-language message on row ${i + 2}`);
+    if (cells.length !== 5 || cells.some(x => !x.trim()))
+      throw new Error(`Incomplete four-language message on row ${i + 2}`);
     if (cells.length === 5 && !cells[4].trim()) cells[4] = '';
     return cells;
   });

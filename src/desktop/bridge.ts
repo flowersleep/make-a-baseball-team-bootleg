@@ -2,7 +2,7 @@ import type { SaveSummary } from '../save/store';
 
 /** The only desktop capabilities exposed by the isolated Electron preload. */
 export interface BaseballDesktopBridge {
-  setLocale?(locale: 'ko' | 'en' | 'ja'): void;
+  setLocale?(locale: 'ko' | 'en' | 'ja' | 'es'): void;
   save: {
     read(slot: string): Promise<string | null>;
     write(slot: string, text: string): Promise<void>;

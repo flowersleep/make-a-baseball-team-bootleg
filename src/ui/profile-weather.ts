@@ -1,4 +1,4 @@
-import { getLocale, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import type { Alert } from '../league/alerts';
 import type { LeagueState } from '../league/state';
 import { projectWeatherRepairNote } from '../league/weather-messages';

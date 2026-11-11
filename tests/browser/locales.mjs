@@ -18,7 +18,7 @@ const shots = join(root, 'tests', 'browser', 'screenshots');
 mkdirSync(shots, { recursive: true });
 const fixtures = join(root, 'tests', 'fixtures');
 const save = process.argv[2] ?? join(fixtures, readdirSync(fixtures).filter((f) => f.startsWith('save-')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1));
-const LOCALES = (process.env.LOCALES ?? 'en,ja').split(',');
+const LOCALES = (process.env.LOCALES ?? 'en,ja,es').split(',');
 const PREFIX = process.env.SHOT_PREFIX ?? 'locale';
 /** What the player typed when founding the club in the fixture saves (shown as typed in every language). */
 const TYPED = (process.env.TYPED ?? '울산 고래단,고래증권,고래').split(',');
@@ -72,7 +72,7 @@ for (const lc of LOCALES) {
     [1440, 1000, 'desktop'],
     [390, 844, 'phone'],
   ]) {
-    const context = await browser.newContext({ viewport: { width: w, height: h }, locale: lc === 'ja' ? 'ja-JP' : 'en-US' });
+    const context = await browser.newContext({ viewport: { width: w, height: h }, locale: lc === 'ja' ? 'ja-JP' : lc === 'es' ? 'es-419' : 'en-US' });
     await context.addInitScript((l) => localStorage.setItem('kbo.display.locale', l), lc);
     const page = await context.newPage();
     page.on('pageerror', (e) => {

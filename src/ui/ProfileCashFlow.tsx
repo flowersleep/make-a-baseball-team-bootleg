@@ -1,4 +1,4 @@
-import { t,getLocale } from '../i18n';
+import { t,getDisplayLocale as getLocale } from '../i18n';
 import type { LeagueState } from '../league/state';
 
 /** Same office table classes and inherited Pretendard font; no separate icon or typography set. */
@@ -6,7 +6,7 @@ export function ProfileCashFlow({league}:{league:LeagueState}) {
   const cash=league.profileCash,clubId=league.user?.teamId;
   if(!cash || !clubId) return null;
   const rows=Object.values(cash.months).filter(row=>row.clubId===clubId).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12);
-  const format=new Intl.NumberFormat(({ko:'ko-KR',en:'en-US',ja:'ja-JP'} as const)[getLocale()],{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+  const format=new Intl.NumberFormat(({ko:'ko-KR',en:'en-US',ja:'ja-JP',es:'es-419'} as const)[getLocale()],{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
   return <section class="sheet-box">
     <h3>{t('port.profile.cash.monthly.title')}</h3>
     <p class="muted small">{t('port.profile.cash.monthly.description')}</p>

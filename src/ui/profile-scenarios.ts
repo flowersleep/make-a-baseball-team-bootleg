@@ -1,5 +1,5 @@
 import resource from '../i18n/profiles/npb-selection-scenarios.json';
-import { getLocale, t } from '../i18n';
+import { getDisplayLocale as getLocale, t } from '../i18n';
 import { SCENARIOS, medalConditions, type ScenarioDef } from '../league/scenarios';
 import { leagueId } from '../league/era';
 import { profileOf, type LeagueId } from '../rules/profile';

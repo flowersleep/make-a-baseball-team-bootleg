@@ -1,12 +1,62 @@
 {
-  "scheduled": {"ko":"{name}: 구단이 포스팅을 승인했습니다. 신청 예정일 {opening}, 교섭 마감 예정일 {deadline}. 아직 신청하지 않았습니다.","en":"{name}: the club approved posting. Filing is scheduled for {opening}, with a planned deadline of {deadline}; not yet filed.","ja":"{name}：球団がポスティングを承認。申請予定日{opening}、交渉期限予定日{deadline}。まだ申請されていません。"},
-  "opened": {"ko":"{name}: 포스팅 교섭 시작. 마감 {deadline}.","en":"{name}: posting negotiations opened; deadline {deadline}.","ja":"{name}：ポスティング交渉開始。期限 {deadline}。"},
-  "major": {"ko":"{name}: {club}과 메이저 {years}년·총 {total}달러 계약. 양도금 {fee}달러.","en":"{name}: signed a {years}-year major-league deal with {club} for ${total}. Release fee: ${fee}.","ja":"{name}：{club}とメジャー{years}年・総額{total}ドル契約。譲渡金{fee}ドル。"},
-  "minor": {"ko":"{name}: {club}과 마이너 계약. 계약금 {bonus}달러·양도금 {fee}달러. 메이저 승격 보장 없음.","en":"{name}: signed a minor-league contract with {club}. Signing bonus: ${bonus}; release fee: ${fee}. No major-league promotion guarantee.","ja":"{name}：{club}とマイナー契約。契約金{bonus}ドル・譲渡金{fee}ドル。メジャー昇格の保証なし。"},
-  "failed": {"ko":"{name}: 포스팅 교섭 미성사. 기존 구단에 잔류.","en":"{name}: posting negotiations ended without a contract; remains with the current club.","ja":"{name}：ポスティング交渉不成立。元の球団に残留。"},
-  "registration": {"ko":"국제계약 사전등록 또는 승인 증빙이 없어 서명할 수 없습니다.","en":"Signing is blocked: international registration or an approved exception is not recorded.","ja":"国際契約の事前登録または例外承認の記録がないため署名できません。"},
-  "closed": {"ko":"교섭 기한 안에 남은 국제계약 서명 가능일이 없습니다.","en":"No international signing date remains within the posting deadline.","ja":"交渉期限内に国際契約へ署名できる日が残っていません。"},
-  "evidence": {"ko":"외국 프로 시즌 증빙이 부족하여 계약 예외를 확인할 수 없습니다.","en":"Insufficient recorded foreign professional seasons to confirm the contract exemption.","ja":"外国プロシーズンの記録が不足しており、契約制限の例外を確認できません。"},
-  "fee": {"ko":"{name} 포스팅 양도금","en":"Posting release fee: {name}","ja":"{name} ポスティング譲渡金"},
-  "summary": {"ko":"해외 연간 요약: 일별 등록·실지급 급여 미산정","en":"Annual overseas summary: daily registration and paid salary are not simulated","ja":"海外年間要約：日別登録・実支給給与は未計算"}
+  "scheduled": {
+    "ko": "{name}: 구단이 포스팅을 승인했습니다. 신청 예정일 {opening}, 교섭 마감 예정일 {deadline}. 아직 신청하지 않았습니다.",
+    "en": "{name}: the club approved posting. Filing is scheduled for {opening}, with a planned deadline of {deadline}; not yet filed.",
+    "ja": "{name}：球団がポスティングを承認。申請予定日{opening}、交渉期限予定日{deadline}。まだ申請されていません。",
+    "es": "{name}: el club aprobó posteo. El techo está programado para {opening}, con un plazo previsto de {deadline}; aún no se ha presentado."
+  },
+  "opened": {
+    "ko": "{name}: 포스팅 교섭 시작. 마감 {deadline}.",
+    "en": "{name}: posting negotiations opened; deadline {deadline}.",
+    "ja": "{name}：ポスティング交渉開始。期限 {deadline}。",
+    "es": "{name}: negociaciones posteo abiertas; plazo {deadline}."
+  },
+  "major": {
+    "ko": "{name}: {club}과 메이저 {years}년·총 {total}달러 계약. 양도금 {fee}달러.",
+    "en": "{name}: signed a {years}-year major-league deal with {club} for ${total}. Release fee: ${fee}.",
+    "ja": "{name}：{club}とメジャー{years}年・総額{total}ドル契約。譲渡金{fee}ドル。",
+    "es": "{name}: firmó un acuerdo de {years}-año-liga con {club} por ${total}. Tarifa de lanzamiento: ${fee}."
+  },
+  "minor": {
+    "ko": "{name}: {club}과 마이너 계약. 계약금 {bonus}달러·양도금 {fee}달러. 메이저 승격 보장 없음.",
+    "en": "{name}: signed a minor-league contract with {club}. Signing bonus: ${bonus}; release fee: ${fee}. No major-league promotion guarantee.",
+    "ja": "{name}：{club}とマイナー契約。契約金{bonus}ドル・譲渡金{fee}ドル。メジャー昇格の保証なし。",
+    "es": "{name}: firmó un contrato de minorliga con {club}. bono por firmar: ${bonus}; cargo de liberación: ${fee}. No hay garantía de promoción de la mayoría-liga."
+  },
+  "failed": {
+    "ko": "{name}: 포스팅 교섭 미성사. 기존 구단에 잔류.",
+    "en": "{name}: posting negotiations ended without a contract; remains with the current club.",
+    "ja": "{name}：ポスティング交渉不成立。元の球団に残留。",
+    "es": "{name}: Las negociaciones posteo terminaron sin contrato; sigue con el club actual."
+  },
+  "registration": {
+    "ko": "국제계약 사전등록 또는 승인 증빙이 없어 서명할 수 없습니다.",
+    "en": "Signing is blocked: international registration or an approved exception is not recorded.",
+    "ja": "国際契約の事前登録または例外承認の記録がないため署名できません。",
+    "es": "La firma está bloqueada: no se registra un registro internacional o una excepción aprobada."
+  },
+  "closed": {
+    "ko": "교섭 기한 안에 남은 국제계약 서명 가능일이 없습니다.",
+    "en": "No international signing date remains within the posting deadline.",
+    "ja": "交渉期限内に国際契約へ署名できる日が残っていません。",
+    "es": "ninguna fecha de firma internacional sigue dentro del plazo de publicación."
+  },
+  "evidence": {
+    "ko": "외국 프로 시즌 증빙이 부족하여 계약 예외를 확인할 수 없습니다.",
+    "en": "Insufficient recorded foreign professional seasons to confirm the contract exemption.",
+    "ja": "外国プロシーズンの記録が不足しており、契約制限の例外を確認できません。",
+    "es": "las temporadas profesionales extranjeras no registradas suficientes para confirmar la exención del contrato."
+  },
+  "fee": {
+    "ko": "{name} 포스팅 양도금",
+    "en": "Posting release fee: {name}",
+    "ja": "{name} ポスティング譲渡金",
+    "es": "posteo: {name}"
+  },
+  "summary": {
+    "ko": "해외 연간 요약: 일별 등록·실지급 급여 미산정",
+    "en": "Annual overseas summary: daily registration and paid salary are not simulated",
+    "ja": "海外年間要約：日別登録・実支給給与は未計算",
+    "es": "Resumen anual en el extranjero: no se simulan el registro diario ni el sueldo pagado"
+  }
 }

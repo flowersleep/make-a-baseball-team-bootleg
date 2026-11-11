@@ -2,151 +2,181 @@
   "league": {
     "ko": "리그 {number}",
     "en": "League {number}",
-    "ja": "リーグ{number}"
+    "ja": "リーグ{number}",
+    "es": "Liga {number}"
   },
   "central": {
     "ko": "센트럴 리그",
     "en": "Central League",
-    "ja": "セントラル・リーグ"
+    "ja": "セントラル・リーグ",
+    "es": "Liga Central"
   },
   "pacific": {
     "ko": "퍼시픽 리그",
     "en": "Pacific League",
-    "ja": "パシフィック・リーグ"
+    "ja": "パシフィック・リーグ",
+    "es": "Liga Pacífico"
   },
   "division": {
     "ko": "{league} · {number}지구",
     "en": "{league} · Division {number}",
-    "ja": "{league}・第{number}地区"
+    "ja": "{league}・第{number}地区",
+    "es": "{league} · División {number}"
   },
   "wildcardTable": {
     "ko": "{league} · 와일드카드",
     "en": "{league} · Wild card",
-    "ja": "{league}・ワイルドカード"
+    "ja": "{league}・ワイルドカード",
+    "es": "{league} · Comodines"
   },
   "seed": {
     "ko": "{league} {number}번 시드",
     "en": "{league} seed {number}",
-    "ja": "{league}・第{number}シード"
+    "ja": "{league}・第{number}シード",
+    "es": "{league}, cabeza de serie {number}"
   },
   "divisionWinner": {
     "ko": "{number}지구 우승",
     "en": "Division {number} winner",
-    "ja": "第{number}地区優勝"
+    "ja": "第{number}地区優勝",
+    "es": "Campeón de la división {number}"
   },
   "wildcardQualifier": {
     "ko": "와일드카드 진출",
     "en": "Wild-card qualifier",
-    "ja": "ワイルドカード進出"
+    "ja": "ワイルドカード進出",
+    "es": "Clasificado como comodín"
   },
   "bye": {
     "ko": "1라운드 면제",
     "en": "First-round bye",
-    "ja": "1回戦免除"
+    "ja": "1回戦免除",
+    "es": "Exento de la primera ronda"
   },
   "wildcard": {
     "ko": "와일드카드 시리즈",
     "en": "Wild Card Series",
-    "ja": "ワイルドカードシリーズ"
+    "ja": "ワイルドカードシリーズ",
+    "es": "Serie de Comodines"
   },
   "divisionSeries": {
     "ko": "디비전 시리즈",
     "en": "Division Series",
-    "ja": "ディビジョンシリーズ"
+    "ja": "ディビジョンシリーズ",
+    "es": "Serie Divisional"
   },
   "leagueFinal": {
     "ko": "리그 챔피언십 시리즈",
     "en": "League Championship Series",
-    "ja": "リーグ優勝決定シリーズ"
+    "ja": "リーグ優勝決定シリーズ",
+    "es": "Serie de Campeonato de Liga"
   },
   "firstStage": {
     "ko": "퍼스트 스테이지",
     "en": "First Stage",
-    "ja": "ファーストステージ"
+    "ja": "ファーストステージ",
+    "es": "Primera etapa"
   },
   "finalStage": {
     "ko": "파이널 스테이지",
     "en": "Final Stage",
-    "ja": "ファイナルステージ"
+    "ja": "ファイナルステージ",
+    "es": "Etapa final"
   },
   "winnerPath": {
     "ko": "{league} {round} {number} 승자",
     "en": "{league} {round} {number} winner",
-    "ja": "{league}・{round}{number}勝者"
+    "ja": "{league}・{round}{number}勝者",
+    "es": "Ganador de {league} {round} {number}"
   },
   "leagueChampion": {
     "ko": "{league} 우승팀",
     "en": "{league} champion",
-    "ja": "{league}優勝チーム"
+    "ja": "{league}優勝チーム",
+    "es": "Campeón de {league}"
   },
   "mlbNote": {
     "ko": "리그별 지구 우승팀과 와일드카드를 합쳐 6팀이 진출합니다. 지구 우승 상위 2팀은 1라운드를 면제받습니다. 와일드카드 순위에서는 지구 우승팀을 제외합니다.",
     "en": "Six teams per league qualify: division winners and wild cards. The top two division winners receive first-round byes. Wild-card standings exclude division winners.",
-    "ja": "各リーグの地区優勝チームとワイルドカードを合わせて6チームが進出します。地区優勝の上位2チームは1回戦免除です。ワイルドカード順位から地区優勝チームを除きます。"
+    "ja": "各リーグの地区優勝チームとワイルドカードを合わせて6チームが進出します。地区優勝の上位2チームは1回戦免除です。ワイルドカード順位から地区優勝チームを除きます。",
+    "es": "Se clasifican seis equipos por liga: los campeones de división y los comodines. Los dos mejores campeones de división quedan exentos de la primera ronda. La tabla de comodines excluye a los líderes de división."
   },
   "climaxNote": {
     "ko": "각 리그 상위 3팀이 진출합니다. 2·3위가 퍼스트 스테이지를 치르고, 승자는 리그 1위와 파이널 스테이지에서 만납니다. 두 리그 승자가 최종 시리즈에 진출합니다.",
     "en": "The top three teams in each league qualify. Second and third place meet in the First Stage; its winner faces the league leader in the Final Stage. The two league winners advance to the final series.",
-    "ja": "各リーグ上位3チームが進出します。2位と3位がファーストステージを戦い、勝者はリーグ1位とファイナルステージで対戦します。両リーグの勝者が最終シリーズに進出します。"
+    "ja": "各リーグ上位3チームが進出します。2位と3位がファーストステージを戦い、勝者はリーグ1位とファイナルステージで対戦します。両リーグの勝者が最終シリーズに進出します。",
+    "es": "Se clasifican tres equipos por liga. El segundo y el tercero disputan la primera etapa; su ganador se enfrenta al primero en la etapa final. Los campeones de ambas ligas disputan la serie final."
   },
   "headStart": {
     "ko": "상위 시드에 {wins}승 어드밴티지 포함",
     "en": "Includes a {wins}-win head start for the higher seed",
-    "ja": "上位シードの{wins}勝アドバンテージを含む"
+    "ja": "上位シードの{wins}勝アドバンテージを含む",
+    "es": "Incluye {wins} victorias de ventaja para el mejor cabeza de serie"
   },
   "headStartPending": {
     "ko": "상위 시드 {wins}승 어드밴티지. 추가 우대는 상대 확정 후 적용",
     "en": "Higher seed starts with {wins} win(s). Any additional advantage is determined when the opponent is known",
-    "ja": "上位シードに{wins}勝のアドバンテージ。追加優遇は対戦相手確定後に決定"
+    "ja": "上位シードに{wins}勝のアドバンテージ。追加優遇は対戦相手確定後に決定",
+    "es": "{wins} victorias de ventaja; las demás ventajas se mostrarán al conocerse el rival."
   },
   "tieAdvance": {
     "ko": "규정 경기 종료 시 승수가 같으면 상위 시드 진출",
     "en": "If wins are tied at the scheduled limit, the higher seed advances",
-    "ja": "規定試合終了時に勝数が同じ場合は上位シードが進出"
+    "ja": "規定試合終了時に勝数が同じ場合は上位シードが進出",
+    "es": "Si ambos equipos terminan igualados al alcanzar el límite de partidos, avanza el mejor cabeza de serie."
   },
   "extend": {
     "ko": "무승부로 승자가 정해지지 않으면 추가 경기 진행",
     "en": "Additional games are played if ties leave the series undecided",
-    "ja": "引き分けにより勝者が決まらない場合は追加試合を実施"
+    "ja": "引き分けにより勝者が決まらない場合は追加試合を実施",
+    "es": "Si los empates impiden decidir la serie, se añaden partidos."
   },
   "missed": {
     "ko": "포스트시즌 진출 실패",
     "en": "Did not qualify for the postseason",
-    "ja": "ポストシーズン進出ならず"
+    "ja": "ポストシーズン進出ならず",
+    "es": "No clasificado para la postemporada"
   },
   "waiting": {
     "ko": "{round} 대기",
     "en": "Waiting for {round}",
-    "ja": "{round}待機中"
+    "ja": "{round}待機中",
+    "es": "Esperando {round}"
   },
   "eliminated": {
     "ko": "{round} 탈락",
     "en": "Eliminated in {round}",
-    "ja": "{round}敗退"
+    "ja": "{round}敗退",
+    "es": "Eliminado en {round}"
   },
   "runnerUp": {
     "ko": "준우승",
     "en": "Runner-up",
-    "ja": "準優勝"
+    "ja": "準優勝",
+    "es": "Subcampeón"
   },
   "champion": {
     "ko": "우승",
     "en": "Champion",
-    "ja": "優勝"
+    "ja": "優勝",
+    "es": "Campeón"
   },
   "live": {
     "ko": "{round} {wins}승 {losses}패 · {game}차전",
     "en": "{round}: {wins} wins, {losses} losses · Game {game}",
-    "ja": "{round}・{wins}勝{losses}敗・第{game}戦"
+    "ja": "{round}・{wins}勝{losses}敗・第{game}戦",
+    "es": "{round}: {wins} victorias, {losses} derrotas · Partido {game}"
   },
   "qualified": {
     "ko": "포스트시즌 진출",
     "en": "Qualified for the postseason",
-    "ja": "ポストシーズン進出"
+    "ja": "ポストシーズン進出",
+    "es": "Clasificado para la postemporada"
   },
   "founding": {
     "ko": "{founded}년 창단 · {firstTeam}년 1군 참가 · {league}",
     "en": "Founded in {founded} · Major-league entry in {firstTeam} · {league}",
-    "ja": "{founded}年創設・{firstTeam}年一軍参入・{league}"
+    "ja": "{founded}年創設・{firstTeam}年一軍参入・{league}",
+    "es": "Fundado en {founded} · Primer equipo desde {firstTeam} · {league}"
   }
 }

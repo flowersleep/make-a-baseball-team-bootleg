@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { FICTIONAL_CATALOG, MLB_FICTIONAL_CATALOG, fictionalNameSettings, saveFictionalNames, type FictionalLabel } from '../presentation/fictional-labels';
 import type { OverseasClub } from '../league/overseas-clubs';
-import { getLocale } from '../i18n';
+import { getLocale, getDisplayLocale } from '../i18n';
 import { mlbSelectionText } from './mlb-selection';
 import { selectionText } from './profile-selection';
 import messages from '../i18n/profiles/npb-name-settings.json';
@@ -11,7 +11,7 @@ const FIELDS: Record<string, string> = { name: '구단명', short: '약칭', com
 /** Presentation preferences live with the desktop profile and apply to both old and new saves. */
 export function FictionalNames({ busy, overseasClubs = [], sharedMlb = false }: { busy: boolean; overseasClubs?: readonly OverseasClub[]; sharedMlb?: boolean }) {
   const profile = sharedMlb || overseasClubs.length > 0, locale = profile ? getLocale() : 'ko';
-  const text = (key: keyof typeof messages) => messages[key][locale];
+  const text = (key: keyof typeof messages) => messages[key][getDisplayLocale()];
   const groupLabel = (id: string) => id in messages ? text(id as keyof typeof messages) : id;
   const rows = sharedMlb ? [...FICTIONAL_CATALOG.filter((row) => row.group !== 'mlb'), ...MLB_FICTIONAL_CATALOG] : FICTIONAL_CATALOG;
   const additional = overseasClubs.filter((club) => !club.legacyDisplayId).map((club) => ({id:`overseas:${club.id}`, names:club.names}));

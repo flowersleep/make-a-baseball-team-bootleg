@@ -8,7 +8,7 @@ import { offRoster } from './injuries';
 import { currentValue, isPitcher, keepValue, starterValue } from './players';
 import { profileActivityBlocked } from './profile-registration';
 import { profileCalendarDate } from './profile-calendar';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import messages from '../i18n/profiles/mlb-roster.json';
 import { profileRule5ActiveIds } from './profile-mlb-rule5-roster';
 

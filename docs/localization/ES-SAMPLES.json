@@ -1,0 +1,2012 @@
+{
+  "ui": [
+    {
+      "key": "ui.lineup.text.19052110",
+      "ko": "고정한 선수도 감독의 휴식일에는 쉬게 하기",
+      "en": "Locked players still get the manager's rest days",
+      "initialEs": "Descansa en los reproductores de los días de descanso de mánager también",
+      "es": "Permitir que los jugadores fijos descansen en los días previstos por el mánager",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.teamRoster.teamRoster.b372d067",
+      "ko": "{rank}위",
+      "en": "#{rank}",
+      "initialEs": "#{rank}",
+      "es": "#{rank}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.mlb.text.7e66b88d",
+      "ko": "장타율",
+      "en": "SLG",
+      "initialEs": "slugging",
+      "es": "slugging",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.history.seasons.daa5f097",
+      "ko": "퓨처스 1위",
+      "en": "Futures Champion",
+      "initialEs": "Campeón de Futuras",
+      "es": "Campeón de Futures",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.decision.text.38dae898",
+      "ko": "등록 마감(국내 선수 7월 31일, 외국인 선수 8월 15일) 뒤에 등록한 선수는 넣을 수 없습니다: {names}",
+      "en": "Players registered after the deadline (domestic players July 31, foreign players August 15) cannot be in it: {names}",
+      "initialEs": "Los jugadores registrados después del plazo (jugadores nacionales 31 de julio, jugador extranjero 15 de agosto) no pueden estar en él: {names}",
+      "es": "No puedes incluir a jugadores registrados después del plazo: 31 de julio para nacionales y 15 de agosto para jugadores extranjeros: {names}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.story.kIND.interview.bc6034c8",
+      "ko": "인터뷰",
+      "en": "Interviews",
+      "initialEs": "Entrevistas",
+      "es": "Entrevista",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.history.seasons.85205cf0",
+      "ko": "1위 승률",
+      "en": "Top Win PCT",
+      "initialEs": "Top Win PCT",
+      "es": "Porcentaje de victorias del líder",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.recovery.recovery.fresh.fe978faf",
+      "ko": "새 게임을 시작할까요? 지금 자동 저장은 백업으로 남아 이 화면에서 다시 되돌릴 수 있습니다.",
+      "en": "Start a new game? Current autosave will remain available as a backup to restore from this screen.",
+      "initialEs": "¿Iniciar un juego nuevo? La autonave actual permanecerá disponible como un respaldo para restaurar de esta pantalla.",
+      "es": "¿Quieres iniciar una partida nueva? El guardado automático actual se conservará como respaldo y podrás restaurarlo desde esta pantalla.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.history.text.1490cbc9",
+      "ko": "{year}년 ({next} 입단)",
+      "en": "{year} (Class of {next})",
+      "initialEs": "{year} (Clase de {next})",
+      "es": "{year} (Clase de {next})",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.foreignTalks.foreignOffers.c14104e0",
+      "ko": "{name} 옵션 (만 달러)",
+      "en": "{name} Options ($10K)",
+      "initialEs": "Opciones {name} ($10K)",
+      "es": "Incentivos de {name} (10 mil USD)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.office.eXPENSES.13aa5c72",
+      "ko": "선수 연봉",
+      "en": "Player Payroll",
+      "initialEs": "Player Payroll",
+      "es": "Sueldos de jugadores",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.decision.text.b736056d",
+      "ko": "이사회 — 규정 개정 안건",
+      "en": "Board — motions to change the rules",
+      "initialEs": "Junta - mociones para modificar las normas",
+      "es": "Junta directiva — propuestas de cambio de reglas",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.market.pickList.8abc45cd",
+      "ko": "선수가 없습니다.",
+      "en": "No players found.",
+      "initialEs": "No se encontraron jugadores.",
+      "es": "No se encontraron jugadores.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.playerPanel.82af035c",
+      "ko": "병역",
+      "en": "Military",
+      "initialEs": "Militar",
+      "es": "Servicio militar",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.41757042",
+      "ko": "투구 성향: {kind}",
+      "en": "Pitching profile: {kind}",
+      "initialEs": "Perfil de chorro: {kind}",
+      "es": "Perfil de lanzamiento: {kind}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.mlb.text.7f3e9e67",
+      "ko": "1군 통산",
+      "en": "Top-league career",
+      "initialEs": "Carrera de la liga de temas",
+      "es": "Carrera en el primer equipo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.5440e364",
+      "ko": "퓨처스리그 기록입니다.",
+      "en": "Futures league games.",
+      "initialEs": "Futures juegos.",
+      "es": "Estadísticas de Futures.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.faMarket.faMarket.4031c36f",
+      "ko": " (보상 없음, 신생구단 특례)",
+      "en": " (No compensation, expansion privilege)",
+      "initialEs": " (Sin indemnización, privilegio de expansión)",
+      "es": " (sin compensación, excepción para clubes de expansión)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.history.futuresTable.36260e2c",
+      "ko": "패",
+      "en": "Losses",
+      "initialEs": "Pérdidas",
+      "es": "Derrotas",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.myClub.steps.label.48bea069",
+      "ko": "1군 진입",
+      "en": "First-Team Entry",
+      "initialEs": "Entrada del equipo de firma",
+      "es": "Ingreso al primer equipo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.1e2a5100",
+      "ko": "대기록",
+      "en": "Great feats",
+      "initialEs": "Grandes hazañas",
+      "es": "Grandes hazañas",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerSearch.pOS_FILTERS.bf8d493f",
+      "ko": "3루수",
+      "en": "Third Baseman",
+      "initialEs": "Tercer Baseman",
+      "es": "Tercera base",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.storySettings.storyOptions.d8e8756a",
+      "ko": "큰 기사(시즌 결산·시상·월간 결산·인터뷰·우리 구단 이적)는 나올 때마다 자동으로 쓰기",
+      "en": "Automatically write major stories (season reviews, awards, monthly reviews, interviews, our club's transfers) as they come out",
+      "initialEs": "Escribe automáticamente grandes historias (reseñas de temporada, premios, críticas mensuales, entrevistas, transferencias de nuestro club) a medida que salen",
+      "es": "escribir automáticamente grandes historias (reseñas de temporada, premios, reseñas mensuales, entrevistas, transferencias de nuestro club) a medida que salen",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.d1278f7c",
+      "ko": "관계 끊기",
+      "en": "Remove",
+      "initialEs": "Eliminar",
+      "es": "Romper la relación",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.next.shell.text.dfc7fe9a",
+      "ko": "{year} 오프시즌",
+      "en": "{year} offseason",
+      "initialEs": "{year} Offsage",
+      "es": "Temporada baja de {year}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.draftBoard.draftBoard.5fc24b91",
+      "ko": "{value} 신인 드래프트 후보",
+      "en": "{value} Rookie Draft Board",
+      "initialEs": "{value} Rookie Draft Board",
+      "es": "Candidatos al draft de novatos de {value}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.draftBoard.rOLE_FILTERS.label.5b8607a3",
+      "ko": "불펜",
+      "en": "Reliever",
+      "initialEs": "Bullpen",
+      "es": "Bullpen",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.bcc042ee",
+      "ko": "{years}년 · 해마다 {annual} · 총액 {total}",
+      "en": "{years} yrs · {annual}/yr · {total} total",
+      "initialEs": "{years} yrs · {annual} / yr · {total} total",
+      "es": "{years} años · {annual} por año · {total} en total",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.history.history.adad27c2",
+      "ko": "영구결번",
+      "en": "Retired Numbers",
+      "initialEs": "número retirado",
+      "es": "número retirado",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.settings.settings.da3eb705",
+      "ko": "튜토리얼 안내 보기",
+      "en": "Show tutorial tips",
+      "initialEs": "Mostrar consejos tutoriales",
+      "es": "mostrar consejos tutoriales",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.0e33b0bd",
+      "ko": "상대",
+      "en": "Opp",
+      "initialEs": "Oponente",
+      "es": "Oponente",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.standings.standingsTable.fa5c3a53",
+      "ko": "게임차",
+      "en": "GB",
+      "initialEs": "GB",
+      "es": "GB",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.text.ffc72ae8",
+      "ko": "너클볼러",
+      "en": "Knuckleballer",
+      "initialEs": "Knuckleballer",
+      "es": "Lanzador de nudillos",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.recovery.recovery.c817428e",
+      "ko": "이전 진행으로 되돌리기",
+      "en": "Revert to Previous Save",
+      "initialEs": "Revirtir a Guardar Anterior",
+      "es": "Restaurar una partida anterior",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.savant.text.1de9048e",
+      "ko": "평균 구속",
+      "en": "Avg velo",
+      "initialEs": "Avg velo",
+      "es": "Velocidad media",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.training.text.5f0249f6",
+      "ko": "{name} 훈련 강도",
+      "en": "{name}: training intensity",
+      "initialEs": "{name}: intensidad de entrenamiento",
+      "es": "{name}: intensidad de entrenamiento",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.lineup.lineup.001e4be2",
+      "ko": "현재",
+      "en": "Current",
+      "initialEs": "ahora",
+      "es": "Actual",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.story.story.56c5af5b",
+      "ko": "무",
+      "en": "T",
+      "initialEs": "T",
+      "es": "Empates",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.layoutEditor.text.a277e3a1",
+      "ko": "자세히 (5°마다 19곳)",
+      "en": "Fine (19 points, every 5°)",
+      "initialEs": "Fine (19 puntos, cada 5 °)",
+      "es": "Detallado (19 puntos, cada 5°)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.decision.text.de226207",
+      "ko": "{what} (예상 찬성 {yes}표)",
+      "en": "{what} (expected in favour: {yes})",
+      "initialEs": "{what} (se espera a favor: {yes})",
+      "es": "{what} (se espera a favor: {yes})",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.farmReport.text.ae65cf02",
+      "ko": "1군 콜업 추천",
+      "en": "Recommend a call-up",
+      "initialEs": "Recomendar un llamado",
+      "es": "recomendar un call-up",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.decision.text.07238217",
+      "ko": "올해는 마무리캠프 없이 쉽니다",
+      "en": "No wrap-up camp this year",
+      "initialEs": "No hay campamento de envoltura este año",
+      "es": "Este año no habrá campamento de cierre de temporada",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerPanel.playerPanel.117bde8b",
+      "ko": "{proSince}년",
+      "en": "Pro Since {proSince}",
+      "initialEs": "Pro Desde {proSince}",
+      "es": "Profesional desde {proSince}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.twelve.rivalryBox.dff71c74",
+      "ko": "{founded}년 창단 · {firstTeam}년 1군 진입 · {value}",
+      "en": "Founded {founded} · First Team {firstTeam} · {value}",
+      "initialEs": "Fundada {founded} · Primer Equipo {firstTeam} · {value}",
+      "es": "Fundado en {founded} · Primer equipo desde {firstTeam} · {value}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.training.text.81922a91",
+      "ko": "포지션",
+      "en": "Pos",
+      "initialEs": "Pos",
+      "es": "Pos",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.faMarket.faMarket.96e4e087",
+      "ko": "FA 시장 · {number}월 {number2}일 {value}",
+      "en": "Free Agent Market · {number}/{number2} {value}",
+      "initialEs": "Mercado de agentes libres · {number} / {number2} {value}",
+      "es": "libre de Agente Mercado · {number} / {number2} {value}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.playerSearch.playerSearch.4dbef7d0",
+      "ko": "트레이드할 수 있는 선수만",
+      "en": "Tradable players only",
+      "initialEs": "Sólo jugadores negociables",
+      "es": "sólo los jugadores comerciables",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.faMarket.talkPanel.de6a7537",
+      "ko": " · 약속: {value}",
+      "en": " · Promise: {value}",
+      "initialEs": " · Promesa: {value}",
+      "es": " · Promesa: {value}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.office.sECTIONS.c6e93014",
+      "ko": "스태프",
+      "en": "Staff",
+      "initialEs": "Personal",
+      "es": "Personal",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "ui.layoutEditor.text.51d9696d",
+      "ko": "광주 챔피언스필드",
+      "en": "Gwangju Champions Field",
+      "initialEs": "Gwangju Champions Field",
+      "es": "Gwangju Champions Field",
+      "review": "AI review; native review pending"
+    }
+  ],
+  "league": [
+    {
+      "key": "league.newpitch.text.868119ab",
+      "ko": "{name} 겨울 내내 {pitch} 붙잡았지만 실전에서 쓸 만큼은 아직 아니다.",
+      "en": "{name} worked on the {pitch} all winter, but it is not ready for games yet.",
+      "initialEs": "{name} trabajó en el {pitch} todo el invierno, pero aún no está listo para juegos.",
+      "es": "{name} trabajó en el {pitch} todo el invierno, pero aún no está listo para juegos.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.pitches.pITCH_LABELS.sL.18bc88bf",
+      "ko": "슬라이더",
+      "en": "Slider",
+      "initialEs": "Slider",
+      "es": "Slider",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.parent.gIVEN.e61bd158",
+      "ko": "지영",
+      "en": "Jiyeong",
+      "initialEs": "Jiyeong",
+      "es": "Jiyeong",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.news.text.bee3b86c",
+      "ko": "관중이 많을수록 힘이 납니다. 오늘 정말 즐거웠습니다.",
+      "en": "The bigger the crowd, the stronger I feel. Today was a lot of fun.",
+      "initialEs": "Cuanto más grande es la multitud, más fuerte me siento, hoy ha sido muy divertido.",
+      "es": "Cuanto más grande es la multitud, más fuerte me siento, hoy ha sido muy divertido.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.rivalry.crossing.lines.aa5d9c16",
+      "ko": "{name}이(가) {how}로 {short}에 갔습니다. 팬들의 관심이 조금 떨어졌습니다.",
+      "en": "{name} joined {short} via {how}. Fan interest has cooled slightly.",
+      "initialEs": "{name} se unió a {short} a través de {how}. El interés del ventilador se ha enfriado ligeramente.",
+      "es": "{name} llegó a {short} mediante {how}. El interés de la afición bajó ligeramente.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.clubs.doosan.stadium.46ce1cb8",
+      "ko": "잠실야구장",
+      "en": "Jamsil Baseball Stadium",
+      "initialEs": "Jamsil Baseball Stadium",
+      "es": "Jamsil Baseball Stadium",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.dispute.resolveDispute.label.37965d52",
+      "ko": "{investor} 회장 지분 분쟁 소송비",
+      "en": "Chairman {investor} Stake Dispute Legal Fees",
+      "initialEs": "Presidente {investor} Strike Controversion Legal fees",
+      "es": "Gastos legales por la disputa accionarial del presidente {investor}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.spending.text.e9b3165e",
+      "ko": "이번 겨울에는 이미 투자했습니다.",
+      "en": "Already invested this winter.",
+      "initialEs": "Ya ha invertido este invierno.",
+      "es": "Ya has invertido este invierno.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.44182efe",
+      "ko": "늘 푸른 소나무",
+      "en": "Evergreen",
+      "initialEs": "Evergreen",
+      "es": "Evergreen",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.tempforeign.text.7b8ea04f",
+      "ko": "6주 이상 부상인 외국인 선수만 대체 선수를 둘 수 있습니다.",
+      "en": "Only a foreign player out six weeks or more can have a stand-in.",
+      "initialEs": "Sólo un jugador extranjero de seis semanas o más puede tener una parada.",
+      "es": "Solo puedes contratar un sustituto para un jugador extranjero lesionado durante seis semanas o más.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.board.text.44d5ae3d",
+      "ko": "1차 지명 폐지",
+      "en": "Territorial first picks abolished",
+      "initialEs": "Se suprimieron las primeras elecciones territoriales",
+      "es": "Se suprimieron las primeras elecciones territoriales",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.merger.text.c926a16f",
+      "ko": "{a} 모기업이 {seasons}시즌 연속 적자를 메우다 손을 들었다. {b} {a2} 흡수 합병하는 방안이 이사회에 올라갔다.",
+      "en": "{a}'s parent has given up after covering losses {seasons} seasons running. A plan for {b} to absorb {a2} has gone to the board.",
+      "initialEs": "{a} empresa matriz se ha rendido después de cubrir las pérdidas {seasons} estaciones en funcionamiento. Un plan para {b} para absorber {a2} ha ido a la pizarra.",
+      "es": "La empresa matriz de {a} dejó de cubrir las pérdidas tras {seasons} temporadas consecutivas. La junta recibió una propuesta para que {b} absorba a {a2}.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.movenews.mANAGER.foreign.c0f28a59",
+      "ko": "떠난 선수도 고생 많았다. 새 선수에게 기대가 크다.",
+      "en": "The player who left worked hard, too. We have high hopes for the new guy.",
+      "initialEs": "El jugador que se fue también trabajó duro, tenemos grandes esperanzas para el nuevo tipo.",
+      "es": "El jugador que se fue también trabajó duro, tenemos grandes esperanzas para el nuevo tipo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.milestones.text.24ab7a12",
+      "ko": "한 시즌 전기와 후기 모두 1위 (1982~1988)",
+      "en": "First in both the first and second half of one season (1982–1988)",
+      "initialEs": "Primero en la primera y segunda mitad de una temporada (1982-1988)",
+      "es": "primera en la primera y segunda mitad de una temporada (1982-1988)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.news.text.01187bf8",
+      "ko": "이기니까 다 좋아요! 오늘은 웃으면서 퇴근합니다.",
+      "en": "Winning makes everything good! I'm going home smiling today.",
+      "initialEs": "¡Ganar hace que todo sea bueno!",
+      "es": "¡Cuando ganamos, todo va bien! Hoy vuelvo a casa con una sonrisa.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.5af2e330",
+      "ko": "득점 1위",
+      "en": "led the league in runs",
+      "initialEs": "lideró la liga en carreras",
+      "es": "lideró la liga en carreras",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.dynasty.text.af84a389",
+      "ko": "반독주 연맹 해산: {club} 견제가 끝났습니다",
+      "en": "The anti-dynasty alliance disbands: the stand against {club} is over",
+      "initialEs": "La alianza antidinastía se disuelve: el stand contra {club} ha terminado",
+      "es": "Se disuelve la alianza contra la dinastía: termina la presión sobre {club}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.milestones.text.3bb368c3",
+      "ko": "1980년대부터 2020년대까지 연대마다 우승",
+      "en": "A title in every decade from the 1980s to the 2020s",
+      "initialEs": "Un título en cada década de los años ochenta a los 2020",
+      "es": "Un título en cada década de los años ochenta a los 2020",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.b08f3e93",
+      "ko": "불꽃 직구",
+      "en": "Flaming Fastball",
+      "initialEs": "Flaming Fastball",
+      "es": "Recta de fuego",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.movenews.facts.type.29e07476",
+      "ko": "웨이버 공시",
+      "en": "Waivers",
+      "initialEs": "Waivers",
+      "es": "Puesto en waivers",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.fa.signTalk.text.273dec18",
+      "ko": "모기업 지원으로 FA {name} 영입 ({termsText}, 모기업 부담)",
+      "en": "Signed FA {name} with parent company support ({termsText}, paid by parent company)",
+      "initialEs": "Firmado FA {name} con apoyo empresa matriz ({termsText}, pagado por empresa matriz)",
+      "es": "Fichaje del agente libre {name} con apoyo de la empresa matriz ({termsText}, a cargo de la empresa matriz)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.north.text.3f990bdf",
+      "ko": "순안",
+      "en": "Sunan",
+      "initialEs": "Sunan",
+      "es": "Sunan",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.scandals.inspect.text.fe9c91e2",
+      "ko": "구단 자체 검사, 이상 없음",
+      "en": "Internal test: all clear",
+      "initialEs": "Prueba interna: todo despejado",
+      "es": "Revisión interna del club: sin anomalías",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.life.cHARITY.d7254dd1",
+      "ko": "소아암 환우를 위해 기부금을",
+      "en": "money for children with pediatric cancer",
+      "initialEs": "dinero para niños con cáncer pediátrico",
+      "es": "dinero para niños con cáncer pediátrico",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.poststats.boards.1822db88",
+      "ko": "안타",
+      "en": "Hits",
+      "initialEs": "Hits",
+      "es": "Hits",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.trade.processWaivers.text.c28e2c38",
+      "ko": "{name} 웨이버로 {shortOf} 이적",
+      "en": "{name} claimed on waivers by {shortOf}",
+      "initialEs": "{name} reclamó las exenciones de {shortOf}",
+      "es": "{name} se incorpora a {shortOf} mediante waivers",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.combine.combineLines.label.b2ea2c6b",
+      "ko": "최고 구속",
+      "en": "Top Velocity",
+      "initialEs": "Max Velocity",
+      "es": "Velocidad máxima",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.lineage.text.146e1324",
+      "ko": "전북",
+      "en": "North Jeolla",
+      "initialEs": "Jeolla Norte",
+      "es": "Jeolla Norte",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.family.text.a31248c8",
+      "ko": "쌍둥이 {a}·{b}, 나란히 {club}행",
+      "en": "Twins {a} and {b} both go to {club}",
+      "initialEs": "Los gemelos {a} y {b} van a {club}",
+      "es": "Los gemelos {a} y {b} van a {club}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.life.lifeDay.39bc27c1",
+      "ko": "{name}, {value}와 신경전",
+      "en": "{name} in Tense Standoff With {value}",
+      "initialEs": "{name} en Tense Standoff con {value}",
+      "es": "Tensión entre {name} y {value}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.lineage.text.e3fa752a",
+      "ko": "롯데그룹",
+      "en": "Lotte Group",
+      "initialEs": "Lotte Group",
+      "es": "Lotte Group",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.postseason.bracketView.c8c0358f",
+      "ko": "5위",
+      "en": "5th Place",
+      "initialEs": "5º lugar",
+      "es": "5º lugar",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.rival.rivalSpecialDraft.lines.e32dfd3e",
+      "ko": "{name}가 보호선수 밖의 {name2}을(를) 지명했습니다. 보상금 {eok}을 받았습니다.",
+      "en": "{name} selected unprotected player {name2}. Received {eok} in compensation.",
+      "initialEs": "{name} seleccionado jugador no protegido {name2}. Recibido {eok} en compensación.",
+      "es": "{name} eligió al jugador no protegido {name2}. Recibiste {eok} de compensación.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.commentary.text.7e61bb9b",
+      "ko": "넘어갔습니다! {n}, 실투 하나를 놓치지 않았습니다.",
+      "en": "Gone! {n} didn't miss the mistake.",
+      "initialEs": "{n} no se perdió el error.",
+      "es": "¡Se fue! {n} no dejó pasar ese error de lanzamiento.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.hsevents.text.3660fdbb",
+      "ko": "준우승",
+      "en": "Runner-up",
+      "initialEs": "Runner-Up",
+      "es": "Subcampeón",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.injuries.hITTER.part.1356c6c5",
+      "ko": "손목 염좌",
+      "en": "Wrist sprain",
+      "initialEs": "Esparce de ira",
+      "es": "Esguince de muñeca",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.61bf0260",
+      "ko": "끝판 대장",
+      "en": "Boss of the Ninth",
+      "initialEs": "Jefe de la Novena",
+      "es": "Jefe de la Novena",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.viral.text.3ef82baf",
+      "ko": "{streak}연패 중에… {club} 고참 {name}, 후배에게 빵 심부름",
+      "en": "{streak} losses in a row… {club} veteran {name} sends a junior out for bread",
+      "initialEs": "{streak} pérdidas en una fila... {club} veterano {name} envía a un junior a buscar pan",
+      "es": "Tras {streak} derrotas consecutivas, el veterano {name} de {club} manda a un novato a comprar pan",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.interviews.vOICE.21a237c7",
+      "ko": "큰 무대를 즐기는 대담형",
+      "en": "A bold type who thrives on the big stage",
+      "initialEs": "Performador de estadio más grande",
+      "es": "Audaz, disfruta los grandes escenarios",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.postseason.rOUND_NAME.po.4651993c",
+      "ko": "플레이오프",
+      "en": "Playoff",
+      "initialEs": "Playoff",
+      "es": "Playoff",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.traits.tRAIT_LABELS.mental.48b4c861",
+      "ko": "멘탈",
+      "en": "Mental Toughness",
+      "initialEs": "Toughness mental",
+      "es": "Fortaleza mental",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.scenarios.sCENARIOS.title.bc92c419",
+      "ko": "판타지 드래프트",
+      "en": "Fantasy Draft",
+      "initialEs": "Proyecto de fantasía",
+      "es": "Draft de fantasía",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.entry.setRole.text.5b8607a3",
+      "ko": "불펜",
+      "en": "Bullpen",
+      "initialEs": "Bullpen",
+      "es": "Bullpen",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.scandals.text.175641cd",
+      "ko": "{club}{particle} 팬 사인회 일방 취소와 시즌권 혜택 축소로 팬 홀대 논란에 휩싸였습니다. 팬들의 트럭 시위가 이어졌습니다.",
+      "en": "{club}{particle} called off a fan signing without notice and cut season-ticket perks, and is accused of slighting its fans. Fans have sent protest trucks.",
+      "initialEs": "{club}{particle} Llamó a un fan firmando sin previo aviso, cortando los perks de los billetes de temporada, y es acusado de deslumbrar a sus fans.",
+      "es": "{club}{particle} generó críticas por cancelar unilateralmente una firma de autógrafos y reducir las ventajas del abono. La afición continuó protestando con camiones.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.military.examAlert.lines.566e69a8",
+      "ko": "사회복무 중 재검에서 5급 판정을 받아 소집해제됩니다. 바로 팀에 돌아옵니다.",
+      "en": "He was classified Grade 5 at a re-exam during public service and will be discharged from call-up. He returns to the team right away.",
+      "initialEs": "Fue clasificado grado 5 en un reexamen durante el servicio público y será dado de alta de llamada. Él regresa al equipo de inmediato.",
+      "es": "Una nueva evaluación durante el servicio civil le asignó el grado 5 y puso fin a su servicio. Regresa al equipo de inmediato.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.a19f4599",
+      "ko": "한 시즌 20승",
+      "en": "20 wins in a season",
+      "initialEs": "20 victorias en una temporada",
+      "es": "20 victorias en una temporada",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.development.text.e19b69d8",
+      "ko": "호주 리그는 11월에 시작합니다 (오프시즌에 보낼 수 있습니다).",
+      "en": "The Australian league starts in November (send them in the offseason).",
+      "initialEs": "La liga australiana comienza en noviembre (enviarlos en la temporada baja).",
+      "es": "la liga australiana comienza en noviembre (enviarlos a la temporada baja).",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.fa.tell.f05bfcbc",
+      "ko": "{name} 우리 제안을 받아들였습니다: {termsText}.",
+      "en": "{name} accepted our offer: {termsText}.",
+      "initialEs": "{name} aceptó nuestra oferta: {termsText}.",
+      "es": "{name} aceptó nuestra oferta: {termsText}.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.alerts.achievementAlert.title.272861ce",
+      "ko": "업적 달성 · {label}",
+      "en": "Achievement Unlocked · {label}",
+      "initialEs": "Logro no bloqueado · {label}",
+      "es": "Logro conseguido · {label}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "league.nicknames.text.4d4b94fc",
+      "ko": "땅볼 유도의 달인",
+      "en": "Master of the Grounder",
+      "initialEs": "Maestro de los Grunder",
+      "es": "Maestro de los rodados",
+      "review": "AI review; native review pending"
+    }
+  ],
+  "port": [
+    {
+      "key": "port.content.scenario.mlbExpansion.story2",
+      "ko": "확장 드래프트로 선수단을 꾸리고, 리그는 지구를 다시 나눕니다.",
+      "en": "You build the roster in an expansion draft, and the league redraws its divisions.",
+      "initialEs": "Construyes el plantilla en un borrador de expansión, y la liga redibuja sus divisiones.",
+      "es": "Forma tu plantilla en el draft de expansión mientras la liga reorganiza sus divisiones.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.operations.moment.homeRun",
+      "ko": "홈런 장면",
+      "en": "Home run",
+      "initialEs": "jonrón",
+      "es": "Jonrón",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.draft.advice",
+      "ko": "언론 예상 다음에 추천을 확인합니다.",
+      "en": "View the media predictions before checking recommendations.",
+      "initialEs": "Ver las predicciones de los medios antes de revisar recomendaciones.",
+      "es": "ver las predicciones de los medios antes de revisar las recomendaciones.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.awards.ppiBasis",
+      "ko": "구단당 연 1장입니다. 여러 선수가 조건을 충족하면 시즌 WAR가 가장 높은 선수에게 적용하고, 나머지는 자격을 유지합니다.",
+      "en": "Each club can earn one pick per year. If several players qualify, the highest season WAR earns the pick; the others retain eligibility.",
+      "initialEs": "Cada club puede ganar una elección al año. Si varios jugadores cumplen, la temporada más alta WAR gana la elección; los otros mantienen la elegibilidad.",
+      "es": "Cada club puede recibir una selección por año. Si varios jugadores cumplen los requisitos, se aplica al de mayor WAR de la temporada; los demás conservan su elegibilidad.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.poolHistory.cash",
+      "ko": "현금 반영액: {amount}",
+      "en": "Cash adjustment: {amount}",
+      "initialEs": "Ajuste en efectivo: {amount}",
+      "es": "ajuste de efectivo: {amount}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.match.title",
+      "ko": "경기 중계",
+      "en": "Game commentary",
+      "initialEs": "Comentario del juego",
+      "es": "Comentario del juego",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.awards.unknown",
+      "ko": "과거 자격 기록이 불완전한 {count}명은 신인상 평가에서 보류했습니다.",
+      "en": "{count, plural, one {Rookie eligibility is unresolved for # player with incomplete prior records.} other {Rookie eligibility is unresolved for # players with incomplete prior records.}}",
+      "initialEs": "{count, plural, one {La elegibilidad de Rookie está sin resolver para # player con registros previos incompletos.} other {La elegibilidad de Rookie está sin resolver para los jugadores # con registros previos incompletos.}}",
+      "es": "{count, plural, one {Se dejó pendiente la evaluación de # jugador para el premio al Novato del Año por falta de registros de elegibilidad.} other {Se dejó pendiente la evaluación de # jugadores para el premio al Novato del Año por falta de registros de elegibilidad.}}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.poolHistory.help",
+      "ko": "계약금 초과 세금과 박탈 지명권의 배분 내역입니다. 추첨 결과는 저장되며 화면을 다시 열어도 바뀌지 않습니다.",
+      "en": "Review bonus-pool taxes and redistributed draft picks. Draws are saved and do not change when this view is reopened.",
+      "initialEs": "Valorar los impuestos de la piscina bono por firmar-pool y redistribuir los draft pick. Las correas se guardan y no cambian cuando esta vista es reabierta.",
+      "es": "Distribución del impuesto por exceso de bonos por firmar y de las selecciones retiradas. El sorteo queda guardado y no cambia al volver a abrir la pantalla.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.equipment.detail.showcaseKit",
+      "ko": "컴바인 밖 아마추어 보고서와 평가 정확도를 높입니다.",
+      "en": "Adds amateur reports outside the combine and improves scouting accuracy.",
+      "initialEs": "Adds amateur reports outside the combine and improves scouting accuracy.",
+      "es": "Añade informes de jugadores amateurs fuera del combine y mejora la precisión del scouting.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.lboard.ui.cbB",
+      "ko": "경쟁균형 B",
+      "en": "Balance round B",
+      "initialEs": "Saldo de la ronda B",
+      "es": "Ronda B de equilibrio competitivo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.rule5Trial.empty",
+      "ko": "아직 기록된 참가일이 없습니다.",
+      "en": "No attendance days recorded yet.",
+      "initialEs": "Todavía no se han registrado días de asistencia.",
+      "es": "no se han registrado días de asistencia todavía.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.building.kidsZone",
+      "ko": "키즈 존",
+      "en": "Kids Zone",
+      "initialEs": "Zona de niños",
+      "es": "Zona infantil",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.invest.ui.fixed",
+      "ko": "연간 고정 수익 {amount}",
+      "en": "Annual fixed income: {amount}",
+      "initialEs": "Ingresos fijos anuales: {amount}",
+      "es": "ingresos fijos anuales: {amount}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.scenario.recession",
+      "ko": "불황: 사용자 창단 자금 70%, 연봉 예산 75%, 연간 구단주 지원 75%.",
+      "en": "Recession: your starting cash is 70%, payroll budget 75%, and annual owner support 75% of the selected profile.",
+      "initialEs": "Recesión: su efectivo inicial es 70%, presupuesto de nómina 75%, y el propietario anual soporta 75% del perfil seleccionado.",
+      "es": "Recesión: efectivo inicial al 70%, presupuesto salarial al 75% y apoyo anual del propietario al 75% del perfil elegido.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.expansion.rules",
+      "ko": "3라운드에 걸쳐 구단마다 15명·15명·5명, 총 35명을 지명합니다. 기존 구단은 라운드마다 최대 1명을 내보냅니다.",
+      "en": "Each expansion club selects 15, 15 and 5 players across three rounds, for 35 total. An existing club loses at most one player per round.",
+      "initialEs": "Cada club de expansión selecciona a 15, 15 y 5 jugadores a través de tres rondas, para 35 total. Un club existente pierde a más de un jugador por ronda.",
+      "es": "Cada club de expansión elige 15, 15 y 5 jugadores en tres rondas: 35 en total. Cada club existente pierde como máximo un jugador por ronda.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.draft.unavailable",
+      "ko": "현재 순서에서 지명할 수 없는 선수입니다.",
+      "en": "This player cannot be selected with the current pick.",
+      "initialEs": "Este jugador no puede ser seleccionado con la elección actual.",
+      "es": "este jugador no puede ser seleccionado con la elección actual.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.savant.ui.extension",
+      "ko": "익스텐션",
+      "en": "Extension",
+      "initialEs": "Prórroga",
+      "es": "Extensión de lanzamiento",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.mlb.trade.rule5",
+      "ko": "룰 5 선수의 현역 등록을 유지할 자리가 필요합니다.",
+      "en": "The receiving club needs an active-roster place for the Rule 5 player.",
+      "initialEs": "El club receptor necesita un lugar de acción -plantilla para el jugador de la regla 5.",
+      "es": "El club receptor necesita espacio para mantener al jugador de la Regla 5 en la plantilla activa.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.scenario.ui.takeover",
+      "ko": "기존 구단 맡기",
+      "en": "Take over an existing club",
+      "initialEs": "Tomate un club existente",
+      "es": "Dirigir un club existente",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.lboard.mlb.shiftBan.name",
+      "ko": "수비 시프트 제한",
+      "en": "Limits on shifts",
+      "initialEs": "Límites de los cambios",
+      "es": "Restricciones de la formación defensiva",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.match.home",
+      "ko": "홈",
+      "en": "Home",
+      "initialEs": "Inicio",
+      "es": "Local",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.effect.injury.chance",
+      "ko": "부상 발생률",
+      "en": "Injury probability",
+      "initialEs": "Probabilidad de lesión",
+      "es": "probabilidad de lesión",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.invest.ui.cancellation",
+      "ko": "{name}: {year}년부터 해지",
+      "en": "{name}: cancelled from {year}",
+      "initialEs": "{name}: cancelada de {year}",
+      "es": "{name}: cancelación a partir de {year}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.lboard.ui.unionRefused",
+      "ko": "{item}: 선수협이 동의하지 않아 무산됐습니다",
+      "en": "{item}: the players' association refused, so it falls",
+      "initialEs": "{item}: la asociación de jugadores se negó, por lo que cae",
+      "es": "{item}: rechazada por falta de acuerdo de la asociación de jugadores",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.expansion.protection",
+      "ko": "{round}라운드 보호명단 · 구단당 최대 {limit}명",
+      "en": "Round {round} protection lists · up to {limit} per club",
+      "initialEs": "Lista redonda de protección {round} · hasta {limit} por club",
+      "es": "Lista de protección de la ronda {round} · máximo de {limit} jugadores por club",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.scenario.fantasyRanking",
+      "ko": "평가는 공개 능력·잠재력, 포지션 수요, 나이와 구단 연봉 예산을 반영합니다. 마지막 지명 후 선수단이 한 번에 재편됩니다.",
+      "en": "Ranking reflects public ability and potential, positional needs, age and the club payroll budget. Rosters change together after the final pick.",
+      "initialEs": "El ranking refleja capacidad pública y potencial, necesidades posicionales, edad y el presupuesto de la nómina de club. Las listas cambian juntos después de la elección final.",
+      "es": "La valoración tiene en cuenta la capacidad y el potencial públicos, las necesidades de cada posición, la edad y el presupuesto salarial. Las plantillas se reorganizan tras la última selección.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.winter.preArbitration",
+      "ko": "조정 전 갱신",
+      "en": "Pre-arbitration renewal",
+      "initialEs": "Renovación previa al arbitraje",
+      "es": "refundición previa al arbitraje",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.match.sequence",
+      "ko": "타석 배합",
+      "en": "Pitch sequence",
+      "initialEs": "secuencia de la puja",
+      "es": "Secuencia de lanzamientos",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.investment.plazaStake",
+      "ko": "구장 앞 상권 지분 20%",
+      "en": "20% Stake in the Ballpark Retail District",
+      "initialEs": "20% de estaca en el distrito de Ballpark",
+      "es": "Participación del 20% en la zona comercial del estadio",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.winterEvents.qoResponse",
+      "ko": "QO 응답과 40인 명단 마감",
+      "en": "QO responses and reserve-list deadline",
+      "initialEs": "Respuestas de QO y plazo de lista de reserva",
+      "es": "Respuestas de QO y plazo de lista de reserva",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.amateur.passHelp",
+      "ko": "10라운드 이내 지명을 포기하면 해당 슬롯 금액이 계약금 풀에서 빠집니다.",
+      "en": "Passing a pick in rounds 1–10 removes its slot value from your bonus pool.",
+      "initialEs": "Pasando una selección en rondas 1-10 elimina su valor de ranura de su piscina bono por firmar.",
+      "es": "Si renuncias a una selección de las diez primeras rondas, su valor se descuenta del cupo de bonos por firmar.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.scenario.kboHeroes.goal",
+      "ko": "6시즌 안에 한국시리즈 진출(동), 진출 2회(은), 한국시리즈 우승(금)",
+      "en": "Within six seasons: reach the Korean Series (bronze), reach it twice (silver), win the Korean Series (gold)",
+      "initialEs": "En seis temporadas: llegar a la Serie de Corea (bronce), llegar a ella dos veces (plata), ganar la Serie de Corea (oro)",
+      "es": "dentro de seis temporadas: llegar a Serie de Corea (bronce), llegar a ella dos veces (plata), ganar el Serie de Corea (oro)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.mlb.return.capacity",
+      "ko": "반환료·급여 예산과 조직 정원을 확인해 주세요.",
+      "en": "Check the return fee, payroll budget and organizational roster space.",
+      "initialEs": "Compruebe la tasa de retorno, el presupuesto de nómina y el espacio de organización plantilla.",
+      "es": "Comprueba la tarifa de devolución, el presupuesto salarial y el límite de jugadores de la organización.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.scenario.npbHokkaido.story2",
+      "ko": "첫 겨울에 연고 이전을 결정합니다. 새 땅의 팬을 얻고, 언젠가 자기 구장을 지어야 합니다.",
+      "en": "Decide the move in your first winter, win over a new region, and one day build your own park.",
+      "initialEs": "Decida el movimiento en su primer invierno, ganar sobre una nueva región, y un día construir su propio parque.",
+      "es": "Decide el traslado en tu primer invierno. Gana el apoyo de la nueva región y construye tu propio estadio algún día.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.invest.ui.effect.goodwill",
+      "ko": "도시 호감도",
+      "en": "City goodwill",
+      "initialEs": "Buena voluntad de la ciudad",
+      "es": "Relación con la ciudad",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.lboard.mlb.rosterLimit.name",
+      "ko": "현역 명단 인원",
+      "en": "Active roster size",
+      "initialEs": "Tamaño activo de plantilla",
+      "es": "tamaño plantilla activo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.policy.veteranMood",
+      "ko": "베테랑 불만",
+      "en": "Veterans unhappy",
+      "initialEs": "Veteranos infelices",
+      "es": "Descontento de los veteranos",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.winter.bonus",
+      "ko": "계약금(달러)",
+      "en": "Signing bonus (USD)",
+      "initialEs": "bono por firmar (USD)",
+      "es": "bono por firmar (USD)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.building.youthField",
+      "ko": "유소년 야구장",
+      "en": "Youth Baseball Field",
+      "initialEs": "Youth Béisbol Field",
+      "es": "Campo de béisbol juvenil",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.lboard.npb.extras.name",
+      "ko": "연장 규정",
+      "en": "Extra innings",
+      "initialEs": "Extra entradas",
+      "es": "Reglas de entradas extra",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.invest.ui.insuranceNote",
+      "ko": "보험금은 기록된 실제 비용만 결산 때 자동 지급합니다. 기존 기간의 비용은 환급하지 않으며 우천 보험은 제공하지 않습니다.",
+      "en": "Insurance automatically reimburses recorded actual costs at settlement. Past fees are not refunded. Rainout insurance is not offered.",
+      "initialEs": "El seguro reembolsa automáticamente los costes reales registrados en la liquidación. Los honorarios anteriores no son reembolsados.",
+      "es": "El seguro reembolsa automáticamente solo los costos reales registrados al hacer el balance. No cubre costos de periodos anteriores ni ofrece cobertura por lluvia.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.scenario.club.saltLake.short",
+      "ko": "피크스",
+      "en": "Peaks",
+      "initialEs": "Peaks",
+      "es": "Peaks",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.draft.plan",
+      "ko": "육성 계획을 확인해야 합니다.",
+      "en": "Check the development plan.",
+      "initialEs": "Comprueba el plan de desarrollo.",
+      "es": "Comprueba el plan de desarrollo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.setup.leagueB",
+      "ko": "B리그",
+      "en": "League B",
+      "initialEs": "Liga B",
+      "es": "Liga B",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.mlb.return.evidence",
+      "ko": "부상 상태이거나 이전 급여 증빙을 확인할 수 없습니다.",
+      "en": "The player is injured or prior salary evidence is unavailable.",
+      "initialEs": "El jugador está herido o no se dispone de pruebas de sueldos anteriores.",
+      "es": "el jugador está lesionado o no se dispone de pruebas de sueldo previo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.campus.blockReserved",
+      "ko": "기존 시설을 위한 예약 부지입니다.",
+      "en": "This plot is reserved for an existing facility.",
+      "initialEs": "Este complot está reservado para una instalación existente.",
+      "es": "Esta parcela está reservada para una instalación existente.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.scenario.npbKansai.story1",
+      "ko": "우승하면 도시가 들썩이지만, 연패하면 신문 1면이 단장을 탓합니다.",
+      "en": "Win and the whole city celebrates; lose a few and the front pages blame the GM.",
+      "initialEs": "Gana y toda la ciudad celebra; pierde unos cuantos, y las primeras páginas culpan a la gerente general.",
+      "es": "Cuando ganas, la ciudad celebra; cuando encadenas derrotas, las portadas culpan al gerente general.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.opening.vacancies",
+      "ko": "{clubs}개 구단에 총 {count}명의 빈자리가 있습니다. 구단당 175명 편성을 준비하려면 기존 FA 시장과 신인 계약으로 보강해야 합니다.",
+      "en": "{clubs, plural, one {# club has} other {# clubs have}} {count, plural, one {# vacancy} other {# vacancies}} in total. Fill them through the existing free-agent and prospect markets to prepare the 175-player organizations.",
+      "initialEs": "{clubs, plural, one {# club tiene} other {# clubs have}} {count, plural, one {# vacante} other {# vacantes}} en total. Llénalos a través del libre-agente existente y los mercados de perspectivas para preparar las organizaciones de 175jugador.",
+      "es": "Hay {count, plural, one {# vacante} other {# vacantes}} en {clubs, plural, one {# club} other {# clubes}}. Completa las organizaciones de 175 jugadores con contratos del mercado de agentes libres y de novatos.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.us.amateur.responseRefused",
+      "ko": "거절",
+      "en": "Declined",
+      "initialEs": "Declinado",
+      "es": "Declinado",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "port.content.operations.policy.independent",
+      "ko": "독립 구단은 겨울에만 정책을 바꿀 수 있습니다. 최대 3개를 선택하세요.",
+      "en": "Independent clubs can change policies only in winter. Choose up to three.",
+      "initialEs": "Los clubes independientes sólo pueden cambiar las políticas en invierno. Elija hasta tres.",
+      "es": "Los clubes independientes solo pueden cambiar sus políticas en invierno. Elige hasta tres.",
+      "review": "AI review; native review pending"
+    }
+  ],
+  "draftroom": [
+    {
+      "key": "draftroom.voices.vERDICT.message.16fd4fb5",
+      "ko": "한 자리를 메우는 데는 충분합니다.",
+      "en": "He's enough to fill a spot.",
+      "initialEs": "Es suficiente para llenar un lugar.",
+      "es": "Es suficiente para llenar un lugar.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.966c8aa6",
+      "ko": "부산진고",
+      "en": "Busan Jin High School",
+      "initialEs": "Busan Jin High School",
+      "es": "busan Jin High School",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.ko.endings.ea931bc2",
+      "ko": "따라간다.",
+      "en": "keeps pace.",
+      "initialEs": "sigue a ritmo.",
+      "es": "sigue a ritmo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.interview.key.7a3b1ce6",
+      "ko": "해외파",
+      "en": "Overseas Player",
+      "initialEs": "Overseas Player",
+      "es": "Experiencia en el extranjero",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.75872da6",
+      "ko": "광주아이티고",
+      "en": "Gwangju IT High School",
+      "initialEs": "Gwangju IT High School",
+      "es": "gwangju IT High School",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.biography.pATHWAY_INFO.qualification.53e74ef0",
+      "ko": "2년제 대학 졸업 예정",
+      "en": "Expected Two-Year College Graduate",
+      "initialEs": "Graduado de dos años de duración",
+      "es": "Próximo a graduarse de un programa universitario de dos años",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.draft_ai.defense.label.3be6f512",
+      "ko": "수비 추정",
+      "en": "Defense (Est.)",
+      "initialEs": "Defensa (Est.)",
+      "es": "Defensa (Est.)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.tRAITS.a3aec81e",
+      "ko": "꾸준함을 믿는 성실형",
+      "en": "Steady and Dependable",
+      "initialEs": "Estancia y dependencia",
+      "es": "Constante y trabajador",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.install.scoutAdvice.fc8ff205",
+      "ko": "해외 리그 기록이라 수준 차이를 감안해서 보세요.",
+      "en": "These are overseas league numbers, so factor in the difference in level.",
+      "initialEs": "Estos son números de las ligas de ultramar, por lo que factor en la diferencia de nivel.",
+      "es": "Son estadísticas de una liga extranjera. Ten en cuenta la diferencia de nivel.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.fanComments.e216cf73",
+      "ko": "반가움",
+      "en": "Glad to See Him",
+      "initialEs": "Me alegro de verlo",
+      "es": "Me alegro de verlo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.prospects.generatePool.8803e19e",
+      "ko": "대학 얼리",
+      "en": "College Early Entry",
+      "initialEs": "Entrada temprana en el colegio",
+      "es": "Universitario con entrada anticipada",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.scouting.needs.c.de3cee54",
+      "ko": "수비가 안정적인 포수",
+      "en": "A defensively steady catcher",
+      "initialEs": "Una receptor defensivamente estable",
+      "es": "Un receptor de defensa segura",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.bf2c6c30",
+      "ko": "한국사이버대",
+      "en": "Hanguk Cyber University",
+      "initialEs": "Hanguk Cyber University",
+      "es": "hanguk Cyber University",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.draft_ai.sb.group.d110c34f",
+      "ko": "타격 기록",
+      "en": "Batting Stats",
+      "initialEs": "Estaciones de bateo",
+      "es": "Estadísticas de bateo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.press.news.label.06780eed",
+      "ko": "전국 1라운드",
+      "en": "National Round 1",
+      "initialEs": "Ronda nacional 1",
+      "es": "de la primera ronda nacional",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.interview.middle.1de23be1",
+      "ko": "차분한 노력파",
+      "en": "Calm Hard Worker",
+      "initialEs": "Tranquilo, trabajador duro",
+      "es": "calmado trabajador duro",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.15ef68d2",
+      "ko": "아라빛고",
+      "en": "Arabit High School",
+      "initialEs": "Escuela secundaria Arabit",
+      "es": "Escuela secundaria de arabit",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.prospects.throwingHand.65c5e8e2",
+      "ko": "좌",
+      "en": "Left",
+      "initialEs": "Izquierda",
+      "es": "Izquierda",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.draft_ai.stuff.group.7ff13b06",
+      "ko": "능력 추정",
+      "en": "Ability Estimates",
+      "initialEs": "Estimaciones de capacidad",
+      "es": "Estimaciones de capacidad",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.prospects.battingHand.4118d67c",
+      "ko": "우",
+      "en": "Right",
+      "initialEs": "Bien.",
+      "es": "Derecha",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.season.sERVICE_NOTES.sangmu.676e9ddc",
+      "ko": "상무에서 실전 감각을 유지했다.",
+      "en": "Kept his game sharp at Sangmu.",
+      "initialEs": "Seguía su juego en Sangmu.",
+      "es": "Mantuvo el ritmo competitivo en Sangmu.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.gOOD.stuff.7516a094",
+      "ko": "공 끝이 살아 있어 타자 앞에서 한 번 더 뻗는다.",
+      "en": "The ball has life at the end and gets one more jump on the hitter.",
+      "initialEs": "La pelota tiene vida al final y tiene un salto más en el bateador.",
+      "es": "la pelota tiene vida al final y consigue un salto más en el bateador.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.biography.makeBiography.80a39667",
+      "ko": "2년제",
+      "en": "Two-Year College",
+      "initialEs": "Escuela de dos años",
+      "es": "Programa universitario de dos años",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.oPENERS.two_year.c22436d4",
+      "ko": "2년제에서 빨리 프로에 도전하고 싶었습니다.",
+      "en": "I wanted to take on pro ball quickly after two-year college.",
+      "initialEs": "Quería tomar un baile profesional rápido después de dos años de universidad.",
+      "es": "Quería dar pronto el salto al profesionalismo desde mi programa universitario de dos años.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.bAD.command.86a3831d",
+      "ko": "릴리스 포인트가 흔들린다. 같은 공을 두 번 못 던진다.",
+      "en": "His release point wavers. He can't throw the same pitch twice.",
+      "initialEs": "Su punto de liberación espera, no puede lanzar el mismo lanzamiento dos veces.",
+      "es": "Su punto de salida es inestable. No logra repetir el mismo lanzamiento.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.1fc4ca58",
+      "ko": "부평BC",
+      "en": "Bupyeong BC",
+      "initialEs": "Bupyeong BC",
+      "es": "Bupyeong BC",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.ce5b1cb2",
+      "ko": "약소",
+      "en": "Underdog",
+      "initialEs": "Underdog",
+      "es": "Modesto",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.gOOD.eye.1f4919d9",
+      "ko": "존을 아는 타자다. 불리한 카운트에서도 버틴다.",
+      "en": "He knows the zone. He hangs in there even when behind in the count.",
+      "initialEs": "Él conoce la zona, está ahí, incluso cuando está detrás de la cuenta.",
+      "es": "Conoce bien la zona y resiste incluso con una cuenta desfavorable.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.biography.rEGIONS.098ca0de",
+      "ko": "경기·강원",
+      "en": "Gyeonggi·Gangwon",
+      "initialEs": "Gyeonggi · Gangwon",
+      "es": "gyeonggi · Gangwon",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.names.surnames.dd67e98b",
+      "ko": "진",
+      "en": "Jin",
+      "initialEs": "Jin",
+      "es": "Jin",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.1347875e",
+      "ko": "종암고",
+      "en": "Jongam High School",
+      "initialEs": "Jongam High School",
+      "es": "jongam High School",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.bAD.power.fc173001",
+      "ko": "타구에 힘이 부족하다. 장타가 거의 없다.",
+      "en": "His contact lacks power. He rarely hits for extra bases.",
+      "initialEs": "Su contacto carece de poder. Rara vez golpea bases adicionales.",
+      "es": "Sus batazos carecen de fuerza y consigue pocos extrabases.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.prospects.aRCHETYPES.iF.b188da95",
+      "ko": "주 포지션 정착",
+      "en": "Settling at a Primary Position",
+      "initialEs": "Configuración en una posición primaria",
+      "es": "Consolidarse en su posición principal",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.press.options.answer.71d94b8a",
+      "ko": "캠프부터 1군에서 경쟁시킵니다. 올해 1군에서 보실 겁니다.",
+      "en": "We'll have this player compete for a first-team spot starting in camp. You'll see them on the first team this year.",
+      "initialEs": "Vamos a hacer que este jugador compita para un primer equipo a partir del campamento, los verás en el primer equipo este año.",
+      "es": "Competirá por un puesto en el primer equipo desde el campamento. Lo verán allí este año.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.season.rOUTE_LABELS.backup.dc6815b7",
+      "ko": "백업·보조 역할",
+      "en": "Backup/Support Role",
+      "initialEs": "Función de apoyo / apoyo",
+      "es": "Papel de suplente y apoyo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.oPENERS.late.82004dc1",
+      "ko": "기다리는 동안 솔직히 불안했어요. 이제 순번은 신경 안 쓰고 야구만 하겠습니다.",
+      "en": "Honestly, I was anxious while waiting. Now I'll stop worrying about the draft order and just play baseball.",
+      "initialEs": "Honestamente, estaba ansiosa mientras esperaba, ahora voy a dejar de preocuparme por el proyecto de orden y sólo jugar al béisbol.",
+      "es": "Sentía ansiedad mientras esperaba. Ahora dejaré de pensar en mi puesto en el draft y me concentraré en jugar béisbol.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.scouting.needs.iF.47820b0f",
+      "ko": "장타를 보탤 내야수",
+      "en": "An infielder to add power",
+      "initialEs": "Un infielder para añadir poder",
+      "es": "Un jugador de cuadro que aporte poder",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.season.rEASONS.1e605419",
+      "ko": "1군보다 2군 실전이 먼저라는 판단이었다.",
+      "en": "The call was that Futures League game action should come before the first team.",
+      "initialEs": "El llamado era que la acción de juego de Futures League debería venir antes que el primer equipo.",
+      "es": "Se decidió priorizar los partidos en ligas menores antes de subir al primer equipo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.fAIR.speed.38a39aa2",
+      "ko": "발이 빠른 편이다.",
+      "en": "He's on the faster side.",
+      "initialEs": "Está en el lado más rápido.",
+      "es": "Es bastante rápido.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.gOOD.speed.9a009331",
+      "ko": "1루까지 4초 초반. 내야 안타가 많다.",
+      "en": "Low 4-second home-to-first time. He racks up infield hits.",
+      "initialEs": "Baja 4-segundo casa-a-primera vez.",
+      "es": "Llega a primera en poco más de cuatro segundos y consigue muchos hits dentro del cuadro.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.scouting.sTYLES.immediate.f8472100",
+      "ko": "즉전형",
+      "en": "Ready-Now Type",
+      "initialEs": "Ready-Ahora Tipo",
+      "es": "Listo para contribuir ahora",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.b6985f48",
+      "ko": "송현고",
+      "en": "Songhyeon High School",
+      "initialEs": "Songhyeon High School",
+      "es": "songhyeon High School",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.engine.qs.firstLabel.63ddf975",
+      "ko": "{label}에서",
+      "en": "from {label}",
+      "initialEs": "de {label}",
+      "es": "de {label}",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.writer.draftNews.body.1232e5b0",
+      "ko": "{short} 구단 관계자는 “{quote}”고 말했다.",
+      "en": "A {short} club official said, “{quote}.”",
+      "initialEs": "Un oficial del club {short} dijo, \"{quote}\".",
+      "es": "Un oficial del club {short} dijo, \"{quote}\".",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.clubs.tEAMS.name.58c49993",
+      "ko": "SSG 랜더스",
+      "en": "SSG Landers",
+      "initialEs": "SSG Landers",
+      "es": "SSG Landers",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.names.surnames.5a62fd50",
+      "ko": "명",
+      "en": "Myung",
+      "initialEs": "Myung",
+      "es": "Myung",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.prospects.aRCHETYPES.oF.eedfcd0d",
+      "ko": "장타를 늘리기 위한 근력이 부족하다.",
+      "en": "Lacks the strength to add extra-base hits.",
+      "initialEs": "Lotas la fuerza para añadir hits extrabase.",
+      "es": "Le falta fuerza para aumentar sus extrabases.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.voices.install.scoutAdvice.de1a7291",
+      "ko": "비슷한 급의 {value} {similar}명 더 남아 있습니다. 급할 건 없습니다.",
+      "en": "{similar, plural, one{# more similar-caliber player remains} other{# more similar-caliber players remain}} at {value}. No need to rush.",
+      "initialEs": "{similar, plural, one{# more similar- caliber player reams} other{# more similar- caliber remakers remain}} en {value}. No hay necesidad de apresurarse.",
+      "es": "Quedan {similar, plural, one{# jugador de nivel similar} other{# jugadores de nivel similar}} en {value}. No hace falta apresurarse.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.catalog.institutions.b2fae18a",
+      "ko": "남평고",
+      "en": "Nampyeong High School",
+      "initialEs": "Nampyeong High School",
+      "es": "Nampyeong High School",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "draftroom.draft_ai.era.group.493471fa",
+      "ko": "투구 기록",
+      "en": "Pitching Stats",
+      "initialEs": "Estaciones de planchado",
+      "es": "Estadísticas de lanzamiento",
+      "review": "AI review; native review pending"
+    }
+  ],
+  "other": [
+    {
+      "key": "club.cities.sCENARIO_CITIES.province.9c479e8f",
+      "ko": "경상북도 울릉군",
+      "en": "Ulleung County, North Gyeongsang Province",
+      "initialEs": "Condado de Ulleung, provincia de Gyeongsang septentrional",
+      "es": "ulleung County, North Gyeongsang Province",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.store.pHASE_LABEL.regularSeason.b4070ed2",
+      "ko": "정규시즌",
+      "en": "Regular Season",
+      "initialEs": "Temporada regular",
+      "es": "Temporada regular",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.stadium.name.ce74fe8c",
+      "ko": "포항야구장",
+      "en": "Pohang Baseball Stadium",
+      "initialEs": "Pohang Baseball Stadium",
+      "es": "Pohang Baseball Stadium",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.province.59b03450",
+      "ko": "전북특별자치도",
+      "en": "Jeonbuk Special Self-Governing Province",
+      "initialEs": "Jeonbuk Special Self-Governing Province",
+      "es": "Jeonbuk Special Self-Governing Province",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.sCENARIO_CITIES.note.e55b2828",
+      "ko": "야구장이 없어 임시 구장(게임 가정)",
+      "en": "No ballpark, so a temporary ballpark is used (game assumption)",
+      "initialEs": "No hay balpark, así que se utiliza un balpark temporal (suposición de juego)",
+      "es": "No hay estadio de béisbol; se utiliza uno provisional (suposición del juego)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.prompt.kIND.injury.9b1c2ccc",
+      "ko": "부상 기사",
+      "en": "Injury Report",
+      "initialEs": "Informe sobre el perjuicio",
+      "es": "Noticia de lesión",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.894682d9",
+      "ko": "부천",
+      "en": "Bucheon",
+      "initialEs": "Bucheon",
+      "es": "Bucheon",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.734b13dd",
+      "ko": "삼성(라이온즈파크)의 연고지를 나눠 씀",
+      "en": "Shares the home of Samsung (Lions Park)",
+      "initialEs": "Comparte la casa de Samsung (Parque de Leones)",
+      "es": "comparte el hogar de Samsung (Lions Park)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.92199e8b",
+      "ko": "광주 KIA 권역",
+      "en": "Gwangju KIA's catchment",
+      "initialEs": "Captura de Gwangju KIA",
+      "es": "Zona de influencia de KIA en Gwangju",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.errors.message.network.8128cbeb",
+      "ko": "연결하지 못했습니다.",
+      "en": "Network connection failed.",
+      "initialEs": "La conexión de red falló.",
+      "es": "la conexión de red falló.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.competition.e42ba227",
+      "ko": "대전 한화와 충청권을 나눔",
+      "en": "Shares the Chungcheong region with Daejeon's Hanwha",
+      "initialEs": "Comparte la región de Chungcheong con el Hanwha de Daejeon",
+      "es": "comparte la región de Chungcheong con el Hanwha de Daejeon",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.bfcc2516",
+      "ko": "경기도",
+      "en": "Gyeonggi Province",
+      "initialEs": "Provincia de Gyeonggi",
+      "es": "gyeonggi Province",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.check.stateProblem.7de6b214",
+      "ko": "시즌 연도가 없습니다.",
+      "en": "Missing season year.",
+      "initialEs": "El año de la temporada que falta.",
+      "es": "Falta el año de la temporada.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.4d947560",
+      "ko": "수원 KT와 같은 경기 남부",
+      "en": "Southern Gyeonggi, shared with Suwon's KT",
+      "initialEs": "El sur de Gyeonggi, compartido con el KT de Suwon",
+      "es": "sur de Gyeonggi, compartido con el KT de Suwon",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.store.pHASE_LABEL.offseason.1d568cfb",
+      "ko": "오프시즌",
+      "en": "Offseason",
+      "initialEs": "Destemporada",
+      "es": "Temporada baja",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.check.stateProblem.298586fb",
+      "ko": "{id} 선수단이 손상되었습니다.",
+      "en": "Corrupted roster for {id}.",
+      "initialEs": "Corrupto plantilla para {id}.",
+      "es": "La plantilla de {id} está dañada.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.ed9208b5",
+      "ko": "대전광역시",
+      "en": "Daejeon Metropolitan City",
+      "initialEs": "Daejeon Metropolitan City",
+      "es": "daejeon Metropolitan City",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.providers.openai.generate.message.8128cbeb",
+      "ko": "연결하지 못했습니다.",
+      "en": "Network connection failed.",
+      "initialEs": "La conexión de red falló.",
+      "es": "la conexión de red falló.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.1611a5ea",
+      "ko": "한화(볼파크)의 연고지를 나눠 씀",
+      "en": "Shares the home of Hanwha (Ballpark)",
+      "initialEs": "Comparte la casa de Hanwha (Ballpark)",
+      "es": "comparte la casa de Hanwha (Ballpark)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.compress.text.4575e4a3",
+      "ko": "이 브라우저는 압축된 진행 파일을 열 수 없습니다.",
+      "en": "This browser can't open compressed save files.",
+      "initialEs": "Este navegador no puede abrir archivos de guardar comprimidos.",
+      "es": "Este navegador no puede abrir partidas comprimidas.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.a88c175a",
+      "ko": "대구 삼성과 포항 사이",
+      "en": "Between Daegu's Samsung and Pohang",
+      "initialEs": "Entre Samsung y Pohang de Daegu",
+      "es": "entre Samsung de Daegu y Pohang",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.note.436f89d8",
+      "ko": "충북 돔구장·프로구단 유치 공약(2026 지방선거)",
+      "en": "Campaign pledge to bring a dome stadium and pro club to North Chungcheong (2026 local elections)",
+      "initialEs": "La campaña se compromete a llevar un estadio de cúpula y un club pro a North Chungcheong (2026 elecciones locales)",
+      "es": "Promesa electoral de atraer un estadio techado y un club profesional a Chungcheong del Norte (elecciones locales de 2026)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.9392b593",
+      "ko": "대구광역시",
+      "en": "Daegu Metropolitan City",
+      "initialEs": "Daegu Metropolitan City",
+      "es": "daegu Metropolitan City",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.f560dc60",
+      "ko": "평택",
+      "en": "Pyeongtaek",
+      "initialEs": "Pyeongtaek",
+      "es": "Pyeongtaek",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.stadium.name.5a4b31e1",
+      "ko": "목동야구장",
+      "en": "Mokdong Baseball Stadium",
+      "initialEs": "Mokdong Baseball Stadium",
+      "es": "Mokdong Baseball Stadium",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.9627a40a",
+      "ko": "롯데(사직)의 연고지를 나눠 씀. 야구 열기가 가장 뜨거운 도시",
+      "en": "Shares the home of Lotte (Sajik), the most baseball-mad city",
+      "initialEs": "Comparte la casa de Lotte (Sajik), la ciudad más loca",
+      "es": "Comparte la zona de Lotte (Sajik). Es la ciudad con mayor pasión por el béisbol.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.providers.gemini.generate.message.02cad08b",
+      "ko": "모델이 이 기사를 쓰지 않기로 했습니다.",
+      "en": "The model declined to write this article.",
+      "initialEs": "El modelo se negó a escribir este artículo.",
+      "es": "el modelo se negó a escribir este artículo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.prompt.kIND.game.08cbb1ec",
+      "ko": "경기 기사",
+      "en": "Game Recap",
+      "initialEs": "Grabación del juego",
+      "es": "Crónica del partido",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.sCENARIO_CITIES.competition.7a0da299",
+      "ko": "LG·두산(잠실)과 키움(고척)까지 세 구단이 이미 나눠 가진 최대 시장",
+      "en": "The biggest market, already split among three clubs: LG and Doosan (Jamsil) and Kiwoom (Gocheok)",
+      "initialEs": "El mercado más grande, ya dividido entre tres clubes: LG, Doosan (Jamsil) y Kiwoom (Gocheok)",
+      "es": "el mercado más grande, ya dividido entre tres clubes: LG, Doosan (Jamsil) y Kiwoom (Gocheok)",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.check.stateProblem.aeeeae2b",
+      "ko": "시즌 기록({key})이 없습니다.",
+      "en": "Missing season record ({key}).",
+      "initialEs": "Registro de la temporada desaparecida ({key}).",
+      "es": "Faltan los registros de la temporada ({key}).",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.stadium.name.cc718f86",
+      "ko": "청주야구장",
+      "en": "Cheongju Baseball Stadium",
+      "initialEs": "Cheongju Baseball Stadium",
+      "es": "Cheongju Baseball Stadium",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.728d9f63",
+      "ko": "강원특별자치도",
+      "en": "Gangwon State",
+      "initialEs": "Gangwon Special Self-Governing Province",
+      "es": "gangwon Special Self-Governing Province",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.providers.gemini.generate.message.650c067c",
+      "ko": "모델 응답을 읽지 못했습니다.",
+      "en": "Failed to read model response.",
+      "initialEs": "No se pudo leer la respuesta del modelo.",
+      "es": "no se ha leído la respuesta modelo.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.competition.9c9f532b",
+      "ko": "부산 롯데와 가깝지만 광역시 단독 시장",
+      "en": "Close to Busan's Lotte, but the only club in a metropolitan city",
+      "initialEs": "Cerca de la Lotte de Busan, pero el único club de una ciudad metropolitana",
+      "es": "cerca de la Lotte de Busan, pero el único club en una ciudad metropolitana",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.errors.failure.wait.c4529ba3",
+      "ko": "잠시 뒤에",
+      "en": "shortly",
+      "initialEs": "En breve",
+      "es": "En breve",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.competition.c1a0eea4",
+      "ko": "대구 삼성의 제2 홈구장",
+      "en": "Second home ballpark of Daegu's Samsung",
+      "initialEs": "Segundo balpark de Daegu Samsung",
+      "es": "Segundo estadio de Daegu Samsung",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.sCENARIO_CITIES.name.ea9858ee",
+      "ko": "서울",
+      "en": "Seoul",
+      "initialEs": "Seúl",
+      "es": "Seúl",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.ce29a185",
+      "ko": "SSG가 떠난 문학야구장을 이어받습니다",
+      "en": "Takes over Munhak Stadium, left behind by SSG",
+      "initialEs": "Se hace cargo del estadio Munhak, dejado atrás por SSG",
+      "es": "se hace cargo del Estadio Munhak, dejado atrás por SSG",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.store.pHASE_LABEL.postseason.a0f7a345",
+      "ko": "포스트시즌",
+      "en": "Postseason",
+      "initialEs": "Posttemporada",
+      "es": "Posttemporada",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.00bce46f",
+      "ko": "김해 임시 야구장",
+      "en": "Gimhae Temporary Ballpark",
+      "initialEs": "Gimhae Temporal Ballpark",
+      "es": "Estadio provisional de Gimhae",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.1c0fc803",
+      "ko": "용인",
+      "en": "Yongin",
+      "initialEs": "Yongin",
+      "es": "Yongin",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.types.medium.label.864f343c",
+      "ko": "중형 구장",
+      "en": "Mid-Size Ballpark",
+      "initialEs": "Mid-Size Ballpark",
+      "es": "Estadio mediano",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.cITIES.note.9487efc3",
+      "ko": "프로구단 유치 추진. 임시 구장(게임 가정)",
+      "en": "Working to attract a pro club. Temporary ballpark (game assumption).",
+      "initialEs": "Trabajando para atraer un club profesional. Balpark temporal (suposición de juego).",
+      "es": "Se busca atraer un club profesional. Estadio provisional (suposición del juego).",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.check.stateProblem.e5935da1",
+      "ko": "구단 목록이 없습니다.",
+      "en": "Missing club list.",
+      "initialEs": "Lista de club que falta.",
+      "es": "Falta la lista de clubes.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.check.stateProblem.9e22b910",
+      "ko": "다음 경기 위치가 없습니다.",
+      "en": "Missing next game location.",
+      "initialEs": "Desaparece la próxima ubicación del juego.",
+      "es": "Falta la posición del próximo partido.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "story.errors.message.quota.c0f826d5",
+      "ko": "계정의 사용 한도나 크레딧이 바닥났습니다 ({status}). 기다려도 풀리지 않으니 제공자 사이트에서 결제·한도를 확인하세요.",
+      "en": "Account quota or credits depleted ({status}). Waiting will not resolve this; please verify billing and limits on the provider website.",
+      "initialEs": "Cuota de cuenta o créditos agotados ({status}). Esperando no resolverá esto; por favor, verifique la facturación y los límites en el sitio web del proveedor.",
+      "es": "Cuota de cuenta o créditos agotados ({status}). Esperando no resolverá esto; por favor, verifique la facturación y los límites en el sitio web del proveedor.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.types.longTermOperation.label.02a73cee",
+      "ko": "장기 관리 위탁",
+      "en": "Long-Term Management Contract",
+      "initialEs": "Contrato de gestión a largo plazo",
+      "es": "Contrato de gestión a largo plazo",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "model.types.text.3c982b52",
+      "ko": "양",
+      "en": "S",
+      "initialEs": "Cambiar",
+      "es": "Ambas",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "save.format.parseSave.cab491bc",
+      "ko": "시뮬레이션 {from}에서 만든 진행 파일을 옮기지 못했습니다.",
+      "en": "Failed to migrate save file created in simulation {from}.",
+      "initialEs": "No migró archivo de guardar creado en simulación {from}.",
+      "es": "No se pudo migrar la partida creada con la simulación {from}.",
+      "review": "AI review; native review pending"
+    },
+    {
+      "key": "club.cities.text.c1c5a38e",
+      "ko": "무등 임시 구장",
+      "en": "Mudeung temporary ground",
+      "initialEs": "Tierra temporal de Mudeung",
+      "es": "Estadio provisional de Mudeung",
+      "review": "AI review; native review pending"
+    }
+  ]
+}

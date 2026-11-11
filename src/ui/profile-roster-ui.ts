@@ -1,4 +1,4 @@
-import { getLocale, t } from '../i18n';
+import { getDisplayLocale as getLocale, t } from '../i18n';
 import labels from '../i18n/profiles/roster-ui.json';
 import { leagueProfile } from '../rules/profile';
 

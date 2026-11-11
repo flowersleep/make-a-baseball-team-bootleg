@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import { DifficultyStars } from '../../presentation/DifficultyStars';
 import { Icon } from '../../presentation/Icon';
 import { fictionalText } from '../../presentation/fictional-labels';
-import { getLocale } from '../../i18n/index';
+import { getDisplayLocale as getLocale } from '../../i18n/index';
 import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from '../profile-founding-ui';
 import { PARENT_COMPANY_TYPES, type ParentCompanyType } from '../../club/types';
 import { budgetFor, STADIUM_PLANS } from '../../league/expansion';

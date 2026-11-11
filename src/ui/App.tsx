@@ -1,6 +1,6 @@
 import { profileMigrationNotice } from './profile-migration';
 import { quarantineFailedAutosave } from '../save/recovery';
-import { display as __i18n_display, k as __i18n_k, t as __i18n_t, getLocale } from '../i18n/index';
+import { display as __i18n_display, k as __i18n_k, t as __i18n_t, getDisplayLocale as getLocale } from '../i18n/index';
 import { scenarioDef } from '../league/scenarios';
 import { setEra, startYear } from '../league/era';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';

@@ -19,9 +19,9 @@ export function profileStoryIdentities(s:StoryIdentityState, value:string, local
     aliases.set(npbClubName(club),view.name);aliases.set(club.nickname.ko,view.short);
   }
   const bio=biography.biography;
-  for(const row of [bio.high,bio.college,bio.corporate,bio.note,bio.nationality,...Object.values(bio.pathway),...Object.values(bio.qualification)]) aliases.set(row.ko,row[nameLocale(locale)]);
+  for(const row of [bio.high,bio.college,bio.corporate,bio.note,bio.nationality,...Object.values(bio.pathway),...Object.values(bio.qualification)]) aliases.set(row.ko,row[locale]);
   for(const club of biography.clubs)for(const kind of ['high','college','corporate'] as const)
-    aliases.set(`${club.city.ko} ${bio[kind].ko}`,`${club.city[nameLocale(locale)]}${locale==='ja'?'':' '}${bio[kind][nameLocale(locale)]}`);
+    aliases.set(`${club.city.ko} ${bio[kind].ko}`,`${club.city[nameLocale(locale)]}${locale==='ja'?'':' '}${bio[kind][locale]}`);
   const sources=[...aliases.keys()].filter((key)=>aliases.get(key)!==key).sort((a,b)=>b.length-a.length);
   if(!sources.length)return value;
   const suffix=/(?=(?:[은는이가을를의와과]|으로|로|에서|에|전(?:에서|의|은|이|을|에)?)(?:$|[^가-힣A-Za-z0-9])|$|[^가-힣A-Za-z0-9])/.source;

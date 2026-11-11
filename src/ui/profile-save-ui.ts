@@ -1,5 +1,5 @@
 import resource from '../i18n/profiles/npb-save-ui.json';
-import { getLocale, t } from '../i18n';
+import { getDisplayLocale as getLocale, t } from '../i18n';
 import type { NamedSaveSummary } from '../save/slots';
 import { AUTO_SLOT, UNDO_SLOT, BACKUP_SLOTS } from '../save/store';
 

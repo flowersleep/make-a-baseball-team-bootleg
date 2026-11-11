@@ -7,12 +7,14 @@
       "city": {
         "ko": "도쿄",
         "en": "Tokyo",
-        "ja": "東京"
+        "ja": "東京",
+        "es": "Tokio"
       },
       "nickname": {
         "ko": "루미나스",
         "en": "Luminas",
-        "ja": "ルミナス"
+        "ja": "ルミナス",
+        "es": "Luminas"
       },
       "color": "#4c7c72",
       "dome": true,
@@ -25,12 +27,14 @@
       "city": {
         "ko": "니시노미야",
         "en": "Nishinomiya",
-        "ja": "西宮"
+        "ja": "西宮",
+        "es": "Nishinomiya"
       },
       "nickname": {
         "ko": "스톰게일스",
         "en": "Stormgales",
-        "ja": "ストームゲイルズ"
+        "ja": "ストームゲイルズ",
+        "es": "Sormgales"
       },
       "color": "#805b92",
       "dome": false,
@@ -43,12 +47,14 @@
       "city": {
         "ko": "나고야",
         "en": "Nagoya",
-        "ja": "名古屋"
+        "ja": "名古屋",
+        "es": "Nagoya"
       },
       "nickname": {
         "ko": "실버윙스",
         "en": "Silverwings",
-        "ja": "シルバーウィングス"
+        "ja": "シルバーウィングス",
+        "es": "Silverwings"
       },
       "color": "#96753e",
       "dome": true,
@@ -61,12 +67,14 @@
       "city": {
         "ko": "히로시마",
         "en": "Hiroshima",
-        "ja": "広島"
+        "ja": "広島",
+        "es": "Hiroshima"
       },
       "nickname": {
         "ko": "블루핀스",
         "en": "Bluefins",
-        "ja": "ブルーフィンズ"
+        "ja": "ブルーフィンズ",
+        "es": "Bluefins"
       },
       "color": "#527e9c",
       "dome": false,
@@ -79,12 +87,14 @@
       "city": {
         "ko": "도쿄",
         "en": "Tokyo",
-        "ja": "東京"
+        "ja": "東京",
+        "es": "Tokio"
       },
       "nickname": {
         "ko": "스타레인스",
         "en": "Star Rains",
-        "ja": "スターレインズ"
+        "ja": "スターレインズ",
+        "es": "Ranas de estrellas"
       },
       "color": "#a16976",
       "dome": false,
@@ -97,12 +107,14 @@
       "city": {
         "ko": "요코하마",
         "en": "Yokohama",
-        "ja": "横浜"
+        "ja": "横浜",
+        "es": "Yokohama"
       },
       "nickname": {
         "ko": "웨이브릿츠",
         "en": "Wavelets",
-        "ja": "ウェーブレッツ"
+        "ja": "ウェーブレッツ",
+        "es": "Wavelets"
       },
       "color": "#7d823c",
       "dome": false,
@@ -115,12 +127,14 @@
       "city": {
         "ko": "후쿠오카",
         "en": "Fukuoka",
-        "ja": "福岡"
+        "ja": "福岡",
+        "es": "Fukuoka"
       },
       "nickname": {
         "ko": "엠버스",
         "en": "Embers",
-        "ja": "エンバーズ"
+        "ja": "エンバーズ",
+        "es": "Embers"
       },
       "color": "#91587c",
       "dome": true,
@@ -133,12 +147,14 @@
       "city": {
         "ko": "오사카",
         "en": "Osaka",
-        "ja": "大阪"
+        "ja": "大阪",
+        "es": "Osaka"
       },
       "nickname": {
         "ko": "문크레스트스",
         "en": "Mooncrests",
-        "ja": "ムーンクレスツ"
+        "ja": "ムーンクレスツ",
+        "es": "Manzanas"
       },
       "color": "#4a8b87",
       "dome": true,
@@ -151,12 +167,14 @@
       "city": {
         "ko": "도코로자와",
         "en": "Tokorozawa",
-        "ja": "所沢"
+        "ja": "所沢",
+        "es": "Tokorozawa"
       },
       "nickname": {
         "ko": "그린아크스",
         "en": "Green Arcs",
-        "ja": "グリーンアークス"
+        "ja": "グリーンアークス",
+        "es": "Arcos verdes"
       },
       "color": "#94715c",
       "dome": true,
@@ -169,12 +187,14 @@
       "city": {
         "ko": "센다이",
         "en": "Sendai",
-        "ja": "仙台"
+        "ja": "仙台",
+        "es": "Sendai"
       },
       "nickname": {
         "ko": "스노우핀스",
         "en": "Snowfins",
-        "ja": "スノーフィンズ"
+        "ja": "スノーフィンズ",
+        "es": "Snowfins"
       },
       "color": "#667eae",
       "dome": false,
@@ -187,12 +207,14 @@
       "city": {
         "ko": "지바",
         "en": "Chiba",
-        "ja": "千葉"
+        "ja": "千葉",
+        "es": "Chiba"
       },
       "nickname": {
         "ko": "타이드스톤스",
         "en": "Tidestones",
-        "ja": "タイドストーンズ"
+        "ja": "タイドストーンズ",
+        "es": "Piedras"
       },
       "color": "#9a703e",
       "dome": false,
@@ -205,12 +227,14 @@
       "city": {
         "ko": "기타히로시마",
         "en": "Kitahiroshima",
-        "ja": "北広島"
+        "ja": "北広島",
+        "es": "Kitahiroshima"
       },
       "nickname": {
         "ko": "프로스트윙스",
         "en": "Frostwings",
-        "ja": "フロストウィングス"
+        "ja": "フロストウィングス",
+        "es": "Frotaciones"
       },
       "color": "#6f719a",
       "dome": true,
@@ -222,48 +246,56 @@
       "name": {
         "ko": "시즈오카",
         "en": "Shizuoka",
-        "ja": "静岡"
+        "ja": "静岡",
+        "es": "Shizuoka"
       },
       "stadium": {
         "ko": "시즈오카 신도시 파크",
         "en": "Shizuoka New Town Park",
-        "ja": "静岡ニュータウン球場"
+        "ja": "静岡ニュータウン球場",
+        "es": "shizuoka New Town Park"
       }
     },
     "niigata": {
       "name": {
         "ko": "니가타",
         "en": "Niigata",
-        "ja": "新潟"
+        "ja": "新潟",
+        "es": "Niigata"
       },
       "stadium": {
         "ko": "니가타 신도시 파크",
         "en": "Niigata New Town Park",
-        "ja": "新潟ニュータウン球場"
+        "ja": "新潟ニュータウン球場",
+        "es": "niigata New Town Park"
       }
     },
     "kyoto": {
       "name": {
         "ko": "교토",
         "en": "Kyoto",
-        "ja": "京都"
+        "ja": "京都",
+        "es": "Kyoto"
       },
       "stadium": {
         "ko": "교토 신도시 파크",
         "en": "Kyoto New Town Park",
-        "ja": "京都ニュータウン球場"
+        "ja": "京都ニュータウン球場",
+        "es": "kyoto New Town Park"
       }
     },
     "matsuyama": {
       "name": {
         "ko": "마쓰야마",
         "en": "Matsuyama",
-        "ja": "松山"
+        "ja": "松山",
+        "es": "Matsuyama"
       },
       "stadium": {
         "ko": "마쓰야마 신도시 파크",
         "en": "Matsuyama New Town Park",
-        "ja": "松山ニュータウン球場"
+        "ja": "松山ニュータウン球場",
+        "es": "Matsuyama New Town Park"
       }
     }
   },
@@ -271,60 +303,71 @@
     "high": {
       "ko": "가상 고교",
       "en": "Fictional high school",
-      "ja": "架空高校"
+      "ja": "架空高校",
+      "es": "Escuela secundaria ficticia"
     },
     "college": {
       "ko": "가상 대학",
       "en": "Fictional university",
-      "ja": "架空大学"
+      "ja": "架空大学",
+      "es": "universidad ficticia"
     },
     "corporate": {
       "ko": "가상 사회인팀",
       "en": "Fictional corporate club",
-      "ja": "架空社会人チーム"
+      "ja": "架空社会人チーム",
+      "es": "club corporativo ficticio"
     },
     "note": {
       "ko": "일본형 가상 아마추어 경력",
       "en": "Fictional Japanese amateur history",
-      "ja": "日本型の架空アマチュア経歴"
+      "ja": "日本型の架空アマチュア経歴",
+      "es": "historia de aficionados japoneses ficticio"
     },
     "nationality": {
       "ko": "일본",
       "en": "Japan",
-      "ja": "日本"
+      "ja": "日本",
+      "es": "Japón"
     },
     "pathway": {
       "high": {
         "ko": "고졸",
         "en": "High school",
-        "ja": "高校"
+        "ja": "高校",
+        "es": "Escuela secundaria"
       },
       "college": {
         "ko": "대졸",
         "en": "College",
-        "ja": "大学"
+        "ja": "大学",
+        "es": "Escuela"
       },
       "corporate": {
         "ko": "사회인",
         "en": "Corporate club",
-        "ja": "社会人"
+        "ja": "社会人",
+        "es": "Club corporativo"
       }
     },
     "qualification": {
       "high": {
         "ko": "고졸 예정",
         "en": "High-school graduate candidate",
-        "ja": "高校卒業見込"
+        "ja": "高校卒業見込",
+        "es": "candidato a graduado de secundaria"
       },
       "college": {
         "ko": "대학 과정",
         "en": "University course",
-        "ja": "大学課程"
+        "ja": "大学課程",
+        "es": "curso universitario"
       },
       "corporate": {
         "ko": "사회인",
         "en": "Corporate club",
-        "ja": "社会人"
+        "ja": "社会人",
+        "es": "Club corporativo"
       }
     }
   },
@@ -332,34 +375,40 @@
     "club": {
       "ko": "{city} {nickname}",
       "en": "{city} {nickname}",
-      "ja": "{city}{nickname}"
+      "ja": "{city}{nickname}",
+      "es": "{city} {nickname}"
     },
     "park": {
       "ko": "{city} {nickname} 파크",
       "en": "{city} {nickname} Park",
-      "ja": "{city}・{nickname}球場"
+      "ja": "{city}・{nickname}球場",
+      "es": "Parque {city} {nickname}"
     },
     "owner": {
       "ko": "{nickname} 그룹",
       "en": "{nickname} Group",
-      "ja": "{nickname}グループ"
+      "ja": "{nickname}グループ",
+      "es": "Grupo {nickname}"
     }
   },
   "currency": {
     "unit": {
       "ko": " 엔",
       "en": "JPY",
-      "ja": "円"
+      "ja": "円",
+      "es": "JPY"
     },
     "man": {
       "ko": "만",
       "en": "10,000",
-      "ja": "万"
+      "ja": "万",
+      "es": "10,000"
     },
     "oku": {
       "ko": "억",
       "en": "100,000,000",
-      "ja": "億"
+      "ja": "億",
+      "es": "100,000,000"
     }
   }
 }

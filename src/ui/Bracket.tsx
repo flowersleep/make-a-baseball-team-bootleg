@@ -5,7 +5,7 @@ import { display as __i18n_display, displayText as __i18n_displayText, k as __i1
 import { bracketView, type BracketSeries, type BracketSide, type BracketView } from '../league/postseason';
 import type { LeagueState } from '../league/state';
 import { shortName } from '../league/views';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { competitionText } from '../league/profile-competition-view';
 
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;

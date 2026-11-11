@@ -31,5 +31,16 @@
     "startupTitle": "ゲームを起動できません",
     "title": "新球団シミュレーター",
     "unauthorized": "許可されていない保存リクエストです。"
+  },
+  "es": {
+    "exit": "Salir",
+    "failureDetail": "Tus partidas guardadas y copias de seguridad siguen disponibles.",
+    "failureMessage": "La pantalla del juego se detuvo y no se puede guardar el progreso más reciente.",
+    "failureTitle": "Error de la pantalla del juego",
+    "return": "Volver",
+    "startupMessage": "Comprueba que puedas escribir en la carpeta saves del juego. Mueve toda la carpeta del juego a una ubicación con permiso de escritura y vuelve a iniciarlo.",
+    "startupTitle": "No se puede iniciar el juego",
+    "title": "Simulador de equipo de béisbol",
+    "unauthorized": "Esta solicitud de guardado no está autorizada."
   }
 }

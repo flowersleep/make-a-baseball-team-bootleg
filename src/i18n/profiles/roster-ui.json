@@ -2,61 +2,73 @@
   "farmYear": {
     "ko": "{year} {farm}",
     "en": "{year} {farm}",
-    "ja": "{year}年 {farm}"
+    "ja": "{year}年 {farm}",
+    "es": "{year} {farm}"
   },
   "farmResults": {
     "ko": "{farm} 성적",
     "en": "{farm} statistics",
-    "ja": "{farm}成績"
+    "ja": "{farm}成績",
+    "es": "Estadísticas {farm}"
   },
   "farmRecent": {
     "ko": "{farm} 최근 {n}경기",
     "en": "Last {n} {farm} games",
-    "ja": "{farm}直近{n}試合"
+    "ja": "{farm}直近{n}試合",
+    "es": "última {n} {farm} juegos"
   },
   "demote": {
     "ko": "말소 ({farm})",
     "en": "Deregister ({farm})",
-    "ja": "登録抹消（{farm}）"
+    "ja": "登録抹消（{farm}）",
+    "es": "desregistro ({farm})"
   },
   "toFarm": {
     "ko": "{farm} 배치",
     "en": "Assign to {farm}",
-    "ja": "{farm}へ配置"
+    "ja": "{farm}へ配置",
+    "es": "asignar a {farm}"
   },
   "reserveNote": {
     "ko": "경기 명단 밖에서 재활·훈련하는 선수들입니다. 훈련한 시간도 원작 성장 계산에 반영됩니다.",
     "en": "Players outside the playing roster rehabilitate and train. Training time contributes to the original development model.",
-    "ja": "試合に出場する名簿の外でリハビリ・練習をする選手です。練習日数も原作の成長計算に反映されます。"
+    "ja": "試合に出場する名簿の外でリハビリ・練習をする選手です。練習日数も原作の成長計算に反映されます。",
+    "es": "Los jugadores fuera de la obra plantilla rehabilitan y entrenan. El tiempo de capacitación contribuye al modelo de desarrollo original."
   },
   "farmNote": {
     "ko": "표의 마이너 기록은 올해 {farm} 성적입니다. 비경기 육성 명단에서는 별도 경기 기록을 만들지 않습니다.",
     "en": "Minor-league statistics in this table are from this year's {farm}. The non-playing development roster does not generate separate game records.",
-    "ja": "表のマイナー記録は今年の{farm}成績です。試合を行わない育成名簿では別の試合記録を作成しません。"
+    "ja": "表のマイナー記録は今年の{farm}成績です。試合を行わない育成名簿では別の試合記録を作成しません。",
+    "es": "Las estadísticas de minor@-@ liga de esta tabla son de {farm} de este año. El desarrollo no-juego plantilla no genera registros de juego separados."
   },
   "manual": {
     "ko": "직접 관리: 1군 등록·말소, {farm}·비경기 육성 명단 배치, 투수 보직과 플래툰을 정합니다. 미지정 자리는 감독이 채웁니다. 말소 후 재등록 대기 기간은 {days}일이며, 계약·외국인·포스트시즌 명단 제한도 적용됩니다.",
     "en": "Manage registrations, {farm} and non-playing development assignments, pitching roles and platoons. The manager fills unspecified positions. Re-registration requires {days} days after deregistration; contract, foreign-player and postseason roster limits also apply.",
-    "ja": "一軍登録・抹消、{farm}・試合を行わない育成名簿への配置、投手の役割とプラトーンを指定します。未指定の枠は監督が編成します。抹消後の再登録待機は{days}日で、契約・外国人・ポストシーズンの名簿制限も適用されます。"
+    "ja": "一軍登録・抹消、{farm}・試合を行わない育成名簿への配置、投手の役割とプラトーンを指定します。未指定の枠は監督が編成します。抹消後の再登録待機は{days}日で、契約・外国人・ポストシーズンの名簿制限も適用されます。",
+    "es": "gestión de las inscripciones, {farm} y tareas de desarrollo no-juego, papel de lanzamiento y platones. El mánager llena posiciones no especificadas. Re@-@ registro requiere {days} días después de la desinscripción; contrato, precursor y posttemporada de los límites plantilla también se aplican."
   },
   "automatic": {
     "ko": "감독에게 맡기기: 기존 평가·배치 주기에 따라 1군과 {farm}·비경기 육성 명단을 편성하며, 리그의 등록 제한을 지킵니다.",
     "en": "The manager uses the existing evaluation and assignment cycle to organize the first team, {farm} and non-playing development roster within league registration limits.",
-    "ja": "監督が既存の評価・編成周期に従い、一軍・{farm}・試合を行わない育成名簿をリーグの登録制限内で編成します。"
+    "ja": "監督が既存の評価・編成周期に従い、一軍・{farm}・試合を行わない育成名簿をリーグの登録制限内で編成します。",
+    "es": "El mánager utiliza el ciclo de evaluación y asignación existente para organizar el primer equipo, {farm} y desarrollo no-juego plantilla dentro de los límites de registro de ligas."
   },
   "injuryLabel": {
     "ko": "부상 · 경미",
     "en": "Injured · Minor injuries",
-    "ja": "負傷・軽傷"
+    "ja": "負傷・軽傷",
+    "es": "lesionados · Lesiones menores"
   },
   "injuryCounts": {
     "ko": "{hurt}명 · {knocks}명",
     "en": "{hurt} players · {knocks} players",
-    "ja": "{hurt}人・{knocks}人"
+    "ja": "{hurt}人・{knocks}人",
+    "es": "Reproductores {hurt} · Reproductores {knocks}"
   },
   "injurySummary": {
     "ko": "부상 {hurt} · 경미 {knocks}",
     "en": "Injured {hurt} · Minor injuries {knocks}",
-    "ja": "負傷{hurt}・軽傷{knocks}"
+    "ja": "負傷{hurt}・軽傷{knocks}",
+    "es": "heridas {hurt} · lesiones menores {knocks}"
   }
 }

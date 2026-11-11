@@ -211,7 +211,8 @@
         "セーブ"
       ],
       "skipIf": [
-        "블론세이브"
+        "블론세이브",
+        "세이브에 저장"
       ],
       "es": [
         "salvamento",
@@ -367,7 +368,8 @@
         "대타자"
       ],
       "es": [
-        "bateador emergente"
+        "bateador emergente",
+        "bateadores emergentes"
       ]
     },
     {
@@ -435,7 +437,8 @@
         "契約金"
       ],
       "es": [
-        "bono por firmar"
+        "bono por firmar",
+        "bonos por firmar"
       ]
     },
     {

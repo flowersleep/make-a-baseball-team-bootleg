@@ -14,7 +14,7 @@ import { markWatched, spoilerHidden } from './display';
 import { MatchRelay as PitchRelay } from '../match/MatchRelay';
 import { useUi } from './useDisplay';
 import { profileBoxView } from './profile-record-text';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 
 type Tab = 'box' | 'pbp' | 'story';
 const SPEEDS: [string, number][] = [

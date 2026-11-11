@@ -1,5 +1,5 @@
 import { rng } from '../draftroom';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import messages from '../i18n/profiles/npb-draft.json';
 import { leagueProfile } from '../rules/profile';
 import type { SimultaneousDraftPolicy } from '../rules/draft';

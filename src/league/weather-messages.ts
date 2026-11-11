@@ -3,7 +3,7 @@ import type { Locale } from '../i18n';
 import resource from '../i18n/profiles/weather.json';
 
 export const weatherMessage = (key: keyof typeof resource, values: Record<string, string | number> = {}, locale: Locale = 'ko'): string =>
-  resource[key][nameLocale(locale)].replace(/\{(\w+)\}/g, (token, name: string) => String(values[name] ?? token));
+  resource[key][locale].replace(/\{(\w+)\}/g, (token, name: string) => String(values[name] ?? token));
 
 /** Locale-neutral amount in canonical saved Korean. No exchange rate or display preference is applied. */
 export function nativeWeatherRepairNote(cost: number, storageUnit: number, code: 'KRW' | 'JPY' | 'USD'): string {

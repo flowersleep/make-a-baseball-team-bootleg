@@ -1,4 +1,4 @@
-import { getLocale, t } from '../i18n';
+import { getDisplayLocale as getLocale, t } from '../i18n';
 import labels from '../i18n/profiles/npb-club-milestones.json';
 import { startYear } from '../league/era';
 import { profileYearDates } from '../league/profile-calendar';

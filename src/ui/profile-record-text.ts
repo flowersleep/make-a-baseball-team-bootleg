@@ -1,6 +1,6 @@
 import { nameLocale, type NameLocale } from '../i18n';
 /** Only project known structured record templates. Stored text, custom identities and RNG stay intact. */
-import { getLocale, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import postingMessages from '../i18n/profiles/posting-market.json';
 import draftMessages from '../i18n/profiles/npb-draft.json';
 import type { LeagueState } from '../league/state';
@@ -11,7 +11,7 @@ import { npbNameLabel } from '../rules/profiles/npb-names';
 import { npbText, npbUi } from './profile-copy';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-type Label = Record<NameLocale, string>;
+type Label = Record<NameLocale, string> & Partial<Record<'es', string>>;
 const postingPatterns = Object.entries(postingMessages).map(([key, row]) => {
   const fields: string[] = [];
   let cursor = 0, pattern = '^';
@@ -23,7 +23,7 @@ const postingPatterns = Object.entries(postingMessages).map(([key, row]) => {
   return { key, row, fields, regex: new RegExp(pattern) };
 });
 const render = (row: Label, values: Record<string, string>, locale: Locale) =>
-  row[nameLocale(locale)].replace(/\{(\w+)\}/g, (token, key: string) => values[key] ?? token);
+  (locale === 'es' ? row.es ?? row.en : row[locale]).replace(/\{(\w+)\}/g, (token, key: string) => values[key] ?? token);
 const playerLabel = (name: string, locale: Locale) => name.split(' ').length === 2 ? npbNameLabel(name, locale) : name;
 
 /** A field-level identity lookup: never replace a club-like substring inside a player's/custom name. */
@@ -59,7 +59,7 @@ export function profileTransactionText(state: LeagueState, text: string, locale:
   // Failed posting notices can append one of the existing legal-evidence explanations.
   for (const key of ['registration', 'closed', 'evidence'] as const) {
     const suffix = ` ${postingMessages[key].ko}`;
-    if (text.endsWith(suffix)) return `${profileTransactionText(state, text.slice(0, -suffix.length), locale)} ${postingMessages[key][nameLocale(locale)]}`;
+    if (text.endsWith(suffix)) return `${profileTransactionText(state, text.slice(0, -suffix.length), locale)} ${postingMessages[key][locale]}`;
   }
   for (const { row, fields, regex } of postingPatterns) {
     const found = regex.exec(text);

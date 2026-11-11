@@ -1,5 +1,5 @@
 import { nameLocale } from '../i18n';
-import { getLocale, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import resource from '../i18n/profiles/mlb-selection.json';
 import catalog from '../i18n/profiles/mlb-catalog.json';
 import { MLB_CITY_LABELS } from '../rules/profiles/mlb-cities';
@@ -8,8 +8,8 @@ import type { ProfileClubAssignments } from '../rules/founding';
 import { fictionalTeamView } from '../presentation/fictional-labels';
 
 export const mlbSelectionText = (key: keyof typeof resource, values: Record<string, string> = {}, locale: Locale = getLocale()) =>
-  resource[key][nameLocale(locale)].replace(/\{(\w+)\}/g, (token, name: string) => values[name] ?? token);
-export const mlbCityNote = (locale: Locale = getLocale()) => catalog.cityModelNote[nameLocale(locale)];
+  resource[key][locale].replace(/\{(\w+)\}/g, (token, name: string) => values[name] ?? token);
+export const mlbCityNote = (locale: Locale = getLocale()) => catalog.cityModelNote[locale];
 export const mlbLeagueLabel = (id: string, locale: Locale = getLocale()) =>
   id === 'al' || id === 'nl' ? mlbSelectionText(id, {}, locale) : id;
 

@@ -1,643 +1,644 @@
 key	ko	en	ja	es
-content.building.ballpark	홈구장	Home Ballpark	本拠地球場
-content.building.partyDeck	외야 파티석·바비큐존	Outfield Party Deck & BBQ Zone	外野パーティー席・バーベキューゾーン
-content.building.kidsZone	키즈 존	Kids Zone	キッズゾーン
-content.building.store	플래그십 스토어	Flagship Store	旗艦ストア
-content.building.museum	구단 박물관·명예의 전당	Club Museum & Hall of Fame	球団博物館・殿堂
-content.building.mediaCenter	미디어센터·중계 스튜디오	Media Center & Broadcast Studio	メディアセンター・中継スタジオ
-content.building.pitchLab	피칭 랩	Pitching Lab	ピッチングラボ
-content.building.hitLab	타격 랩(배팅 터널)	Hitting Lab (Batting Tunnels)	打撃ラボ（バッティングトンネル）
-content.building.bullpenHall	불펜동(마운드 6면)	Bullpen Building (Six Mounds)	ブルペン棟（マウンド6面）
-content.building.defenseField	수비 훈련장(인필드 반면)	Fielding Practice Area (Half Infield)	守備練習場（内野半面）
-content.building.runTrack	주루 트랙	Baserunning Track	走塁トラック
-content.building.motionLab	동작 분석실	Motion Analysis Lab	動作解析室
-content.building.aquaRehab	수중 재활풀	Aquatic Rehab Pool	水中リハビリプール
-content.building.recovery	수면·회복센터	Sleep & Recovery Center	睡眠・回復センター
-content.building.kitchen	영양 센터(선수 식당)	Nutrition Center (Players’ Dining Hall)	栄養センター（選手食堂）
-content.building.visionLab	시력·인지 훈련실(VR 타격)	Vision & Cognition Lab (VR Hitting)	視覚・認知トレーニング室（VR打撃）
-content.building.rehabSquad	3군·재활군 훈련장	Third Team & Rehab Group Grounds	三軍・リハビリ組練習場
-content.building.academy	유소년 아카데미	Youth Academy	ユースアカデミー
-content.building.intlAcademy	해외 아카데미	International Academy	海外アカデミー
-content.building.scoutCenter	스카우트 센터(영상 분석)	Scouting Center (Video Analysis)	スカウトセンター（映像分析）
-content.building.coachAcademy	코치 아카데미	Coaching Academy	コーチアカデミー
-content.building.school	교육관(어학·멘탈)	Education Hall (Language & Mental Skills)	教育館（語学・メンタル）
-content.building.office	구단 사무동	Club Offices	球団事務棟
-content.building.medical	메디컬센터	Medical Center	メディカルセンター
-content.building.busDepot	구단 버스 차고	Team Bus Depot	球団バス車庫
-content.building.hotel	구단 호텔	Club Hotel	球団ホテル
-content.building.fanHall	팬 체험관	Fan Experience Hall	ファン体験館
-content.building.cafe	야구 테마 카페	Baseball Theme Cafe	野球テーマカフェ
-content.building.youthField	유소년 야구장	Youth Baseball Field	少年野球場
-content.building.amateurField	사회인 야구장(대관)	Amateur League Field (Rentals)	草野球場（貸し出し）
-content.city.plaza	구장 앞 광장·푸드 스트리트	Ballpark Plaza & Food Street	球場前広場・フードストリート
-content.city.mall	복합 쇼핑몰 개발	Shopping Mall Development	複合ショッピングモール開発
-content.city.station	지하철역 신설 요청	Request for a New Subway Station	地下鉄新駅の設置要望
-content.city.shuttle	경기일 셔틀·환승 주차장	Game-Day Shuttle & Park-and-Ride	試合日シャトル・パークアンドライド
-content.city.housing	선수단·직원 주거단지	Team & Staff Housing	選手・職員住宅団地
-content.city.youthTown	생활체육 야구 타운	Community Baseball Town	生涯スポーツ野球タウン
-content.city.hotel	관광호텔·원정 팬 패키지	Tourist Hotel & Visiting-Fan Packages	観光ホテル・ビジターファンパッケージ
-content.city.festival	야구 축제 거리(개막 주간)	Baseball Festival Street (Opening Week)	野球フェスティバル通り（開幕週）
-content.city.office	스폰서 기업 입주 빌딩	Sponsor Office Tower	スポンサー企業入居ビル
-content.city.river	수변 공원·야외 상영 광장	Riverside Park & Outdoor Screen Plaza	水辺公園・野外上映広場
-content.map.station	역	Station	駅
-content.map.plaza	광장	Plaza	広場
-content.map.mall	쇼핑몰	Mall	モール
-content.map.newStation	새 역	New Station	新駅
-content.map.housing	선수단 주거	Team Housing	選手住宅
-content.map.youthTown	야구 타운	Baseball Town	野球タウン
-content.map.hotel	관광호텔	Tourist Hotel	観光ホテル
-content.map.festival	축제 거리	Festival Street	フェス通り
-content.map.office	스폰서 빌딩	Sponsor Tower	スポンサービル
-content.map.river	수변 공원	Riverside Park	水辺公園
-content.equipment.portableTracker	휴대형 투구 추적기	Portable Pitch Tracker	携帯型投球トラッカー
-content.equipment.batSensor	배트 스윙 센서	Bat Swing Sensor	バットスイングセンサー
-content.equipment.parkRadar	구장 도플러 레이더	Ballpark Doppler Radar	球場ドップラーレーダー
-content.equipment.highSpeedCam	초고속 카메라	High-Speed Camera	超高速カメラ
-content.equipment.showcaseKit	이동식 쇼케이스 장비	Mobile Showcase Kit	移動式ショーケース機材
-content.equipment.opticalTracking	광학 추적 시스템	Optical Tracking System	光学トラッキングシステム
-content.equipment.motionCapture	마커리스 동작 분석	Markerless Motion Capture	マーカーレス動作解析
-content.equipment.globalFeed	해외 리그 데이터 계약	Overseas League Data Contract	海外リーグデータ契約
-content.equipment.platform	자체 데이터 플랫폼	In-House Data Platform	自社データプラットフォーム
-content.investment.clubJet	구단 전용기	Club Jet	球団専用機
-content.investment.clubBuses	구단 버스 3대(1·2군)	Three Team Buses (First Team & Futures)	球団バス3台（一軍・二軍）
-content.investment.solarRoof	구장 태양광·LED 조명 교체	Ballpark Solar Panels & LED Lighting	球場の太陽光発電・LED照明更新
-content.investment.trainingSite	전지훈련장 장기 임대(따뜻한 지역)	Long-Term Spring Camp Lease (Warm Region)	キャンプ地の長期賃借（温暖地）
-content.investment.overseasReports	해외 리그 스카우팅 리포트	Overseas League Scouting Reports	海外リーグのスカウティングレポート
-content.investment.agencyNetwork	에이전시 네트워크 계약	Agency Network Contract	エージェント網との契約
-content.investment.medicalPartner	스포츠 의학 전문병원 제휴	Sports Medicine Hospital Partnership	スポーツ医学専門病院との提携
-content.investment.amateurLeague	아마추어 대회 영상 플랫폼	Amateur Tournament Video Platform	アマチュア大会映像プラットフォーム
-content.investment.injuryCover	장기계약 선수 부상 보험	Injury Insurance for Long-Term Contracts	長期契約選手の故障保険
-content.investment.rainCover	우천 취소 흥행 보험	Rainout Gate Insurance	雨天中止興行保険
-content.investment.propertyCover	구장 시설물 종합 보험	Ballpark Property Insurance	球場施設総合保険
-content.investment.plazaStake	구장 앞 상권 지분 20%	20% Stake in the Ballpark Retail District	球場前商業エリアの持分20%
-content.investment.indieClub	독립리그 구단 지분(육성 제휴)	Independent League Club Stake (Development Tie-Up)	独立リーグ球団の持分（育成提携）
-content.investment.sisterClub	해외 자매 구단 지분	Overseas Sister Club Stake	海外姉妹球団の持分
-content.investment.mediaStudio	구단 콘텐츠 스튜디오(영상 채널)	Club Content Studio (Video Channel)	球団コンテンツスタジオ（動画チャンネル）
-content.investment.jerseyDrop	한정판 유니폼 발매	Limited-Edition Jersey Drop	限定ユニフォーム発売
-content.investment.concert	비시즌 구장 콘서트 대관	Offseason Ballpark Concert Rental	オフシーズンの球場コンサート貸し出し
-content.investment.seasonPackage	시즌권 할부·가족 패키지	Season Ticket Installments & Family Packages	シーズンチケット分割払い・ファミリーパッケージ
-content.investment.onlineStore	온라인 스토어·해외 배송	Online Store & International Shipping	オンラインストア・海外配送
-content.investment.esportsTeam	야구 게임 e스포츠 팀 운영	Baseball Video Game Esports Team	野球ゲームのeスポーツチーム運営
-content.investment.patchSponsor	유니폼 패치 스폰서 경매	Jersey Patch Sponsor Auction	ユニフォームパッチスポンサーの入札
-content.investment.youthField	유소년 야구장 기부(시 소유)	Youth Field Donation (City-Owned)	少年野球場の寄贈（市所有）
-content.investment.schoolProgram	초·중학교 야구 교실	Elementary & Middle School Baseball Clinics	小中学校の野球教室
-content.investment.stadiumTour	구장 투어·견학 프로그램	Ballpark Tours	球場ツアー・見学プログラム
-content.savant.percentiles	백분위 순위	Percentile Rankings	パーセンタイル順位
-content.savant.spray	타구 분포(스프레이 차트)	Batted Ball Distribution (Spray Chart)	打球分布（スプレーチャート）
-content.savant.mix	구종 비율·구속 추이	Pitch Mix & Velocity Trend	球種割合・球速推移
-content.savant.runValues	득점 가치(구종·타격·주루·수비)	Run Value (Pitches, Hitting, Running, Fielding)	得点価値（球種・打撃・走塁・守備）
-content.savant.zones	존별 타격·피안타	Zone Hitting & Hits Allowed	ゾーン別打撃・被安打
-content.savant.headToHead	상대 전적	Head-to-head	対戦成績
-content.savant.arsenal	구종별 구속·회전·무브먼트	Velocity, Spin & Movement by Pitch	球種別の球速・回転・変化量
-content.savant.movementChart	구종 무브먼트 차트(수평·수직, 리그 평균 대비)	Pitch Movement Chart (Horizontal & Vertical, vs. League Average)	球種変化量チャート（横・縦、リーグ平均比）
-content.savant.releasePoint	릴리스 포인트·팔 각도	Release Point & Arm Angle	リリースポイント・腕の角度
-content.savant.veloDistribution	구속 분포(구종별)	Velocity Distribution (by Pitch)	球速分布（球種別）
-content.savant.battedBallProfile	타구 유형(땅볼·라인드라이브·뜬공·팝업, 당겨침·밀어침)	Batted Ball Profile (GB, LD, FB, PU; Pull & Oppo)	打球タイプ（ゴロ・ライナー・フライ・ポップ、引っ張り・流し打ち）
-content.savant.expectedVsActual	기대 성적 대 실제(xwOBA–wOBA, 시즌·월별)	Expected vs. Actual (xwOBA–wOBA, by Season & Month)	期待値と実績（xwOBA–wOBA、シーズン・月別）
-content.savant.rollingWoba	최근 10경기 흐름(wOBA)	Last 10 Games (wOBA)	直近10試合の推移（wOBA）
-content.savant.countSplits	볼카운트별 결과	Results by Count	カウント別成績
-content.savant.pitchRunValueByCount	구종×카운트 득점 가치	Run Value by Pitch & Count	球種×カウント別得点価値
-content.savant.leaderboards	리그 리더보드(지표 선택, 정렬)	League Leaderboards (Pick a Metric, Sort)	リーグリーダーボード（指標選択・並べ替え）
-content.savant.spinRate	추정 액티브 스핀	Estimated Active Spin	推定アクティブスピン
-content.savant.spinAxis	추정 회전축	Estimated Spin Axis	推定回転軸
-content.savant.evLaScatter	타구 속도×발사각 산점도(배럴 영역)	Exit Velocity × Launch Angle Scatter (Barrel Zone)	打球速度×打球角度の散布図（バレルゾーン）
-content.savant.extension	익스텐션·체감 구속	Extension & Perceived Velocity	エクステンション・体感球速
-content.savant.pitchTempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔
-content.savant.gripVideo	구종·회전축 도식	Pitch & Spin-Axis Diagrams	球種・回転軸の模式図
-content.savant.sprintSpeed	홈→1루 시간	Home-to-First Time	本塁から一塁までのタイム
-content.savant.baserunningValue	추가 진루 기회·성공	Extra-Base Opportunities & Advances	追加進塁の機会と成功
-content.savant.oaaMap	수비 위치별 아웃 확률	Out Probability by Fielding Position	守備位置別アウト確率
-content.savant.jumps	추정 수비 경로 효율	Estimated Fielding Route Efficiency	推定守備経路効率
-content.savant.armStrength	추정 송구 속도	Estimated Throwing Speed	推定送球速度
-content.savant.popTime	포수 팝타임	Catcher Pop Time	捕手のポップタイム
-content.savant.batSpeed	배트 스피드·스윙 길이	Bat Speed & Swing Length	バットスピード・スイング長
-content.savant.squaredUp	추정 정타 비율	Estimated Squared-Up Rate	推定正打率
-content.savant.attackAngle	어택 앵글 분포	Attack Angle Distribution	アタックアングル分布
-content.savant.mechanics	투구 동작 일관성·부상 위험 신호	Delivery Consistency & Injury Warning Signs	投球動作の一貫性・故障リスクの兆候
-content.savant.amateurBoard	아마추어 측정 기록(컴바인 밖·이전 학년)	Amateur Measurements (Outside the Combine, Earlier Grades)	アマチュア計測記録（コンバイン外・前学年）
-content.savant.overseasBoard	해외 리그 선수 추적 기록	Overseas League Tracking Data	海外リーグ選手のトラッキング記録
-content.policy.dataBall	데이터 야구	Data-Driven Baseball	データ野球
-content.policy.dataBall.plus1	수비 위치 +3%	Defensive positioning +3%	守備位置 +3%
-content.policy.veteranMood	베테랑 불만	Veterans unhappy	ベテランの不満
-content.policy.youthFirst	유망주 우선	Prospects First	有望株優先
-content.policy.youthFirst.plus1	24세 이하 성장 +5%	Growth for ages 24 and under +5%	24歳以下の成長+5%
-content.policy.fanExpect10	팬 기대 −10	Fan expectations −10	ファンの期待 −10
-content.policy.boardPressure	이사회 압박	Board pressure	取締役会の圧力
-content.policy.hometown	지역 밀착	Hometown Focus	地域密着
-content.policy.hometown.plus1	연고 출신 인기 두 배	Double popularity for local-born players	地元出身選手の人気が2倍
-content.policy.attendance3	관중 +3%	Attendance +3%	観客 +3%
-content.policy.hometown.minus1	외국인 후보 −1	One fewer foreign candidate	外国人候補 −1
-content.policy.winNow	윈 나우	Win Now	ウィンナウ
-content.policy.winNow.plus1	AI가 우리 유망주를 5% 높게 평가	Other clubs value our prospects 5% higher	他球団がわが球団の有望株を5%高く評価
-content.policy.winNow.minus1	24세 이하 성장 −3%	Growth for ages 24 and under −3%	24歳以下の成長−3%
-content.policy.austerity	긴축 운영	Austerity	緊縮経営
-content.policy.austerity.plus1	시설·투자 유지비 −10%	Facility and investment upkeep −10%	施設・投資の維持費 −10%
-content.policy.fanExpect5	팬 기대 −5	Fan expectations −5	ファンの期待 −5
-content.policy.fanFirst	팬 우선	Fans First	ファン優先
-content.policy.fanFirst.plus1	입장권 가격 동결로 관중 +3%	Ticket price freeze: attendance +3%	チケット価格据え置きで観客 +3%
-content.policy.fanFirst.minus1	입장 수입 단가 −4%	Revenue per ticket −4%	入場収入単価 −4%
-content.board.groupEvent	그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청	The group asks you to hold 300 seats at the next home game for a company event	グループ行事のため、次の本拠地試合で300席を空けてほしいという要請
-content.board.groupEvent.a	받아들인다	Agree	受け入れる
-content.board.groupEvent.b	정중히 거절한다	Politely decline	丁重に断る
-content.board.managerHeat	연패가 길어지자 감독 경질을 검토하라는 지시	With the losing streak dragging on, the owner tells you to consider firing the manager	連敗が続き、監督の解任を検討せよという指示
-content.board.managerHeat.a	감독을 믿는다	Back the manager	監督を信じる
-content.board.managerHeat.b	코치진 일부를 바꾼다	Change part of the coaching staff	コーチ陣の一部を入れ替える
-content.board.sponsorNight	계열사 신제품 홍보를 위해 홈경기 하나를 테마 데이로 바꾸자는 요청	A group company wants one home game turned into a theme day for its new product	系列会社の新製品宣伝のため、本拠地試合を1試合テーマデーにしたいという要請
-content.board.sponsorNight.a	테마 데이로 연다	Hold the theme day	テーマデーとして開催する
-content.board.sponsorNight.b	팬 행사와 겹친다며 미룬다	Postpone it, citing a clash with a fan event	ファンイベントと重なるとして見送る
-content.board.fanPetition	팬들이 프랜차이즈 스타와의 연장 계약을 요구하는 서명을 전달	Fans deliver a petition demanding an extension for the franchise star	ファンが看板選手との契約延長を求める署名を提出
-content.board.fanPetition.a	협상을 약속한다	Promise to negotiate	交渉を約束する
-content.board.fanPetition.b	구단 원칙대로 간다	Stick to club policy	球団の方針を貫く
-content.board.ticketPrice	매진이 이어지니 입장권 가격을 올리자는 의견	With sellouts piling up, the owner suggests raising ticket prices	満員が続くのでチケット価格を上げようという意見
-content.board.ticketPrice.a	10% 인상	Raise 10%	10%値上げ
-content.board.ticketPrice.b	동결	Freeze	現状維持
-content.board.cityAsk	시청이 지역 축제에 선수단 참석을 요청	City hall asks the team to appear at a local festival	市役所が地域の祭りへの選手団の参加を要請
-content.board.cityAsk.a	참석한다	Attend	参加する
-content.board.cityAsk.b	훈련 일정상 사양	Decline because of the training schedule	練習日程のため辞退する
-content.exhibit.firstTitle	첫 우승 유니폼	First Championship Jersey	初優勝のユニフォーム
-content.exhibit.noHitBall	노히터 마지막 공	Last Ball of the No-Hitter	ノーヒッターの最後のボール
-content.exhibit.perfectGlove	퍼펙트게임 글러브	Perfect Game Glove	完全試合のグラブ
-content.exhibit.cycleBat	사이클링 히트 배트	Cycle Bat	サイクルヒットのバット
-content.exhibit.walkOffHelmet	끝내기 헬멧	Walk-Off Helmet	サヨナラのヘルメット
-content.exhibit.hr300	통산 300홈런 공	300th Career Home Run Ball	通算300本塁打のボール
-content.exhibit.hits2000	통산 2,000안타 배트	2,000th Career Hit Bat	通算2000安打のバット
-content.exhibit.wins100	통산 100승 모자	100th Career Win Cap	通算100勝の帽子
-content.exhibit.mvpTrophy	MVP 트로피 복제품	MVP Trophy Replica	MVPトロフィーのレプリカ
-content.exhibit.retired	영구결번 액자	Retired Number Frame	永久欠番の額
-content.scenario.ui.start	시작 방식	Starting Mode	スタート方式
-content.scenario.ui.found	새 구단 창단	Found a new club	新球団を創設
-content.scenario.ui.takeover	기존 구단 맡기	Take over an existing club	既存球団を引き受ける
-content.scenario.ui.pick.choose	직접 고르기	Custom	自分で選ぶ
-content.scenario.ui.pick.bottom3	지난 시즌 하위 세 팀	Last season's bottom three	昨季の下位3球団
-content.scenario.ui.pick.champion	지난 시즌 챔피언	Last season's champion	昨季の優勝球団
-content.scenario.ui.pick.smallestMarket	시장이 가장 작은 구단	The smallest-market club	市場が最も小さい球団
-content.scenario.ui.pick.lowestPayroll	연봉 총액 하위 세 팀	The three lowest payrolls	年俸総額の下位3球団
-content.scenario.ui.pick.worst	지난 시즌 최하위	Last season's last place	昨季の最下位
-content.scenario.ui.pick.longestDrought	가장 오래 우승하지 못한 구단	The longest title drought	最も長く優勝から遠ざかっている球団
-content.scenario.ui.pick.club	정해진 구단	A set club	決められた球団
-content.scenario.ui.pick.city	정해진 도시의 구단	A set city's club	決められた都市の球団
-content.scenario.takeoverFree.title	기존 구단 단장	GM of an Existing Club	既存球団のGM
-content.scenario.takeoverFree.tagline	창단 대신 리그의 기존 구단을 골라 단장으로 부임합니다	Skip the founding: pick any club in the league and take over as GM	創設ではなく、リーグの既存球団を選んでGMに就任します
-content.scenario.takeoverFree.story1	선수단, 계약, 장부, 구장, 모기업까지 그 구단의 모든 것을 그대로 이어받습니다.	You inherit everything: roster, contracts, books, ballpark and owner.	選手、契約、帳簿、球場、親会社まで、その球団のすべてを引き継ぎます。
-content.scenario.takeoverFree.story2	목표는 없습니다. 구단주의 평가와 해임은 설정대로 동작합니다.	There is no goal; the owner's reviews and firing follow your settings.	目標はありません。オーナーの評価と解任は設定どおりに動きます。
-content.scenario.takeoverFree.goal	없음(자유 진행)	None (free play)	なし（自由進行）
-content.scenario.takeoverRebuild.title	바닥에서	From the Bottom	どん底から
-content.scenario.takeoverRebuild.tagline	지난 시즌 하위 세 팀 중 하나를 맡아 다시 세웁니다	Take one of last season's bottom three clubs and rebuild it	昨季の下位3球団から1つを選び、立て直します
-content.scenario.takeoverRebuild.story1	팬은 떠나고, 좋은 선수는 장기 계약에 묶여 있거나 곧 FA입니다.	The fans are leaving, and the good players are tied to long deals or about to hit free agency.	ファンは離れ、主力は長期契約に縛られているか、まもなくFAです。
-content.scenario.takeoverRebuild.story2	구단주는 네 시즌을 기다려 주기로 했습니다.	The owner has agreed to give you four seasons.	オーナーは4シーズン待つと約束しました。
-content.scenario.takeoverRebuild.goal	4시즌 안에 포스트시즌(동), 정규시즌 1위(은), 최종 우승(금)	Within four seasons: the postseason (bronze), first place in the regular season (silver), the title (gold)	4シーズン以内にポストシーズン（銅）、レギュラーシーズン1位（銀）、優勝（金）
-content.scenario.takeoverDynasty.title	왕조의 무게	The Weight of a Dynasty	王朝の重み
-content.scenario.takeoverDynasty.tagline	지난 시즌 챔피언을 맡습니다. 지키는 것이 더 어렵습니다	Take over last season's champion. Staying on top is harder.	昨季の優勝球団を引き受けます。守るほうが難しいのです
-content.scenario.takeoverDynasty.story1	주전은 서른을 넘겼고, 연봉 총액은 리그 최고이며, 구단주는 매년 우승을 기대합니다.	The regulars are past thirty, the payroll is the league's highest, and the owner expects a title every year.	主力は30歳を超え、年俸総額はリーグ最高、オーナーは毎年の優勝を期待しています。
-content.scenario.takeoverDynasty.story2	포스트시즌을 놓친 해에는 신뢰가 크게 깎입니다.	Missing the postseason costs you a great deal of trust.	ポストシーズンを逃した年は信頼が大きく下がります。
-content.scenario.takeoverDynasty.goal	5시즌 연속 포스트시즌(동), 그중 우승 1회(은), 2회(금)	Postseason in five straight seasons (bronze), with one title (silver) or two (gold)	5シーズン連続ポストシーズン（銅）、うち優勝1回（銀）、2回（金）
-content.scenario.takeoverSmallMarket.title	작은 시장의 셈법	Small-Market Math	スモールマーケットの計算
-content.scenario.takeoverSmallMarket.tagline	시장이 가장 작은 구단을 맡습니다. 연봉 예산은 리그 평균의 60%로 고정입니다	Take the smallest-market club; your payroll budget is fixed at 60% of the league average	市場が最も小さい球団を引き受けます。年俸予算はリーグ平均の60%で固定です
-content.scenario.takeoverSmallMarket.story1	돈으로 이길 수 없다면 남들이 보지 못하는 가치를 찾아야 합니다.	If you can't outspend them, find the value nobody else sees.	お金で勝てないなら、他球団が見落とす価値を見つけるしかありません。
-content.scenario.takeoverSmallMarket.story2	구단주는 흑자를 지키는 한 성적을 묻지 않습니다.	The owner won't judge results as long as the books stay in the black.	黒字を守る限り、オーナーは成績を問いません。
-content.scenario.takeoverSmallMarket.goal	5시즌 중 포스트시즌 2회(동), 3회(은), 우승 1회(금)	Two postseasons in five seasons (bronze), three (silver), or a title (gold)	5シーズン中ポストシーズン2回（銅）、3回（銀）、優勝1回（金）
-content.scenario.kboBusan.title	구도의 숙원	Baseball City's Long Wait	野球の街の悲願
-content.scenario.kboBusan.tagline	{club} 단장으로 부임해 30년 넘은 우승 가뭄을 끝냅니다	Become GM of {club} and end a title drought of more than thirty years	{club}のGMに就任し、30年以上続く優勝の空白を終わらせます
-content.scenario.kboBusan.story1	부산의 팬은 리그에서 가장 뜨겁고, 그만큼 성적에 엄격합니다.	Busan's fans are the league's most passionate, and just as hard on results.	釜山のファンはリーグで最も熱く、そのぶん成績に厳しいのです。
-content.scenario.kboBusan.story2	팬의 기대가 두 배로 반영되어, 연패 때 관중과 신뢰가 빠르게 줄어듭니다.	Fan expectations count double: losing streaks drain crowds and trust fast.	ファンの期待が2倍に反映され、連敗すると観客と信頼が急速に減ります。
-content.scenario.kboBusan.goal	7시즌 안에 최종 시리즈 진출(동), 정규시즌 1위(은), 최종 시리즈 우승(금)	Within seven seasons: reach the final series (bronze), finish first (silver), win the final series (gold)	7シーズン以内に優勝決定シリーズ進出（銅）、レギュラーシーズン1位（銀）、優勝決定シリーズ制覇（金）
-content.scenario.kboSponsor.title	모기업 없는 구단	A Club Without a Parent	親会社のない球団
-content.scenario.kboSponsor.tagline	{club} 단장으로 부임해, 모기업 지원 없이 첫 우승에 도전합니다	Become GM of {club} and chase a first title with no parent company behind you	{club}のGMに就任し、親会社の支援なしで初優勝に挑みます
-content.scenario.kboSponsor.story1	수입은 네이밍 스폰서와 선수 판매에서 나옵니다. 스타를 팔아야 버틸 수 있습니다.	Money comes from the naming sponsor and from selling players; you survive by selling stars.	収入はネーミングスポンサーと選手の売却から。スターを売らなければ持ちこたえられません。
-content.scenario.kboSponsor.story2	구단주 지원금이 없고, 해외 진출 이적료는 장부에 그대로 들어옵니다.	There is no owner support, and posting fees go straight into the books.	オーナーの支援金はなく、海外移籍の譲渡金はそのまま帳簿に入ります。
-content.scenario.kboSponsor.goal	6시즌 안에 최종 시리즈 진출(동), 진출 2회(은), 최종 시리즈 우승(금)	Within six seasons: reach the final series (bronze), reach it twice (silver), win the final series (gold)	6シーズン以内に優勝決定シリーズ進出（銅）、進出2回（銀）、優勝決定シリーズ制覇（金）
-content.scenario.npbRealignment.title	2004, 합병의 겨울	2004: The Winter of Mergers	2004年、合併の冬
-content.scenario.npbRealignment.tagline	한 리그의 구단이 합병으로 사라진 해, 센다이에 새 구단을 세웁니다	The year a club in one of the two leagues merges out of existence, found a new club in Sendai	一方のリーグの球団が合併で消えた年、仙台に新球団を創ります
-content.scenario.npbRealignment.story1	선수 파업 끝에 리그는 12구단을 지키기로 했고, 빈자리를 채울 새 구단이 필요합니다.	After a players’ strike, the league chose to keep twelve clubs and needs a new one to fill the gap.	選手のストライキを経てリーグは12球団維持を決め、空いた枠を埋める新球団が必要です。
-content.scenario.npbRealignment.story2	선수는 합병 구단이 보호하고 남은 명단에서 나눠 받습니다. 첫해는 혹독합니다.	Your players come from what the merged club left unprotected; the first year will be brutal.	選手は合併球団のプロテクト外から分配されます。1年目は過酷です。
-content.scenario.npbRealignment.goal	5시즌 안에 A클래스(3위 이내)(동), 9시즌 안에 리그 우승(은), 최종 시리즈 우승(금)	A-class (top three) within five seasons (bronze); within nine, a pennant (silver) or a championship (gold)	5シーズン以内にAクラス（銅）、9シーズン以内にリーグ優勝（銀）、日本一（金）
-content.scenario.npbHokkaido.title	북쪽 대지로	To the Northern Land	北の大地へ
-content.scenario.npbHokkaido.tagline	도쿄에서 구장을 빌려 쓰는 구단을 맡아 삿포로로 옮깁니다	Take over a Tokyo club that rents its dome and move it to Sapporo	東京で球場を間借りする球団を引き受け、札幌へ移転します
-content.scenario.npbHokkaido.story1	같은 돔을 쓰는 인기 구단의 그늘에서 관중은 늘 절반이었습니다.	In the shadow of the popular club that shares its dome, your crowds have always been half.	同じドームを使う人気球団の陰で、観客はいつも半分でした。
-content.scenario.npbHokkaido.story2	첫 겨울에 연고 이전을 결정합니다. 새 땅의 팬을 얻고, 언젠가 자기 구장을 지어야 합니다.	Decide the move in your first winter, win over a new region, and one day build your own park.	最初の冬に本拠地移転を決めます。新天地のファンをつかみ、いつか自前の球場を建てましょう。
-content.scenario.npbHokkaido.goal	10시즌 안에 관중 1.5배(동), 리그 우승(은), 자체 구장 개장과 최종 시리즈 우승(금)	Within ten seasons: crowds up 1.5 times (bronze), a pennant (silver), your own ballpark and a championship (gold)	10シーズン以内に観客1.5倍（銅）、リーグ優勝（銀）、自前球場の開業と日本一（金）
-content.scenario.npbIkusei.title	육성의 나라	Grown at Home	育成の国
-content.scenario.npbIkusei.tagline	3군·4군까지 둔 부자 구단을 맡아, 등번호 세 자리 육성선수로 우승합니다	Take over a wealthy club with third and fourth teams and win with three-digit-number development players	三軍・四軍まで持つ資金力のある球団を引き受け、3桁背番号の育成選手で優勝します
-content.scenario.npbIkusei.story1	첫 세 시즌 동안 FA 영입이 막히고 외국인 선수는 두 명까지입니다.	For the first three seasons you cannot sign free agents and may carry only two foreign players.	最初の3シーズンはFA補強ができず、外国人選手は2人までです。
-content.scenario.npbIkusei.story2	대신 육성선수 명단은 넉넉하고, 2군 시설은 최고 수준입니다.	In return the development player roster is generous and the farm facilities are first-rate.	その代わり育成選手枠は十分で、二軍施設は最高水準です。
-content.scenario.npbIkusei.goal	7시즌 안에 육성선수 출신 주전 3명(동), 5명과 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: three regulars who started as development players (bronze), five plus a pennant (silver), a championship (gold)	7シーズン以内に育成選手出身のレギュラー3人（銅）、5人とリーグ優勝（銀）、日本一（金）
-content.scenario.npbPosting.title	꿈의 무대로 보내는 법	Sending a Star Overseas	夢の舞台へ送り出す
-content.scenario.npbPosting.tagline	두 슈퍼스타가 미국 진출을 원하는 구단을 맡습니다	Take over a club whose two superstars want to play in North America	2人のスーパースターが北米挑戦を望む球団を引き受けます
-content.scenario.npbPosting.story1	포스팅을 허락하면 이적료가 들어오고, 막으면 신뢰와 사기가 떨어집니다.	Allow the posting and the fee comes in; block it and trust and morale fall.	ポスティングを認めれば譲渡金が入り、拒めば信頼と士気が下がります。
-content.scenario.npbPosting.story2	둘을 보낸 뒤에도 이기는 구단이 될 수 있을까요.	Can the club keep winning after both are gone?	2人を送り出した後も勝てる球団でいられるでしょうか。
-content.scenario.npbPosting.goal	두 선수를 보낸 뒤 3시즌 안에 A클래스(동), 리그 우승(은), 최종 시리즈 우승(금)	After both are posted, within three seasons: A-class (bronze), a pennant (silver), a championship (gold)	2人を送り出した後、3シーズン以内にAクラス（銅）、リーグ優勝（銀）、日本一（金）
-content.scenario.npbKansai.title	간사이의 열광	Kansai Fever	関西の熱狂
-content.scenario.npbKansai.tagline	리그에서 가장 열광적인 팬을 가진 니시노미야 구단을 맡습니다	Take over the Nishinomiya club with the most fervent fans in the league	リーグで最も熱狂的なファンを持つ西宮の球団を引き受けます
-content.scenario.npbKansai.story1	우승하면 도시가 들썩이지만, 연패하면 신문 1면이 단장을 탓합니다.	Win and the whole city celebrates; lose a few and the front pages blame the GM.	優勝すれば街が沸き、連敗すれば新聞の一面がGMを責めます。
-content.scenario.npbKansai.story2	관중은 늘 가득하지만, 팬 기대와 언론 압박이 두 배입니다.	The stands are always full, but fan expectations and press pressure count double.	スタンドは常に満員ですが、ファンの期待と報道の圧力が2倍です。
-content.scenario.npbKansai.goal	5시즌 안에 리그 우승(동), 리그 우승 2회(은), 최종 시리즈 우승(금)	Within five seasons: a pennant (bronze), two pennants (silver), a championship (gold)	5シーズン以内にリーグ優勝（銅）、リーグ優勝2回（銀）、日本一（金）
-content.scenario.npbShowa.title	V9의 시대	The V9 Era	V9の時代
-content.scenario.npbShowa.tagline	1965년으로 돌아가, 아홉 해 연속 우승으로 향하는 도쿄 왕조에 맞섭니다	Go back to 1965 and stand against a Tokyo dynasty on its way to nine straight titles	1965年に戻り、9年連続日本一へ向かう東京の王朝に挑みます
-content.scenario.npbShowa.story1	지명타자도, 육성선수도, 돔구장도 없던 시대입니다. 드래프트는 막 시작되었습니다.	An age with no DH, no development players and no domes; the draft has only just begun.	指名打者も育成選手もドーム球場もない時代です。ドラフトは始まったばかりです。
-content.scenario.npbShowa.story2	왕조와 같은 리그의 한 구단을 맡아 왕조의 연속 우승을 끊어야 합니다.	Take over a club in the dynasty’s league and end the dynasty's streak.	王朝と同じリーグの球団を引き受け、王朝の連覇を止めなければなりません。
-content.scenario.npbShowa.goal	9시즌 안에 리그 우승(동), 왕조의 연속 우승을 9회 전에 끊기(은), 최종 시리즈 우승(금)	Within nine seasons: a pennant (bronze), end the dynasty's streak before it reaches nine (silver), a championship (gold)	9シーズン以内にリーグ優勝（銅）、王朝の連覇を9回より前に止める（銀）、日本一（金）
-content.scenario.mlbExpansion.title	서른세 번째 구단	The Thirty-Third Club	33番目の球団
-content.scenario.mlbExpansion.tagline	리그가 34개 구단으로 늘어나는 해, 새 구단 둘 중 하나를 세웁니다	The year the league grows to 34 clubs, found one of the two new teams	リーグが34球団に拡張される年、2つの新球団の1つを創ります
-content.scenario.mlbExpansion.story1	후보 도시는 내슈빌, 솔트레이크시티, 포틀랜드, 샬럿, 몬트리올입니다.	The candidate cities are Nashville, Salt Lake City, Portland, Charlotte and Montreal.	候補都市はナッシュビル、ソルトレイクシティ、ポートランド、シャーロット、モントリオールです。
-content.scenario.mlbExpansion.story2	확장 드래프트로 선수단을 꾸리고, 리그는 지구를 다시 나눕니다.	You build the roster in an expansion draft, and the league redraws its divisions.	エクスパンション・ドラフトで選手を集め、リーグは地区を再編します。
-content.scenario.mlbExpansion.goal	6시즌 안에 포스트시즌(동), 지구 우승(은), 10시즌 안에 최종 시리즈 우승(금)	The postseason within six seasons (bronze), a division title (silver), a championship within ten (gold)	6シーズン以内にポストシーズン（銅）、地区優勝（銀）、10シーズン以内に優勝決定シリーズ制覇（金）
-content.scenario.mlbMontreal.title	몬트리올의 귀환	Montreal Returns	モントリオールの帰還
-content.scenario.mlbMontreal.tagline	2004년에 구단을 잃은 몬트리올에 다시 프로 구단을 세웁니다	Bring a top-flight club back to Montreal, which lost its team in 2004	2004年に球団を失ったモントリオールに、再びプロ球団を創ります
-content.scenario.mlbMontreal.story1	1994년, 이 도시의 구단은 리그 최고 승률이었지만 파업으로 시즌이 끝났습니다.	In 1994 the city's club had the league's best record when a strike ended the season.	1994年、この街の球団はリーグ最高勝率でしたが、ストライキでシーズンが終わりました。
-content.scenario.mlbMontreal.story2	오래된 돔은 비어 있고 팬들은 아직 기다립니다. 끝내지 못한 시즌을 끝내세요.	The old dome stands empty and the fans are still waiting. Finish the season that was never finished.	古いドームは空のまま、ファンはまだ待っています。終わらなかったシーズンを終わらせましょう。
-content.scenario.mlbMontreal.goal	10시즌 안에 평균 관중 2만 5천(동), 포스트시즌(은), 최종 시리즈 우승(금)	Within ten seasons: an average crowd of 25,000 (bronze), the postseason (silver), a championship (gold)	10シーズン以内に平均観客2万5千人（銅）、ポストシーズン（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbMoneyball.title	머니볼	Moneyball	マネーボール
-content.scenario.mlbMoneyball.tagline	2002년, 연봉 총액 하위권 구단을 맡아 데이터로 맞섭니다	In 2002, take over a low-payroll club and fight back with data	2002年、年俸総額が下位の球団を引き受け、データで立ち向かいます
-content.scenario.mlbMoneyball.story1	주전 세 명이 FA로 떠났고, 연봉 예산은 리그 평균의 40%입니다.	Three regulars just left in free agency, and your payroll budget is 40% of the league average.	主力3人がFAで去り、年俸予算はリーグ平均の40%です。
-content.scenario.mlbMoneyball.story2	출루율처럼 시장이 싸게 보는 능력을 찾아 사세요.	Find and buy what the market undervalues, like on-base skills.	出塁率のように市場が安く見ている能力を見つけて獲得しましょう。
-content.scenario.mlbMoneyball.goal	5시즌 중 포스트시즌 3회(동), 한 시즌 100승(은), 최종 시리즈 우승(금)	Three postseasons in five seasons (bronze), a 100-win season (silver), a championship (gold)	5シーズン中ポストシーズン3回（銅）、シーズン100勝（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbProcess.title	바닥까지, 그리고 정상으로	Tear It Down	解体から頂点へ
-content.scenario.mlbProcess.tagline	리그 최하위 구단을 맡아, 구단주가 허락한 세 해 동안 모든 것을 다시 짭니다	Take over the league's worst club and rebuild everything in the three years the owner allows	リーグ最下位の球団を引き受け、オーナーが許した3年間ですべてを作り直します
-content.scenario.mlbProcess.story1	베테랑을 유망주로 바꾸고 드래프트 상위 지명을 모으세요. 처음 세 해는 성적으로 평가하지 않습니다.	Trade veterans for prospects and stockpile top draft picks; the first three years aren't judged on results.	ベテランを有望株に替え、ドラフト上位指名を集めましょう。最初の3年は成績で評価されません。
-content.scenario.mlbProcess.story2	네 번째 해부터는 구단주와 팬이 결과를 요구합니다.	From the fourth year on, the owner and the fans want results.	4年目からはオーナーとファンが結果を求めます。
-content.scenario.mlbProcess.goal	7시즌 안에 포스트시즌(동), 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: the postseason (bronze), a pennant (silver), a championship (gold)	7シーズン以内にポストシーズン（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbCurse.title	염소의 저주	The Goat Curse	ヤギの呪い
-content.scenario.mlbCurse.tagline	1945년을 끝으로 최종 시리즈에 오르지 못한 시카고의 구단을 맡습니다	Take over the Chicago club that has not reached the final series since 1945	1945年を最後に優勝決定シリーズから遠ざかるシカゴの球団を引き受けます
-content.scenario.mlbCurse.story1	1945년, 염소를 데리고 온 팬이 구장에서 쫓겨나며 이 구단은 다시는 이기지 못할 거라고 말했다는 이야기가 전해집니다.	In 1945, the story goes, a fan turned away at the gate with his goat swore the club would never win again.	1945年、ヤギを連れて球場から追い出されたファンが「この球団は二度と勝てない」と言い残したと伝えられています。
-content.scenario.mlbCurse.story2	포스트시즌에서 질 때마다 팬들은 염소를 떠올립니다. 우승하면 도시가 기억할 해가 됩니다.	Every postseason loss sends the fans back to the goat; a title would be a year the city never forgets.	ポストシーズンで負けるたびにファンはヤギを思い出します。優勝すれば街が忘れない年になります。
-content.scenario.mlbCurse.goal	8시즌 안에 포스트시즌 시리즈 승리(동), 리그 우승(은), 최종 시리즈 우승(금)	Within eight seasons: win a postseason series (bronze), a pennant (silver), a championship (gold)	8シーズン以内にポストシーズンのシリーズ勝利（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）
-content.scenario.mlbWestward.title	브루클린이여 안녕	Goodbye, Brooklyn	さらば、ブルックリン
-content.scenario.mlbWestward.tagline	1957년, 브루클린의 구단을 맡아 서부 해안으로 옮깁니다	In 1957, take over the Brooklyn club and move it to the West Coast	1957年、ブルックリンの球団を引き受け、西海岸へ移転します
-content.scenario.mlbWestward.story1	낡은 구장과 줄어드는 관중, 그리고 비행기로 이어질 새 시장이 있습니다.	An aging ballpark, shrinking crowds, and a new market that air travel can now reach.	古い球場、減る観客、そして空の便で結ばれる新しい市場があります。
-content.scenario.mlbWestward.story2	옮긴 뒤 몇 해는 임시 구장을 쓰며 새 구장을 지어야 합니다.	After the move you play a few years in a temporary park while you build a new one.	移転後の数年は仮球場を使いながら、新球場を建てなければなりません。
-content.scenario.mlbWestward.goal	10시즌 안에 관중 2배(동), 새 구장 개장(은), 최종 시리즈 우승(금)	Within ten seasons: crowds doubled (bronze), a new ballpark open (silver), a championship (gold)	10シーズン以内に観客2倍（銅）、新球場の開業（銀）、優勝決定シリーズ制覇（金）
-content.scenario.club.sendai.name	센다이 노스윈즈	Sendai Northwinds	仙台ノースウインズ
-content.scenario.club.sendai.short	노스윈즈	Northwinds	ノースウインズ
-content.scenario.club.montreal.name	몬트리올 보야저스	Montreal Voyageurs	モントリオール・ヴォヤジャーズ
-content.scenario.club.montreal.short	보야저스	Voyageurs	ヴォヤジャーズ
-content.scenario.club.nashville.name	내슈빌 스트링스	Nashville Strings	ナッシュビル・ストリングス
-content.scenario.club.nashville.short	스트링스	Strings	ストリングス
-content.scenario.club.saltLake.name	솔트레이크 피크스	Salt Lake Peaks	ソルトレイク・ピークス
-content.scenario.club.saltLake.short	피크스	Peaks	ピークス
-content.scenario.club.portland.name	포틀랜드 팀버라인스	Portland Timberlines	ポートランド・ティンバーラインズ
-content.scenario.club.portland.short	팀버라인스	Timberlines	ティンバーラインズ
-content.scenario.club.charlotte.name	샬럿 크라운스	Charlotte Crowns	シャーロット・クラウンズ
-content.scenario.club.charlotte.short	크라운스	Crowns	クラウンズ
-content.savant.ui.batted	타구 유형 {year}	Batted Ball Profile {year}	打球タイプ {year}
-content.savant.ui.gb	땅볼	Ground balls	ゴロ
-content.savant.ui.ld	라인드라이브	Line drives	ライナー
-content.savant.ui.fb	뜬공	Fly balls	フライ
-content.savant.ui.pu	팝업	Pop-ups	ポップフライ
-content.savant.ui.pull	당겨침	Pull	引っ張り
-content.savant.ui.cent	가운데	Center	センター方向
-content.savant.ui.oppo	밀어침	Opposite field	流し打ち
-content.savant.ui.battedNote	인플레이 타구 {n}개 기준입니다. 회색 눈금은 리그 정규 선수의 평균입니다.	Based on {n} balls in play. The grey tick is the league regulars’ average.	インプレー打球{n}個に基づきます。灰色の目盛りはリーグ規定到達選手の平均です。
-content.savant.ui.expected	기대 성적 대 실제	Expected vs. Actual	期待値と実績
-content.savant.ui.actual	실제 wOBA	Actual wOBA	実際のwOBA
-content.savant.ui.expectedNote	두 막대가 벌어질수록 운이 작용했다는 뜻입니다. 기대치가 실제보다 높으면 반등을 기대할 수 있습니다. 30타석 이상인 시즌만 보입니다.	The wider the gap, the more luck played a part. An expected value above the actual one points to a rebound. Seasons with 30 or more PA only.	2本の棒の差が大きいほど運が影響しています。期待値が実績より高ければ反発が期待できます。30打席以上のシーズンのみ表示します。
-content.savant.ui.release	릴리스·익스텐션	Release & Extension	リリース・エクステンション
-content.savant.ui.releaseHeight	릴리스 높이	Release height	リリースの高さ
-content.savant.ui.extension	익스텐션	Extension	エクステンション
-content.savant.ui.armAngle	팔 각도	Arm angle	腕の角度
-content.savant.ui.velo	직구 평균 구속	Average fastball velocity	直球の平均球速
-content.savant.ui.perceived	체감 구속	Perceived velocity	体感球速
-content.savant.ui.leagueAvg	리그 평균 {value}	League average {value}	リーグ平均 {value}
-content.savant.ui.releaseNote	체감 구속은 익스텐션이 리그 평균보다 1m 길 때 약 9km/h 빠르게 느껴진다는 가정으로 계산합니다.	Perceived velocity assumes each metre of extension beyond the league average plays about 9 km/h faster.	体感球速は、エクステンションがリーグ平均より1m長いと約9km/h速く感じるという仮定で計算します。
-content.savant.ui.veloDist	구종별 구속 분포	Velocity Distribution by Pitch	球種別球速分布
-content.savant.ui.veloNote	평균 구속을 중심으로 그린 분포입니다. 구종 사이 간격이 클수록 타자의 타이밍을 뺏기 쉽습니다.	Each curve is centred on the pitch’s average velocity. Wider gaps between pitches make timing harder for hitters.	平均球速を中心にした分布です。球種間の差が大きいほど打者のタイミングを外しやすくなります。
-content.savant.ui.lastGames	최근 10경기 흐름	Last 10 Games	直近10試合の推移
-content.savant.ui.lastGamesNote	막대는 경기별 wOBA, 선은 10경기 누적 wOBA입니다.	Bars are each game’s wOBA; the line is the running wOBA over the ten games.	棒は試合ごとのwOBA、線は10試合の累積wOBAです。
-content.savant.ui.leaderboard	리그 리더보드	League Leaderboard	リーグリーダーボード
-content.savant.ui.metric	지표	Metric	指標
-content.savant.ui.rank	순위	Rank	順位
-content.savant.ui.player	선수	Player	選手
-content.savant.ui.club	구단	Club	球団
-content.savant.ui.value	값	Value	値
-content.savant.ui.leaderNote	구단 경기 수의 두 배 이상 타석(투수는 아웃)을 채운 선수만 순위에 듭니다. 상위 10명과 이 선수를 보여 줍니다.	Only players with at least two PA (pitchers: two outs) per club game are ranked. Shows the top ten and this player.	球団試合数の2倍以上の打席（投手はアウト）に達した選手のみ順位に入ります。上位10人とこの選手を表示します。
-content.savant.ui.noData	아직 기록이 없습니다.	No data yet.	まだ記録がありません。
-content.savant.ui.countUnavailable	이 저장에는 볼카운트별 집계 기록이 없습니다. 재구성한 중계로 통계를 만들지 않습니다.	This save has no count-by-count totals. Reconstructed commentary is not used to create statistics.	このセーブにはボールカウント別の集計記録がありません。再構成した実況から統計は作成しません。
-content.savant.ui.releasePlot	가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다.	Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average.	横軸：エクステンション、縦軸：リリースの高さ。塗りつぶした点は選手、白抜きの円はリーグ平均です。
-content.relay.quality	중계 화질	Relay quality	中継の画質
-content.relay.quality.auto	기기 성능에 맞춤	Match device	端末に合わせる
-content.relay.quality.low	낮은 화질	Low quality	低画質
-content.relay.quality.medium	표준 화질	Standard quality	標準画質
-content.relay.quality.high	높은 화질	High quality	高画質
-content.relay.camera	중계 시점	Camera	中継視点
-content.relay.camera.lineup	구장 전체	Full field	球場全体
-content.relay.camera.centerfield	중견수 뒤	Center field	センター後方
-content.relay.camera.infield	내야 시점	Infield view	内野視点
-content.relay.trajectory	구종 특성에 따른 궤적 비교 · 실제 투구 궤적이 아닌 연출	Pitch-shape comparison · illustrated, not a recorded flight path	球種の特徴による軌道比較・実際の投球軌道ではない演出
-content.relay.seasonLine	{name} · 현재 {year} 시즌 · 타율 {average} · 홈런 {hr} · 타점 {rbi}	{name} · Current {year} season · AVG {average} · HR {hr} · RBI {rbi}	{name}・現在の{year}シーズン・打率 {average}・本塁打 {hr}・打点 {rbi}
-content.relay.pitchCount	{count}구	Pitches: {count}	{count}球
-content.relay.pitchNumber	투구 순번	Pitch #	球数
-upstream.league.fa.text.0c13fecc	연봉은 평소처럼 재계약하고, 자격은 그대로라 다음 겨울에 다시 신청할 수 있습니다.	Their salaries are renewed as usual, and they keep their rights to file next winter.	年俸は通常どおり更改し、資格はそのままなので次の冬に再び申請できます。
-upstream.league.fa.text.8bbee63a	{names}: FA 자격을 얻었지만 신청하지 않고 팀에 남습니다.	{names}: eligible for free agency, but stay with the club without filing.	{names}：FA資格を得ましたが、申請せずにチームに残ります。
-upstream.league.fa.text.b465cc94	FA 미신청 {count}명	{count} did not file for free agency	FA未申請 {count}人
-upstream.league.trade.text.764313b5	부상 중입니다({until} 복귀 예정). 회복이 가까워지면 영입할 수 있습니다.	He is injured (back on {until}). He can be signed once he is close to recovering.	負傷中です（{until}復帰予定）。回復が近づけば獲得できます。
-upstream.ui.decision.text.de5ed260	창단 첫해 코칭스태프를 직접 고르세요. 바꾸지 않은 자리는 창단 때 배정된 스태프가 그대로 맡고, 위약금은 없습니다.	Choose the founding season's coaching staff yourself. A post you leave keeps the staff the club was set up with, with no buyout.	創設初年度のコーチングスタッフを自分で選んでください。変えなかった役職は創設時に割り当てられたスタッフがそのまま務め、違約金はありません。
-upstream.ui.exportButton.text.14bcb533	내보내는 중…	Exporting…	書き出し中…
-upstream.ui.exportButton.text.8c338f8c	엑셀로 내보내기	Export to Excel	Excelに書き出す
-upstream.ui.leaders.text.9191e85a	리더·타자·투수(기본·상세)·포스트시즌 보기를 차례로 열어 보기마다 시트 한 장으로 내려받습니다. 「규정 타석·이닝만」 선택은 지금 그대로 따릅니다.	Opens the leaders, batters and pitchers (basic and detail) and postseason views in turn and downloads a sheet for each. The qualified-only choice is kept as it is now.	リーダー・打者・投手(基本・詳細)・ポストシーズンの表示を順に開き、表示ごとに1枚のシートでダウンロードします。「規定打席・投球回のみ」の選択は今のまま従います。
-upstream.ui.market.text.36c6287d	이번 시즌 아직 한 번도 채우지 않은 빈자리는 교체 횟수를 쓰지 않고 영입할 수 있습니다(첫 등록). 시즌 중에 내보낸 자리를 다시 채우면 교체 1회입니다.	An open place not filled at all this season can be signed into without using a replacement (a first registration). Refilling a place emptied during the season is one replacement.	今季まだ一度も埋めていない空き枠は、交代回数を使わずに獲得できます(初登録)。シーズン中に放出した枠を埋め直すと交代1回です。
-upstream.ui.next.squad.text.330be145	백분위	pct	パーセンタイル
-upstream.ui.next.squad.text.3aea4ca4	투수 세이버	Pitcher Savant	投手セイバー
-upstream.ui.next.squad.text.3f5b4170	타자 기록	Batting	打者成績
-upstream.ui.next.squad.text.6e0caec5	미래	Future	将来
-upstream.ui.next.squad.text.7fab4c51	등번호	Uniform Number	背番号
-upstream.ui.next.squad.text.8198fd54	타	Bat	打
-upstream.ui.next.squad.text.8c338f8c	엑셀로 내보내기	Export to Excel	Excelに書き出す
-upstream.ui.next.squad.text.982407a2	투수 능력치	Pitcher ratings	投手能力
-upstream.ui.next.squad.text.9aa18e50	이름	Name	名前
-upstream.ui.next.squad.text.d18f6080	타자 세이버	Hitter Savant	打者セイバー
-upstream.ui.next.squad.text.d6ffee65	타자 능력치	Hitter ratings	打者能力
-upstream.ui.next.squad.text.db358dcf	지금 고른 선수단의 기록(시즌·상세)과 능력치를 시트 4장(투수·타자 기록, 투수·타자 능력치)으로 내려받습니다.	Downloads the squad shown — records (season and detail) and ratings — as four sheets: pitching, batting, pitcher ratings, hitter ratings.	選んでいる選手団の成績(シーズン・詳細)と能力を、4枚のシート(投手・打者成績、投手・打者能力)でダウンロードします。
-upstream.ui.next.squad.text.e505356a	지금 고른 선수단의 기록(시즌·상세), 능력치, 세이버 지표(Savant 백분위·득점 가치)를 시트 6장으로 내려받습니다.	Downloads the squad shown — records (season and detail), ratings and Savant numbers (percentiles and run values) — as six sheets.	選んでいる選手団の成績(シーズン・詳細)、能力、セイバー指標(Savantパーセンタイル・得点価値)を6枚のシートでダウンロードします。
-upstream.ui.next.squad.text.fab1018c	투수 기록	Pitching	投手成績
-upstream.ui.playerPanel.text.991b2ed9	이 선수 창의 탭(능력·기록의 보기마다·리포트·프로필·부상)을 차례로 열어, 보이는 표와 능력치를 탭마다 시트 한 장으로 내려받습니다.	Opens each tab of this player's page in turn (ratings, every records view, report, profile, injuries) and downloads what it shows — tables and ratings — a sheet a tab.	この選手画面のタブ(能力・成績の各表示・レポート・プロフィール・故障)を順に開き、表示される表と能力をタブごとに1枚のシートでダウンロードします。
-upstream.ui.standings.text.0bbf8d5f	순위표·상대 전적·포스트시즌 대진 등 이 화면에 보이는 표를 시트 한 장으로 내려받습니다.	Downloads the tables on this page — the standings, head-to-head records, the postseason bracket — as one sheet.	順位表・対戦成績・ポストシーズンの組み合わせなど、この画面の表を1枚のシートでダウンロードします。
-upstream.ui.standings.text.1c6906ad	{year} 순위	{year} Standings	{year} 順位
-content.campus.title	구단 캠퍼스	Club campus	球団キャンパス
-content.campus.site	부지	Site	敷地
-content.campus.stadiumSite	구장 부지	Ballpark site	球場敷地
-content.campus.farmSite	2군 부지	Farm site	ファーム敷地
-content.campus.rotate	회전	Rotate	回転
-content.campus.zoom	확대	Zoom	拡大
-content.campus.fit	화면 맞춤	Fit to view	画面に合わせる
-content.campus.time	시간대	Time of day	時間帯
-content.campus.day	낮	Day	昼
-content.campus.dusk	저녁	Dusk	夕方
-content.campus.night	밤	Night	夜
-content.campus.labels	이름표	Labels	名称ラベル
-content.campus.mapDescription	구단 시설 지도	Club facility map	球団施設マップ
-content.campus.legend	시설 범례	Facility legend	施設の凡例
-content.campus.details	시설 정보	Facility details	施設情報
-content.campus.selectFacility	아래 목록에서 시설이나 구장 개선 항목을 선택하세요.	Select a facility or a ballpark improvement below.	下の一覧から施設または球場の改修項目を選んでください。
-content.campus.level	{level}단계	Level {level}	レベル{level}
-content.campus.farmFacility	{farm} 전용 구장	{farm} training complex	{farm}専用球場
-content.campus.farmFacilityNote	산하 선수의 성장과 훈련을 돕는 전용 구장입니다.	A dedicated training complex for the club’s minor league players.	傘下選手の成長と練習を支える専用球場です。
-content.campus.blockWinter	시설과 부지는 겨울에 변경할 수 있습니다.	Facilities and land can be changed in winter.	施設と用地はオフシーズンに変更できます。
-content.campus.blockBusy	진행 중인 공사가 끝나야 합니다.	Wait for the current construction to finish.	進行中の工事が終わるまでお待ちください。
-content.campus.blockCash	사용할 수 있는 자금이 부족합니다.	Not enough available funds.	使用可能な資金が不足しています。
-content.campus.blockLand	매입·임대 조건 또는 빈 부지를 확인해 주세요.	Check the purchase or lease requirements and vacant land.	購入・賃貸条件と空き用地を確認してください。
-content.campus.blockReserved	기존 시설을 위한 예약 부지입니다.	This plot is reserved for an existing facility.	既存施設用の予約区画です。
-content.campus.blockEra	이 시대에는 아직 사용할 수 없는 시설입니다.	This facility is not available in this era.	この時代にはまだ利用できない施設です。
-content.campus.blockNeeds	구단 독립 또는 리그 조건을 충족해야 합니다.	The independence or league requirement must be met.	球団独立またはリーグの条件を満たす必要があります。
-content.campus.blockPlacement	시설의 부지·크기·완공 상태를 확인해 주세요.	Check the facility plot, size and completion status.	施設の用地・サイズ・完成状況を確認してください。
-content.campus.landLedger	캠퍼스 부지 {site} ({x}, {y})	Campus plot {site} ({x}, {y})	キャンパス用地 {site} ({x}, {y})
-content.campus.buildLedger	캠퍼스 시설: {name}	Campus facility: {name}	キャンパス施設：{name}
-content.campus.invalidSave	캠퍼스 시설 또는 부지 기록이 올바르지 않습니다.	The campus facility or land record is invalid.	キャンパスの施設または用地の記録が正しくありません。
-content.campus.newFacilities	추가 시설	Additional facilities	追加施設
-content.campus.readyYear	{year}시즌부터 가동	Operating from season {year}	{year}シーズンから稼働
-content.campus.duration	공사 기간	Construction time	工期
-content.campus.seasons	{count}시즌	{count} seasons	{count}シーズン
-content.campus.upgrade	시설 단계 올리기	Upgrade facility	施設を拡張
-content.campus.plot	부지와 배치	Land and placement	用地と配置
-content.campus.plotHint	지도에서 빈 칸을 선택하거나 좌표를 입력하세요. 확정 전에는 저장되지 않습니다.	Select an empty plot on the map or enter its coordinates. Changes are saved only after confirmation.	地図の空き区画を選ぶか座標を入力してください。確定するまで保存されません。
-content.campus.column	열	Column	列
-content.campus.row	행	Row	行
-content.campus.turnBuilding	건물 방향 전환	Turn building	建物の向きを変更
-content.campus.goodwill	도시 호감도 {value}/100	City goodwill {value}/100	都市の好感度 {value}/100
-content.campus.buyLand	부지 매입 · {amount}	Buy plot · {amount}	用地購入 · {amount}
-content.campus.leaseLand	부지 임대 · 연 {amount}	Lease plot · {amount}/year	用地賃借 · 年間 {amount}
-content.campus.returnLand	빈 임대지 반환	Return vacant leased plot	空き借地区画を返還
-content.campus.moveBuilding	겨울 무료 재배치	Move in winter for free	オフシーズンの無料再配置
-content.campus.placeBuilding	이 위치에 건설	Build here	ここに建設
-content.effect.attendance	관중 수요	Attendance demand	観客需要
-content.effect.premiumRevenue	프리미엄 좌석 수입	Premium seating revenue	プレミアム席収入
-content.effect.merchRevenue	상품 수입	Merchandise revenue	グッズ収入
-content.effect.concessionRevenue	매점 수입	Concession revenue	売店収入
-content.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポンサー収入
-content.effect.mediaReputation	미디어 평판	Media reputation	メディア評価
-content.effect.fanInterest	팬 관심	Fan interest	ファンの関心
-content.effect.growth.all	전체 성장	Overall development	全体の成長
-content.effect.growth.pitching	투구 능력 성장	Pitching development	投球能力の成長
-content.effect.growth.hitting	타격 능력 성장	Hitting development	打撃能力の成長
-content.effect.growth.fielding	수비 능력 성장	Fielding development	守備能力の成長
-content.effect.growth.running	주력 성장	Running development	走力の成長
-content.effect.growth.young	24세 이하 성장	Development at age 24 or younger	24歳以下の成長
-content.effect.growth.u23	23세 이하 성장	Development at age 23 or younger	23歳以下の成長
-content.effect.decline.veteran	노화 감소	Aging reduction	加齢による衰えの軽減
-content.effect.injury.chance	부상 발생률	Injury probability	故障発生率
-content.effect.injury.length	부상 기간	Injury duration	故障期間
-content.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
-content.effect.newPitch.success	신구종 성공률(%p)	New pitch success (percentage points)	新球種習得成功率（ポイント）
-content.effect.scouting.amateur	아마추어 평가 정확도	Amateur scouting accuracy	アマチュア評価の精度
-content.effect.scouting.foreign	해외 평가 정확도	Overseas scouting accuracy	海外選手評価の精度
-content.effect.coachGrowth	코치 성장	Coach development	コーチの成長
-content.effect.rookieAdapt	신입 선수 적응	New player adaptation	新加入選手の適応
-content.effect.analysts	분석원	Analysts	分析担当者
-content.equipment.ui.title	분석 장비	Analysis equipment	分析機器
-content.equipment.ui.free	기존 서번트와 컴바인 기록은 장비 없이도 볼 수 있습니다.	Existing Savant and combine records remain available without equipment.	既存のSavantとコンバインの記録は、機器がなくても閲覧できます。
-content.equipment.ui.analysts	분석원 {used}/{total}명 사용	Analysts: {used}/{total} assigned	分析担当者 {used}/{total}人を配置
-content.equipment.ui.maintenance	연간 유지비 {amount}	Annual upkeep: {amount}	年間維持費 {amount}
-content.equipment.ui.tier	{tier}단계	Tier {tier}	第{tier}段階
-content.equipment.ui.from	{year}년부터 도입 가능	Available from {year}	{year}年から導入可能
-content.equipment.ui.needs	선행 장비: {names}	Required equipment: {names}	必要な先行機器：{names}
-content.equipment.ui.cost	도입비	Purchase cost	導入費
-content.equipment.ui.upkeep	연간 유지비	Annual upkeep	年間維持費
-content.equipment.ui.staff	필요 분석원	Analysts required	必要な分析担当者
-content.equipment.ui.install	장비 도입	Install equipment	機器を導入
-content.equipment.ui.installed	도입 완료	Installed	導入済み
-content.equipment.ui.staffNeeded	분석원이 부족합니다. 데이터센터를 확충하거나 분석 코치를 확인하세요.	More analysts are needed. Upgrade the data center or review your analytics coach.	分析担当者が足りません。データセンターの拡張や分析コーチを確認してください。
-content.equipment.ui.prerequisites	선행 장비가 필요합니다.	Install the required equipment first.	先行機器の導入が必要です。
-content.equipment.ui.ledger	분석 장비 도입: {name}	Equipment purchase: {name}	分析機器の導入：{name}
-content.equipment.scope.own	측정 범위: 우리 선수	Measurement scope: our players	計測範囲：自球団の選手
-content.equipment.scope.homeGames	측정 범위: 홈경기 상대 선수	Measurement scope: opponents in our home games	計測範囲：ホームゲームの対戦相手
-content.equipment.scope.league	측정 범위: 리그 전체	Measurement scope: the whole league	計測範囲：リーグ全体
-content.equipment.scope.amateur	측정 범위: 아마추어	Measurement scope: amateurs	計測範囲：アマチュア選手
-content.equipment.scope.overseas	측정 범위: 해외 선수	Measurement scope: overseas players	計測範囲：海外選手
-content.equipment.detail.portableTracker	유효 회전과 회전축 분석을 엽니다.	Unlocks active-spin and spin-axis analysis.	有効回転と回転軸の分析を利用できます。
-content.equipment.detail.batSensor	배트 궤적 분석과 스윙 교정 훈련 가산 1%p.	Bat-path analysis and a 1-percentage-point boost to swing-correction training.	バット軌道の分析と、スイング矯正練習に1ポイントの加算。
-content.equipment.detail.parkRadar	개별 타구와 투구 템포를 확인합니다.	Shows individual batted balls and pitching tempo.	個々の打球と投球テンポを確認できます。
-content.equipment.detail.highSpeedCam	구종 도식과 신구종 성공률 가산 8%p.	Pitch diagrams and an 8-percentage-point boost to learning a new pitch.	球種の模式図と、新球種習得成功率に8ポイントの加算。
-content.equipment.detail.showcaseKit	컴바인 밖 아마추어 보고서와 평가 정확도를 높입니다.	Adds amateur reports outside the combine and improves scouting accuracy.	コンバイン以外のアマチュア報告を追加し、評価の精度を高めます。
-content.equipment.detail.opticalTracking	주루·수비 분석과 수비 위치 선정 보조.	Baserunning and fielding analysis, with defensive-positioning support.	走塁・守備の分析と、守備位置選定の支援。
-content.equipment.detail.motionCapture	투구 폼 변화를 보여 줍니다. 위험 신호는 경고이며 부상 확률을 바꾸지 않습니다.	Tracks changes in pitching mechanics. Risk alerts do not change injury odds.	投球フォームの変化を示します。リスク表示は警告であり、故障確率は変わりません。
-content.equipment.detail.globalFeed	해외 선수 보고서와 평가 정확도를 높입니다.	Adds overseas reports and improves scouting accuracy.	海外選手の報告を追加し、評価の精度を高めます。
-content.equipment.detail.platform	설치된 장비의 자료를 한 화면에서 비교합니다.	Compares data from installed equipment in one view.	導入した機器のデータを一つの画面で比較できます。
-content.equipment.ui.invalidSave	분석 장비 저장 정보가 올바르지 않습니다.	Invalid saved analysis equipment.	分析機器のセーブ情報が正しくありません。
-content.measured.title	측정 분석	Tracking analysis	計測分析
-content.measured.noData	기록된 측정 자료가 없습니다.	No tracking data has been recorded.	記録された計測データはありません。
-content.measured.modelNote	타구·수비·진루는 엔진 기록을 사용합니다. 스윙·회전·시간·경로 효율·폼 수치는 능력치 기반의 시뮬레이션 추정치입니다.	Batted balls, fielding and advances use engine records. Swing, spin, timing, route efficiency and mechanics are simulation estimates based on player tools.	打球・守備・進塁にはエンジンの記録を使います。スイング・回転・時間・経路効率・フォームの数値は、能力値に基づくシミュレーション上の推定値です。
-content.measured.countNote	타석 결과에 맞춰 추정한 종료 카운트와 구종입니다. 실제 1구 기록은 아니며, 장비 없이 볼 수 있습니다.	Terminal counts and pitch types are modeled from the resolved plate appearances. They are not pitch-by-pitch records and require no equipment.	打席結果に合わせて推定した終了カウントと球種です。一球ごとの記録ではなく、機器なしで閲覧できます。
-content.measured.rvNote	RV는 해당 타석의 아웃과 득점에 기존 리그 평균 실점률을 적용한 값입니다. 폭투·도루 등 타석 밖 결과는 제외합니다.	RV applies the existing league runs-allowed rate to outs and runs on these plate appearances. Wild pitches, steals and other between-appearance outcomes are excluded.	RVは、この打席のアウトと得点に既存のリーグ平均失点率を適用した値です。暴投・盗塁など打席外の結果は含みません。
-content.measured.pitch	추정 구종	Modeled pitch	推定球種
-content.measured.count	종료 카운트	Terminal count	終了カウント
-content.measured.period	기록 시즌	Recorded season	記録シーズン
-content.measured.major	1군 기록	Major league records	一軍記録
-content.measured.evLa	개별 타구 속도와 발사각	Individual exit velocity and launch angle	個々の打球速度と打ち出し角度
-content.measured.bipNote	엔진에 기록된 타구 {n}개	{n} batted balls recorded by the engine	エンジンに記録された打球 {n}件
-content.measured.tempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔
-content.measured.homeFirst	추정 홈→1루 시간	Estimated home-to-first time	推定本塁→一塁時間
-content.measured.extraBase	추가 진루 {n}회 / 기회 {total}회	Extra bases taken: {n} / opportunities: {total}	追加進塁 {n}回 / 機会 {total}回
-content.measured.extraRate	추가 진루 비율	Extra-base advancement rate	追加進塁率
-content.measured.fieldNote	기록된 수비 위치별 평균 아웃 확률입니다. 실제 포구 좌표나 이동 경로를 뜻하지 않습니다.	Mean out probability by recorded fielding position. These are not catch coordinates or tracked routes.	記録された守備位置ごとの平均アウト確率です。実際の捕球座標や移動経路を示すものではありません。
-content.measured.fieldTotals	수비 기회 {n}회 · 아웃 {made}회 · 실책 {errors}회	Fielding chances: {n} · outs: {made} · errors: {errors}	守備機会 {n}回・アウト {made}回・失策 {errors}回
-content.measured.route	추정 경로 효율	Estimated route efficiency	推定経路効率
-content.measured.throwSpeed	추정 송구 속도	Estimated Throwing Speed	推定送球速度
-content.measured.pop	추정 팝타임	Estimated pop time	推定ポップタイム
-content.measured.batSpeed	추정 배트 스피드	Estimated bat speed	推定バット速度
-content.measured.swingLength	추정 스윙 길이	Estimated swing length	推定スイング長
-content.measured.squared	추정 정타 비율	Estimated Squared-Up Rate	推定正打率
-content.measured.drift	추정 팔 각도 변동	Estimated arm-slot drift	推定腕角度変動
-content.measured.warning	최근 기록보다 추정 폼 변화가 큽니다. 투구량과 컨디션을 확인하세요. 이 표시는 부상 확률을 바꾸지 않습니다.	Estimated mechanics have shifted from recent readings. Review workload and condition. This alert does not change injury odds.	直近の記録より推定フォームの変化が大きくなっています。投球量とコンディションを確認してください。この表示で故障確率は変わりません。
-content.measured.requires	필요 장비: {name}	Required equipment: {name}	必要な機器：{name}
-content.measured.scopeLocked	이 선수의 기록을 열람할 범위가 부족합니다.	Your tracking scope does not cover these records.	この記録を閲覧するための計測範囲が不足しています。
-content.measured.combined	장비 통합 비교	Combined equipment report	機器データの統合比較
-content.measured.scoutNote	현재 공개 스카우트 평가를 바탕으로 한 장비 보고서 추정치입니다. 실제 경기 기록이나 과거 측정값을 소급 생성하지 않습니다.	An equipment-report estimate based on the current public scouting grades. It does not create game records or past readings.	現在の公開スカウト評価に基づく機器報告の推定値です。実際の試合記録や過去の計測値を遡って生成しません。
-content.measured.invalidSave	측정 기록 저장 정보가 올바르지 않습니다.	Invalid saved tracking records.	計測記録のセーブ情報が正しくありません。
-content.measured.scoutTitle	장비 스카우트 보고서	Equipment scouting reports	機器スカウト報告
-content.measured.search	후보 이름 검색	Search candidates	候補者名で検索
-content.measured.choose	보고서 열기	Open report	報告を開く
-content.measured.post	포스트시즌 측정	Postseason readings	ポストシーズンの測定
-content.measured.exhibition	시범경기 측정	Exhibition readings	オープン戦の測定
-content.invest.ui.title	구단 투자	Club investments	球団投資
-content.invest.ui.calendar	상시 투자·구독은 겨울에 준비합니다. 유지비와 수익은 리그의 기존 결산 달력을 따릅니다.	Prepare permanent investments and subscriptions in winter. Fees and income follow the league's existing accounting calendar.	常設投資・契約はオフシーズンに準備します。維持費と収益はリーグの既存の決算日程に従います。
-content.invest.ui.filter	투자 분류	Investment category	投資区分
-content.invest.ui.all	모든 투자	All investments	すべての投資
-content.invest.ui.asset	운영 자산	Operating assets	運営資産
-content.invest.ui.subscription	서비스 구독	Service subscriptions	サービス契約
-content.invest.ui.insurance	보험금	Insurance proceeds	保険金
-content.invest.ui.stake	사업 지분	Business stakes	事業出資
-content.invest.ui.commercial	상업 사업	Commercial projects	商業事業
-content.invest.ui.community	지역 사업	Community projects	地域事業
-content.invest.ui.plan	투자 계획 합계	Investment plan totals	投資計画の合計
-content.invest.ui.planTotal	{n}개 · 도입비 {cost} · 연간 유지비 {upkeep}	{n} selected · Initial cost {cost} · Annual upkeep {upkeep}	{n}件 · 導入費 {cost} · 年間維持費 {upkeep}
-content.invest.ui.currentUpkeep	{year}년 현재 투자 유지비: {amount}	Current investment upkeep for {year}: {amount}	{year}年の現在の投資維持費：{amount}
-content.invest.ui.cost	투자 도입비	Initial investment cost	投資導入費
-content.invest.ui.upkeep	투자 유지비	Investment upkeep	投資維持費
-content.invest.ui.payback	예상 회수 기간	Estimated payback period	想定回収期間
-content.invest.ui.years	약 {n}시즌	About {n} seasons	約{n}シーズン
-content.invest.ui.noncash	금전 회수 목적 아님	Not primarily a cash return	金銭回収が主目的ではありません
-content.invest.ui.fixed	연간 고정 수익 {amount}	Annual fixed income: {amount}	年間固定収益 {amount}
-content.invest.ui.dividend	기준 배당 {amount} · 전년 대비 관중 비율의 0.5~1.5배	Base dividend {amount} · 0.5–1.5 times, based on attendance relative to the previous year	基準配当 {amount} · 前年比の観客数に応じて0.5～1.5倍
-content.invest.ui.range	한 번 정산: {low}~{high} · 시즌당 1회	One settlement: {low}–{high} · Once per season	1回の精算：{low}～{high} · シーズンに1回
-content.invest.ui.revenue.gate	입장 수익	Gate revenue	入場収益
-content.invest.ui.revenue.merch	상품 수익	Merchandise revenue	グッズ収益
-content.invest.ui.revenue.concessions	매점 수익	Concession revenue	売店収益
-content.invest.ui.revenue.sponsor	후원 수익	Sponsor revenue	スポンサー収益
-content.invest.ui.revenue.broadcast	중계권 수익	Broadcast revenue	放映権収益
-content.invest.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
-content.invest.ui.effect.injury.length	부상 기간	Injury duration	故障期間
-content.invest.ui.effect.scouting.foreign	해외 스카우트 정확도	Overseas scouting accuracy	海外スカウト精度
-content.invest.ui.effect.scouting.amateur	아마추어 스카우트 정확도	Amateur scouting accuracy	アマチュアスカウト精度
-content.invest.ui.effect.fanInterest	팬 관심도	Fan interest	ファンの関心
-content.invest.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度
-content.invest.ui.injuryNote	실제 이탈 60일 이상: 가입 이후 부상으로 빠진 기간의 구단 부담 기본 급여 50%	Absence of at least 60 actual days: 50% of club-paid base salary during absence caused by an injury after coverage began	実際の離脱が60日以上：加入後の負傷による離脱期間中、球団が負担した基本給与の50％
-content.invest.ui.propertyNote	기록된 시설 피해의 실제 복구 지출 90% · 기존 단계까지만	90% of actual recorded damage repair costs · Up to the damaged level only	記録された施設被害の実際の復旧費用の90％ · 被害前の段階まで
-content.invest.ui.jetNote	전세기를 대체합니다. 원정 피로 감소는 다른 효과와 합쳐 최대 50%입니다.	Replaces charter flights. Combined road fatigue relief is capped at 50%.	チャーター便を代替します。遠征疲労の軽減は他の効果と合わせて最大50％です。
-content.invest.ui.active	{year}년부터 운영	Operating from {year}	{year}年から運営
-content.invest.ui.opens	{year}년 운영 예정	Scheduled to operate in {year}	{year}年に運営開始予定
-content.invest.ui.selectPlan	계획 합계에 포함	Include in plan totals	計画合計に含める
-content.invest.ui.buy	투자 실행	Make investment	投資を実行
-content.invest.ui.owned	이미 실행한 투자	Investment already made	実行済みの投資
-content.invest.ui.cancel	다음 시즌부터 해지	Cancel from next season	翌シーズンから解約
-content.invest.ui.cancelled	해지 예약됨	Cancellation scheduled	解約予約済み
-content.invest.ui.insuranceNote	보험금은 기록된 실제 비용만 결산 때 자동 지급합니다. 기존 기간의 비용은 환급하지 않으며 우천 보험은 제공하지 않습니다.	Insurance automatically reimburses recorded actual costs at settlement. Past fees are not refunded. Rainout insurance is not offered.	保険金は記録された実費のみ決算時に自動支給します。経過期間の費用は返金せず、雨天保険は提供しません。
-content.invest.ui.independent	구단 독립 후 가능한 투자입니다.	This investment requires an independent club.	独立球団になってから可能な投資です。
-content.invest.ui.unavailable	현재 실행할 수 없는 투자입니다.	This investment is unavailable.	現在実行できない投資です。
-content.invest.ui.purchase	투자 도입: {name}	Investment acquired: {name}	投資導入：{name}
-content.invest.ui.cancellation	{name}: {year}년부터 해지	{name}: cancelled from {year}	{name}：{year}年から解約
-content.invest.ui.income	투자 수익	Investment income	投資収益
-content.invest.ui.invalidSave	투자 또는 보험 기록이 올바르지 않습니다.	Investment or insurance records are invalid.	投資または保険の記録が正しくありません。
-content.invest.ui.insuranceKind	보험 가입	Insurance coverage	保険加入
-content.invest.ui.starts	가동 시즌	Starts in	稼働シーズン
-content.invest.ui.ends	{year}년부터 해지	Cancelled from {year}	{year}年から解約
-content.city.ui.title	연고 도시	Home city	本拠地の街
-content.city.ui.closed	구단 독립 후 도시 개발을 시작할 수 있습니다.	City development opens after the club becomes independent.	球団の独立後に街の開発を始められます。
-content.city.ui.shared	기존 연고지 투자와 겨울 1회 기회를 공유합니다. 건설비는 한 번 지불하며, 별도 도시 운영 과제는 없습니다.	Uses the same once-per-winter opportunity as city investment. Construction is paid once; there are no extra city management tasks.	従来の地域投資と冬季1回の機会を共有します。建設費は一度だけ支払い、街の管理作業は増えません。
-content.city.ui.used	이번 겨울의 지역 투자 기회를 사용했습니다.	This winter’s city investment opportunity has been used.	今冬の地域投資の機会は使用済みです。
-content.city.ui.available	이번 겨울에 지역 사업 한 가지를 선택할 수 있습니다.	You can choose one city project this winter.	今冬は地域事業を一つ選べます。
-content.city.ui.goodwillLow	도시 호감도가 부족합니다.	City goodwill is too low.	街の好感度が足りません。
-content.city.ui.built	사업 진행 중 또는 완료	Under construction or completed	建設中・完成済み
-content.city.ui.denied	{name} 요청이 거절되었습니다. 비용은 발생하지 않았으며 이번 겨울의 투자 기회를 사용했습니다.	The {name} request was declined. No cost was charged; this winter’s investment opportunity was used.	{name}の申請は却下されました。費用は発生せず、今冬の投資機会を使用しました。
-content.city.ui.started	{name} 사업 착수 · {year}년 완공	{name} started · opens in {year}	{name}に着手・{year}年完成
-content.city.ui.description	구장 주변 여덟 구역과 저장된 개발 사업을 보여주는 도시 지도	City map showing eight blocks around the ballpark and saved development projects	球場周辺の8区画と保存された開発事業を示す街の地図
-content.city.ui.goodwill	도시 호감도 {n}/100	City goodwill {n}/100	街の好感度 {n}/100
-content.city.ui.footfall	경기일 주변 유동인구 +{n}명	Additional game-day foot traffic: {n}	試合日の周辺通行人数 +{n}人
-content.city.ui.requiresGoodwill	필요 호감도	Required goodwill	必要好感度
-content.city.ui.fade	기존 투자 횟수에 따라 감소	Diminishes with previous investments	過去の投資回数に応じて減少
-content.city.ui.request	승인 확률 {n}% · 거절 시 비용 없음	Approval chance {n}% · no charge if declined	承認確率 {n}%・却下時の費用なし
-content.city.ui.requestButton	도시에 요청	Submit request	街に申請
-content.city.ui.start	사업 시작	Start project	事業を開始
-content.city.ui.effect.popularity	팬 기반	Fan base	ファン基盤
-content.city.ui.effect.footfall	경기일 유동인구	Game-day foot traffic	試合日の通行人数
-content.city.ui.effect.concessionRevenue	매점 수입	Concession revenue	売店収入
-content.city.ui.effect.merchRevenue	상품 수입	Merchandise revenue	グッズ収入
-content.city.ui.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポンサー収入
-content.city.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度
-content.city.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
-content.city.ui.invalidSave	도시 개발 저장 자료가 올바르지 않습니다.	Invalid city development save data.	街の開発のセーブデータが不正です。
-content.jobs.title	평판과 이직	Reputation and job offers	評判と就任オファー
-content.jobs.intro	팬 지지와 이사회 신뢰는 현재 구단 기록에서 읽습니다. 업계 인맥만 단장을 따라갑니다.	Fan support and board trust come from your current club. Industry standing follows the general manager.	ファンの支持と理事会の信頼は現在の球団の記録から読み取ります。業界の人脈はGMに引き継がれます。
-content.jobs.board	이사회 신뢰 {n}/100	Board trust {n}/100	理事会の信頼 {n}/100
-content.jobs.fans	팬 지지 {n}/100	Fan support {n}/100	ファンの支持 {n}/100
-content.jobs.industry	업계 인맥 {n}/100	Industry standing {n}/100	業界の人脈 {n}/100
-content.jobs.activity	성사된 트레이드 +1, 확인된 약속 이행 +1·위반 −2. 거래·약속의 연간 합산 변화는 −5~+5입니다.	Completed trade +1; confirmed promise kept +1 or broken −2. The combined annual change from trades and promises is limited to −5 to +5.	成立したトレードで+1、確認された約束の履行で+1、違反で−2。取引と約束による年間の合計変動は−5～+5です。
-content.jobs.winter	이번 겨울의 제안	This winter's offers	今冬のオファー
-content.jobs.timing	수락하면 현재 구단의 겨울 업무를 마친 뒤 다음 시즌 시작 전에 부임합니다. 응답하지 않은 제안은 겨울이 끝나면 종료됩니다.	If you accept, finish your current club's winter business, then join before the next season starts. Unanswered offers expire at the end of winter.	承諾した場合は現在の球団の冬の業務を終え、翌シーズン開始前に就任します。未回答のオファーは冬の終了時に失効します。
-content.jobs.blocked	목표 시나리오 진행 중이거나 창단 절차가 남아 있으면 이직 제안을 받지 않습니다.	Job offers are unavailable during a scenario with an active goal or while founding procedures are unfinished.	目標のあるシナリオの進行中や創設手続きが残っている間は、就任オファーは届きません。
-content.jobs.none	이번 겨울에 도착한 이직 제안이 없습니다.	No job offers have arrived this winter.	今冬の就任オファーはありません。
-content.jobs.term	제안 기간 {years}시즌	Offered term: {years} seasons	提示された任期：{years}シーズン
-content.jobs.why.results	최근 성적을 보고 운영을 맡기고 싶어 합니다.	The club is interested in your recent results.	最近の成績を評価し、球団運営を任せたいと考えています。
-content.jobs.why.network	업계에서 쌓은 인맥과 평판을 높이 평가합니다.	The club values your standing and connections in the industry.	業界で築いた人脈と評判を高く評価しています。
-content.jobs.why.fans	팬들의 지지를 얻은 운영 방식을 높이 평가합니다.	The club values the way you have earned fan support.	ファンの支持を得てきた運営手腕を高く評価しています。
-content.jobs.inherit	선수·계약·팬·구장·직원·구단 장부를 이어받습니다. 떠나는 구단의 자산은 그 구단에 남습니다.	You inherit the players, contracts, fans, stadium, staff and club books. The departing club keeps its assets.	選手・契約・ファン・球場・スタッフ・球団の帳簿を引き継ぎます。離れる球団の資産はその球団に残ります。
-content.jobs.accept	제안 수락	Accept offer	オファーを承諾
-content.jobs.decline	제안 거절	Decline offer	オファーを辞退
-content.jobs.leak	제안을 공개	Make offer public	オファーを公表
-content.jobs.answer.accept	{year}시즌 시작 전 부임 예정	Joining before the {year} season	{year}シーズン開始前に就任予定
-content.jobs.answer.decline	거절한 제안	Offer declined	辞退したオファー
-content.jobs.answer.leak	공개하고 종료한 제안	Offer made public and closed	公表して終了したオファー
-content.jobs.answer.expired	종료된 제안	Offer closed	終了したオファー
-content.jobs.unavailable	현재는 이 제안에 응답할 수 없습니다.	You cannot respond to this offer now.	現在、このオファーには回答できません。
-content.jobs.log.accept	{club}의 제안을 수락했다. {year}시즌 시작 전에 부임한다.	Accepted {club}'s offer; joining before the {year} season.	{club}のオファーを承諾。{year}シーズン開始前に就任する。
-content.jobs.log.decline	{club}의 이직 제안을 거절했다.	Declined {club}'s job offer.	{club}の就任オファーを辞退した。
-content.jobs.log.leak	{club}의 이직 제안을 공개하고 협의를 마쳤다.	Made {club}'s offer public and closed the discussion.	{club}の就任オファーを公表し、協議を終了した。
-content.jobs.joined	{year}시즌 {club}의 단장으로 부임했다.	Joined {club} as general manager for the {year} season.	{year}シーズン、{club}のGMに就任した。
-content.jobs.cash.initial	부임 초기값: 기존 현금 기록이 없어 표준 운영 현금을 적용	Appointment opening balance: standard operating capital used because no earlier cash balance was recorded	就任時の初期値：過去の現金残高が未記録のため標準運営資金を適用
-content.jobs.cash.actual	부임: 구단의 실제 현금 잔액 승계	Appointment: inherited the club's recorded cash balance	就任：球団の実際の現金残高を引き継ぎ
-content.jobs.cash.archive	부임: 이전에 보관한 구단 운영 기록 승계	Appointment: restored the club's archived operating records	就任：保管済みの球団運営記録を引き継ぎ
-content.jobs.invalidSave	평판·이직 또는 구단 자산 보관 기록이 올바르지 않습니다.	Reputation, job offer or archived club asset records are invalid.	評判・就任オファー・球団資産の保管記録が正しくありません。
-content.operations.title	구단 활동	Club activities	球団の活動
-content.operations.policies	운영 정책	Club policies	運営方針
-content.operations.events	구단 사건	Club events	球団イベント
-content.operations.museum	구단 박물관	Club museum	球団博物館
-content.operations.reel	시즌 명장면	Season highlights	シーズン名場面
-content.operations.relations	선수 관계도	Player connections	選手の関係図
-content.operations.apply	선택 적용	Apply selection	選択を反映
-content.operations.policy.help	정책은 최대 3개입니다. 겨울에는 자유롭게, 시즌 중에는 한 번만 교체하며 이사회 신뢰 8을 사용합니다.	Choose up to three policies. Change them freely in winter, or once during the season for 8 board trust.	方針は3つまで。冬は自由に変更でき、シーズン中は理事会の信頼を8使って1回変更できます。
-content.operations.policy.independent	독립 구단은 겨울에만 정책을 바꿀 수 있습니다. 최대 3개를 선택하세요.	Independent clubs can change policies only in winter. Choose up to three.	独立球団は冬のみ方針を変更できます。3つまで選んでください。
-content.operations.policy.slots	정책 {count} / 3	Policies: {count} / 3	方針 {count} / 3
-content.operations.policy.invalid	서로 다른 정책을 3개까지 선택하세요.	Choose up to three different policies.	異なる方針を3つまで選んでください。
-content.operations.policy.winter	이번 시즌에는 더 교체할 수 없습니다. 다음 겨울에 변경하세요.	No more changes are available this season. Change policies next winter.	今シーズンは変更できません。次の冬に変更してください。
-content.operations.policy.needs	선택한 정책에 필요한 장비 또는 시설이 아직 없습니다.	A selected policy requires equipment or a facility you do not yet have.	選択した方針に必要な設備または施設がありません。
-content.operations.event.help	시즌과 겨울에 각각 한 번 오는 선택 사항입니다. 답하지 않아도 다음 시기로 진행할 수 있습니다.	An optional event appears once in the season and once in winter. You can continue without answering.	シーズン中と冬にそれぞれ1回の任意イベントです。回答せずに次の時期へ進めます。
-content.operations.event.none	현재 답할 사건이 없습니다.	No event needs an answer right now.	現在、回答するイベントはありません。
-content.operations.event.expired	응답 없이 종료	Expired without an answer	未回答で終了
-content.operations.eventExpired	이 사건은 이미 끝났거나 현재 답할 수 없습니다.	This event has ended or cannot be answered now.	このイベントは終了したか、現在回答できません。
-content.operations.museum.help	실제 구단 기록으로 얻는 전시물입니다. 현재 전시 가능: {count}개. 관중 효과는 기존 20% 상한에 포함됩니다.	Exhibits come from recorded club achievements. Display slots: {count}. Their attendance bonus shares the existing 20% cap.	球団の実際の記録から獲得する展示品です。展示枠は{count}個。観客効果は既存の20%上限に含まれます。
-content.operations.museum.locked	기록을 달성하면 획득	Unlock by reaching the milestone	記録達成で獲得
-content.operations.museum.bonus	전시 시 관중 +{value}%	Attendance +{value}% while displayed	展示中の観客 +{value}%
-content.operations.reel.help	실제 득점·이닝과 포스트시즌 여부로 고른 다섯 장면입니다. 저장하지 않은 승리 확률은 표시하지 않습니다.	Five moments selected from recorded runs, innings and postseason status. Unrecorded win probabilities are not shown.	実際の得点・イニングとポストシーズンの記録から選んだ5場面です。未記録の勝利確率は表示しません。
-content.operations.reel.none	아직 보관된 명장면이 없습니다.	No highlights have been saved yet.	保存された名場面はまだありません。
-content.operations.reel.textOnly	이 장면은 실제 동작 기록이 없어 문자 기록만 제공합니다.	This moment has no recorded movement trace; only the text record is available.	この場面には動作記録がないため、文字記録のみ表示します。
-content.operations.moment.walkOff	끝내기	Walk-Off	サヨナラ
-content.operations.moment.homeRun	홈런 장면	Home run	本塁打の場面
-content.operations.moment.strikeout	삼진 장면	Strikeout	三振の場面
-content.operations.moment.catch	수비 장면	Fielding play	守備の場面
-content.operations.moment.doublePlay	병살 장면	Double play	併殺の場面
-content.operations.moment.other	득점 장면	Scoring play	得点の場面
-content.operations.relations.help	가족·라이벌·멘토 관계와 같은 구단에서 함께한 시간을 확인하세요.	Explore family ties, rivalries, mentorships and the seasons spent on the same club.	家族・ライバル・指導関係と、同じ球団で過ごしたシーズンを確認できます。
-content.operations.relations.player	중심 선수	Selected player	中心選手
-content.operations.relations.none	확인할 수 있는 관계 기록이 없습니다.	No connection records are available.	確認できる関係記録がありません。
-content.operations.relations.trade	관계 변화 참고: {names}. 이적 시 함께 뛰던 선수 관계가 끊깁니다. 별도 능력치 감점은 없습니다.	Connection note: {names}. A move separates recorded teammates. No extra ability penalty applies.	関係の変化：{names}。移籍すると記録された仲間とのつながりが離れます。追加の能力低下はありません。
-content.operations.tie.father	부자 관계	Father and son	親子
-content.operations.tie.brother	형제 관계	Brothers	兄弟
-content.operations.tie.twin	쌍둥이 관계	Twins	双子
-content.operations.tie.rival	라이벌 관계	Rivals	ライバル
-content.operations.tie.mentor	멘토 관계	Mentor and mentee	指導関係
-content.operations.tie.teammate	4시즌 이상 동료	Teammates for 4+ seasons	4シーズン以上の同僚
-content.operations.tie.friend	7시즌 이상 동료	Teammates for 7+ seasons	7シーズン以上の同僚
-content.operations.deadline	마감 시간대 {round} / 4	Deadline round {round} / 4	締切ラウンド {round} / 4
-content.operations.deadline.next	다음 시간대	Next round	次のラウンド
-content.operations.deadline.help	날짜는 그대로이며 제안은 두 시간대 동안 유효합니다. 경기를 진행하면 남은 시간대도 자동으로 진행합니다.	The date stays the same. Offers last two rounds. Advancing the game automatically completes the remaining rounds.	日付は変わらず、提案は2ラウンド有効です。試合を進めると残りのラウンドも自動で進みます。
-content.operations.invalidSave	구단 운영 기록을 읽을 수 없습니다.	The club operations record could not be read.	球団運営記録を読み込めません。
-content.operations.invalidSelection	획득한 전시물을 전시 칸 안에서 선택해 주세요.	Select earned exhibits within the available display slots.	展示枠の範囲内で獲得済みの展示品を選んでください。
-content.operations.reel.loading	중계를 불러오는 중…	Loading replay…	リプレイを読み込み中…
-content.scenario.incomeLocked	이 시나리오를 진행하는 동안에는 추가 수입·관중 사업을 할 수 없습니다.	Extra income and attendance projects are unavailable while this scenario is active.	このシナリオの進行中は、追加収入・観客増加事業を利用できません。
+content.building.ballpark	홈구장	Home Ballpark	本拠地球場	Estadio del club
+content.building.partyDeck	외야 파티석·바비큐존	Outfield Party Deck & BBQ Zone	外野パーティー席・バーベキューゾーン	Terraza del jardín y zona de parrillas
+content.building.kidsZone	키즈 존	Kids Zone	キッズゾーン	Zona infantil
+content.building.store	플래그십 스토어	Flagship Store	旗艦ストア	Tienda principal
+content.building.museum	구단 박물관·명예의 전당	Club Museum & Hall of Fame	球団博物館・殿堂	Museo y Salón de la Fama del club
+content.building.mediaCenter	미디어센터·중계 스튜디오	Media Center & Broadcast Studio	メディアセンター・中継スタジオ	Centro de prensa y estudio de transmisión
+content.building.pitchLab	피칭 랩	Pitching Lab	ピッチングラボ	Laboratorio de pitcheo
+content.building.hitLab	타격 랩(배팅 터널)	Hitting Lab (Batting Tunnels)	打撃ラボ（バッティングトンネル）	Laboratorio de bateo (túneles)
+content.building.bullpenHall	불펜동(마운드 6면)	Bullpen Building (Six Mounds)	ブルペン棟（マウンド6面）	Bullpen techado (seis montículos)
+content.building.defenseField	수비 훈련장(인필드 반면)	Fielding Practice Area (Half Infield)	守備練習場（内野半面）	Campo de prácticas defensivas (medio cuadro)
+content.building.runTrack	주루 트랙	Baserunning Track	走塁トラック	Pista de corrido de bases
+content.building.motionLab	동작 분석실	Motion Analysis Lab	動作解析室	Laboratorio de análisis del movimiento
+content.building.aquaRehab	수중 재활풀	Aquatic Rehab Pool	水中リハビリプール	Piscina de rehabilitación
+content.building.recovery	수면·회복센터	Sleep & Recovery Center	睡眠・回復センター	Centro de sueño y recuperación
+content.building.kitchen	영양 센터(선수 식당)	Nutrition Center (Players’ Dining Hall)	栄養センター（選手食堂）	Centro de nutrición (comedor de jugadores)
+content.building.visionLab	시력·인지 훈련실(VR 타격)	Vision & Cognition Lab (VR Hitting)	視覚・認知トレーニング室（VR打撃）	Laboratorio visual y cognitivo (bateo en realidad virtual)
+content.building.rehabSquad	3군·재활군 훈련장	Third Team & Rehab Group Grounds	三軍・リハビリ組練習場	Campo del grupo de reserva y rehabilitación
+content.building.academy	유소년 아카데미	Youth Academy	ユースアカデミー	Academia juvenil
+content.building.intlAcademy	해외 아카데미	International Academy	海外アカデミー	Academia internacional
+content.building.scoutCenter	스카우트 센터(영상 분석)	Scouting Center (Video Analysis)	スカウトセンター（映像分析）	Centro de scouting (análisis de video)
+content.building.coachAcademy	코치 아카데미	Coaching Academy	コーチアカデミー	Academia de entrenadores
+content.building.school	교육관(어학·멘탈)	Education Hall (Language & Mental Skills)	教育館（語学・メンタル）	Centro educativo (idiomas y preparación mental)
+content.building.office	구단 사무동	Club Offices	球団事務棟	Oficinas del club
+content.building.medical	메디컬센터	Medical Center	メディカルセンター	Centro médico
+content.building.busDepot	구단 버스 차고	Team Bus Depot	球団バス車庫	Cochera del autobús del club
+content.building.hotel	구단 호텔	Club Hotel	球団ホテル	Hotel del club
+content.building.fanHall	팬 체험관	Fan Experience Hall	ファン体験館	Centro de experiencias para aficionados
+content.building.cafe	야구 테마 카페	Baseball Theme Cafe	野球テーマカフェ	Cafetería de béisbol
+content.building.youthField	유소년 야구장	Youth Baseball Field	少年野球場	Campo de béisbol juvenil
+content.building.amateurField	사회인 야구장(대관)	Amateur League Field (Rentals)	草野球場（貸し出し）	Campo de béisbol amateur (alquiler)
+content.city.plaza	구장 앞 광장·푸드 스트리트	Ballpark Plaza & Food Street	球場前広場・フードストリート	Plaza del estadio y calle gastronómica
+content.city.mall	복합 쇼핑몰 개발	Shopping Mall Development	複合ショッピングモール開発	Desarrollo de un centro comercial
+content.city.station	지하철역 신설 요청	Request for a New Subway Station	地下鉄新駅の設置要望	Solicitud de una estación de metro
+content.city.shuttle	경기일 셔틀·환승 주차장	Game-Day Shuttle & Park-and-Ride	試合日シャトル・パークアンドライド	Autobús y estacionamiento de enlace en días de partido
+content.city.housing	선수단·직원 주거단지	Team & Staff Housing	選手・職員住宅団地	Viviendas para jugadores y personal
+content.city.youthTown	생활체육 야구 타운	Community Baseball Town	生涯スポーツ野球タウン	Complejo comunitario de béisbol
+content.city.hotel	관광호텔·원정 팬 패키지	Tourist Hotel & Visiting-Fan Packages	観光ホテル・ビジターファンパッケージ	Hotel y paquetes para aficionados visitantes
+content.city.festival	야구 축제 거리(개막 주간)	Baseball Festival Street (Opening Week)	野球フェスティバル通り（開幕週）	Calle del festival de béisbol (semana inaugural)
+content.city.office	스폰서 기업 입주 빌딩	Sponsor Office Tower	スポンサー企業入居ビル	Edificio de oficinas para patrocinadores
+content.city.river	수변 공원·야외 상영 광장	Riverside Park & Outdoor Screen Plaza	水辺公園・野外上映広場	Parque ribereño y plaza de cine al aire libre
+content.map.station	역	Station	駅	Estación
+content.map.plaza	광장	Plaza	広場	Plaza
+content.map.mall	쇼핑몰	Mall	モール	Centro comercial
+content.map.newStation	새 역	New Station	新駅	Nueva estación
+content.map.housing	선수단 주거	Team Housing	選手住宅	Equipo de vivienda
+content.map.youthTown	야구 타운	Baseball Town	野球タウン	Ciudad del Béisbol
+content.map.hotel	관광호텔	Tourist Hotel	観光ホテル	Hotel de turismo
+content.map.festival	축제 거리	Festival Street	フェス通り	Festival Street
+content.map.office	스폰서 빌딩	Sponsor Tower	スポンサービル	Sponsor Tower
+content.map.river	수변 공원	Riverside Park	水辺公園	Riverside Park
+content.equipment.portableTracker	휴대형 투구 추적기	Portable Pitch Tracker	携帯型投球トラッカー	Rastreador portátil de lanzamientos
+content.equipment.batSensor	배트 스윙 센서	Bat Swing Sensor	バットスイングセンサー	Sensor de swing
+content.equipment.parkRadar	구장 도플러 레이더	Ballpark Doppler Radar	球場ドップラーレーダー	Radar Doppler del estadio
+content.equipment.highSpeedCam	초고속 카메라	High-Speed Camera	超高速カメラ	Cámara de alta velocidad
+content.equipment.showcaseKit	이동식 쇼케이스 장비	Mobile Showcase Kit	移動式ショーケース機材	Equipo portátil para exhibiciones de prospectos
+content.equipment.opticalTracking	광학 추적 시스템	Optical Tracking System	光学トラッキングシステム	Sistema de rastreo óptico
+content.equipment.motionCapture	마커리스 동작 분석	Markerless Motion Capture	マーカーレス動作解析	Análisis de movimiento sin marcadores
+content.equipment.globalFeed	해외 리그 데이터 계약	Overseas League Data Contract	海外リーグデータ契約	Contrato de datos de ligas extranjeras
+content.equipment.platform	자체 데이터 플랫폼	In-House Data Platform	自社データプラットフォーム	Plataforma de datos propia
+content.investment.clubJet	구단 전용기	Club Jet	球団専用機	Avión del club
+content.investment.clubBuses	구단 버스 3대(1·2군)	Three Team Buses (First Team & Futures)	球団バス3台（一軍・二軍）	Tres autobuses (primer equipo y ligas menores)
+content.investment.solarRoof	구장 태양광·LED 조명 교체	Ballpark Solar Panels & LED Lighting	球場の太陽光発電・LED照明更新	Paneles solares e iluminación LED del estadio
+content.investment.trainingSite	전지훈련장 장기 임대(따뜻한 지역)	Long-Term Spring Camp Lease (Warm Region)	キャンプ地の長期賃借（温暖地）	Alquiler prolongado de un campo de pretemporada en una región cálida
+content.investment.overseasReports	해외 리그 스카우팅 리포트	Overseas League Scouting Reports	海外リーグのスカウティングレポート	Informes de scouting de ligas extranjeras
+content.investment.agencyNetwork	에이전시 네트워크 계약	Agency Network Contract	エージェント網との契約	Acuerdo con una red de agentes
+content.investment.medicalPartner	스포츠 의학 전문병원 제휴	Sports Medicine Hospital Partnership	スポーツ医学専門病院との提携	Convenio con un hospital de medicina deportiva
+content.investment.amateurLeague	아마추어 대회 영상 플랫폼	Amateur Tournament Video Platform	アマチュア大会映像プラットフォーム	Plataforma de video de torneos amateur
+content.investment.injuryCover	장기계약 선수 부상 보험	Injury Insurance for Long-Term Contracts	長期契約選手の故障保険	Seguro de lesiones para contratos a largo plazo
+content.investment.rainCover	우천 취소 흥행 보험	Rainout Gate Insurance	雨天中止興行保険	Seguro de ingresos por cancelaciones debidas a la lluvia
+content.investment.propertyCover	구장 시설물 종합 보험	Ballpark Property Insurance	球場施設総合保険	Seguro integral de las instalaciones del estadio
+content.investment.plazaStake	구장 앞 상권 지분 20%	20% Stake in the Ballpark Retail District	球場前商業エリアの持分20%	Participación del 20% en la zona comercial del estadio
+content.investment.indieClub	독립리그 구단 지분(육성 제휴)	Independent League Club Stake (Development Tie-Up)	独立リーグ球団の持分（育成提携）	Participación en un club independiente (acuerdo de desarrollo)
+content.investment.sisterClub	해외 자매 구단 지분	Overseas Sister Club Stake	海外姉妹球団の持分	Participación en un club asociado extranjero
+content.investment.mediaStudio	구단 콘텐츠 스튜디오(영상 채널)	Club Content Studio (Video Channel)	球団コンテンツスタジオ（動画チャンネル）	Estudio de contenidos del club (canal de video)
+content.investment.jerseyDrop	한정판 유니폼 발매	Limited-Edition Jersey Drop	限定ユニフォーム発売	Venta de uniformes de edición limitada
+content.investment.concert	비시즌 구장 콘서트 대관	Offseason Ballpark Concert Rental	オフシーズンの球場コンサート貸し出し	Alquiler del estadio para conciertos fuera de temporada
+content.investment.seasonPackage	시즌권 할부·가족 패키지	Season Ticket Installments & Family Packages	シーズンチケット分割払い・ファミリーパッケージ	Abonos a plazos y paquetes familiares
+content.investment.onlineStore	온라인 스토어·해외 배송	Online Store & International Shipping	オンラインストア・海外配送	Tienda en línea y envíos internacionales
+content.investment.esportsTeam	야구 게임 e스포츠 팀 운영	Baseball Video Game Esports Team	野球ゲームのeスポーツチーム運営	Equipo de deportes electrónicos de béisbol
+content.investment.patchSponsor	유니폼 패치 스폰서 경매	Jersey Patch Sponsor Auction	ユニフォームパッチスポンサーの入札	Subasta del patrocinio del parche del uniforme
+content.investment.youthField	유소년 야구장 기부(시 소유)	Youth Field Donation (City-Owned)	少年野球場の寄贈（市所有）	Donación de un campo juvenil de propiedad municipal
+content.investment.schoolProgram	초·중학교 야구 교실	Elementary & Middle School Baseball Clinics	小中学校の野球教室	Clases de béisbol en escuelas primarias y secundarias
+content.investment.stadiumTour	구장 투어·견학 프로그램	Ballpark Tours	球場ツアー・見学プログラム	Visitas guiadas al estadio
+content.savant.percentiles	백분위 순위	Percentile Rankings	パーセンタイル順位	Clasificación por percentiles
+content.savant.spray	타구 분포(스프레이 차트)	Batted Ball Distribution (Spray Chart)	打球分布（スプレーチャート）	Distribución de batazos
+content.savant.mix	구종 비율·구속 추이	Pitch Mix & Velocity Trend	球種割合・球速推移	Repertorio y evolución de la velocidad
+content.savant.runValues	득점 가치(구종·타격·주루·수비)	Run Value (Pitches, Hitting, Running, Fielding)	得点価値（球種・打撃・走塁・守備）	Valor en carreras: pitcheo, bateo, corrido y defensa
+content.savant.zones	존별 타격·피안타	Zone Hitting & Hits Allowed	ゾーン別打撃・被安打	Bateo e hits permitidos por zona
+content.savant.headToHead	상대 전적	Head-to-head	対戦成績	Enfrentamientos directos
+content.savant.arsenal	구종별 구속·회전·무브먼트	Velocity, Spin & Movement by Pitch	球種別の球速・回転・変化量	Velocidad, rotación y movimiento por lanzamiento
+content.savant.movementChart	구종 무브먼트 차트(수평·수직, 리그 평균 대비)	Pitch Movement Chart (Horizontal & Vertical, vs. League Average)	球種変化量チャート（横・縦、リーグ平均比）	Movimiento horizontal y vertical frente al promedio de la liga
+content.savant.releasePoint	릴리스 포인트·팔 각도	Release Point & Arm Angle	リリースポイント・腕の角度	Punto de salida y ángulo del brazo
+content.savant.veloDistribution	구속 분포(구종별)	Velocity Distribution (by Pitch)	球速分布（球種別）	Distribución de velocidad por lanzamiento
+content.savant.battedBallProfile	타구 유형(땅볼·라인드라이브·뜬공·팝업, 당겨침·밀어침)	Batted Ball Profile (GB, LD, FB, PU; Pull & Oppo)	打球タイプ（ゴロ・ライナー・フライ・ポップ、引っ張り・流し打ち）	Tipos de batazo: rodados, líneas, elevados y globos; dirección
+content.savant.expectedVsActual	기대 성적 대 실제(xwOBA–wOBA, 시즌·월별)	Expected vs. Actual (xwOBA–wOBA, by Season & Month)	期待値と実績（xwOBA–wOBA、シーズン・月別）	Rendimiento esperado y real (xwOBA–wOBA, por temporada y mes)
+content.savant.rollingWoba	최근 10경기 흐름(wOBA)	Last 10 Games (wOBA)	直近10試合の推移（wOBA）	Últimos 10 partidos (wOBA)
+content.savant.countSplits	볼카운트별 결과	Results by Count	カウント別成績	Resultados según la cuenta
+content.savant.pitchRunValueByCount	구종×카운트 득점 가치	Run Value by Pitch & Count	球種×カウント別得点価値	Valor en carreras por lanzamiento y cuenta
+content.savant.leaderboards	리그 리더보드(지표 선택, 정렬)	League Leaderboards (Pick a Metric, Sort)	リーグリーダーボード（指標選択・並べ替え）	Clasificación de la liga por indicador
+content.savant.spinRate	추정 액티브 스핀	Estimated Active Spin	推定アクティブスピン	Rotación activa estimada
+content.savant.spinAxis	추정 회전축	Estimated Spin Axis	推定回転軸	Eje de rotación estimado
+content.savant.evLaScatter	타구 속도×발사각 산점도(배럴 영역)	Exit Velocity × Launch Angle Scatter (Barrel Zone)	打球速度×打球角度の散布図（バレルゾーン）	Velocidad de salida × ángulo de lanzamiento (zona de barrels)
+content.savant.extension	익스텐션·체감 구속	Extension & Perceived Velocity	エクステンション・体感球速	Extensión y velocidad percibida
+content.savant.pitchTempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔	Intervalo estimado entre lanzamientos
+content.savant.gripVideo	구종·회전축 도식	Pitch & Spin-Axis Diagrams	球種・回転軸の模式図	Diagramas de lanzamientos y ejes de rotación
+content.savant.sprintSpeed	홈→1루 시간	Home-to-First Time	本塁から一塁までのタイム	Tiempo de home a primera base
+content.savant.baserunningValue	추가 진루 기회·성공	Extra-Base Opportunities & Advances	追加進塁の機会と成功	Oportunidades y éxitos de avance adicional
+content.savant.oaaMap	수비 위치별 아웃 확률	Out Probability by Fielding Position	守備位置別アウト確率	Probabilidad de out por posición defensiva
+content.savant.jumps	추정 수비 경로 효율	Estimated Fielding Route Efficiency	推定守備経路効率	Eficiencia estimada de la ruta defensiva
+content.savant.armStrength	추정 송구 속도	Estimated Throwing Speed	推定送球速度	Velocidad estimada del tiro
+content.savant.popTime	포수 팝타임	Catcher Pop Time	捕手のポップタイム	Tiempo de transferencia del receptor (pop time)
+content.savant.batSpeed	배트 스피드·스윙 길이	Bat Speed & Swing Length	バットスピード・スイング長	Velocidad del bate y longitud del swing
+content.savant.squaredUp	추정 정타 비율	Estimated Squared-Up Rate	推定正打率	Porcentaje estimado de contacto centrado
+content.savant.attackAngle	어택 앵글 분포	Attack Angle Distribution	アタックアングル分布	Distribución del ángulo de ataque
+content.savant.mechanics	투구 동작 일관성·부상 위험 신호	Delivery Consistency & Injury Warning Signs	投球動作の一貫性・故障リスクの兆候	Consistencia del movimiento y señales de riesgo de lesión
+content.savant.amateurBoard	아마추어 측정 기록(컴바인 밖·이전 학년)	Amateur Measurements (Outside the Combine, Earlier Grades)	アマチュア計測記録（コンバイン外・前学年）	Mediciones amateur fuera del combine y de años anteriores
+content.savant.overseasBoard	해외 리그 선수 추적 기록	Overseas League Tracking Data	海外リーグ選手のトラッキング記録	Registros de seguimiento de jugadores extranjeros
+content.policy.dataBall	데이터 야구	Data-Driven Baseball	データ野球	Béisbol basado en datos
+content.policy.dataBall.plus1	수비 위치 +3%	Defensive positioning +3%	守備位置 +3%	Posicionamiento defensivo +3%
+content.policy.veteranMood	베테랑 불만	Veterans unhappy	ベテランの不満	Descontento de los veteranos
+content.policy.youthFirst	유망주 우선	Prospects First	有望株優先	Prioridad a los prospectos
+content.policy.youthFirst.plus1	24세 이하 성장 +5%	Growth for ages 24 and under +5%	24歳以下の成長+5%	Desarrollo hasta los 24 años +5%
+content.policy.fanExpect10	팬 기대 −10	Fan expectations −10	ファンの期待 −10	Expectativas de los aficionados −10
+content.policy.boardPressure	이사회 압박	Board pressure	取締役会の圧力	Presión de la directiva
+content.policy.hometown	지역 밀착	Hometown Focus	地域密着	Vínculos con la comunidad
+content.policy.hometown.plus1	연고 출신 인기 두 배	Double popularity for local-born players	地元出身選手の人気が2倍	Doble popularidad para los jugadores locales
+content.policy.attendance3	관중 +3%	Attendance +3%	観客 +3%	Asistencia +3%
+content.policy.hometown.minus1	외국인 후보 −1	One fewer foreign candidate	外国人候補 −1	Candidatos extranjeros −1
+content.policy.winNow	윈 나우	Win Now	ウィンナウ	Ganar ya
+content.policy.winNow.plus1	AI가 우리 유망주를 5% 높게 평가	Other clubs value our prospects 5% higher	他球団がわが球団の有望株を5%高く評価	La CPU valora a nuestros prospectos un 5% más
+content.policy.winNow.minus1	24세 이하 성장 −3%	Growth for ages 24 and under −3%	24歳以下の成長−3%	Desarrollo hasta los 24 años −3%
+content.policy.austerity	긴축 운영	Austerity	緊縮経営	Austeridad
+content.policy.austerity.plus1	시설·투자 유지비 −10%	Facility and investment upkeep −10%	施設・投資の維持費 −10%	Mantenimiento de instalaciones e inversiones −10%
+content.policy.fanExpect5	팬 기대 −5	Fan expectations −5	ファンの期待 −5	Expectativas de los aficionados −5
+content.policy.fanFirst	팬 우선	Fans First	ファン優先	Prioridad a los aficionados
+content.policy.fanFirst.plus1	입장권 가격 동결로 관중 +3%	Ticket price freeze: attendance +3%	チケット価格据え置きで観客 +3%	Entradas a precio congelado: asistencia +3%
+content.policy.fanFirst.minus1	입장 수입 단가 −4%	Revenue per ticket −4%	入場収入単価 −4%	Ingreso por entrada −4%
+content.board.groupEvent	그룹 행사로 다음 홈경기 좌석 300석을 비워 달라는 요청	The group asks you to hold 300 seats at the next home game for a company event	グループ行事のため、次の本拠地試合で300席を空けてほしいという要請	el grupo le pide que tenga 300 asientos en el próximo juego de casa para un evento de la empresa
+content.board.groupEvent.a	받아들인다	Agree	受け入れる	De acuerdo
+content.board.groupEvent.b	정중히 거절한다	Politely decline	丁重に断る	declinar educadamente
+content.board.managerHeat	연패가 길어지자 감독 경질을 검토하라는 지시	With the losing streak dragging on, the owner tells you to consider firing the manager	連敗が続き、監督の解任を検討せよという指示	con la racha perdida arrastrándose, el dueño le dice que considere disparar el mánager
+content.board.managerHeat.a	감독을 믿는다	Back the manager	監督を信じる	detrás de la mánager
+content.board.managerHeat.b	코치진 일부를 바꾼다	Change part of the coaching staff	コーチ陣の一部を入れ替える	cambiar parte del personal de entrenamiento
+content.board.sponsorNight	계열사 신제품 홍보를 위해 홈경기 하나를 테마 데이로 바꾸자는 요청	A group company wants one home game turned into a theme day for its new product	系列会社の新製品宣伝のため、本拠地試合を1試合テーマデーにしたいという要請	Una empresa de grupo quiere un juego casero convertido en un día temático para su nuevo producto
+content.board.sponsorNight.a	테마 데이로 연다	Hold the theme day	テーマデーとして開催する	celebrar el día del tema
+content.board.sponsorNight.b	팬 행사와 겹친다며 미룬다	Postpone it, citing a clash with a fan event	ファンイベントと重なるとして見送る	aplazarlo, citando un choque con un evento de fans
+content.board.fanPetition	팬들이 프랜차이즈 스타와의 연장 계약을 요구하는 서명을 전달	Fans deliver a petition demanding an extension for the franchise star	ファンが看板選手との契約延長を求める署名を提出	los fans entregan una petición que exige una extensión para la estrella de franquicia
+content.board.fanPetition.a	협상을 약속한다	Promise to negotiate	交渉を約束する	promesa de negociar
+content.board.fanPetition.b	구단 원칙대로 간다	Stick to club policy	球団の方針を貫く	seguir la política del club
+content.board.ticketPrice	매진이 이어지니 입장권 가격을 올리자는 의견	With sellouts piling up, the owner suggests raising ticket prices	満員が続くのでチケット価格を上げようという意見	El propietario sugiere que se eleven los precios de los billetes.
+content.board.ticketPrice.a	10% 인상	Raise 10%	10%値上げ	Elevar 10%
+content.board.ticketPrice.b	동결	Freeze	現状維持	Quieto
+content.board.cityAsk	시청이 지역 축제에 선수단 참석을 요청	City hall asks the team to appear at a local festival	市役所が地域の祭りへの選手団の参加を要請	ayuntamiento pide al equipo que aparezca en un festival local
+content.board.cityAsk.a	참석한다	Attend	参加する	Asistir
+content.board.cityAsk.b	훈련 일정상 사양	Decline because of the training schedule	練習日程のため辞退する	disminución debido al programa de capacitación
+content.exhibit.firstTitle	첫 우승 유니폼	First Championship Jersey	初優勝のユニフォーム	Primer Campeonato Jersey
+content.exhibit.noHitBall	노히터 마지막 공	Last Ball of the No-Hitter	ノーヒッターの最後のボール	última bola de la No-bateador
+content.exhibit.perfectGlove	퍼펙트게임 글러브	Perfect Game Glove	完全試合のグラブ	juego perfecto Guante
+content.exhibit.cycleBat	사이클링 히트 배트	Cycle Bat	サイクルヒットのバット	Bat de ciclo
+content.exhibit.walkOffHelmet	끝내기 헬멧	Walk-Off Helmet	サヨナラのヘルメット	dejar en el terreno Helmet
+content.exhibit.hr300	통산 300홈런 공	300th Career Home Run Ball	通算300本塁打のボール	300th Carrera jonrón Ball
+content.exhibit.hits2000	통산 2,000안타 배트	2,000th Career Hit Bat	通算2000安打のバット	2,000ª carrera Hit Bat
+content.exhibit.wins100	통산 100승 모자	100th Career Win Cap	通算100勝の帽子	100ª carrera ganar Cap
+content.exhibit.mvpTrophy	MVP 트로피 복제품	MVP Trophy Replica	MVPトロフィーのレプリカ	Réplica del trofeo MVP
+content.exhibit.retired	영구결번 액자	Retired Number Frame	永久欠番の額	Marco número retirado
+content.scenario.ui.start	시작 방식	Starting Mode	スタート方式	Modo de inicio
+content.scenario.ui.found	새 구단 창단	Found a new club	新球団を創設	encontró un nuevo club
+content.scenario.ui.takeover	기존 구단 맡기	Take over an existing club	既存球団を引き受ける	Dirigir un club existente
+content.scenario.ui.pick.choose	직접 고르기	Custom	自分で選ぶ	Custom
+content.scenario.ui.pick.bottom3	지난 시즌 하위 세 팀	Last season's bottom three	昨季の下位3球団	La última temporada es la tres más baja
+content.scenario.ui.pick.champion	지난 시즌 챔피언	Last season's champion	昨季の優勝球団	El campeón de la última temporada
+content.scenario.ui.pick.smallestMarket	시장이 가장 작은 구단	The smallest-market club	市場が最も小さい球団	el club de smallest- mercado
+content.scenario.ui.pick.lowestPayroll	연봉 총액 하위 세 팀	The three lowest payrolls	年俸総額の下位3球団	los tres libros de pago más bajos
+content.scenario.ui.pick.worst	지난 시즌 최하위	Last season's last place	昨季の最下位	El último lugar de la temporada pasada
+content.scenario.ui.pick.longestDrought	가장 오래 우승하지 못한 구단	The longest title drought	最も長く優勝から遠ざかっている球団	la sequía más larga del título
+content.scenario.ui.pick.club	정해진 구단	A set club	決められた球団	Un club de juegos
+content.scenario.ui.pick.city	정해진 도시의 구단	A set city's club	決められた都市の球団	Un club de la ciudad
+content.scenario.takeoverFree.title	기존 구단 단장	GM of an Existing Club	既存球団のGM	gerente general de un club existente
+content.scenario.takeoverFree.tagline	창단 대신 리그의 기존 구단을 골라 단장으로 부임합니다	Skip the founding: pick any club in the league and take over as GM	創設ではなく、リーグの既存球団を選んでGMに就任します	Saltar la fundación: elegir cualquier club en la liga y tomar el mando como gerente general
+content.scenario.takeoverFree.story1	선수단, 계약, 장부, 구장, 모기업까지 그 구단의 모든 것을 그대로 이어받습니다.	You inherit everything: roster, contracts, books, ballpark and owner.	選手、契約、帳簿、球場、親会社まで、その球団のすべてを引き継ぎます。	Heredas todo el club: jugadores, contratos, cuentas, estadio y empresa matriz.
+content.scenario.takeoverFree.story2	목표는 없습니다. 구단주의 평가와 해임은 설정대로 동작합니다.	There is no goal; the owner's reviews and firing follow your settings.	目標はありません。オーナーの評価と解任は設定どおりに動きます。	no hay gol; los comentarios del propietario y el disparo siguen sus ajustes.
+content.scenario.takeoverFree.goal	없음(자유 진행)	None (free play)	なし（自由進行）	ninguno (juego libre)
+content.scenario.takeoverRebuild.title	바닥에서	From the Bottom	どん底から	Desde el fondo
+content.scenario.takeoverRebuild.tagline	지난 시즌 하위 세 팀 중 하나를 맡아 다시 세웁니다	Take one of last season's bottom three clubs and rebuild it	昨季の下位3球団から1つを選び、立て直します	tomar uno de los tres clubes más bajos de la temporada pasada y reconstruirlo
+content.scenario.takeoverRebuild.story1	팬은 떠나고, 좋은 선수는 장기 계약에 묶여 있거나 곧 FA입니다.	The fans are leaving, and the good players are tied to long deals or about to hit free agency.	ファンは離れ、主力は長期契約に縛られているか、まもなくFAです。	los fans se van, y los buenos jugadores están vinculados a largas ofertas o a punto de golpear agencia libre.
+content.scenario.takeoverRebuild.story2	구단주는 네 시즌을 기다려 주기로 했습니다.	The owner has agreed to give you four seasons.	オーナーは4シーズン待つと約束しました。	El dueño ha aceptado darte cuatro temporadas.
+content.scenario.takeoverRebuild.goal	4시즌 안에 포스트시즌(동), 정규시즌 1위(은), 최종 우승(금)	Within four seasons: the postseason (bronze), first place in the regular season (silver), the title (gold)	4シーズン以内にポストシーズン（銅）、レギュラーシーズン1位（銀）、優勝（金）	en cuatro temporadas: la posttemporada (bronce), primer lugar en la temporada regular (plata), el título (oro)
+content.scenario.takeoverDynasty.title	왕조의 무게	The Weight of a Dynasty	王朝の重み	el peso de una dinastía
+content.scenario.takeoverDynasty.tagline	지난 시즌 챔피언을 맡습니다. 지키는 것이 더 어렵습니다	Take over last season's champion. Staying on top is harder.	昨季の優勝球団を引き受けます。守るほうが難しいのです	El campeón de la temporada pasada es más difícil quedarse arriba.
+content.scenario.takeoverDynasty.story1	주전은 서른을 넘겼고, 연봉 총액은 리그 최고이며, 구단주는 매년 우승을 기대합니다.	The regulars are past thirty, the payroll is the league's highest, and the owner expects a title every year.	主力は30歳を超え、年俸総額はリーグ最高、オーナーは毎年の優勝を期待しています。	los regulares son más de 30, la nómina es más alta, y el dueño espera un título cada año.
+content.scenario.takeoverDynasty.story2	포스트시즌을 놓친 해에는 신뢰가 크게 깎입니다.	Missing the postseason costs you a great deal of trust.	ポストシーズンを逃した年は信頼が大きく下がります。	perder la posttemporada te cuesta mucha confianza.
+content.scenario.takeoverDynasty.goal	5시즌 연속 포스트시즌(동), 그중 우승 1회(은), 2회(금)	Postseason in five straight seasons (bronze), with one title (silver) or two (gold)	5シーズン連続ポストシーズン（銅）、うち優勝1回（銀）、2回（金）	posttemporada en cinco estaciones rectas (bronce), con un título (plata) o dos (oro)
+content.scenario.takeoverSmallMarket.title	작은 시장의 셈법	Small-Market Math	スモールマーケットの計算	Matemáticas de pequeños mercados
+content.scenario.takeoverSmallMarket.tagline	시장이 가장 작은 구단을 맡습니다. 연봉 예산은 리그 평균의 60%로 고정입니다	Take the smallest-market club; your payroll budget is fixed at 60% of the league average	市場が最も小さい球団を引き受けます。年俸予算はリーグ平均の60%で固定です	tomar el club de smallest- mercado; su presupuesto de nómina está fijado en el 60% de la media de la liga
+content.scenario.takeoverSmallMarket.story1	돈으로 이길 수 없다면 남들이 보지 못하는 가치를 찾아야 합니다.	If you can't outspend them, find the value nobody else sees.	お金で勝てないなら、他球団が見落とす価値を見つけるしかありません。	Si no puedes gastarlos, encuentra el valor que nadie más ve.
+content.scenario.takeoverSmallMarket.story2	구단주는 흑자를 지키는 한 성적을 묻지 않습니다.	The owner won't judge results as long as the books stay in the black.	黒字を守る限り、オーナーは成績を問いません。	El dueño no juzgará los resultados mientras los libros se queden en el negro.
+content.scenario.takeoverSmallMarket.goal	5시즌 중 포스트시즌 2회(동), 3회(은), 우승 1회(금)	Two postseasons in five seasons (bronze), three (silver), or a title (gold)	5シーズン中ポストシーズン2回（銅）、3回（銀）、優勝1回（金）	dos postestaciones en cinco temporadas (bronce), tres (plata), o un título (oro)
+content.scenario.kboBusan.title	구도의 숙원	Baseball City's Long Wait	野球の街の悲願	El largo espera de la ciudad de béisbol
+content.scenario.kboBusan.tagline	{club} 단장으로 부임해 30년 넘은 우승 가뭄을 끝냅니다	Become GM of {club} and end a title drought of more than thirty years	{club}のGMに就任し、30年以上続く優勝の空白を終わらせます	convertirse en gerente general de {club} y terminar una sequía de título de más de treinta años
+content.scenario.kboBusan.story1	부산의 팬은 리그에서 가장 뜨겁고, 그만큼 성적에 엄격합니다.	Busan's fans are the league's most passionate, and just as hard on results.	釜山のファンはリーグで最も熱く、そのぶん成績に厳しいのです。	Los fans de busan son los más apasionados de la liga, y tan duros como los resultados.
+content.scenario.kboBusan.story2	팬의 기대가 두 배로 반영되어, 연패 때 관중과 신뢰가 빠르게 줄어듭니다.	Fan expectations count double: losing streaks drain crowds and trust fast.	ファンの期待が2倍に反映され、連敗すると観客と信頼が急速に減ります。	las expectativas de los fans cuentan doble: perder las rayas drenan multitudes y confiar rápido.
+content.scenario.kboBusan.goal	7시즌 안에 최종 시리즈 진출(동), 정규시즌 1위(은), 최종 시리즈 우승(금)	Within seven seasons: reach the final series (bronze), finish first (silver), win the final series (gold)	7シーズン以内に優勝決定シリーズ進出（銅）、レギュラーシーズン1位（銀）、優勝決定シリーズ制覇（金）	dentro de siete temporadas: llegar a la serie final (bronce), terminar primero (plata), ganar la serie final (oro)
+content.scenario.kboSponsor.title	모기업 없는 구단	A Club Without a Parent	親会社のない球団	Un club sin empresa matriz
+content.scenario.kboSponsor.tagline	{club} 단장으로 부임해, 모기업 지원 없이 첫 우승에 도전합니다	Become GM of {club} and chase a first title with no parent company behind you	{club}のGMに就任し、親会社の支援なしで初優勝に挑みます	gerente general de {club} y perseguir un primer título sin empresa matriz detrás de usted
+content.scenario.kboSponsor.story1	수입은 네이밍 스폰서와 선수 판매에서 나옵니다. 스타를 팔아야 버틸 수 있습니다.	Money comes from the naming sponsor and from selling players; you survive by selling stars.	収入はネーミングスポンサーと選手の売却から。スターを売らなければ持ちこたえられません。	El dinero viene del patrocinador de nombres y de la venta de jugadores; usted sobrevive vendiendo estrellas.
+content.scenario.kboSponsor.story2	구단주 지원금이 없고, 해외 진출 이적료는 장부에 그대로 들어옵니다.	There is no owner support, and posting fees go straight into the books.	オーナーの支援金はなく、海外移籍の譲渡金はそのまま帳簿に入ります。	no hay soporte del propietario, y los gastos de publicación van directamente a los libros.
+content.scenario.kboSponsor.goal	6시즌 안에 최종 시리즈 진출(동), 진출 2회(은), 최종 시리즈 우승(금)	Within six seasons: reach the final series (bronze), reach it twice (silver), win the final series (gold)	6シーズン以内に優勝決定シリーズ進出（銅）、進出2回（銀）、優勝決定シリーズ制覇（金）	dentro de seis temporadas: llegar a la serie final (bronce), llegar a ella dos veces (plata), ganar la serie final (oro)
+content.scenario.npbRealignment.title	2004, 합병의 겨울	2004: The Winter of Mergers	2004年、合併の冬	2004: El invierno de las concentraciones
+content.scenario.npbRealignment.tagline	한 리그의 구단이 합병으로 사라진 해, 센다이에 새 구단을 세웁니다	The year a club in one of the two leagues merges out of existence, found a new club in Sendai	一方のリーグの球団が合併で消えた年、仙台に新球団を創ります	el año un club en una de las dos ligas merge fuera de la existencia, encontró un nuevo club en Sendai
+content.scenario.npbRealignment.story1	선수 파업 끝에 리그는 12구단을 지키기로 했고, 빈자리를 채울 새 구단이 필요합니다.	After a players’ strike, the league chose to keep twelve clubs and needs a new one to fill the gap.	選手のストライキを経てリーグは12球団維持を決め、空いた枠を埋める新球団が必要です。	Después de una huelga de jugadores, la liga eligió guardar doce clubes y necesita uno nuevo para llenar el vacío.
+content.scenario.npbRealignment.story2	선수는 합병 구단이 보호하고 남은 명단에서 나눠 받습니다. 첫해는 혹독합니다.	Your players come from what the merged club left unprotected; the first year will be brutal.	選手は合併球団のプロテクト外から分配されます。1年目は過酷です。	sus jugadores vienen de lo que el club fusionado dejó desprotegido; el primer año será brutal.
+content.scenario.npbRealignment.goal	5시즌 안에 A클래스(3위 이내)(동), 9시즌 안에 리그 우승(은), 최종 시리즈 우승(금)	A-class (top three) within five seasons (bronze); within nine, a pennant (silver) or a championship (gold)	5シーズン以内にAクラス（銅）、9シーズン以内にリーグ優勝（銀）、日本一（金）	A-class (top three) dentro de cinco temporadas (bronce); dentro de nueve, un pennant (plata) o un campeonato (oro)
+content.scenario.npbHokkaido.title	북쪽 대지로	To the Northern Land	北の大地へ	to the Northern Land
+content.scenario.npbHokkaido.tagline	도쿄에서 구장을 빌려 쓰는 구단을 맡아 삿포로로 옮깁니다	Take over a Tokyo club that rents its dome and move it to Sapporo	東京で球場を間借りする球団を引き受け、札幌へ移転します	tomar un club de Tokio que alquila su cúpula y mudarse a Sapporo
+content.scenario.npbHokkaido.story1	같은 돔을 쓰는 인기 구단의 그늘에서 관중은 늘 절반이었습니다.	In the shadow of the popular club that shares its dome, your crowds have always been half.	同じドームを使う人気球団の陰で、観客はいつも半分でした。	a la sombra del club popular que comparte su cúpula, sus multitudes siempre han sido la mitad.
+content.scenario.npbHokkaido.story2	첫 겨울에 연고 이전을 결정합니다. 새 땅의 팬을 얻고, 언젠가 자기 구장을 지어야 합니다.	Decide the move in your first winter, win over a new region, and one day build your own park.	最初の冬に本拠地移転を決めます。新天地のファンをつかみ、いつか自前の球場を建てましょう。	Decide el traslado en tu primer invierno. Gana el apoyo de la nueva región y construye tu propio estadio algún día.
+content.scenario.npbHokkaido.goal	10시즌 안에 관중 1.5배(동), 리그 우승(은), 자체 구장 개장과 최종 시리즈 우승(금)	Within ten seasons: crowds up 1.5 times (bronze), a pennant (silver), your own ballpark and a championship (gold)	10シーズン以内に観客1.5倍（銅）、リーグ優勝（銀）、自前球場の開業と日本一（金）	dentro de diez temporadas: multitudes hasta 1,5 veces (bronce), un penno (plata), su propio balpark y un campeonato (oro)
+content.scenario.npbIkusei.title	육성의 나라	Grown at Home	育成の国	Creció en casa
+content.scenario.npbIkusei.tagline	3군·4군까지 둔 부자 구단을 맡아, 등번호 세 자리 육성선수로 우승합니다	Take over a wealthy club with third and fourth teams and win with three-digit-number development players	三軍・四軍まで持つ資金力のある球団を引き受け、3桁背番号の育成選手で優勝します	tomar un club rico con tercero y cuarto equipos y ganar con tres-digital-número jugador de desarrollo
+content.scenario.npbIkusei.story1	첫 세 시즌 동안 FA 영입이 막히고 외국인 선수는 두 명까지입니다.	For the first three seasons you cannot sign free agents and may carry only two foreign players.	最初の3シーズンはFA補強ができず、外国人選手は2人までです。	para las tres primeras temporadas no puedes firmar agentes libres y puede llevar sólo dos jugador extranjero.
+content.scenario.npbIkusei.story2	대신 육성선수 명단은 넉넉하고, 2군 시설은 최고 수준입니다.	In return the development player roster is generous and the farm facilities are first-rate.	その代わり育成選手枠は十分で、二軍施設は最高水準です。	a cambio, el jugador de desarrollo plantilla es generoso y las instalaciones ligas menores son de primera calidad.
+content.scenario.npbIkusei.goal	7시즌 안에 육성선수 출신 주전 3명(동), 5명과 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: three regulars who started as development players (bronze), five plus a pennant (silver), a championship (gold)	7シーズン以内に育成選手出身のレギュラー3人（銅）、5人とリーグ優勝（銀）、日本一（金）	dentro de siete temporadas: tres regulares que comenzaron como jugador de desarrollo (bronce), cinco más un penno (plata), un campeonato (oro)
+content.scenario.npbPosting.title	꿈의 무대로 보내는 법	Sending a Star Overseas	夢の舞台へ送り出す	enviar un Star Overseas
+content.scenario.npbPosting.tagline	두 슈퍼스타가 미국 진출을 원하는 구단을 맡습니다	Take over a club whose two superstars want to play in North America	2人のスーパースターが北米挑戦を望む球団を引き受けます	tomar un club cuyas dos superestrellas quieren jugar en América del Norte
+content.scenario.npbPosting.story1	포스팅을 허락하면 이적료가 들어오고, 막으면 신뢰와 사기가 떨어집니다.	Allow the posting and the fee comes in; block it and trust and morale fall.	ポスティングを認めれば譲渡金が入り、拒めば信頼と士気が下がります。	permitir que el posteo y el precio entre; bloquearlo, confianza y caída moral.
+content.scenario.npbPosting.story2	둘을 보낸 뒤에도 이기는 구단이 될 수 있을까요.	Can the club keep winning after both are gone?	2人を送り出した後も勝てる球団でいられるでしょうか。	¿Puede el club seguir ganando después de que ambos se hayan ido?
+content.scenario.npbPosting.goal	두 선수를 보낸 뒤 3시즌 안에 A클래스(동), 리그 우승(은), 최종 시리즈 우승(금)	After both are posted, within three seasons: A-class (bronze), a pennant (silver), a championship (gold)	2人を送り出した後、3シーズン以内にAクラス（銅）、リーグ優勝（銀）、日本一（金）	después de que ambos sean publicados, dentro de tres temporadas: A-class (bronce), un penno (plata), un campeonato (oro)
+content.scenario.npbKansai.title	간사이의 열광	Kansai Fever	関西の熱狂	Kansai Fever
+content.scenario.npbKansai.tagline	리그에서 가장 열광적인 팬을 가진 니시노미야 구단을 맡습니다	Take over the Nishinomiya club with the most fervent fans in the league	リーグで最も熱狂的なファンを持つ西宮の球団を引き受けます	tomar el club Nishinomiya con los más fervientes fans de la liga
+content.scenario.npbKansai.story1	우승하면 도시가 들썩이지만, 연패하면 신문 1면이 단장을 탓합니다.	Win and the whole city celebrates; lose a few and the front pages blame the GM.	優勝すれば街が沸き、連敗すれば新聞の一面がGMを責めます。	Cuando ganas, la ciudad celebra; cuando encadenas derrotas, las portadas culpan al gerente general.
+content.scenario.npbKansai.story2	관중은 늘 가득하지만, 팬 기대와 언론 압박이 두 배입니다.	The stands are always full, but fan expectations and press pressure count double.	スタンドは常に満員ですが、ファンの期待と報道の圧力が2倍です。	los estantes siempre están llenos, pero las expectativas de los fans y la presión de prensa cuentan doble.
+content.scenario.npbKansai.goal	5시즌 안에 리그 우승(동), 리그 우승 2회(은), 최종 시리즈 우승(금)	Within five seasons: a pennant (bronze), two pennants (silver), a championship (gold)	5シーズン以内にリーグ優勝（銅）、リーグ優勝2回（銀）、日本一（金）	en cinco temporadas: un penno (bronce), dos penno (plata), un campeonato (oro)
+content.scenario.npbShowa.title	V9의 시대	The V9 Era	V9の時代	La Era V9
+content.scenario.npbShowa.tagline	1965년으로 돌아가, 아홉 해 연속 우승으로 향하는 도쿄 왕조에 맞섭니다	Go back to 1965 and stand against a Tokyo dynasty on its way to nine straight titles	1965年に戻り、9年連続日本一へ向かう東京の王朝に挑みます	volver a 1965 y estar contra una dinastía de Tokio en su camino a nueve títulos rectos
+content.scenario.npbShowa.story1	지명타자도, 육성선수도, 돔구장도 없던 시대입니다. 드래프트는 막 시작되었습니다.	An age with no DH, no development players and no domes; the draft has only just begun.	指名打者も育成選手もドーム球場もない時代です。ドラフトは始まったばかりです。	una edad sin bateador designado, ni jugador de desarrollo ni domes; el draft sólo ha comenzado.
+content.scenario.npbShowa.story2	왕조와 같은 리그의 한 구단을 맡아 왕조의 연속 우승을 끊어야 합니다.	Take over a club in the dynasty’s league and end the dynasty's streak.	王朝と同じリーグの球団を引き受け、王朝の連覇を止めなければなりません。	tomar un club en la liga de la dinastía y terminar la racha de la dinastía.
+content.scenario.npbShowa.goal	9시즌 안에 리그 우승(동), 왕조의 연속 우승을 9회 전에 끊기(은), 최종 시리즈 우승(금)	Within nine seasons: a pennant (bronze), end the dynasty's streak before it reaches nine (silver), a championship (gold)	9シーズン以内にリーグ優勝（銅）、王朝の連覇を9回より前に止める（銀）、日本一（金）	dentro de nueve temporadas: un penno (bronce), terminar la racha de la dinastía antes de que llegue a nueve (plata), un campeonato (oro)
+content.scenario.mlbExpansion.title	서른세 번째 구단	The Thirty-Third Club	33番目の球団	el Thirth-Third Club
+content.scenario.mlbExpansion.tagline	리그가 34개 구단으로 늘어나는 해, 새 구단 둘 중 하나를 세웁니다	The year the league grows to 34 clubs, found one of the two new teams	リーグが34球団に拡張される年、2つの新球団の1つを創ります	el año que la liga crece a 34 clubes, encontró uno de los dos nuevos equipos
+content.scenario.mlbExpansion.story1	후보 도시는 내슈빌, 솔트레이크시티, 포틀랜드, 샬럿, 몬트리올입니다.	The candidate cities are Nashville, Salt Lake City, Portland, Charlotte and Montreal.	候補都市はナッシュビル、ソルトレイクシティ、ポートランド、シャーロット、モントリオールです。	las ciudades candidatas son Nashville, Salt Lake City, Portland, Charlotte y Montreal.
+content.scenario.mlbExpansion.story2	확장 드래프트로 선수단을 꾸리고, 리그는 지구를 다시 나눕니다.	You build the roster in an expansion draft, and the league redraws its divisions.	エクスパンション・ドラフトで選手を集め、リーグは地区を再編します。	Forma tu plantilla en el draft de expansión mientras la liga reorganiza sus divisiones.
+content.scenario.mlbExpansion.goal	6시즌 안에 포스트시즌(동), 지구 우승(은), 10시즌 안에 최종 시리즈 우승(금)	The postseason within six seasons (bronze), a division title (silver), a championship within ten (gold)	6シーズン以内にポストシーズン（銅）、地区優勝（銀）、10シーズン以内に優勝決定シリーズ制覇（金）	la posttemporada dentro de seis temporadas (bronce), un título de división (plata), un campeonato dentro de diez (oro)
+content.scenario.mlbMontreal.title	몬트리올의 귀환	Montreal Returns	モントリオールの帰還	retorno montreal
+content.scenario.mlbMontreal.tagline	2004년에 구단을 잃은 몬트리올에 다시 프로 구단을 세웁니다	Bring a top-flight club back to Montreal, which lost its team in 2004	2004年に球団を失ったモントリオールに、再びプロ球団を創ります	traer un club de vuelo a Montreal, que perdió a su equipo en 2004
+content.scenario.mlbMontreal.story1	1994년, 이 도시의 구단은 리그 최고 승률이었지만 파업으로 시즌이 끝났습니다.	In 1994 the city's club had the league's best record when a strike ended the season.	1994年、この街の球団はリーグ最高勝率でしたが、ストライキでシーズンが終わりました。	En 1994, el club de la ciudad tuvo el mejor récord de la liga cuando una huelga terminó la temporada.
+content.scenario.mlbMontreal.story2	오래된 돔은 비어 있고 팬들은 아직 기다립니다. 끝내지 못한 시즌을 끝내세요.	The old dome stands empty and the fans are still waiting. Finish the season that was never finished.	古いドームは空のまま、ファンはまだ待っています。終わらなかったシーズンを終わらせましょう。	la vieja cúpula está vacía y los fans aún están esperando. Termina la temporada que nunca había terminado.
+content.scenario.mlbMontreal.goal	10시즌 안에 평균 관중 2만 5천(동), 포스트시즌(은), 최종 시리즈 우승(금)	Within ten seasons: an average crowd of 25,000 (bronze), the postseason (silver), a championship (gold)	10シーズン以内に平均観客2万5千人（銅）、ポストシーズン（銀）、優勝決定シリーズ制覇（金）	en diez temporadas: una multitud media de 25.000 (bronce), la posttemporada (plata), un campeonato (oro)
+content.scenario.mlbMoneyball.title	머니볼	Moneyball	マネーボール	Moneyball
+content.scenario.mlbMoneyball.tagline	2002년, 연봉 총액 하위권 구단을 맡아 데이터로 맞섭니다	In 2002, take over a low-payroll club and fight back with data	2002年、年俸総額が下位の球団を引き受け、データで立ち向かいます	en 2002, tomar un club de baja nómina y luchar con los datos
+content.scenario.mlbMoneyball.story1	주전 세 명이 FA로 떠났고, 연봉 예산은 리그 평균의 40%입니다.	Three regulars just left in free agency, and your payroll budget is 40% of the league average.	主力3人がFAで去り、年俸予算はリーグ平均の40%です。	tres regulares que acaban de salir en agencia libre, y su presupuesto de nómina es el 40% de la media de la liga.
+content.scenario.mlbMoneyball.story2	출루율처럼 시장이 싸게 보는 능력을 찾아 사세요.	Find and buy what the market undervalues, like on-base skills.	出塁率のように市場が安く見ている能力を見つけて獲得しましょう。	encontrar y comprar lo que el mercado subvalora, como habilidades porcentaje de embasarse.
+content.scenario.mlbMoneyball.goal	5시즌 중 포스트시즌 3회(동), 한 시즌 100승(은), 최종 시리즈 우승(금)	Three postseasons in five seasons (bronze), a 100-win season (silver), a championship (gold)	5シーズン中ポストシーズン3回（銅）、シーズン100勝（銀）、優勝決定シリーズ制覇（金）	tres posttemporadas en cinco temporadas (bronce), una temporada de 100-win (plata), un campeonato (oro)
+content.scenario.mlbProcess.title	바닥까지, 그리고 정상으로	Tear It Down	解体から頂点へ	Sácala.
+content.scenario.mlbProcess.tagline	리그 최하위 구단을 맡아, 구단주가 허락한 세 해 동안 모든 것을 다시 짭니다	Take over the league's worst club and rebuild everything in the three years the owner allows	リーグ最下位の球団を引き受け、オーナーが許した3年間ですべてを作り直します	tomar el peor club de la liga y reconstruir todo en los tres años que el dueño permite
+content.scenario.mlbProcess.story1	베테랑을 유망주로 바꾸고 드래프트 상위 지명을 모으세요. 처음 세 해는 성적으로 평가하지 않습니다.	Trade veterans for prospects and stockpile top draft picks; the first three years aren't judged on results.	ベテランを有望株に替え、ドラフト上位指名を集めましょう。最初の3年は成績で評価されません。	veteranos comerciales para perspectivas y reservas de alta selecciones del draft; los primeros tres años no se juzgan en los resultados.
+content.scenario.mlbProcess.story2	네 번째 해부터는 구단주와 팬이 결과를 요구합니다.	From the fourth year on, the owner and the fans want results.	4年目からはオーナーとファンが結果を求めます。	a partir del cuarto año, el dueño y los fans quieren resultados.
+content.scenario.mlbProcess.goal	7시즌 안에 포스트시즌(동), 리그 우승(은), 최종 시리즈 우승(금)	Within seven seasons: the postseason (bronze), a pennant (silver), a championship (gold)	7シーズン以内にポストシーズン（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）	en siete temporadas: la posttemporada (bronce), un penno (plata), un campeonato (oro)
+content.scenario.mlbCurse.title	염소의 저주	The Goat Curse	ヤギの呪い	La maldición de la cabra
+content.scenario.mlbCurse.tagline	1945년을 끝으로 최종 시리즈에 오르지 못한 시카고의 구단을 맡습니다	Take over the Chicago club that has not reached the final series since 1945	1945年を最後に優勝決定シリーズから遠ざかるシカゴの球団を引き受けます	tomar el club de Chicago que no ha llegado a la última serie desde 1945
+content.scenario.mlbCurse.story1	1945년, 염소를 데리고 온 팬이 구장에서 쫓겨나며 이 구단은 다시는 이기지 못할 거라고 말했다는 이야기가 전해집니다.	In 1945, the story goes, a fan turned away at the gate with his goat swore the club would never win again.	1945年、ヤギを連れて球場から追い出されたファンが「この球団は二度と勝てない」と言い残したと伝えられています。	En 1945, la historia se fue, un fan se volvió a la puerta con su cabra juró que el club nunca volvería a ganar.
+content.scenario.mlbCurse.story2	포스트시즌에서 질 때마다 팬들은 염소를 떠올립니다. 우승하면 도시가 기억할 해가 됩니다.	Every postseason loss sends the fans back to the goat; a title would be a year the city never forgets.	ポストシーズンで負けるたびにファンはヤギを思い出します。優勝すれば街が忘れない年になります。	cada pérdida post temporada envía a los fans de vuelta a la cabra; un título sería un año que la ciudad nunca olvida.
+content.scenario.mlbCurse.goal	8시즌 안에 포스트시즌 시리즈 승리(동), 리그 우승(은), 최종 시리즈 우승(금)	Within eight seasons: win a postseason series (bronze), a pennant (silver), a championship (gold)	8シーズン以内にポストシーズンのシリーズ勝利（銅）、リーグ優勝（銀）、優勝決定シリーズ制覇（金）	dentro de ocho temporadas: ganar una serie de posttemporada (bronce), un penno (plata), un campeonato (oro)
+content.scenario.mlbWestward.title	브루클린이여 안녕	Goodbye, Brooklyn	さらば、ブルックリン	Adiós, Brooklyn.
+content.scenario.mlbWestward.tagline	1957년, 브루클린의 구단을 맡아 서부 해안으로 옮깁니다	In 1957, take over the Brooklyn club and move it to the West Coast	1957年、ブルックリンの球団を引き受け、西海岸へ移転します	en 1957, tomar el club de Brooklyn y moverlo a la costa oeste
+content.scenario.mlbWestward.story1	낡은 구장과 줄어드는 관중, 그리고 비행기로 이어질 새 시장이 있습니다.	An aging ballpark, shrinking crowds, and a new market that air travel can now reach.	古い球場、減る観客、そして空の便で結ばれる新しい市場があります。	un ballpark envejecido, un encogimiento de multitudes, y un nuevo mercado que los viajes aéreos pueden llegar ahora.
+content.scenario.mlbWestward.story2	옮긴 뒤 몇 해는 임시 구장을 쓰며 새 구장을 지어야 합니다.	After the move you play a few years in a temporary park while you build a new one.	移転後の数年は仮球場を使いながら、新球場を建てなければなりません。	Después del movimiento juegas unos años en un parque temporal mientras construyes uno nuevo.
+content.scenario.mlbWestward.goal	10시즌 안에 관중 2배(동), 새 구장 개장(은), 최종 시리즈 우승(금)	Within ten seasons: crowds doubled (bronze), a new ballpark open (silver), a championship (gold)	10シーズン以内に観客2倍（銅）、新球場の開業（銀）、優勝決定シリーズ制覇（金）	en diez temporadas: multitudes se duplicaron (bronce), un nuevo balpark abierto (plata), un campeonato (oro)
+content.scenario.club.sendai.name	센다이 노스윈즈	Sendai Northwinds	仙台ノースウインズ	sendai Northwind
+content.scenario.club.sendai.short	노스윈즈	Northwinds	ノースウインズ	Northwind
+content.scenario.club.montreal.name	몬트리올 보야저스	Montreal Voyageurs	モントリオール・ヴォヤジャーズ	montreal Voyageurs
+content.scenario.club.montreal.short	보야저스	Voyageurs	ヴォヤジャーズ	Voyageurs
+content.scenario.club.nashville.name	내슈빌 스트링스	Nashville Strings	ナッシュビル・ストリングス	Nashville Strings
+content.scenario.club.nashville.short	스트링스	Strings	ストリングス	Correas
+content.scenario.club.saltLake.name	솔트레이크 피크스	Salt Lake Peaks	ソルトレイク・ピークス	Salt Lake Peaks
+content.scenario.club.saltLake.short	피크스	Peaks	ピークス	Peaks
+content.scenario.club.portland.name	포틀랜드 팀버라인스	Portland Timberlines	ポートランド・ティンバーラインズ	portland Timberlines
+content.scenario.club.portland.short	팀버라인스	Timberlines	ティンバーラインズ	Timberlines
+content.scenario.club.charlotte.name	샬럿 크라운스	Charlotte Crowns	シャーロット・クラウンズ	charlotte Crowns
+content.scenario.club.charlotte.short	크라운스	Crowns	クラウンズ	Crowns
+content.savant.ui.batted	타구 유형 {year}	Batted Ball Profile {year}	打球タイプ {year}	Tipos de batazo · {year}
+content.savant.ui.gb	땅볼	Ground balls	ゴロ	Rodados
+content.savant.ui.ld	라인드라이브	Line drives	ライナー	Líneas
+content.savant.ui.fb	뜬공	Fly balls	フライ	Elevados
+content.savant.ui.pu	팝업	Pop-ups	ポップフライ	Globos
+content.savant.ui.pull	당겨침	Pull	引っ張り	Hacia el lado de jalar
+content.savant.ui.cent	가운데	Center	センター方向	Centro
+content.savant.ui.oppo	밀어침	Opposite field	流し打ち	Hacia el lado contrario
+content.savant.ui.battedNote	인플레이 타구 {n}개 기준입니다. 회색 눈금은 리그 정규 선수의 평균입니다.	Based on {n} balls in play. The grey tick is the league regulars’ average.	インプレー打球{n}個に基づきます。灰色の目盛りはリーグ規定到達選手の平均です。	Basado en {n} bolas puestas en juego. La marca gris indica el promedio de los jugadores habituales de la liga.
+content.savant.ui.expected	기대 성적 대 실제	Expected vs. Actual	期待値と実績	Rendimiento esperado y real
+content.savant.ui.actual	실제 wOBA	Actual wOBA	実際のwOBA	wOBA real
+content.savant.ui.expectedNote	두 막대가 벌어질수록 운이 작용했다는 뜻입니다. 기대치가 실제보다 높으면 반등을 기대할 수 있습니다. 30타석 이상인 시즌만 보입니다.	The wider the gap, the more luck played a part. An expected value above the actual one points to a rebound. Seasons with 30 or more PA only.	2本の棒の差が大きいほど運が影響しています。期待値が実績より高ければ反発が期待できます。30打席以上のシーズンのみ表示します。	Una mayor diferencia entre las barras sugiere una mayor influencia de la suerte. Si el valor esperado supera al real, puede haber una recuperación. Solo se muestran temporadas con al menos 30 apariciones al plato.
+content.savant.ui.release	릴리스·익스텐션	Release & Extension	リリース・エクステンション	Punto de salida y extensión
+content.savant.ui.releaseHeight	릴리스 높이	Release height	リリースの高さ	Altura del punto de salida
+content.savant.ui.extension	익스텐션	Extension	エクステンション	Extensión de lanzamiento
+content.savant.ui.armAngle	팔 각도	Arm angle	腕の角度	Ángulo de brazo
+content.savant.ui.velo	직구 평균 구속	Average fastball velocity	直球の平均球速	Velocidad media de la recta
+content.savant.ui.perceived	체감 구속	Perceived velocity	体感球速	Velocidad percibida
+content.savant.ui.leagueAvg	리그 평균 {value}	League average {value}	リーグ平均 {value}	Promedio de la liga: {value}
+content.savant.ui.releaseNote	체감 구속은 익스텐션이 리그 평균보다 1m 길 때 약 9km/h 빠르게 느껴진다는 가정으로 계산합니다.	Perceived velocity assumes each metre of extension beyond the league average plays about 9 km/h faster.	体感球速は、エクステンションがリーグ平均より1m長いと約9km/h速く感じるという仮定で計算します。	Se supone que cada metro de extensión por encima del promedio de la liga aumenta la velocidad percibida en unos 9 km/h.
+content.savant.ui.veloDist	구종별 구속 분포	Velocity Distribution by Pitch	球種別球速分布	Distribución de velocidad por lanzamiento
+content.savant.ui.veloNote	평균 구속을 중심으로 그린 분포입니다. 구종 사이 간격이 클수록 타자의 타이밍을 뺏기 쉽습니다.	Each curve is centred on the pitch’s average velocity. Wider gaps between pitches make timing harder for hitters.	平均球速を中心にした分布です。球種間の差が大きいほど打者のタイミングを外しやすくなります。	Cada curva se centra en la velocidad media del lanzamiento. Una mayor diferencia entre lanzamientos dificulta que el bateador ajuste su timing.
+content.savant.ui.lastGames	최근 10경기 흐름	Last 10 Games	直近10試合の推移	Últimos 10 partidos
+content.savant.ui.lastGamesNote	막대는 경기별 wOBA, 선은 10경기 누적 wOBA입니다.	Bars are each game’s wOBA; the line is the running wOBA over the ten games.	棒は試合ごとのwOBA、線は10試合の累積wOBAです。	Las barras muestran la wOBA de cada partido; la línea, la wOBA acumulada de los diez partidos.
+content.savant.ui.leaderboard	리그 리더보드	League Leaderboard	リーグリーダーボード	Clasificación de la liga
+content.savant.ui.metric	지표	Metric	指標	Indicador
+content.savant.ui.rank	순위	Rank	順位	Puesto
+content.savant.ui.player	선수	Player	選手	Jugador
+content.savant.ui.club	구단	Club	球団	Club
+content.savant.ui.value	값	Value	値	Valor
+content.savant.ui.leaderNote	구단 경기 수의 두 배 이상 타석(투수는 아웃)을 채운 선수만 순위에 듭니다. 상위 10명과 이 선수를 보여 줍니다.	Only players with at least two PA (pitchers: two outs) per club game are ranked. Shows the top ten and this player.	球団試合数の2倍以上の打席（投手はアウト）に達した選手のみ順位に入ります。上位10人とこの選手を表示します。	Se clasifican quienes acumulan al menos dos apariciones al plato por partido del club; para los lanzadores se cuentan los outs. Se muestran los diez mejores y el jugador seleccionado.
+content.savant.ui.noData	아직 기록이 없습니다.	No data yet.	まだ記録がありません。	Aún no hay datos.
+content.savant.ui.countUnavailable	이 저장에는 볼카운트별 집계 기록이 없습니다. 재구성한 중계로 통계를 만들지 않습니다.	This save has no count-by-count totals. Reconstructed commentary is not used to create statistics.	このセーブにはボールカウント別の集計記録がありません。再構成した実況から統計は作成しません。	Esta partida no contiene estadísticas por cuenta. No se generan estadísticas a partir de una narración reconstruida.
+content.savant.ui.releasePlot	가로: 익스텐션 · 세로: 릴리스 높이. 채운 점은 선수, 빈 원은 리그 평균입니다.	Horizontal: extension. Vertical: release height. The filled dot is the player; the hollow circle is the league average.	横軸：エクステンション、縦軸：リリースの高さ。塗りつぶした点は選手、白抜きの円はリーグ平均です。	Horizontal: extensión. Vertical: altura de salida. El punto lleno representa al jugador y el círculo vacío, el promedio de la liga.
+content.relay.quality	중계 화질	Relay quality	中継の画質	Relay quality
+content.relay.quality.auto	기기 성능에 맞춤	Match device	端末に合わせる	Dispositivo de juego
+content.relay.quality.low	낮은 화질	Low quality	低画質	baja calidad
+content.relay.quality.medium	표준 화질	Standard quality	標準画質	calidad estándar
+content.relay.quality.high	높은 화질	High quality	高画質	de alta calidad
+content.relay.camera	중계 시점	Camera	中継視点	Cámara
+content.relay.camera.lineup	구장 전체	Full field	球場全体	Campo completo
+content.relay.camera.centerfield	중견수 뒤	Center field	センター後方	Centro de campo
+content.relay.camera.infield	내야 시점	Infield view	内野視点	Vista interior
+content.relay.trajectory	구종 특성에 따른 궤적 비교 · 실제 투구 궤적이 아닌 연출	Pitch-shape comparison · illustrated, not a recorded flight path	球種の特徴による軌道比較・実際の投球軌道ではない演出	comparación de forma de pitch · ilustrada, no un camino de vuelo registrado
+content.relay.seasonLine	{name} · 현재 {year} 시즌 · 타율 {average} · 홈런 {hr} · 타점 {rbi}	{name} · Current {year} season · AVG {average} · HR {hr} · RBI {rbi}	{name}・現在の{year}シーズン・打率 {average}・本塁打 {hr}・打点 {rbi}	{name} · Temporada actual {year} · promedio de bateo {average} · HR {hr} · RBI {rbi}
+content.relay.pitchCount	{count}구	Pitches: {count}	{count}球	lanzamientos: {count}
+content.relay.pitchNumber	투구 순번	Pitch #	球数	Pitch #
+upstream.league.fa.text.0c13fecc	연봉은 평소처럼 재계약하고, 자격은 그대로라 다음 겨울에 다시 신청할 수 있습니다.	Their salaries are renewed as usual, and they keep their rights to file next winter.	年俸は通常どおり更改し、資格はそのままなので次の冬に再び申請できます。	sus sueldos se renuevan como siempre, y mantienen sus derechos de presentar el próximo invierno.
+upstream.league.fa.text.8bbee63a	{names}: FA 자격을 얻었지만 신청하지 않고 팀에 남습니다.	{names}: eligible for free agency, but stay with the club without filing.	{names}：FA資格を得ましたが、申請せずにチームに残ります。	{names}: elegible para agencia gratuita, pero quedarse con el club sin presentar.
+upstream.league.fa.text.b465cc94	FA 미신청 {count}명	{count} did not file for free agency	FA未申請 {count}人	{count} no presentó ninguna solicitud de agencia gratuita
+upstream.league.trade.text.764313b5	부상 중입니다({until} 복귀 예정). 회복이 가까워지면 영입할 수 있습니다.	He is injured (back on {until}). He can be signed once he is close to recovering.	負傷中です（{until}復帰予定）。回復が近づけば獲得できます。	está herido (de vuelta a {until}). Se puede firmar una vez que está cerca de recuperarse.
+upstream.ui.decision.text.de5ed260	창단 첫해 코칭스태프를 직접 고르세요. 바꾸지 않은 자리는 창단 때 배정된 스태프가 그대로 맡고, 위약금은 없습니다.	Choose the founding season's coaching staff yourself. A post you leave keeps the staff the club was set up with, with no buyout.	創設初年度のコーチングスタッフを自分で選んでください。変えなかった役職は創設時に割り当てられたスタッフがそのまま務め、違約金はありません。	elegir el personal de entrenamiento de la temporada de fundación usted mismo. Un post que usted abandona mantiene al personal con el que el club fue establecido, sin ningún buyout.
+upstream.ui.exportButton.text.14bcb533	내보내는 중…	Exporting…	書き出し中…	Exportando...
+upstream.ui.exportButton.text.8c338f8c	엑셀로 내보내기	Export to Excel	Excelに書き出す	Exportar a Excel
+upstream.ui.leaders.text.9191e85a	리더·타자·투수(기본·상세)·포스트시즌 보기를 차례로 열어 보기마다 시트 한 장으로 내려받습니다. 「규정 타석·이닝만」 선택은 지금 그대로 따릅니다.	Opens the leaders, batters and pitchers (basic and detail) and postseason views in turn and downloads a sheet for each. The qualified-only choice is kept as it is now.	リーダー・打者・投手(基本・詳細)・ポストシーズンの表示を順に開き、表示ごとに1枚のシートでダウンロードします。「規定打席・投球回のみ」の選択は今のまま従います。	abre a los líderes, bateadores y lanzadores (básica y detallada), así como vistas post-temporada a su vez y descarga una hoja para cada uno. La única opción es mantenida como está ahora.
+upstream.ui.market.text.36c6287d	이번 시즌 아직 한 번도 채우지 않은 빈자리는 교체 횟수를 쓰지 않고 영입할 수 있습니다(첫 등록). 시즌 중에 내보낸 자리를 다시 채우면 교체 1회입니다.	An open place not filled at all this season can be signed into without using a replacement (a first registration). Refilling a place emptied during the season is one replacement.	今季まだ一度も埋めていない空き枠は、交代回数を使わずに獲得できます(初登録)。シーズン中に放出した枠を埋め直すと交代1回です。	un lugar abierto no lleno en toda esta temporada se puede firmar en sin usar un reemplazo (un primer registro). La devolución de un lugar vaciado durante la temporada es un reemplazo.
+upstream.ui.next.squad.text.330be145	백분위	pct	パーセンタイル	pct
+upstream.ui.next.squad.text.3aea4ca4	투수 세이버	Pitcher Savant	投手セイバー	lanzador Savant
+upstream.ui.next.squad.text.3f5b4170	타자 기록	Batting	打者成績	Lote
+upstream.ui.next.squad.text.6e0caec5	미래	Future	将来	Futuro
+upstream.ui.next.squad.text.7fab4c51	등번호	Uniform Number	背番号	Número uniforme
+upstream.ui.next.squad.text.8198fd54	타	Bat	打	Bat
+upstream.ui.next.squad.text.8c338f8c	엑셀로 내보내기	Export to Excel	Excelに書き出す	Exportar a Excel
+upstream.ui.next.squad.text.982407a2	투수 능력치	Pitcher ratings	投手能力	Evaluaciones de lanzador
+upstream.ui.next.squad.text.9aa18e50	이름	Name	名前	Nombre
+upstream.ui.next.squad.text.d18f6080	타자 세이버	Hitter Savant	打者セイバー	bateador Savant
+upstream.ui.next.squad.text.d6ffee65	타자 능력치	Hitter ratings	打者能力	Evaluaciones de bateador
+upstream.ui.next.squad.text.db358dcf	지금 고른 선수단의 기록(시즌·상세)과 능력치를 시트 4장(투수·타자 기록, 투수·타자 능력치)으로 내려받습니다.	Downloads the squad shown — records (season and detail) and ratings — as four sheets: pitching, batting, pitcher ratings, hitter ratings.	選んでいる選手団の成績(シーズン・詳細)と能力を、4枚のシート(投手・打者成績、投手・打者能力)でダウンロードします。	descarga el escuadrón mostrado - registros (temporada y detalle) y calificaciones - como cuatro hojas: lanzamientos, bateo, calificaciones lanzador, calificaciones bateador.
+upstream.ui.next.squad.text.e505356a	지금 고른 선수단의 기록(시즌·상세), 능력치, 세이버 지표(Savant 백분위·득점 가치)를 시트 6장으로 내려받습니다.	Downloads the squad shown — records (season and detail), ratings and Savant numbers (percentiles and run values) — as six sheets.	選んでいる選手団の成績(シーズン・詳細)、能力、セイバー指標(Savantパーセンタイル・得点価値)を6枚のシートでダウンロードします。	descarga el escuadrón mostrado - registros (temporada y detalle), calificaciones y números Savant (percentiles y valores de ejecución) - como seis hojas.
+upstream.ui.next.squad.text.fab1018c	투수 기록	Pitching	投手成績	Enchapado
+upstream.ui.playerPanel.text.991b2ed9	이 선수 창의 탭(능력·기록의 보기마다·리포트·프로필·부상)을 차례로 열어, 보이는 표와 능력치를 탭마다 시트 한 장으로 내려받습니다.	Opens each tab of this player's page in turn (ratings, every records view, report, profile, injuries) and downloads what it shows — tables and ratings — a sheet a tab.	この選手画面のタブ(能力・成績の各表示・レポート・プロフィール・故障)を順に開き、表示される表と能力をタブごとに1枚のシートでダウンロードします。	abre cada pestaña de la página de este jugador a su vez (calificaciones, cada vista de registros, informe, perfil, lesiones) y descarga lo que muestra - tablas y calificaciones - una hoja de una pestaña.
+upstream.ui.standings.text.0bbf8d5f	순위표·상대 전적·포스트시즌 대진 등 이 화면에 보이는 표를 시트 한 장으로 내려받습니다.	Downloads the tables on this page — the standings, head-to-head records, the postseason bracket — as one sheet.	順位表・対戦成績・ポストシーズンの組み合わせなど、この画面の表を1枚のシートでダウンロードします。	descarga las tablas de esta página - los standings, los registros de cabeza-a-cabeza, el soporte post-temporada - como una hoja.
+upstream.ui.standings.text.1c6906ad	{year} 순위	{year} Standings	{year} 順位	Clasificación de {year}
+content.campus.title	구단 캠퍼스	Club campus	球団キャンパス	Club campus
+content.campus.site	부지	Site	敷地	Sitio
+content.campus.stadiumSite	구장 부지	Ballpark site	球場敷地	Sitio de Ballpark
+content.campus.farmSite	2군 부지	Farm site	ファーム敷地	Sitio ligas menores
+content.campus.rotate	회전	Rotate	回転	Rotar
+content.campus.zoom	확대	Zoom	拡大	Zoom
+content.campus.fit	화면 맞춤	Fit to view	画面に合わせる	Apuntar a ver
+content.campus.time	시간대	Time of day	時間帯	Hora del día
+content.campus.day	낮	Day	昼	Día
+content.campus.dusk	저녁	Dusk	夕方	Dusk
+content.campus.night	밤	Night	夜	Noche
+content.campus.labels	이름표	Labels	名称ラベル	Labels
+content.campus.mapDescription	구단 시설 지도	Club facility map	球団施設マップ	mapa de las instalaciones del club
+content.campus.legend	시설 범례	Facility legend	施設の凡例	Leyenda de la instalación
+content.campus.details	시설 정보	Facility details	施設情報	detalles de las instalaciones
+content.campus.selectFacility	아래 목록에서 시설이나 구장 개선 항목을 선택하세요.	Select a facility or a ballpark improvement below.	下の一覧から施設または球場の改修項目を選んでください。	seleccionar una instalación o una mejora de balpark a continuación.
+content.campus.level	{level}단계	Level {level}	レベル{level}	Nivel {level}
+content.campus.farmFacility	{farm} 전용 구장	{farm} training complex	{farm}専用球場	Complejo de entrenamiento {farm}
+content.campus.farmFacilityNote	산하 선수의 성장과 훈련을 돕는 전용 구장입니다.	A dedicated training complex for the club’s minor league players.	傘下選手の成長と練習を支える専用球場です。	Un complejo de entrenamiento dedicado a los jugadores de ligas menores del club.
+content.campus.blockWinter	시설과 부지는 겨울에 변경할 수 있습니다.	Facilities and land can be changed in winter.	施設と用地はオフシーズンに変更できます。	Las instalaciones y la tierra se pueden cambiar en invierno.
+content.campus.blockBusy	진행 중인 공사가 끝나야 합니다.	Wait for the current construction to finish.	進行中の工事が終わるまでお待ちください。	Espera a que termine la construcción actual.
+content.campus.blockCash	사용할 수 있는 자금이 부족합니다.	Not enough available funds.	使用可能な資金が不足しています。	no hay suficientes fondos disponibles.
+content.campus.blockLand	매입·임대 조건 또는 빈 부지를 확인해 주세요.	Check the purchase or lease requirements and vacant land.	購入・賃貸条件と空き用地を確認してください。	comprobar los requisitos de compra o arrendamiento y las tierras vacantes.
+content.campus.blockReserved	기존 시설을 위한 예약 부지입니다.	This plot is reserved for an existing facility.	既存施設用の予約区画です。	Esta parcela está reservada para una instalación existente.
+content.campus.blockEra	이 시대에는 아직 사용할 수 없는 시설입니다.	This facility is not available in this era.	この時代にはまだ利用できない施設です。	esta instalación no está disponible en esta era.
+content.campus.blockNeeds	구단 독립 또는 리그 조건을 충족해야 합니다.	The independence or league requirement must be met.	球団独立またはリーグの条件を満たす必要があります。	debe cumplirse el requisito independencia del club o de la liga.
+content.campus.blockPlacement	시설의 부지·크기·완공 상태를 확인해 주세요.	Check the facility plot, size and completion status.	施設の用地・サイズ・完成状況を確認してください。	compruebe la instalación parcela, tamaño y estado de finalización.
+content.campus.landLedger	캠퍼스 부지 {site} ({x}, {y})	Campus plot {site} ({x}, {y})	キャンパス用地 {site} ({x}, {y})	campus parcela {site} ({x}, {y})
+content.campus.buildLedger	캠퍼스 시설: {name}	Campus facility: {name}	キャンパス施設：{name}	Instalaciones del campus: {name}
+content.campus.invalidSave	캠퍼스 시설 또는 부지 기록이 올바르지 않습니다.	The campus facility or land record is invalid.	キャンパスの施設または用地の記録が正しくありません。	la instalación del campus o el registro de la tierra es inválido.
+content.campus.newFacilities	추가 시설	Additional facilities	追加施設	instalaciones adicionales
+content.campus.readyYear	{year}시즌부터 가동	Operating from season {year}	{year}シーズンから稼働	operando desde la temporada {year}
+content.campus.duration	공사 기간	Construction time	工期	tiempo de construcción
+content.campus.seasons	{count}시즌	{count} seasons	{count}シーズン	Temporadas {count}
+content.campus.upgrade	시설 단계 올리기	Upgrade facility	施設を拡張	instalación de actualización
+content.campus.plot	부지와 배치	Land and placement	用地と配置	tierra y colocación
+content.campus.plotHint	지도에서 빈 칸을 선택하거나 좌표를 입력하세요. 확정 전에는 저장되지 않습니다.	Select an empty plot on the map or enter its coordinates. Changes are saved only after confirmation.	地図の空き区画を選ぶか座標を入力してください。確定するまで保存されません。	seleccione un parcela vacío en el mapa o introduzca sus coordenadas. Los cambios se guardan sólo después de la confirmación.
+content.campus.column	열	Column	列	Columna
+content.campus.row	행	Row	行	Row
+content.campus.turnBuilding	건물 방향 전환	Turn building	建物の向きを変更	Gire el edificio
+content.campus.goodwill	도시 호감도 {value}/100	City goodwill {value}/100	都市の好感度 {value}/100	buena voluntad de la ciudad {value} / 100
+content.campus.buyLand	부지 매입 · {amount}	Buy plot · {amount}	用地購入 · {amount}	comprar parcela · {amount}
+content.campus.leaseLand	부지 임대 · 연 {amount}	Lease plot · {amount}/year	用地賃借 · 年間 {amount}	arrendamiento parcela · {amount} / año
+content.campus.returnLand	빈 임대지 반환	Return vacant leased plot	空き借地区画を返還	Retorno vacante arrendado parcela
+content.campus.moveBuilding	겨울 무료 재배치	Move in winter for free	オフシーズンの無料再配置	muevete en invierno gratis
+content.campus.placeBuilding	이 위치에 건설	Build here	ここに建設	Construir aquí
+content.effect.attendance	관중 수요	Attendance demand	観客需要	demanda de asistencia
+content.effect.premiumRevenue	프리미엄 좌석 수입	Premium seating revenue	プレミアム席収入	Primeros ingresos de los asientos
+content.effect.merchRevenue	상품 수입	Merchandise revenue	グッズ収入	Ingresos por productos del club
+content.effect.concessionRevenue	매점 수입	Concession revenue	売店収入	Ingresos de puestos de comida y bebida
+content.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポンサー収入	Ingresos por patrocinio
+content.effect.mediaReputation	미디어 평판	Media reputation	メディア評価	reputación mediática
+content.effect.fanInterest	팬 관심	Fan interest	ファンの関心	Intereses de los fans
+content.effect.growth.all	전체 성장	Overall development	全体の成長	desarrollo general
+content.effect.growth.pitching	투구 능력 성장	Pitching development	投球能力の成長	desarrollo de las perspectivas
+content.effect.growth.hitting	타격 능력 성장	Hitting development	打撃能力の成長	que golpean el desarrollo
+content.effect.growth.fielding	수비 능력 성장	Fielding development	守備能力の成長	desarrollo de la protección
+content.effect.growth.running	주력 성장	Running development	走力の成長	desarrollo en curso
+content.effect.growth.young	24세 이하 성장	Development at age 24 or younger	24歳以下の成長	desarrollo a los 24 años o más
+content.effect.growth.u23	23세 이하 성장	Development at age 23 or younger	23歳以下の成長	desarrollo a los 23 años o más
+content.effect.decline.veteran	노화 감소	Aging reduction	加齢による衰えの軽減	Reducción del crecimiento
+content.effect.injury.chance	부상 발생률	Injury probability	故障発生率	probabilidad de lesión
+content.effect.injury.length	부상 기간	Injury duration	故障期間	Duración del perjuicio
+content.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労	Fatiga por viajes
+content.effect.newPitch.success	신구종 성공률(%p)	New pitch success (percentage points)	新球種習得成功率（ポイント）	nuevo éxito de lanzamiento (puntos porcentuales)
+content.effect.scouting.amateur	아마추어 평가 정확도	Amateur scouting accuracy	アマチュア評価の精度	novata precisión del scouting
+content.effect.scouting.foreign	해외 평가 정확도	Overseas scouting accuracy	海外選手評価の精度	extranjero precisión del scouting
+content.effect.coachGrowth	코치 성장	Coach development	コーチの成長	desarrollo de los entrenadores
+content.effect.rookieAdapt	신입 선수 적응	New player adaptation	新加入選手の適応	nueva adaptación de jugador
+content.effect.analysts	분석원	Analysts	分析担当者	Analistas
+content.equipment.ui.title	분석 장비	Analysis equipment	分析機器	Equipo de análisis
+content.equipment.ui.free	기존 서번트와 컴바인 기록은 장비 없이도 볼 수 있습니다.	Existing Savant and combine records remain available without equipment.	既存のSavantとコンバインの記録は、機器がなくても閲覧できます。	Los registros existentes de Savant y del combine se pueden consultar sin comprar equipo.
+content.equipment.ui.analysts	분석원 {used}/{total}명 사용	Analysts: {used}/{total} assigned	分析担当者 {used}/{total}人を配置	Analistas asignados: {used}/{total}
+content.equipment.ui.maintenance	연간 유지비 {amount}	Annual upkeep: {amount}	年間維持費 {amount}	mantenimiento anual: {amount}
+content.equipment.ui.tier	{tier}단계	Tier {tier}	第{tier}段階	Nivel {tier}
+content.equipment.ui.from	{year}년부터 도입 가능	Available from {year}	{year}年から導入可能	Disponible desde {year}
+content.equipment.ui.needs	선행 장비: {names}	Required equipment: {names}	必要な先行機器：{names}	Equipo necesario: {names}
+content.equipment.ui.cost	도입비	Purchase cost	導入費	Coste de compra
+content.equipment.ui.upkeep	연간 유지비	Annual upkeep	年間維持費	Mantenimiento anual
+content.equipment.ui.staff	필요 분석원	Analysts required	必要な分析担当者	analistas necesarios
+content.equipment.ui.install	장비 도입	Install equipment	機器を導入	Instalar equipo
+content.equipment.ui.installed	도입 완료	Installed	導入済み	Instalado
+content.equipment.ui.staffNeeded	분석원이 부족합니다. 데이터센터를 확충하거나 분석 코치를 확인하세요.	More analysts are needed. Upgrade the data center or review your analytics coach.	分析担当者が足りません。データセンターの拡張や分析コーチを確認してください。	Faltan analistas. Amplía el centro de datos o revisa al entrenador de análisis.
+content.equipment.ui.prerequisites	선행 장비가 필요합니다.	Install the required equipment first.	先行機器の導入が必要です。	Instala primero el equipo requerido.
+content.equipment.ui.ledger	분석 장비 도입: {name}	Equipment purchase: {name}	分析機器の導入：{name}	compra de equipos: {name}
+content.equipment.scope.own	측정 범위: 우리 선수	Measurement scope: our players	計測範囲：自球団の選手	alcance de medición: nuestros jugadores
+content.equipment.scope.homeGames	측정 범위: 홈경기 상대 선수	Measurement scope: opponents in our home games	計測範囲：ホームゲームの対戦相手	Cobertura: rivales en nuestros partidos de local
+content.equipment.scope.league	측정 범위: 리그 전체	Measurement scope: the whole league	計測範囲：リーグ全体	alcance de medición: toda la liga
+content.equipment.scope.amateur	측정 범위: 아마추어	Measurement scope: amateurs	計測範囲：アマチュア選手	ámbito de medición: amateurs
+content.equipment.scope.overseas	측정 범위: 해외 선수	Measurement scope: overseas players	計測範囲：海外選手	Cobertura: jugadores de ligas extranjeras
+content.equipment.detail.portableTracker	유효 회전과 회전축 분석을 엽니다.	Unlocks active-spin and spin-axis analysis.	有効回転と回転軸の分析を利用できます。	Desbloquea el análisis de la rotación activa y del eje de rotación.
+content.equipment.detail.batSensor	배트 궤적 분석과 스윙 교정 훈련 가산 1%p.	Bat-path analysis and a 1-percentage-point boost to swing-correction training.	バット軌道の分析と、スイング矯正練習に1ポイントの加算。	Análisis de la trayectoria del bate y +1 punto porcentual al entrenamiento de corrección del swing.
+content.equipment.detail.parkRadar	개별 타구와 투구 템포를 확인합니다.	Shows individual batted balls and pitching tempo.	個々の打球と投球テンポを確認できます。	Muestra los batazos individuales y el ritmo entre lanzamientos.
+content.equipment.detail.highSpeedCam	구종 도식과 신구종 성공률 가산 8%p.	Pitch diagrams and an 8-percentage-point boost to learning a new pitch.	球種の模式図と、新球種習得成功率に8ポイントの加算。	Diagramas de lanzamientos y +8 puntos porcentuales a la probabilidad de aprender un nuevo lanzamiento.
+content.equipment.detail.showcaseKit	컴바인 밖 아마추어 보고서와 평가 정확도를 높입니다.	Adds amateur reports outside the combine and improves scouting accuracy.	コンバイン以外のアマチュア報告を追加し、評価の精度を高めます。	Añade informes de jugadores amateurs fuera del combine y mejora la precisión del scouting.
+content.equipment.detail.opticalTracking	주루·수비 분석과 수비 위치 선정 보조.	Baserunning and fielding analysis, with defensive-positioning support.	走塁・守備の分析と、守備位置選定の支援。	Análisis del corrido de bases y de la defensa, con ayuda para el posicionamiento defensivo.
+content.equipment.detail.motionCapture	투구 폼 변화를 보여 줍니다. 위험 신호는 경고이며 부상 확률을 바꾸지 않습니다.	Tracks changes in pitching mechanics. Risk alerts do not change injury odds.	投球フォームの変化を示します。リスク表示は警告であり、故障確率は変わりません。	Muestra cambios en la mecánica de lanzamiento. Las señales de riesgo son advertencias y no modifican la probabilidad de lesión.
+content.equipment.detail.globalFeed	해외 선수 보고서와 평가 정확도를 높입니다.	Adds overseas reports and improves scouting accuracy.	海外選手の報告を追加し、評価の精度を高めます。	Añade informes de jugadores de ligas extranjeras y mejora la precisión del scouting.
+content.equipment.detail.platform	설치된 장비의 자료를 한 화면에서 비교합니다.	Compares data from installed equipment in one view.	導入した機器のデータを一つの画面で比較できます。	Compara en una sola pantalla los datos de los equipos instalados.
+content.equipment.ui.invalidSave	분석 장비 저장 정보가 올바르지 않습니다.	Invalid saved analysis equipment.	分析機器のセーブ情報が正しくありません。	Los datos guardados del equipo de análisis no son válidos.
+content.measured.title	측정 분석	Tracking analysis	計測分析	análisis de seguimiento
+content.measured.noData	기록된 측정 자료가 없습니다.	No tracking data has been recorded.	記録された計測データはありません。	no se han registrado datos de seguimiento.
+content.measured.modelNote	타구·수비·진루는 엔진 기록을 사용합니다. 스윙·회전·시간·경로 효율·폼 수치는 능력치 기반의 시뮬레이션 추정치입니다.	Batted balls, fielding and advances use engine records. Swing, spin, timing, route efficiency and mechanics are simulation estimates based on player tools.	打球・守備・進塁にはエンジンの記録を使います。スイング・回転・時間・経路効率・フォームの数値は、能力値に基づくシミュレーション上の推定値です。	Las bolas batidas, el blindaje y los avances utilizan los registros del motor. Swing, spin, time, route efficiency and mechanics son estimaciones de simulación basadas en herramientas de reproductor.
+content.measured.countNote	타석 결과에 맞춰 추정한 종료 카운트와 구종입니다. 실제 1구 기록은 아니며, 장비 없이 볼 수 있습니다.	Terminal counts and pitch types are modeled from the resolved plate appearances. They are not pitch-by-pitch records and require no equipment.	打席結果に合わせて推定した終了カウントと球種です。一球ごとの記録ではなく、機器なしで閲覧できます。	los conteos de terminal y los tipos de lanzamiento se modelan a partir de las apariencias de placas resueltas. No son registros de pitch-by@-@ pitch y no requieren equipo.
+content.measured.rvNote	RV는 해당 타석의 아웃과 득점에 기존 리그 평균 실점률을 적용한 값입니다. 폭투·도루 등 타석 밖 결과는 제외합니다.	RV applies the existing league runs-allowed rate to outs and runs on these plate appearances. Wild pitches, steals and other between-appearance outcomes are excluded.	RVは、この打席のアウトと得点に既存のリーグ平均失点率を適用した値です。暴投・盗塁など打席外の結果は含みません。	RV aplica la tasa existente de carreras permitidas a las salidas y se ejecuta en estas apariencias de placas. Se excluyen las parcelas silvestres, los robos y otros resultados de apariencia de between.
+content.measured.pitch	추정 구종	Modeled pitch	推定球種	Lanzamiento modelado
+content.measured.count	종료 카운트	Terminal count	終了カウント	Contar terminal
+content.measured.period	기록 시즌	Recorded season	記録シーズン	Temporada grabada
+content.measured.major	1군 기록	Major league records	一軍記録	registros de ligas principales
+content.measured.evLa	개별 타구 속도와 발사각	Individual exit velocity and launch angle	個々の打球速度と打ち出し角度	velocidad de salida individual y ángulo de lanzamiento
+content.measured.bipNote	엔진에 기록된 타구 {n}개	{n} batted balls recorded by the engine	エンジンに記録された打球 {n}件	{n} bolas batidas grabadas por el motor
+content.measured.tempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔	Intervalo estimado entre lanzamientos
+content.measured.homeFirst	추정 홈→1루 시간	Estimated home-to-first time	推定本塁→一塁時間	estimado hogar-a-primera vez
+content.measured.extraBase	추가 진루 {n}회 / 기회 {total}회	Extra bases taken: {n} / opportunities: {total}	追加進塁 {n}回 / 機会 {total}回	bases adicionales tomadas: {n} / oportunidades: {total}
+content.measured.extraRate	추가 진루 비율	Extra-base advancement rate	追加進塁率	Tasa de avance extrabase
+content.measured.fieldNote	기록된 수비 위치별 평균 아웃 확률입니다. 실제 포구 좌표나 이동 경로를 뜻하지 않습니다.	Mean out probability by recorded fielding position. These are not catch coordinates or tracked routes.	記録された守備位置ごとの平均アウト確率です。実際の捕球座標や移動経路を示すものではありません。	no son coordenadas de captura ni rutas rastreadas.
+content.measured.fieldTotals	수비 기회 {n}회 · 아웃 {made}회 · 실책 {errors}회	Fielding chances: {n} · outs: {made} · errors: {errors}	守備機会 {n}回・アウト {made}回・失策 {errors}回	posibilidades de protección: {n} · outs: {made} · errores: {errors}
+content.measured.route	추정 경로 효율	Estimated route efficiency	推定経路効率	Eficiencia estimada de la ruta
+content.measured.throwSpeed	추정 송구 속도	Estimated Throwing Speed	推定送球速度	Velocidad estimada del tiro
+content.measured.pop	추정 팝타임	Estimated pop time	推定ポップタイム	tiempo de pop estimado
+content.measured.batSpeed	추정 배트 스피드	Estimated bat speed	推定バット速度	velocidad estimada del murciélago
+content.measured.swingLength	추정 스윙 길이	Estimated swing length	推定スイング長	Longitud de swing estimada
+content.measured.squared	추정 정타 비율	Estimated Squared-Up Rate	推定正打率	Porcentaje estimado de contacto centrado
+content.measured.drift	추정 팔 각도 변동	Estimated arm-slot drift	推定腕角度変動	deriva de la ranura de las armas estimadas
+content.measured.warning	최근 기록보다 추정 폼 변화가 큽니다. 투구량과 컨디션을 확인하세요. 이 표시는 부상 확률을 바꾸지 않습니다.	Estimated mechanics have shifted from recent readings. Review workload and condition. This alert does not change injury odds.	直近の記録より推定フォームの変化が大きくなっています。投球量とコンディションを確認してください。この表示で故障確率は変わりません。	La mecánica estimada ha cambiado de las lecturas recientes, revisando el volumen de trabajo y el estado, esta alerta no cambia las probabilidades de lesión.
+content.measured.requires	필요 장비: {name}	Required equipment: {name}	必要な機器：{name}	Equipo necesario: {name}
+content.measured.scopeLocked	이 선수의 기록을 열람할 범위가 부족합니다.	Your tracking scope does not cover these records.	この記録を閲覧するための計測範囲が不足しています。	su alcance de seguimiento no cubre estos registros.
+content.measured.combined	장비 통합 비교	Combined equipment report	機器データの統合比較	Informe combinado sobre el equipo
+content.measured.scoutNote	현재 공개 스카우트 평가를 바탕으로 한 장비 보고서 추정치입니다. 실제 경기 기록이나 과거 측정값을 소급 생성하지 않습니다.	An equipment-report estimate based on the current public scouting grades. It does not create game records or past readings.	現在の公開スカウト評価に基づく機器報告の推定値です。実際の試合記録や過去の計測値を遡って生成しません。	una estimación de equipo-informe basada en los grados públicos actuales de scouting. No crea registros de juego ni lecturas pasadas.
+content.measured.invalidSave	측정 기록 저장 정보가 올바르지 않습니다.	Invalid saved tracking records.	計測記録のセーブ情報が正しくありません。	registros de rastreo no válidos guardados.
+content.measured.scoutTitle	장비 스카우트 보고서	Equipment scouting reports	機器スカウト報告	informes scouting
+content.measured.search	후보 이름 검색	Search candidates	候補者名で検索	candidatos de búsqueda
+content.measured.choose	보고서 열기	Open report	報告を開く	Informe abierto
+content.measured.post	포스트시즌 측정	Postseason readings	ポストシーズンの測定	lecturas posteriores a la temporada
+content.measured.exhibition	시범경기 측정	Exhibition readings	オープン戦の測定	lecturas de la exposición
+content.invest.ui.title	구단 투자	Club investments	球団投資	inversiones de club
+content.invest.ui.calendar	상시 투자·구독은 겨울에 준비합니다. 유지비와 수익은 리그의 기존 결산 달력을 따릅니다.	Prepare permanent investments and subscriptions in winter. Fees and income follow the league's existing accounting calendar.	常設投資・契約はオフシーズンに準備します。維持費と収益はリーグの既存の決算日程に従います。	preparar inversiones permanentes y suscripciones en invierno. Tarifas e ingresos siguen el calendario contable existente de la liga.
+content.invest.ui.filter	투자 분류	Investment category	投資区分	categoría de inversiones
+content.invest.ui.all	모든 투자	All investments	すべての投資	Todas las inversiones
+content.invest.ui.asset	운영 자산	Operating assets	運営資産	Activos de funcionamiento
+content.invest.ui.subscription	서비스 구독	Service subscriptions	サービス契約	Suscripciones de servicios
+content.invest.ui.insurance	보험금	Insurance proceeds	保険金	Ingresos de seguros
+content.invest.ui.stake	사업 지분	Business stakes	事業出資	Riesgo de negocio
+content.invest.ui.commercial	상업 사업	Commercial projects	商業事業	proyectos comerciales
+content.invest.ui.community	지역 사업	Community projects	地域事業	proyectos comunitarios
+content.invest.ui.plan	투자 계획 합계	Investment plan totals	投資計画の合計	Total del plan de inversiones
+content.invest.ui.planTotal	{n}개 · 도입비 {cost} · 연간 유지비 {upkeep}	{n} selected · Initial cost {cost} · Annual upkeep {upkeep}	{n}件 · 導入費 {cost} · 年間維持費 {upkeep}	{n} seleccionado · Coste inicial {cost} · Mantenimiento anual {upkeep}
+content.invest.ui.currentUpkeep	{year}년 현재 투자 유지비: {amount}	Current investment upkeep for {year}: {amount}	{year}年の現在の投資維持費：{amount}	mantenimiento de la inversión actual para {year}: {amount}
+content.invest.ui.cost	투자 도입비	Initial investment cost	投資導入費	costes iniciales de inversión
+content.invest.ui.upkeep	투자 유지비	Investment upkeep	投資維持費	mantenimiento de la inversión
+content.invest.ui.payback	예상 회수 기간	Estimated payback period	想定回収期間	Período de reintegro estimado
+content.invest.ui.years	약 {n}시즌	About {n} seasons	約{n}シーズン	acerca de {n} temporadas
+content.invest.ui.noncash	금전 회수 목적 아님	Not primarily a cash return	金銭回収が主目的ではありません	no principalmente un rendimiento de efectivo
+content.invest.ui.fixed	연간 고정 수익 {amount}	Annual fixed income: {amount}	年間固定収益 {amount}	ingresos fijos anuales: {amount}
+content.invest.ui.dividend	기준 배당 {amount} · 전년 대비 관중 비율의 0.5~1.5배	Base dividend {amount} · 0.5–1.5 times, based on attendance relative to the previous year	基準配当 {amount} · 前年比の観客数に応じて0.5～1.5倍	dividendo base {amount} · 0,5-1,5 veces, basado en la asistencia relativa al año anterior
+content.invest.ui.range	한 번 정산: {low}~{high} · 시즌당 1회	One settlement: {low}–{high} · Once per season	1回の精算：{low}～{high} · シーズンに1回	un asentamiento: {low}-{high} · Una vez por temporada
+content.invest.ui.revenue.gate	입장 수익	Gate revenue	入場収益	Ingresos de la puerta
+content.invest.ui.revenue.merch	상품 수익	Merchandise revenue	グッズ収益	Ingresos de mercancías
+content.invest.ui.revenue.concessions	매점 수익	Concession revenue	売店収益	Ingresos de concesión
+content.invest.ui.revenue.sponsor	후원 수익	Sponsor revenue	スポンサー収益	Ingresos patrocinadores
+content.invest.ui.revenue.broadcast	중계권 수익	Broadcast revenue	放映権収益	ingresos de emisión
+content.invest.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労	Fatiga por viajes
+content.invest.ui.effect.injury.length	부상 기간	Injury duration	故障期間	Duración del perjuicio
+content.invest.ui.effect.scouting.foreign	해외 스카우트 정확도	Overseas scouting accuracy	海外スカウト精度	extranjero precisión del scouting
+content.invest.ui.effect.scouting.amateur	아마추어 스카우트 정확도	Amateur scouting accuracy	アマチュアスカウト精度	novata precisión del scouting
+content.invest.ui.effect.fanInterest	팬 관심도	Fan interest	ファンの関心	Intereses de los fans
+content.invest.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度	Relación con la ciudad
+content.invest.ui.injuryNote	실제 이탈 60일 이상: 가입 이후 부상으로 빠진 기간의 구단 부담 기본 급여 50%	Absence of at least 60 actual days: 50% of club-paid base salary during absence caused by an injury after coverage began	実際の離脱が60日以上：加入後の負傷による離脱期間中、球団が負担した基本給与の50％	ausencia de como mínimo 60 días reales: 50% del salario básico pagado por grupos durante la ausencia causada por un perjuicio tras el comienzo de la cobertura
+content.invest.ui.propertyNote	기록된 시설 피해의 실제 복구 지출 90% · 기존 단계까지만	90% of actual recorded damage repair costs · Up to the damaged level only	記録された施設被害の実際の復旧費用の90％ · 被害前の段階まで	90% de los costes reales de reparación de daños registrados · hasta el nivel dañado solamente
+content.invest.ui.jetNote	전세기를 대체합니다. 원정 피로 감소는 다른 효과와 합쳐 최대 50%입니다.	Replaces charter flights. Combined road fatigue relief is capped at 50%.	チャーター便を代替します。遠征疲労の軽減は他の効果と合わせて最大50％です。	El alivio combinado de la fatiga vial se limita al 50%.
+content.invest.ui.active	{year}년부터 운영	Operating from {year}	{year}年から運営	operando desde {year}
+content.invest.ui.opens	{year}년 운영 예정	Scheduled to operate in {year}	{year}年に運営開始予定	programada para operar en {year}
+content.invest.ui.selectPlan	계획 합계에 포함	Include in plan totals	計画合計に含める	incluir en los totales del plan
+content.invest.ui.buy	투자 실행	Make investment	投資を実行	Hacer inversiones
+content.invest.ui.owned	이미 실행한 투자	Investment already made	実行済みの投資	inversiones ya realizadas
+content.invest.ui.cancel	다음 시즌부터 해지	Cancel from next season	翌シーズンから解約	Cancelar de la próxima temporada
+content.invest.ui.cancelled	해지 예약됨	Cancellation scheduled	解約予約済み	cancelación programada
+content.invest.ui.insuranceNote	보험금은 기록된 실제 비용만 결산 때 자동 지급합니다. 기존 기간의 비용은 환급하지 않으며 우천 보험은 제공하지 않습니다.	Insurance automatically reimburses recorded actual costs at settlement. Past fees are not refunded. Rainout insurance is not offered.	保険金は記録された実費のみ決算時に自動支給します。経過期間の費用は返金せず、雨天保険は提供しません。	El seguro reembolsa automáticamente solo los costos reales registrados al hacer el balance. No cubre costos de periodos anteriores ni ofrece cobertura por lluvia.
+content.invest.ui.independent	구단 독립 후 가능한 투자입니다.	This investment requires an independent club.	独立球団になってから可能な投資です。	Esta inversión requiere la independencia del club.
+content.invest.ui.unavailable	현재 실행할 수 없는 투자입니다.	This investment is unavailable.	現在実行できない投資です。	esta inversión no está disponible.
+content.invest.ui.purchase	투자 도입: {name}	Investment acquired: {name}	投資導入：{name}	inversión adquirida: {name}
+content.invest.ui.cancellation	{name}: {year}년부터 해지	{name}: cancelled from {year}	{name}：{year}年から解約	{name}: cancelación a partir de {year}
+content.invest.ui.income	투자 수익	Investment income	投資収益	Ingresos por inversiones
+content.invest.ui.invalidSave	투자 또는 보험 기록이 올바르지 않습니다.	Investment or insurance records are invalid.	投資または保険の記録が正しくありません。	los registros de inversiones o seguros no son válidos.
+content.invest.ui.insuranceKind	보험 가입	Insurance coverage	保険加入	cobertura del seguro
+content.invest.ui.starts	가동 시즌	Starts in	稼働シーズン	Se levanta en
+content.invest.ui.ends	{year}년부터 해지	Cancelled from {year}	{year}年から解約	cancelada de {year}
+content.city.ui.title	연고 도시	Home city	本拠地の街	Ciudad de origen
+content.city.ui.closed	구단 독립 후 도시 개발을 시작할 수 있습니다.	City development opens after the club becomes independent.	球団の独立後に街の開発を始められます。	El desarrollo urbano estará disponible después de la independencia del club.
+content.city.ui.shared	기존 연고지 투자와 겨울 1회 기회를 공유합니다. 건설비는 한 번 지불하며, 별도 도시 운영 과제는 없습니다.	Uses the same once-per-winter opportunity as city investment. Construction is paid once; there are no extra city management tasks.	従来の地域投資と冬季1回の機会を共有します。建設費は一度だけ支払い、街の管理作業は増えません。	Comparte la oportunidad de inversión local, una vez por invierno. La construcción se paga una sola vez; no hay tareas adicionales de gestión municipal.
+content.city.ui.used	이번 겨울의 지역 투자 기회를 사용했습니다.	This winter’s city investment opportunity has been used.	今冬の地域投資の機会は使用済みです。	Ya utilizaste la oportunidad de inversión local de este invierno.
+content.city.ui.available	이번 겨울에 지역 사업 한 가지를 선택할 수 있습니다.	You can choose one city project this winter.	今冬は地域事業を一つ選べます。	Puedes elegir un proyecto urbano este invierno.
+content.city.ui.goodwillLow	도시 호감도가 부족합니다.	City goodwill is too low.	街の好感度が足りません。	La relación con la ciudad aún no alcanza el nivel necesario.
+content.city.ui.built	사업 진행 중 또는 완료	Under construction or completed	建設中・完成済み	Proyecto en curso o terminado
+content.city.ui.denied	{name} 요청이 거절되었습니다. 비용은 발생하지 않았으며 이번 겨울의 투자 기회를 사용했습니다.	The {name} request was declined. No cost was charged; this winter’s investment opportunity was used.	{name}の申請は却下されました。費用は発生せず、今冬の投資機会を使用しました。	Se rechazó la solicitud {name}. No se cobró ningún costo; se utilizó la oportunidad de inversión de este invierno.
+content.city.ui.started	{name} 사업 착수 · {year}년 완공	{name} started · opens in {year}	{name}に着手・{year}年完成	{name} comenzó · se abre en {year}
+content.city.ui.description	구장 주변 여덟 구역과 저장된 개발 사업을 보여주는 도시 지도	City map showing eight blocks around the ballpark and saved development projects	球場周辺の8区画と保存された開発事業を示す街の地図	Mapa de los ocho sectores alrededor del estadio y los proyectos de desarrollo guardados
+content.city.ui.goodwill	도시 호감도 {n}/100	City goodwill {n}/100	街の好感度 {n}/100	Relación con la ciudad: {n}/100
+content.city.ui.footfall	경기일 주변 유동인구 +{n}명	Additional game-day foot traffic: {n}	試合日の周辺通行人数 +{n}人	Visitantes adicionales en días de partido: +{n}
+content.city.ui.requiresGoodwill	필요 호감도	Required goodwill	必要好感度	Relación con la ciudad requerida
+content.city.ui.fade	기존 투자 횟수에 따라 감소	Diminishes with previous investments	過去の投資回数に応じて減少	Disminuye según el número de inversiones anteriores
+content.city.ui.request	승인 확률 {n}% · 거절 시 비용 없음	Approval chance {n}% · no charge if declined	承認確率 {n}%・却下時の費用なし	Probabilidad de aprobación: {n}% · sin coste si se rechaza
+content.city.ui.requestButton	도시에 요청	Submit request	街に申請	Solicitar a la ciudad
+content.city.ui.start	사업 시작	Start project	事業を開始	Iniciar proyecto
+content.city.ui.effect.popularity	팬 기반	Fan base	ファン基盤	Base de aficionados
+content.city.ui.effect.footfall	경기일 유동인구	Game-day foot traffic	試合日の通行人数	Visitantes en días de partido
+content.city.ui.effect.concessionRevenue	매점 수입	Concession revenue	売店収入	Ingresos de puestos de comida y bebida
+content.city.ui.effect.merchRevenue	상품 수입	Merchandise revenue	グッズ収入	Ingresos por productos del club
+content.city.ui.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポンサー収入	Ingresos por patrocinio
+content.city.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度	Relación con la ciudad
+content.city.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労	Fatiga por viajes
+content.city.ui.invalidSave	도시 개발 저장 자료가 올바르지 않습니다.	Invalid city development save data.	街の開発のセーブデータが不正です。	Los datos guardados del desarrollo urbano no son válidos.
+content.jobs.title	평판과 이직	Reputation and job offers	評判と就任オファー	reputación y ofertas de empleo
+content.jobs.intro	팬 지지와 이사회 신뢰는 현재 구단 기록에서 읽습니다. 업계 인맥만 단장을 따라갑니다.	Fan support and board trust come from your current club. Industry standing follows the general manager.	ファンの支持と理事会の信頼は現在の球団の記録から読み取ります。業界の人脈はGMに引き継がれます。	El apoyo a los fans y la confianza a bordo vienen de su club actual. La industria de pie sigue el gerente general.
+content.jobs.board	이사회 신뢰 {n}/100	Board trust {n}/100	理事会の信頼 {n}/100	confianza en el tablero {n} / 100
+content.jobs.fans	팬 지지 {n}/100	Fan support {n}/100	ファンの支持 {n}/100	soporte de ventilador {n} / 100
+content.jobs.industry	업계 인맥 {n}/100	Industry standing {n}/100	業界の人脈 {n}/100	industria de pie {n} / 100
+content.jobs.activity	성사된 트레이드 +1, 확인된 약속 이행 +1·위반 −2. 거래·약속의 연간 합산 변화는 −5~+5입니다.	Completed trade +1; confirmed promise kept +1 or broken −2. The combined annual change from trades and promises is limited to −5 to +5.	成立したトレードで+1、確認された約束の履行で+1、違反で−2。取引と約束による年間の合計変動は−5～+5です。	El cambio anual combinado de las transacciones y promesas está limitado a − 5 a + 5.
+content.jobs.winter	이번 겨울의 제안	This winter's offers	今冬のオファー	este invierno de ofertas
+content.jobs.timing	수락하면 현재 구단의 겨울 업무를 마친 뒤 다음 시즌 시작 전에 부임합니다. 응답하지 않은 제안은 겨울이 끝나면 종료됩니다.	If you accept, finish your current club's winter business, then join before the next season starts. Unanswered offers expire at the end of winter.	承諾した場合は現在の球団の冬の業務を終え、翌シーズン開始前に就任します。未回答のオファーは冬の終了時に失効します。	Si acepta, termine el negocio de invierno de su club actual, entonces únase antes de que comience la próxima temporada. Las ofertas sin respuesta expiran al final del invierno.
+content.jobs.blocked	목표 시나리오 진행 중이거나 창단 절차가 남아 있으면 이직 제안을 받지 않습니다.	Job offers are unavailable during a scenario with an active goal or while founding procedures are unfinished.	目標のあるシナリオの進行中や創設手続きが残っている間は、就任オファーは届きません。	Las ofertas de empleo no están disponibles durante un escenario con un objetivo activo o mientras que los procedimientos de fundación no están terminados.
+content.jobs.none	이번 겨울에 도착한 이직 제안이 없습니다.	No job offers have arrived this winter.	今冬の就任オファーはありません。	No hay ofertas de trabajo que hayan llegado este invierno.
+content.jobs.term	제안 기간 {years}시즌	Offered term: {years} seasons	提示された任期：{years}シーズン	término ofrecido: temporadas {years}
+content.jobs.why.results	최근 성적을 보고 운영을 맡기고 싶어 합니다.	The club is interested in your recent results.	最近の成績を評価し、球団運営を任せたいと考えています。	El club está interesado en sus resultados recientes.
+content.jobs.why.network	업계에서 쌓은 인맥과 평판을 높이 평가합니다.	The club values your standing and connections in the industry.	業界で築いた人脈と評判を高く評価しています。	el club valora su posición y conexiones en la industria.
+content.jobs.why.fans	팬들의 지지를 얻은 운영 방식을 높이 평가합니다.	The club values the way you have earned fan support.	ファンの支持を得てきた運営手腕を高く評価しています。	El club valora la forma en que usted ha ganado apoyo de fans.
+content.jobs.inherit	선수·계약·팬·구장·직원·구단 장부를 이어받습니다. 떠나는 구단의 자산은 그 구단에 남습니다.	You inherit the players, contracts, fans, stadium, staff and club books. The departing club keeps its assets.	選手・契約・ファン・球場・スタッフ・球団の帳簿を引き継ぎます。離れる球団の資産はその球団に残ります。	heredan a los jugadores, contratos, fans, estadio, personal y libros de club. El club de salida tiene sus activos.
+content.jobs.accept	제안 수락	Accept offer	オファーを承諾	Aceptar oferta
+content.jobs.decline	제안 거절	Decline offer	オファーを辞退	Oferta de decline
+content.jobs.leak	제안을 공개	Make offer public	オファーを公表	hacer pública la oferta
+content.jobs.answer.accept	{year}시즌 시작 전 부임 예정	Joining before the {year} season	{year}シーズン開始前に就任予定	unirse antes de la temporada {year}
+content.jobs.answer.decline	거절한 제안	Offer declined	辞退したオファー	Prohibido la oferta
+content.jobs.answer.leak	공개하고 종료한 제안	Offer made public and closed	公表して終了したオファー	oferta pública y cerrada
+content.jobs.answer.expired	종료된 제안	Offer closed	終了したオファー	Oferta cerrada
+content.jobs.unavailable	현재는 이 제안에 응답할 수 없습니다.	You cannot respond to this offer now.	現在、このオファーには回答できません。	no puedes responder a esta oferta ahora.
+content.jobs.log.accept	{club}의 제안을 수락했다. {year}시즌 시작 전에 부임한다.	Accepted {club}'s offer; joining before the {year} season.	{club}のオファーを承諾。{year}シーズン開始前に就任する。	Aceptó la oferta de {club}, uniéndose antes de la temporada {year}.
+content.jobs.log.decline	{club}의 이직 제안을 거절했다.	Declined {club}'s job offer.	{club}の就任オファーを辞退した。	rechazó la oferta de trabajo de {club}.
+content.jobs.log.leak	{club}의 이직 제안을 공개하고 협의를 마쳤다.	Made {club}'s offer public and closed the discussion.	{club}の就任オファーを公表し、協議を終了した。	hizo pública la oferta de {club} y cerró la discusión.
+content.jobs.joined	{year}시즌 {club}의 단장으로 부임했다.	Joined {club} as general manager for the {year} season.	{year}シーズン、{club}のGMに就任した。	Se unió a {club} como gerente general para la temporada {year}.
+content.jobs.cash.initial	부임 초기값: 기존 현금 기록이 없어 표준 운영 현금을 적용	Appointment opening balance: standard operating capital used because no earlier cash balance was recorded	就任時の初期値：過去の現金残高が未記録のため標準運営資金を適用	Saldo inicial de los nombramientos: capital operativo estándar utilizado porque no se había registrado un saldo de caja anterior
+content.jobs.cash.actual	부임: 구단의 실제 현금 잔액 승계	Appointment: inherited the club's recorded cash balance	就任：球団の実際の現金残高を引き継ぎ	nombramiento: heredó el saldo de caja registrado del club
+content.jobs.cash.archive	부임: 이전에 보관한 구단 운영 기록 승계	Appointment: restored the club's archived operating records	就任：保管済みの球団運営記録を引き継ぎ	nombramiento: restauró los registros de operaciones archivados del club
+content.jobs.invalidSave	평판·이직 또는 구단 자산 보관 기록이 올바르지 않습니다.	Reputation, job offer or archived club asset records are invalid.	評判・就任オファー・球団資産の保管記録が正しくありません。	reputación, oferta de trabajo o archivos de los registros de activos del club son inválidos.
+content.operations.title	구단 활동	Club activities	球団の活動	Actividades del club
+content.operations.policies	운영 정책	Club policies	運営方針	Políticas del club
+content.operations.events	구단 사건	Club events	球団イベント	Eventos del club
+content.operations.museum	구단 박물관	Club museum	球団博物館	Museo del club
+content.operations.reel	시즌 명장면	Season highlights	シーズン名場面	Momentos de la temporada
+content.operations.relations	선수 관계도	Player connections	選手の関係図	Relaciones entre jugadores
+content.operations.apply	선택 적용	Apply selection	選択を反映	Aplicar la selección
+content.operations.policy.help	정책은 최대 3개입니다. 겨울에는 자유롭게, 시즌 중에는 한 번만 교체하며 이사회 신뢰 8을 사용합니다.	Choose up to three policies. Change them freely in winter, or once during the season for 8 board trust.	方針は3つまで。冬は自由に変更でき、シーズン中は理事会の信頼を8使って1回変更できます。	Elige hasta tres políticas. En invierno puedes cambiarlas libremente; durante la temporada, una sola vez a cambio de 8 puntos de confianza de la directiva.
+content.operations.policy.independent	독립 구단은 겨울에만 정책을 바꿀 수 있습니다. 최대 3개를 선택하세요.	Independent clubs can change policies only in winter. Choose up to three.	独立球団は冬のみ方針を変更できます。3つまで選んでください。	Los clubes independientes solo pueden cambiar sus políticas en invierno. Elige hasta tres.
+content.operations.policy.slots	정책 {count} / 3	Policies: {count} / 3	方針 {count} / 3	Políticas: {count} / 3
+content.operations.policy.invalid	서로 다른 정책을 3개까지 선택하세요.	Choose up to three different policies.	異なる方針を3つまで選んでください。	Elige hasta tres políticas diferentes.
+content.operations.policy.winter	이번 시즌에는 더 교체할 수 없습니다. 다음 겨울에 변경하세요.	No more changes are available this season. Change policies next winter.	今シーズンは変更できません。次の冬に変更してください。	Ya no puedes cambiar las políticas esta temporada. Podrás hacerlo el próximo invierno.
+content.operations.policy.needs	선택한 정책에 필요한 장비 또는 시설이 아직 없습니다.	A selected policy requires equipment or a facility you do not yet have.	選択した方針に必要な設備または施設がありません。	Aún no tienes el equipo o la instalación que requiere una política seleccionada.
+content.operations.event.help	시즌과 겨울에 각각 한 번 오는 선택 사항입니다. 답하지 않아도 다음 시기로 진행할 수 있습니다.	An optional event appears once in the season and once in winter. You can continue without answering.	シーズン中と冬にそれぞれ1回の任意イベントです。回答せずに次の時期へ進めます。	Hay un evento opcional durante la temporada y otro en invierno. Puedes seguir jugando sin responder.
+content.operations.event.none	현재 답할 사건이 없습니다.	No event needs an answer right now.	現在、回答するイベントはありません。	No hay ningún evento pendiente de respuesta.
+content.operations.event.expired	응답 없이 종료	Expired without an answer	未回答で終了	Finalizó sin respuesta
+content.operations.eventExpired	이 사건은 이미 끝났거나 현재 답할 수 없습니다.	This event has ended or cannot be answered now.	このイベントは終了したか、現在回答できません。	Este evento ya terminó o no admite una respuesta en este momento.
+content.operations.museum.help	실제 구단 기록으로 얻는 전시물입니다. 현재 전시 가능: {count}개. 관중 효과는 기존 20% 상한에 포함됩니다.	Exhibits come from recorded club achievements. Display slots: {count}. Their attendance bonus shares the existing 20% cap.	球団の実際の記録から獲得する展示品です。展示枠は{count}個。観客効果は既存の20%上限に含まれます。	Obtén piezas para el museo mediante los logros registrados del club. Espacios disponibles: {count}. Su efecto sobre la asistencia se incluye en el límite del 20%.
+content.operations.museum.locked	기록을 달성하면 획득	Unlock by reaching the milestone	記録達成で獲得	Se desbloquea al alcanzar el hito
+content.operations.museum.bonus	전시 시 관중 +{value}%	Attendance +{value}% while displayed	展示中の観客 +{value}%	Asistencia +{value}% mientras esté expuesto
+content.operations.reel.help	실제 득점·이닝과 포스트시즌 여부로 고른 다섯 장면입니다. 저장하지 않은 승리 확률은 표시하지 않습니다.	Five moments selected from recorded runs, innings and postseason status. Unrecorded win probabilities are not shown.	実際の得点・イニングとポストシーズンの記録から選んだ5場面です。未記録の勝利確率は表示しません。	Cinco jugadas elegidas según las carreras, la entrada y si el partido fue de postemporada. No se muestran probabilidades de victoria que no se hayan registrado.
+content.operations.reel.none	아직 보관된 명장면이 없습니다.	No highlights have been saved yet.	保存された名場面はまだありません。	Todavía no hay momentos destacados guardados.
+content.operations.reel.textOnly	이 장면은 실제 동작 기록이 없어 문자 기록만 제공합니다.	This moment has no recorded movement trace; only the text record is available.	この場面には動作記録がないため、文字記録のみ表示します。	Esta jugada no tiene movimientos registrados; solo se muestra el relato escrito.
+content.operations.moment.walkOff	끝내기	Walk-Off	サヨナラ	Victoria para dejar en el terreno
+content.operations.moment.homeRun	홈런 장면	Home run	本塁打の場面	Jonrón
+content.operations.moment.strikeout	삼진 장면	Strikeout	三振の場面	Ponche
+content.operations.moment.catch	수비 장면	Fielding play	守備の場面	Jugada defensiva
+content.operations.moment.doublePlay	병살 장면	Double play	併殺の場面	Doble play
+content.operations.moment.other	득점 장면	Scoring play	得点の場面	Jugada de anotación
+content.operations.relations.help	가족·라이벌·멘토 관계와 같은 구단에서 함께한 시간을 확인하세요.	Explore family ties, rivalries, mentorships and the seasons spent on the same club.	家族・ライバル・指導関係と、同じ球団で過ごしたシーズンを確認できます。	Consulta los vínculos familiares, las rivalidades, los mentores y las temporadas compartidas en un club.
+content.operations.relations.player	중심 선수	Selected player	中心選手	Jugador seleccionado
+content.operations.relations.none	확인할 수 있는 관계 기록이 없습니다.	No connection records are available.	確認できる関係記録がありません。	No hay relaciones registradas para mostrar.
+content.operations.relations.trade	관계 변화 참고: {names}. 이적 시 함께 뛰던 선수 관계가 끊깁니다. 별도 능력치 감점은 없습니다.	Connection note: {names}. A move separates recorded teammates. No extra ability penalty applies.	関係の変化：{names}。移籍すると記録された仲間とのつながりが離れます。追加の能力低下はありません。	Cambios de relación: {names}. El traspaso separa a compañeros de equipo. No aplica una penalización adicional a las habilidades.
+content.operations.tie.father	부자 관계	Father and son	親子	Padre e hijo
+content.operations.tie.brother	형제 관계	Brothers	兄弟	Hermanos
+content.operations.tie.twin	쌍둥이 관계	Twins	双子	Gemelos
+content.operations.tie.rival	라이벌 관계	Rivals	ライバル	Rivales
+content.operations.tie.mentor	멘토 관계	Mentor and mentee	指導関係	Mentor y aprendiz
+content.operations.tie.teammate	4시즌 이상 동료	Teammates for 4+ seasons	4シーズン以上の同僚	Compañeros durante 4 temporadas o más
+content.operations.tie.friend	7시즌 이상 동료	Teammates for 7+ seasons	7シーズン以上の同僚	Compañeros durante 7 temporadas o más
+content.operations.deadline	마감 시간대 {round} / 4	Deadline round {round} / 4	締切ラウンド {round} / 4	Ronda del cierre: {round} / 4
+content.operations.deadline.next	다음 시간대	Next round	次のラウンド	Próxima ronda
+content.operations.deadline.help	날짜는 그대로이며 제안은 두 시간대 동안 유효합니다. 경기를 진행하면 남은 시간대도 자동으로 진행합니다.	The date stays the same. Offers last two rounds. Advancing the game automatically completes the remaining rounds.	日付は変わらず、提案は2ラウンド有効です。試合を進めると残りのラウンドも自動で進みます。	La fecha no cambia y las ofertas siguen vigentes durante dos rondas. Al avanzar los partidos, las rondas restantes también se completan automáticamente.
+content.operations.invalidSave	구단 운영 기록을 읽을 수 없습니다.	The club operations record could not be read.	球団運営記録を読み込めません。	No se pudo leer el registro de operaciones del club.
+content.operations.invalidSelection	획득한 전시물을 전시 칸 안에서 선택해 주세요.	Select earned exhibits within the available display slots.	展示枠の範囲内で獲得済みの展示品を選んでください。	Elige piezas obtenidas sin superar los espacios disponibles del museo.
+content.operations.reel.loading	중계를 불러오는 중…	Loading replay…	リプレイを読み込み中…	Cargando la repetición…
+content.scenario.incomeLocked	이 시나리오를 진행하는 동안에는 추가 수입·관중 사업을 할 수 없습니다.	Extra income and attendance projects are unavailable while this scenario is active.	このシナリオの進行中は、追加収入・観客増加事業を利用できません。	Los proyectos de ingresos y asistencia adicionales no están disponibles mientras este escenario está activo.
+content.locale.esBeta	스페인어 베타: 원어민 검수 전 번역입니다.	Spanish beta: this translation has not been reviewed by a native speaker.	スペイン語ベータ：ネイティブ話者による確認前の翻訳です。	Español beta: traducción sin revisión de un hablante nativo.

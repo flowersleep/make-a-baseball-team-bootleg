@@ -1,13 +1,58 @@
 {
-  "country": {"ko":"일본","en":"Japan","ja":"日本"},
-  "opponent": {"ko":"대한민국","en":"South Korea","ja":"韓国"},
-  "guestLeague": {"ko":"코리아 야구리그","en":"Korea Baseball League","ja":"コリア野球リーグ"},
+  "country": {
+    "ko": "일본",
+    "en": "Japan",
+    "ja": "日本",
+    "es": "Japón"
+  },
+  "opponent": {
+    "ko": "대한민국",
+    "en": "South Korea",
+    "ja": "韓国",
+    "es": "Corea del Sur"
+  },
+  "guestLeague": {
+    "ko": "코리아 야구리그",
+    "en": "Korea Baseball League",
+    "ja": "コリア野球リーグ",
+    "es": "Korea Béisbol League"
+  },
   "events": {
-    "asianGames": {"ko":"아시아 종합대회","en":"Asian Games Tournament","ja":"アジア総合大会"},
-    "olympics": {"ko":"세계 종합대회","en":"World Sports Tournament","ja":"世界総合大会"},
-    "wbc": {"ko":"세계야구대회","en":"World Baseball Tournament","ja":"世界野球大会"},
-    "premier12": {"ko":"세계야구12강전","en":"World Baseball Twelve","ja":"世界野球12強大会"},
-    "apbc": {"ko":"아시아 프로야구대회","en":"Asian Professional Baseball Tournament","ja":"アジアプロ野球大会"},
-    "worldCup": {"ko":"세계야구선수권","en":"World Baseball Championship","ja":"世界野球選手権"}
+    "asianGames": {
+      "ko": "아시아 종합대회",
+      "en": "Asian Games Tournament",
+      "ja": "アジア総合大会",
+      "es": "asian Juegos Torneo"
+    },
+    "olympics": {
+      "ko": "세계 종합대회",
+      "en": "World Sports Tournament",
+      "ja": "世界総合大会",
+      "es": "mundo del turismo deportivo"
+    },
+    "wbc": {
+      "ko": "세계야구대회",
+      "en": "World Baseball Tournament",
+      "ja": "世界野球大会",
+      "es": "mundial de béisbol"
+    },
+    "premier12": {
+      "ko": "세계야구12강전",
+      "en": "World Baseball Twelve",
+      "ja": "世界野球12強大会",
+      "es": "mundo Béisbol Doce"
+    },
+    "apbc": {
+      "ko": "아시아 프로야구대회",
+      "en": "Asian Professional Baseball Tournament",
+      "ja": "アジアプロ野球大会",
+      "es": "asian Professional Béisbol Tournament"
+    },
+    "worldCup": {
+      "ko": "세계야구선수권",
+      "en": "World Baseball Championship",
+      "ja": "世界野球選手権",
+      "es": "Campeonato mundial de béisbol"
+    }
   }
 }

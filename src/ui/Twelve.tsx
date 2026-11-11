@@ -1,4 +1,4 @@
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { leagueProfile } from '../rules/profile';
 import { competitionLeagueLabel, competitionText } from '../league/profile-competition-view';
 import { display as __i18n_display, k as __i18n_k, rich as __i18n_rich, t as __i18n_t } from '../i18n/index';

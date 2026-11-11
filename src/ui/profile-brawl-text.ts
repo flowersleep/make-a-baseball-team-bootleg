@@ -24,7 +24,7 @@ function storedSentence(value:string,key:MessageKey):Record<string,string>|null 
 
 export function profileBrawlBody(s:LeagueState,item:NewsItem,locale:Locale,amount:(stored:number)=>string):string|null {
   if(s.league!=='npb'||!/^brawl-/.test(item.id)||item.kind!=='game'||!Number.isInteger(item.facts.suspended)||!['standoff','scuffle','fight'].includes(String(item.facts.level)))return null;
-  const render=(key:keyof typeof messages,values:Record<string,string>)=>messages[key][nameLocale(locale)].replace(/\{(\w+)\}/g,(token,name:string)=>values[name]??token);
+  const render=(key:keyof typeof messages,values:Record<string,string>)=>messages[key][locale].replace(/\{(\w+)\}/g,(token,name:string)=>values[name]??token);
   const league=messageFor(locale,profileOf('npb').terms.league,{})??k(profileOf('npb').terms.league);
   const reasons=['league.brawl.text.e579b0cc','league.brawl.text.dd00e16b','league.brawl.text.56b644b2'] as const;
   let changed=false;

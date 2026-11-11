@@ -1,4 +1,4 @@
-import {t,getLocale} from '../i18n';
+import {t,getDisplayLocale as getLocale} from '../i18n';
 import {FICTIONAL_CATALOG,fictionalLabel} from '../presentation/fictional-labels';
 import {mlbSelectionText} from './mlb-selection';
 import {selectableProfiles,selectionText,type LeagueSelection} from './profile-selection';

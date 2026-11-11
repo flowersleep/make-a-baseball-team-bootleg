@@ -1,5 +1,5 @@
 import resource from '../i18n/profiles/npb-settings.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { profileOf } from '../rules/profile';
 import type { LeagueState } from '../league/state';
 

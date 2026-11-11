@@ -1,5 +1,5 @@
 import messages from '../i18n/profiles/development-rights.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import type { PlayerId } from '../model/types';
 import type { Decision, LeagueState } from './state';
 import { keepValue } from './players';

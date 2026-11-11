@@ -1,11 +1,56 @@
 {
-  "invalid": { "ko": "선수 명단을 다시 확인해 주세요.", "en": "Please check the player list.", "ja": "選手名簿を確認してください。" },
-  "size": { "ko": "이 명단은 최대 {max}명입니다.", "en": "This roster allows at most {max} players.", "ja": "この名簿の上限は{max}人です。" },
-  "foreign": { "ko": "이 명단의 외국인 선수는 최대 {max}명입니다.", "en": "This roster allows at most {max} foreign players.", "ja": "この名簿の外国人選手は最大{max}人です。" },
-  "foreignRole": { "ko": "이 명단의 외국인 투수와 야수는 각각 최대 {max}명입니다.", "en": "Foreign pitchers and position players are each limited to {max} on this roster.", "ja": "この名簿の外国人投手と野手はそれぞれ最大{max}人です。" },
-  "demoted": { "ko": "말소한 선수는 {until}부터 다시 등록할 수 있습니다.", "en": "This player may be registered again from {until}.", "ja": "この選手は{until}から再登録できます。" },
-  "unavailable": { "ko": "현재 1군에 등록할 수 없는 선수입니다.", "en": "This player is currently unavailable for first-team registration.", "ja": "現在、この選手は一軍登録できません。" },
-  "activity": { "ko": "웨이버 공시 또는 미계약 FA 상태에서는 경기·훈련·선수 이동에 참가할 수 없습니다.", "en": "A player on waivers or awaiting an FA contract cannot take part in games, training or roster moves.", "ja": "ウエーバー公示中またはFA未契約の選手は、試合・練習・選手移動に参加できません。" },
-  "developmentWindow": { "ko": "육성선수 등록 전환은 {from}부터 {through}까지 가능합니다.", "en": "Development players may join the regular roster from {from} through {through}.", "ja": "育成選手の支配下登録は{from}から{through}まで可能です。" },
-  "organization": { "ko": "소속선수 정원 {max}명이 모두 찼습니다.", "en": "The regular roster is full at {max} players.", "ja": "支配下選手枠の{max}人に達しています。" }
+  "invalid": {
+    "ko": "선수 명단을 다시 확인해 주세요.",
+    "en": "Please check the player list.",
+    "ja": "選手名簿を確認してください。",
+    "es": "Por favor, compruebe la lista de jugadores."
+  },
+  "size": {
+    "ko": "이 명단은 최대 {max}명입니다.",
+    "en": "This roster allows at most {max} players.",
+    "ja": "この名簿の上限は{max}人です。",
+    "es": "Este plantilla permite a los jugadores como máximo {max}."
+  },
+  "foreign": {
+    "ko": "이 명단의 외국인 선수는 최대 {max}명입니다.",
+    "en": "This roster allows at most {max} foreign players.",
+    "ja": "この名簿の外国人選手は最大{max}人です。",
+    "es": "Este plantilla permite como máximo {max} jugador extranjero."
+  },
+  "foreignRole": {
+    "ko": "이 명단의 외국인 투수와 야수는 각각 최대 {max}명입니다.",
+    "en": "Foreign pitchers and position players are each limited to {max} on this roster.",
+    "ja": "この名簿の外国人投手と野手はそれぞれ最大{max}人です。",
+    "es": "Los reproductores extranjeros de lanzadores y posición están limitados a {max} en este plantilla."
+  },
+  "demoted": {
+    "ko": "말소한 선수는 {until}부터 다시 등록할 수 있습니다.",
+    "en": "This player may be registered again from {until}.",
+    "ja": "この選手は{until}から再登録できます。",
+    "es": "Este jugador puede ser registrado de nuevo de {until}."
+  },
+  "unavailable": {
+    "ko": "현재 1군에 등록할 수 없는 선수입니다.",
+    "en": "This player is currently unavailable for first-team registration.",
+    "ja": "現在、この選手は一軍登録できません。",
+    "es": "este jugador está actualmente no disponible para el registro primer equipo."
+  },
+  "activity": {
+    "ko": "웨이버 공시 또는 미계약 FA 상태에서는 경기·훈련·선수 이동에 참가할 수 없습니다.",
+    "en": "A player on waivers or awaiting an FA contract cannot take part in games, training or roster moves.",
+    "ja": "ウエーバー公示中またはFA未契約の選手は、試合・練習・選手移動に参加できません。",
+    "es": "Un jugador que está a la espera de un contrato de FA no puede participar en juegos, entrenamiento o movimientos plantilla."
+  },
+  "developmentWindow": {
+    "ko": "육성선수 등록 전환은 {from}부터 {through}까지 가능합니다.",
+    "en": "Development players may join the regular roster from {from} through {through}.",
+    "ja": "育成選手の支配下登録は{from}から{through}まで可能です。",
+    "es": "jugador de desarrollo puede unirse a plantilla regular desde {from} a través de {through}."
+  },
+  "organization": {
+    "ko": "소속선수 정원 {max}명이 모두 찼습니다.",
+    "en": "The regular roster is full at {max} players.",
+    "ja": "支配下選手枠の{max}人に達しています。",
+    "es": "el plantilla regular está lleno en los jugadores {max}."
+  }
 }

@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { getLocale, onLocale } from './i18n/index';
+import { getDisplayLocale as getLocale, onLocale } from './i18n/index';
 import { desktopBridge } from './desktop/bridge';
 import { applyLocale, storedLocale } from './i18n/runtime';
 import { GameRouter } from './ui/GameRouter';

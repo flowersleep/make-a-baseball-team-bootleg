@@ -15,7 +15,7 @@ import { screenSheet } from './panelExport';
 import type { ComponentChildren } from 'preact';
 import { Help } from './Help';
 import { useUi } from './useDisplay';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { leagueProfile } from '../rules/profile';
 import { competitionTables, competitionText, profileCompetitionSchedule } from '../league/profile-competition-view';
 import { profileRoundLabel } from '../league/profile-bracket-view';

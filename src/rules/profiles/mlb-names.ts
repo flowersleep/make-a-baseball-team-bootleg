@@ -130,7 +130,7 @@ export const mlbEntryEligibility = createUSEntryEligibility;
 export function mlbBiographyLabel(text: string, locale: Locale): string {
   const match = [bio.note, ...Object.values(bio.qualification), ...Object.values(bio.residency),
     ...COUNTRY_ROWS.map((row) => localize([row[3], row[4], row[5]]))].find((row) => row.ko === text);
-  return match?.[nameLocale(locale)] ?? text;
+  return match ? (locale === 'es' && 'es' in match ? String(match.es) : match[nameLocale(locale)]) : text;
 }
 
 export const MLB_NAMES: LeagueNames = {

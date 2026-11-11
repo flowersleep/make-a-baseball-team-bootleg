@@ -1,4 +1,4 @@
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import type { ProfileMigrationInfo } from '../save/profile-migrate';
 import copy from '../i18n/profiles/profile-migration.json';
 

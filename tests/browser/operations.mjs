@@ -18,7 +18,7 @@ let lastPage;const report=()=>writeFileSync(join(out,'report.json'),JSON.stringi
 try{
  for(const locale of (process.env.OPERATIONS_LOCALES??'ko,en,ja').split(',')){
   const m=messages(locale),named=text=>m[Object.keys(ko).find(k=>ko[k]===text)]??text;
-  const ctx=await browser.newContext({viewport:{width:1280,height:1000}});
+  const ctx=await browser.newContext({viewport:{width:1440,height:1000}});
   await ctx.addInitScript(l=>{localStorage.setItem('kbo.display.locale',l);localStorage.setItem('kbo-expansion-display',JSON.stringify({ui:'new'}));},locale);
   const page=lastPage=await ctx.newPage();page.on('pageerror',e=>{errors.push(String(e));report();});page.on('dialog',d=>d.accept());
   await page.addLocatorHandler(page.getByRole('alertdialog'),async d=>d.getByRole('button').last().click());
@@ -28,7 +28,7 @@ try{
   for(const panel of ['policies','events','museum','reel','relations']){
    await section.locator('.segmented').getByRole('button',{name:m[`port.content.operations.${panel}`],exact:true}).click();
    if(panel==='reel'){assert.equal(await section.locator('ol>li').count(),5);await section.locator('ol>li button').first().click();}
-   for(const width of [1280,390]){
+   for(const width of [1440,390]){
     await page.setViewportSize({width,height:1000});await page.evaluate(()=>document.fonts.ready);await section.scrollIntoViewIfNeeded();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);assert.ok(await section.evaluate(e=>e.scrollWidth-e.clientWidth)<=1);
     await page.screenshot({path:join(out,`${locale}-${panel}-${width}.png`)});checks.push({locale,panel,width});report();

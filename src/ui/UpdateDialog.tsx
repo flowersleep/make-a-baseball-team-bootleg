@@ -2,7 +2,7 @@
 import { useRef } from 'preact/hooks';
 import { useFocusTrap } from './modal';
 import { RELEASE } from '../core/version';
-import { getLocale, t as __i18n_t } from '../i18n/index';
+import { getDisplayLocale as getLocale, t as __i18n_t } from '../i18n/index';
 import { type UpdateNote, UPDATE_NOTES } from './updates';
 import { registerKept } from '../i18n/runtime';
 

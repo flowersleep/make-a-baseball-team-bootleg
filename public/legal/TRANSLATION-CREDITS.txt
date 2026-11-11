@@ -1,0 +1,12 @@
+Spanish beta translation
+
+Initial translation assistance: Helsinki-NLP / OPUS-MT English-to-Spanish model,
+opus-2019-12-04, followed by AI-assisted editing against Korean and English source text.
+Model attribution: Jörg Tiedemann, Santhosh Thottingal and the OPUS-MT contributors.
+Model documentation: https://github.com/Helsinki-NLP/Opus-MT-train/tree/master/models/en-es
+Model license stated by its documentation: Creative Commons Attribution 4.0 International.
+License: https://creativecommons.org/licenses/by/4.0/
+
+The translation model and its execution tools are not distributed with this game.
+This release does not perform runtime machine translation or use generative-AI services.
+Spanish is a beta translation without native-speaker review.

@@ -1,5 +1,5 @@
 import messages from '../i18n/profiles/posting-market.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { hashUnit, rng } from '../draftroom';
 import type { Player, PlayerId, TeamId, OverseasEntryContract } from '../model/types';
 import { leagueProfile } from '../rules/profile';

@@ -1,7 +1,7 @@
 import { nameLocale } from '../i18n';
 /** UI-only event projections. Exact event identity and saved context gate every replacement. */
 import resource from '../i18n/profiles/npb-founding-events.json';
-import { getLocale, k, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, k, type Locale } from '../i18n';
 import { messageFor } from '../i18n/runtime';
 import { fictionalTeamView, fictionalText } from '../presentation/fictional-labels';
 import { profileOf } from '../rules/profile';
@@ -14,7 +14,7 @@ import type { LeagueState, UserClub } from '../league/state';
 export type FoundingEventState = Pick<LeagueState, 'league' | 'teams' | 'twelve' | 'profileAssignments'>;
 
 const text = (key: keyof typeof resource, values: Record<string,string|number>, locale: Locale) =>
-  resource[key][nameLocale(locale)].replace(/\{(\w+)\}/g, (token,name:string) => String(values[name] ?? token));
+  resource[key][locale].replace(/\{(\w+)\}/g, (token,name:string) => String(values[name] ?? token));
 
 function foundingContext(s: FoundingEventState, locale: Locale) {
   if (s.league !== 'npb' || !s.twelve) return null;

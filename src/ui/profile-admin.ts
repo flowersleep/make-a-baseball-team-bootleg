@@ -1,5 +1,5 @@
 import messages from '../i18n/profiles/npb-decisions.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import { currency } from '../rules/profile';
 import type { Decision } from '../league/state';
 import type { DevelopmentRightsInput } from '../league/profile-development-decision';

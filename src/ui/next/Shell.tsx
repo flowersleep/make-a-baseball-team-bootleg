@@ -4,7 +4,7 @@ import { profileRosterUi, profileRosterText } from '../profile-roster-ui';
    over the page with the day, today's game and the day's buttons. The layout says what each part is: no labels or
    notes beyond the names. */
 import type { ComponentChildren } from 'preact';
-import { getLocale, t as __i18n_t } from '../../i18n/index';
+import { getDisplayLocale as getLocale, t as __i18n_t } from '../../i18n/index';
 import { nextDate } from '../../league/actions';
 import { projectedPayroll } from '../../league/expansion';
 import { bracketView } from '../../league/postseason';
@@ -23,7 +23,7 @@ export interface NavItem {
   onClick: () => void;
 }
 
-const LOCALE_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' } as const;
+const LOCALE_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', es: 'es-419' } as const;
 
 /** "2028. 06. 28 (수)" in the page's language. */
 export function dayLabel(date: string): string {

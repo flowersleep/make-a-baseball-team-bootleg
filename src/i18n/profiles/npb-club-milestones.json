@@ -2,6 +2,7 @@
   "distribution": {
     "ko": "분배 드래프트 ({date})",
     "en": "Distribution draft ({date})",
-    "ja": "分配ドラフト（{date}）"
+    "ja": "分配ドラフト（{date}）",
+    "es": "distribución draft ({date})"
   }
 }

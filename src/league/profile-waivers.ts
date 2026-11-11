@@ -1,5 +1,5 @@
 import messages from '../i18n/profiles/waivers.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import type { Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
 import { farmLevel, reserveSquad, squadKeys } from './farm';

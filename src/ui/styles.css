@@ -2663,6 +2663,8 @@ main.page:focus {
   font: inherit;
   min-height: 2.25rem;
 }
+.language-picker:has(.language-beta) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.language-beta { max-width: 24rem; font-size: .75rem; line-height: 1.3; color: var(--muted); }
 
 /* Visually hidden, still read by screen readers (table captions). */
 .sr-only {

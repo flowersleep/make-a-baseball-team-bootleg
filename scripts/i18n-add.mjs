@@ -3,8 +3,8 @@
    Write new text as  L('한국어 {name}', { name })  (league/model code) or  L('…')  in JSX (UI code); then run
      node scripts/i18n-add.mjs translations.json src/ui/X.tsx src/league/y.ts …
    Each L(…) becomes __i18n_k("<group>.<context>.<sha1:8>", …) in league/model code and __i18n_t(…) in UI code,
-   the key is added to ko/en/ja.json, ko-types.ts and metadata.json, and the import is added when missing.
-   translations.json: { "<the Korean text>": { "en": "…", "ja": "…" } } — every new text needs both.
+   the key is added to ko/en/ja/es.json, ko-types.ts and metadata.json, and the import is added when missing.
+   translations.json: { "<the Korean text>": { "en": "…", "ja": "…", "es": "…" } } — every new text needs all three translations.
    Options: --context name (default: the file's own context word, "text"). Without translations for a text it stops
    and lists what is missing (nothing is written). */
 import { createHash } from 'node:crypto';
@@ -24,7 +24,7 @@ if (!trFile || !files.length) {
 }
 const translations = JSON.parse(readFileSync(trFile, 'utf8'));
 const loc = (l) => join(root, 'src', 'i18n', 'locales', `${l}.json`);
-const res = Object.fromEntries(['ko', 'en', 'ja'].map((l) => [l, JSON.parse(readFileSync(loc(l), 'utf8'))]));
+const res = Object.fromEntries(['ko', 'en', 'ja', 'es'].map((l) => [l, JSON.parse(readFileSync(loc(l), 'utf8'))]));
 const metaPath = join(root, 'src', 'i18n', 'metadata.json');
 const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
 const typesPath = join(root, 'src', 'i18n', 'ko-types.ts');
@@ -116,7 +116,7 @@ for (const file of files) {
     if (!lit) throw new Error(`${file}: L( without a plain string literal at ${src.slice(m.index, m.index + 60)}`);
     const ko = lit.value;
     const key = `${group}.${context}.${createHash('sha1').update(ko).digest('hex').slice(0, 8)}`;
-    if (!res.ko[key] && !translations[ko]) missing.add(ko);
+    if (!res.ko[key] && (!translations[ko] || ['en','ja','es'].some(lc => typeof translations[ko][lc] !== 'string' || !translations[ko][lc].trim()))) missing.add(ko);
     if (res.ko[key] && res.ko[key] !== ko) throw new Error(`${key} already holds other text`);
     plans.push({ key, ko, file, line: src.slice(0, m.index).split('\n').length, exprs: valuesAfter(src, lit.end) });
     out += src.slice(last, m.index) + `${fn}(${JSON.stringify(key)}`;
@@ -155,6 +155,7 @@ for (const p of plans) {
   res.ko[p.key] = p.ko;
   res.en[p.key] = t.en;
   res.ja[p.key] = t.ja;
+  res.es[p.key] = t.es;
   meta[p.key] = { source: relative(root, p.file), line: p.line, params: Object.fromEntries(
       [...p.ko.matchAll(/\{(\w+)/g)].map((x) => {
         const e = p.exprs[x[1]] ?? x[1];
@@ -165,7 +166,7 @@ for (const p of plans) {
   types = types.replace('\n} as const;', `,\n  ${JSON.stringify(p.key)}: ${JSON.stringify(p.ko)}\n} as const;`);
   added++;
 }
-for (const l of ['ko', 'en', 'ja']) writeFileSync(loc(l), JSON.stringify(res[l], null, 2) + '\n');
+for (const l of ['ko', 'en', 'ja', 'es']) writeFileSync(loc(l), JSON.stringify(res[l], null, 2) + '\n');
 writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n');
 writeFileSync(typesPath, types);
 console.log(`${added} key(s) added from ${files.map((f) => basename(f)).join(', ')}`);

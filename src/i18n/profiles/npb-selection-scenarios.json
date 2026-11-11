@@ -1,9 +1,44 @@
 {
- "recessionTitle":{"ko":"불경기","en":"Recession","ja":"不景気"},
- "recessionTag":{"ko":"줄어든 자금과 지원으로 우승에 도전","en":"Challenge for a title with reduced funds and support","ja":"減った資金と支援で優勝に挑む"},
- "recessionBody":{"ko":"창단 자금은 원래의 {fund}%, 연봉 예산과 지원은 각각 {payroll}%·{support}%입니다. 다른 구단의 조건은 그대로입니다.","en":"Founding cash is {fund}% of normal, while the payroll budget and owner support are {payroll}% and {support}%. Other clubs keep their usual conditions.","ja":"設立資金は通常の{fund}%、年俸予算と支援はそれぞれ{payroll}%・{support}%です。他球団の条件は変わりません。"},
- "unpopularTitle":{"ko":"불인기 종목","en":"An unpopular sport","ja":"不人気なスポーツ"},
- "unpopularTag":{"ko":"줄어든 관심과 관중 속에서 구단을 성장","en":"Build your club as public interest and attendance decline","ja":"関心と観客が減るなかで球団を育てる"},
- "unpopularBody":{"ko":"모든 구단의 관중은 원래의 {crowd}%, 우리 구단의 지원금은 {support}%가 됩니다.","en":"Attendance across the league falls to {crowd}% of normal, and your club's support falls to {support}%.","ja":"全球団の観客数は通常の{crowd}%となり、自球団への支援は{support}%になります。"},
- "goal":{"ko":"첫 1군 참가부터 {years}시즌 안에 {series} 우승","en":"Win the {series} within {years} seasons of top-league entry","ja":"一軍参加から{years}シーズン以内に{series}で優勝"}
+  "recessionTitle": {
+    "ko": "불경기",
+    "en": "Recession",
+    "ja": "不景気",
+    "es": "Recesión"
+  },
+  "recessionTag": {
+    "ko": "줄어든 자금과 지원으로 우승에 도전",
+    "en": "Challenge for a title with reduced funds and support",
+    "ja": "減った資金と支援で優勝に挑む",
+    "es": "desafío para un título con fondos reducidos y apoyo"
+  },
+  "recessionBody": {
+    "ko": "창단 자금은 원래의 {fund}%, 연봉 예산과 지원은 각각 {payroll}%·{support}%입니다. 다른 구단의 조건은 그대로입니다.",
+    "en": "Founding cash is {fund}% of normal, while the payroll budget and owner support are {payroll}% and {support}%. Other clubs keep their usual conditions.",
+    "ja": "設立資金は通常の{fund}%、年俸予算と支援はそれぞれ{payroll}%・{support}%です。他球団の条件は変わりません。",
+    "es": "El efectivo fundador es {fund}% de lo normal, mientras que el presupuesto de nómina y el apoyo al propietario son {payroll}% y {support}%. Otros clubes mantienen sus condiciones habituales."
+  },
+  "unpopularTitle": {
+    "ko": "불인기 종목",
+    "en": "An unpopular sport",
+    "ja": "不人気なスポーツ",
+    "es": "un deporte poco popular"
+  },
+  "unpopularTag": {
+    "ko": "줄어든 관심과 관중 속에서 구단을 성장",
+    "en": "Build your club as public interest and attendance decline",
+    "ja": "関心と観客が減るなかで球団を育てる",
+    "es": "construir su club como interés público y disminución de la asistencia"
+  },
+  "unpopularBody": {
+    "ko": "모든 구단의 관중은 원래의 {crowd}%, 우리 구단의 지원금은 {support}%가 됩니다.",
+    "en": "Attendance across the league falls to {crowd}% of normal, and your club's support falls to {support}%.",
+    "ja": "全球団の観客数は通常の{crowd}%となり、自球団への支援は{support}%になります。",
+    "es": "La asistencia a través de la liga cae a {crowd}% de lo normal, y el apoyo de su club cae a {support}%."
+  },
+  "goal": {
+    "ko": "첫 1군 참가부터 {years}시즌 안에 {series} 우승",
+    "en": "Win the {series} within {years} seasons of top-league entry",
+    "ja": "一軍参加から{years}シーズン以内に{series}で優勝",
+    "es": "ganar el {series} dentro de las temporadas {years} de entrada de alta liga"
+  }
 }

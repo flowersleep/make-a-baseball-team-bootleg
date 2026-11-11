@@ -1,4 +1,4 @@
-import { getLocale, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import type { OverseasEntryContract } from '../model/types';
 import type { OverseasClub } from '../league/overseas-clubs';
 import { overseasClubLabel } from '../presentation/fictional-labels';

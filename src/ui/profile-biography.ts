@@ -2,7 +2,7 @@ import { nameLocale } from '../i18n';
 /** Known fictional profile biography strings only; user-edited/unknown names pass through. */
 import { leagueProfile } from '../rules/profile';
 import type { Player } from '../model/types';
-import { getLocale, type Locale } from '../i18n';
+import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import data from '../i18n/profiles/npb.json';
 import national from '../i18n/profiles/npb-national.json';
 import { pathwayLabel } from '../league/amateur';
@@ -19,9 +19,9 @@ export function profileBiographyText(text: string, locale: Locale = getLocale())
   const labels = [bio.high, bio.college, bio.corporate, bio.note, bio.nationality,
     ...Object.values(bio.pathway), ...Object.values(bio.qualification), ...data.clubs.map((club) => club.city)];
   const exact = labels.find((row) => row.ko === text);
-  if (exact) return exact[nameLocale(locale)];
+  if (exact) return ('es' in exact && locale === 'es' ? exact.es : exact[nameLocale(locale)]);
   for (const club of data.clubs) for (const kind of ['high', 'college', 'corporate'] as const)
-    if (text === `${club.city.ko} ${bio[kind].ko}`) return `${club.city[nameLocale(locale)]}${locale === 'ja' ? '' : ' '}${bio[kind][nameLocale(locale)]}`;
+    if (text === `${club.city.ko} ${bio[kind].ko}`) return `${club.city[nameLocale(locale)]}${locale === 'ja' ? '' : ' '}${bio[kind][locale]}`;
   return text;
 }
 
@@ -36,7 +36,7 @@ export function profileEventName(id: string, fallback: string, locale: Locale = 
   // Stored custom titles are preserved rather than forcibly replaced by a catalog default.
   if (!row || fallback !== row.ko) return fallback;
   const catalog = FICTIONAL_CATALOG.find((entry) => entry.id === `tournament:${kind}`);
-  return catalog ? fictionalLabel(catalog, locale) : fictionalText(row[nameLocale(locale)], locale);
+  return catalog ? fictionalLabel(catalog, locale) : fictionalText(row[locale], locale);
 }
 
 /** Short labels must be localized before the surname is removed; isolated given names are ambiguous.
@@ -51,11 +51,11 @@ export function profileFieldName(name: string, locale: Locale = getLocale()): st
   return name.length > 5 ? label.split(locale === 'ja' ? '・' : ' ').at(-1)! : label;
 }
 
-export const profileNationalCountry = (locale: Locale = getLocale()) => national.country[nameLocale(locale)];
+export const profileNationalCountry = (locale: Locale = getLocale()) => national.country[locale];
 export function profileNationalText(text: string, locale: Locale = getLocale()): string {
   if (!npbUi()) return text;
   const row = [national.country, national.opponent, national.guestLeague].find((label) => label.ko === text);
-  return row ? fictionalText(row[nameLocale(locale)], locale) : text;
+  return row ? fictionalText(row[locale], locale) : text;
 }
 
 /** Use saved multilingual identity when present; edited and legacy names retain their existing path. */

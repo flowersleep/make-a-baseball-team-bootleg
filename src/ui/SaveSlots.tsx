@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { listNamedSaves, type NamedSaveSummary } from '../save/slots';
 import type { SaveStore } from '../save/store';
 import { useFocusTrap } from './modal';
-import { getLocale, t } from '../i18n/index';
+import { getDisplayLocale as getLocale, t } from '../i18n/index';
 import './save-slots.css';
 
 export type SaveSlotMode = 'save' | 'load';
@@ -23,7 +23,7 @@ interface Props {
 
 const savedWhen = (iso: string) => {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? t('port.save.timeUnknown') : date.toLocaleString({ ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' }[getLocale()], { dateStyle: 'medium', timeStyle: 'short' });
+  return Number.isNaN(date.getTime()) ? t('port.save.timeUnknown') : date.toLocaleString({ ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', es: 'es-419' }[getLocale()], { dateStyle: 'medium', timeStyle: 'short' });
 };
 
 /** Keep actionable game copy separate from native IPC diagnostics, without hiding the original cause. */

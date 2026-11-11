@@ -1,10 +1,50 @@
 {
-  "title":{"ko":"{name} 창단 승인","en":"{name}: founding approved","ja":"{name}の球団設立を承認"},
-  "details":{"ko":"{city} 연고의 {name}이 {league}에 참가합니다. 운영 주체는 {owner}, 홈구장은 {stadium}({seats}석)입니다.","en":"Based in {city}, {name} joins the {league}. The club is run by {owner} and plays at {stadium} ({seats} seats).","ja":"{city}を本拠地とする{name}が{league}に参加します。運営母体は{owner}、本拠地球場は{stadium}（{seats}席）です。"},
-  "preparation":{"ko":"{farmYear}년 팜 준비 시즌을 거쳐 {firstTeam}년 1군에 참가합니다.","en":"The club plays a farm preparation season in {farmYear} and enters the top league in {firstTeam}.","ja":"{farmYear}年のファーム準備シーズンを経て、{firstTeam}年に一軍へ参加します。"},
-  "immediate":{"ko":"별도 팜 준비 시즌 없이 {firstTeam}년 1군에 참가합니다.","en":"The club enters the top league in {firstTeam} without a separate farm preparation season.","ja":"ファームのみの準備シーズンは設けず、{firstTeam}年に一軍へ参加します。"},
-  "assignment":{"ko":"{league}는 {leagues}의 양대 리그입니다. {name}의 참가 리그는 {assigned}입니다.","en":"The {league} consists of {leagues}. {name} is assigned to the {assigned}.","ja":"{league}は{leagues}の2リーグ制です。{name}は{assigned}に参加します。"},
-  "distribution":{"ko":"{date} 분배 지명: 두 신생 구단이 번갈아 {rounds}바퀴 지명합니다. 기존 {clubs}개 구단만 선수 제공 대상이며, 한 바퀴에 기존 구단당 최대 {perClub}명을 지명합니다.","en":"Allocation draft on {date}: the two expansion clubs alternate picks over {rounds} rounds. Only the {clubs} existing clubs supply players, with at most {perClub} selection from each existing club per round.","ja":"{date}の分配指名では、新設2球団が交互に{rounds}巡指名します。選手の供出対象は既存{clubs}球団のみで、各巡に各既存球団から最大{perClub}人を指名します。"},
-  "protection":{"ko":"기존 구단은 {protected}명을 보호합니다. 우리 구단과 컴퓨터 신생 구단은 선수 유출 대상이 아니며, 지명 선수의 기존 연봉을 승계합니다.","en":"Each existing club protects {protected} players. Neither expansion club supplies players, and drafted players retain their existing salaries.","ja":"既存球団は{protected}人を保護します。プレイヤー球団とコンピューターの新設球団は供出対象ではなく、指名選手の既存の年俸を引き継ぎます。"},
-  "timeline":{"ko":"{name} 창단 ({city}) — 동시 참가 신생 구단","en":"{name} founded in {city} — fellow expansion club","ja":"{name}が{city}で設立 — 同時参加の新設球団"}
+  "title": {
+    "ko": "{name} 창단 승인",
+    "en": "{name}: founding approved",
+    "ja": "{name}の球団設立を承認",
+    "es": "{name}: aprobación de fundación"
+  },
+  "details": {
+    "ko": "{city} 연고의 {name}이 {league}에 참가합니다. 운영 주체는 {owner}, 홈구장은 {stadium}({seats}석)입니다.",
+    "en": "Based in {city}, {name} joins the {league}. The club is run by {owner} and plays at {stadium} ({seats} seats).",
+    "ja": "{city}を本拠地とする{name}が{league}に参加します。運営母体は{owner}、本拠地球場は{stadium}（{seats}席）です。",
+    "es": "Con sede en {city}, {name} se une a {league}. El club está dirigido por {owner} y juega en {stadium} (asientos {seats})."
+  },
+  "preparation": {
+    "ko": "{farmYear}년 팜 준비 시즌을 거쳐 {firstTeam}년 1군에 참가합니다.",
+    "en": "The club plays a farm preparation season in {farmYear} and enters the top league in {firstTeam}.",
+    "ja": "{farmYear}年のファーム準備シーズンを経て、{firstTeam}年に一軍へ参加します。",
+    "es": "el club juega una temporada de preparación de la granja en {farmYear} y entra en la liga más alta en {firstTeam}."
+  },
+  "immediate": {
+    "ko": "별도 팜 준비 시즌 없이 {firstTeam}년 1군에 참가합니다.",
+    "en": "The club enters the top league in {firstTeam} without a separate farm preparation season.",
+    "ja": "ファームのみの準備シーズンは設けず、{firstTeam}年に一軍へ参加します。",
+    "es": "el club entra a la liga más alta en {firstTeam} sin una temporada de preparación de granja separada."
+  },
+  "assignment": {
+    "ko": "{league}는 {leagues}의 양대 리그입니다. {name}의 참가 리그는 {assigned}입니다.",
+    "en": "The {league} consists of {leagues}. {name} is assigned to the {assigned}.",
+    "ja": "{league}は{leagues}の2リーグ制です。{name}は{assigned}に参加します。",
+    "es": "{league} está compuesto por {leagues}. {name} está asignado a {assigned}."
+  },
+  "distribution": {
+    "ko": "{date} 분배 지명: 두 신생 구단이 번갈아 {rounds}바퀴 지명합니다. 기존 {clubs}개 구단만 선수 제공 대상이며, 한 바퀴에 기존 구단당 최대 {perClub}명을 지명합니다.",
+    "en": "Allocation draft on {date}: the two expansion clubs alternate picks over {rounds} rounds. Only the {clubs} existing clubs supply players, with at most {perClub} selection from each existing club per round.",
+    "ja": "{date}の分配指名では、新設2球団が交互に{rounds}巡指名します。選手の供出対象は既存{clubs}球団のみで、各巡に各既存球団から最大{perClub}人を指名します。",
+    "es": "asignación draft en {date}: los dos clubes de expansión alternan las elecciones a través de las rondas {rounds}. Sólo los clubes {clubs} existentes suministran a los jugadores, con como máximo {perClub} selección de cada club existente por ronda."
+  },
+  "protection": {
+    "ko": "기존 구단은 {protected}명을 보호합니다. 우리 구단과 컴퓨터 신생 구단은 선수 유출 대상이 아니며, 지명 선수의 기존 연봉을 승계합니다.",
+    "en": "Each existing club protects {protected} players. Neither expansion club supplies players, and drafted players retain their existing salaries.",
+    "ja": "既存球団は{protected}人を保護します。プレイヤー球団とコンピューターの新設球団は供出対象ではなく、指名選手の既存の年俸を引き継ぎます。",
+    "es": "cada club existente protege a los jugadores {protected}. Ninguno de los jugadores del club de expansión suministra a los jugadores, y los jugadores redactados retienen sus sueldos existentes."
+  },
+  "timeline": {
+    "ko": "{name} 창단 ({city}) — 동시 참가 신생 구단",
+    "en": "{name} founded in {city} — fellow expansion club",
+    "ja": "{name}が{city}で設立 — 同時参加の新設球団",
+    "es": "{name} fundada en {city} - club de expansión de compañeros"
+  }
 }

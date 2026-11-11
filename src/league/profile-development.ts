@@ -1,5 +1,5 @@
 import messages from '../i18n/profiles/development-contracts.json';
-import { getLocale } from '../i18n';
+import { getDisplayLocale as getLocale } from '../i18n';
 import type { Contract, Player, PlayerId, TeamId } from '../model/types';
 import { leagueProfile } from '../rules/profile';
 import { farmLevel } from './farm';

@@ -39,16 +39,19 @@
   "deposit": {
     "ko": "리그 가입 보증금",
     "en": "League admission deposit",
-    "ja": "リーグ加盟保証金"
+    "ja": "リーグ加盟保証金",
+    "es": "depósito de admisión de la liga"
   },
   "depositRefund": {
     "ko": "리그 가입 보증금 반환",
     "en": "League admission deposit refund",
-    "ja": "リーグ加盟保証金返還"
+    "ja": "リーグ加盟保証金返還",
+    "es": "reembolso de depósito de la liga"
   },
   "assignmentRequired": {
     "ko": "참가 리그와 2군 지구를 선택해 주세요.",
     "en": "Choose a league and a farm group.",
-    "ja": "参加リーグとファーム地区を選択してください。"
+    "ja": "参加リーグとファーム地区を選択してください。",
+    "es": "elegir una liga y un grupo ligas menores."
   }
 }

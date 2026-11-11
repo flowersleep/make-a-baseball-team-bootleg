@@ -1,7 +1,7 @@
 /* The display language (en/ja localization): a browser preference like the theme, never part of a save. Each
    language is listed by its own name so a player can find theirs whatever the page is showing. */
 import { useEffect, useState } from 'preact/hooks';
-import { getDisplayLocale as getLocale, LOCALES, onLocale, type Locale } from '../i18n/index';
+import { getDisplayLocale as getLocale, LOCALES, onLocale, t, type Locale } from '../i18n/index';
 import { applyLocale, LANGUAGE_LABEL, LOCALE_NAMES } from '../i18n/runtime';
 
 export function LanguagePicker() {
@@ -10,13 +10,14 @@ export function LanguagePicker() {
   return (
     <label class="language-picker">
       <span class="sr-only">{LANGUAGE_LABEL}</span>
-      <select aria-label={LANGUAGE_LABEL} value={lc === 'es' ? 'en' : lc} onChange={(e) => applyLocale((e.currentTarget as HTMLSelectElement).value as Locale)}>
-        {LOCALES.filter(l => l !== 'es').map((l) => (
+      <select aria-label={LANGUAGE_LABEL} value={lc} title={lc === 'es' ? t('port.content.locale.esBeta') : undefined} onChange={(e) => applyLocale((e.currentTarget as HTMLSelectElement).value as Locale)}>
+        {LOCALES.map((l) => (
           <option key={l} value={l} lang={l}>
-            {LOCALE_NAMES[l]}
+            {LOCALE_NAMES[l]}{l === 'es' ? ' (beta)' : ''}
           </option>
         ))}
       </select>
+      {lc === 'es' && <small class="language-beta" lang="es">{t('port.content.locale.esBeta')}</small>}
     </label>
   );
 }
