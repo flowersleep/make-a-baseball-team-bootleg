@@ -1,3 +1,4 @@
+import { equipmentEffect } from './club-equipment';
 import { pitchedProfileFarmToday } from './profile-farm';
 import type { MajorOwnershipIndex } from './profile-major-ownership';
 import { farmLevel } from './farm';
@@ -770,7 +771,7 @@ export function matchInputs(s: LeagueState, date: string, home: SquadSpec, away:
       starter: armIn(me.sp.p, Math.max(55, me.sp.limit - (inWard(s, me.x.teamId) ? WARD.pitchLimit : 0))),
       bullpen,
       ...(pitcherBatters ? { pitcherBatters } : {}),
-      fieldBonus: STAFF.fielding * staffEdge(staffRating(s, me.x.teamId, 'analytics')),
+      fieldBonus: STAFF.fielding * staffEdge(staffRating(s, me.x.teamId, 'analytics')) + equipmentEffect(s,'defense.positioning',me.x.teamId),
       ...(me.style === 'smallBall' ? { smallBall: true } : {}),
       ...(era && !futures ? { usage: { completeGame: era.completeGame, runsBeforeHook: era.runsBeforeHook, closerFrom: era.closerFrom, closerOuts: era.closerOuts, closerPitches: era.closerPitches } } : {}),
     });

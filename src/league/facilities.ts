@@ -1,3 +1,4 @@
+import { equipmentMaintenance } from './club-equipment';
 import { campusBusy, campusEffect, campusNewUpkeep, syncCampus } from './club-campus';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
@@ -177,6 +178,7 @@ export const concessionsShare = (s: LeagueState, teamId: TeamId) => (teamId === 
 /** A year's upkeep of what is built: ballpark facilities and training facilities. */
 export function facilityUpkeep(s: LeagueState, teamId: TeamId): { ballpark: number; training: number } {
   const out = campusNewUpkeep(s, teamId);
+  out.training += equipmentMaintenance(s,teamId);
   if (teamId !== s.user?.teamId) return out;
   for (const kind of FACILITY_KINDS) {
     const level = facilityLevel(s, kind);

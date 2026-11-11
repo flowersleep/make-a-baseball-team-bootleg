@@ -1,0 +1,8 @@
+.equipment-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:.75rem;}
+.equipment-tier {margin-block:1.25rem;}
+.equipment-tier.locked {color:var(--muted);}
+.equipment-card {min-width:0;border:1px solid var(--line);padding:1rem;}
+.equipment-card h4 {margin-block:0 .5rem;overflow-wrap:anywhere;}
+.equipment-card dl {display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;}
+.equipment-card dd {margin:0;font-family:var(--game-number-font);}
+.equipment-card button {width:100%;white-space:normal;}

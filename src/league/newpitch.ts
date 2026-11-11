@@ -1,3 +1,4 @@
+import { equipmentEffect } from './club-equipment';
 import { campusEffect } from './club-campus';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.8 (the user's request): learning a new pitch over the winter. The general manager picks pitchers of ours and a
@@ -50,7 +51,7 @@ export function learnChance(s: LeagueState, p: Player, year: number): number {
   const age = ageIn(p, year);
   const breaking = p.scouting.tools.breaking ?? 40;
   const coach = (p.teamId && s.clubs?.[p.teamId]?.staff?.pitching?.rating) || 50;
-  const x = LEARN.base + (breaking - 50) * LEARN.perBreaking - Math.max(0, age - 28) * LEARN.perAge + (coach - 50) * LEARN.perCoach + campusEffect(s, 'newPitch.success', p.teamId ?? '', year) / 100;
+  const x = LEARN.base + (breaking - 50) * LEARN.perBreaking - Math.max(0, age - 28) * LEARN.perAge + (coach - 50) * LEARN.perCoach + Math.min(15, campusEffect(s, 'newPitch.success', p.teamId ?? '', year) + equipmentEffect(s,'newPitch.success',p.teamId??'')) / 100;
   return Math.round(Math.max(LEARN.min, Math.min(LEARN.max, x)) * 100) / 100;
 }
 

@@ -1,3 +1,4 @@
+import { equipmentEffect } from './club-equipment';
 import type { Player } from '../model/types';
 import { ageIn } from './players';
 import type { LeagueState } from './state';
@@ -9,6 +10,7 @@ export function campusGrowth(s: LeagueState, p: Player, year: number, tool: stri
   const common = (e['growth.all'] ?? 0) + (age<=24 ? e['growth.young'] ?? 0 : 0) + (age<=23 ? e['growth.u23'] ?? 0 : 0);
   const specific = ['stuff','command','breaking','stamina'].includes(tool) ? e['growth.pitching'] :
     ['contact','power','eye'].includes(tool) ? e['growth.hitting'] : tool==='speed' ? e['growth.running'] : e['growth.fielding'];
-  const extra = common + (specific ?? 0);
+  const sensor = p.plan?.focus==='swing' && ['contact','eye'].includes(tool) ? equipmentEffect(s,'drill.hitting',p.teamId??'')/100 : 0;
+  const extra = common + (specific ?? 0) + sensor;
   return extra ? Math.min(Math.max(legacy,.25),legacy+extra) : legacy;
 }

@@ -421,3 +421,33 @@ content.effect.scouting.foreign	해외 평가 정확도	Overseas scouting accura
 content.effect.coachGrowth	코치 성장	Coach development	コーチの成長
 content.effect.rookieAdapt	신입 선수 적응	New player adaptation	新加入選手の適応
 content.effect.analysts	분석원	Analysts	分析担当者
+content.equipment.ui.title	분석 장비	Analysis equipment	分析機器
+content.equipment.ui.free	기존 서번트와 컴바인 기록은 장비 없이도 볼 수 있습니다.	Existing Savant and combine records remain available without equipment.	既存のSavantとコンバインの記録は、機器がなくても閲覧できます。
+content.equipment.ui.analysts	분석원 {used}/{total}명 사용	Analysts: {used}/{total} assigned	分析担当者 {used}/{total}人を配置
+content.equipment.ui.maintenance	연간 유지비 {amount}	Annual upkeep: {amount}	年間維持費 {amount}
+content.equipment.ui.tier	{tier}단계	Tier {tier}	第{tier}段階
+content.equipment.ui.from	{year}년부터 도입 가능	Available from {year}	{year}年から導入可能
+content.equipment.ui.needs	선행 장비: {names}	Required equipment: {names}	必要な先行機器：{names}
+content.equipment.ui.cost	도입비	Purchase cost	導入費
+content.equipment.ui.upkeep	연간 유지비	Annual upkeep	年間維持費
+content.equipment.ui.staff	필요 분석원	Analysts required	必要な分析担当者
+content.equipment.ui.install	장비 도입	Install equipment	機器を導入
+content.equipment.ui.installed	도입 완료	Installed	導入済み
+content.equipment.ui.staffNeeded	분석원이 부족합니다. 데이터센터를 확충하거나 분석 코치를 확인하세요.	More analysts are needed. Upgrade the data center or review your analytics coach.	分析担当者が足りません。データセンターの拡張や分析コーチを確認してください。
+content.equipment.ui.prerequisites	선행 장비가 필요합니다.	Install the required equipment first.	先行機器の導入が必要です。
+content.equipment.ui.ledger	분석 장비 도입: {name}	Equipment purchase: {name}	分析機器の導入：{name}
+content.equipment.scope.own	측정 범위: 우리 선수	Measurement scope: our players	計測範囲：自球団の選手
+content.equipment.scope.homeGames	측정 범위: 홈경기 상대 선수	Measurement scope: opponents in our home games	計測範囲：ホームゲームの対戦相手
+content.equipment.scope.league	측정 범위: 리그 전체	Measurement scope: the whole league	計測範囲：リーグ全体
+content.equipment.scope.amateur	측정 범위: 아마추어	Measurement scope: amateurs	計測範囲：アマチュア選手
+content.equipment.scope.overseas	측정 범위: 해외 선수	Measurement scope: overseas players	計測範囲：海外選手
+content.equipment.detail.portableTracker	유효 회전과 회전축 분석을 엽니다.	Unlocks active-spin and spin-axis analysis.	有効回転と回転軸の分析を利用できます。
+content.equipment.detail.batSensor	배트 궤적 분석과 스윙 교정 훈련 가산 1%p.	Bat-path analysis and a 1-percentage-point boost to swing-correction training.	バット軌道の分析と、スイング矯正練習に1ポイントの加算。
+content.equipment.detail.parkRadar	개별 타구와 투구 템포를 확인합니다.	Shows individual batted balls and pitching tempo.	個々の打球と投球テンポを確認できます。
+content.equipment.detail.highSpeedCam	구종 도식과 신구종 성공률 가산 8%p.	Pitch diagrams and an 8-percentage-point boost to learning a new pitch.	球種の模式図と、新球種習得成功率に8ポイントの加算。
+content.equipment.detail.showcaseKit	컴바인 밖 아마추어 보고서와 평가 정확도를 높입니다.	Adds amateur reports outside the combine and improves scouting accuracy.	コンバイン以外のアマチュア報告を追加し、評価の精度を高めます。
+content.equipment.detail.opticalTracking	주루·수비 분석과 수비 위치 선정 보조.	Baserunning and fielding analysis, with defensive-positioning support.	走塁・守備の分析と、守備位置選定の支援。
+content.equipment.detail.motionCapture	투구 폼 변화를 보여 줍니다. 위험 신호는 경고이며 부상 확률을 바꾸지 않습니다.	Tracks changes in pitching mechanics. Risk alerts do not change injury odds.	投球フォームの変化を示します。リスク表示は警告であり、故障確率は変わりません。
+content.equipment.detail.globalFeed	해외 선수 보고서와 평가 정확도를 높입니다.	Adds overseas reports and improves scouting accuracy.	海外選手の報告を追加し、評価の精度を高めます。
+content.equipment.detail.platform	설치된 장비의 자료를 한 화면에서 비교합니다.	Compares data from installed equipment in one view.	導入した機器のデータを一つの画面で比較できます。
+content.equipment.ui.invalidSave	분석 장비 저장 정보가 올바르지 않습니다.	Invalid saved analysis equipment.	分析機器のセーブ情報が正しくありません。

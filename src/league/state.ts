@@ -596,6 +596,8 @@ export interface UserClub {
   facilities?: Partial<Record<FacilityKind, number>>;
   /** Optional campus assets. The legacy facility list remains canonical for its eleven facilities. */
   campus?: import('../content/campus/layout').CampusState;
+  /** Optional installed analysis equipment; old saves own none. */
+  equipment?: string[];
   facilityWorks?: { kind: FacilityKind; level: number; opens: number; cost: number }[];
   /** 2.0.25 (dynamic.ts): this season's level, −2 (a hand up) to 3 (the others close ranks). */
   handicap?: number;

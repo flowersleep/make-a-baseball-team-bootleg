@@ -1,3 +1,4 @@
+import { equipmentEffect } from '../league/club-equipment';
 import { campusEffect } from '../league/club-campus';
 import { scoutView } from '../league/staff';
 import type { Action } from '../league/actions';
@@ -100,7 +101,7 @@ export function ProfileInternationalMarket({ league, onPlayer, onAct }: Props) {
   const club = league.user.teamId, date = profileAcquisitionDate(league);
   const market = league.profileMlbInternational[Number(date.slice(0, 4))];
   if (!market || market.closedOn || !market.pools[club]) return null;
-  const ownScout = campusEffect(league,'scouting.foreign') > 0;
+  const ownScout = campusEffect(league,'scouting.foreign') + equipmentEffect(league,'scouting.foreign') > 0;
   const rows = Object.entries(market.prospects).filter(([id]) => league.players[id]?.status === 'amateur' &&
     !market.signings[id] && !market.refused[club]?.includes(id)).slice(0, 50);
   return <section aria-labelledby="profile-international-market">

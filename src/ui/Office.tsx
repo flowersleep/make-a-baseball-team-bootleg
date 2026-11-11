@@ -1,3 +1,5 @@
+import { clubContentEnabled } from '../content/flags';
+import { AnalysisEquipment } from './AnalysisEquipment';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The front office (V0.6): the owner's goals and verdicts, the accounts, fans and tickets, the staff and
    the ballpark. One section at a time behind a segmented control. */
@@ -39,7 +41,7 @@ import { checkSponsor, regionSchools, schoolRegion, SCHOOLS } from '../league/sc
 import { checkSpend, cityGain, costOf, SPEND, spendSeason, type SpendKind } from '../league/spending';
 import { CampusFacilities as Facilities } from './CampusFacilities';
 
-type Section = 'summary' | 'owner' | 'money' | 'fans' | 'staff' | 'ballpark' | 'facilities' | 'rival' | 'ledger';
+type Section = 'summary' | 'owner' | 'money' | 'fans' | 'staff' | 'ballpark' | 'facilities' | 'equipment' | 'rival' | 'ledger';
 const SECTIONS: [Section, string][] = [
   ['summary', __i18n_k("ui.office.sECTIONS.3ea27a4d")],
   ['owner', __i18n_k("ui.office.sECTIONS.cf76b767")],
@@ -48,6 +50,7 @@ const SECTIONS: [Section, string][] = [
   ['staff', __i18n_k("ui.office.sECTIONS.c6e93014")],
   ['ballpark', __i18n_k("ui.office.sECTIONS.c2998c5f")],
   ['facilities', __i18n_k("ui.office.sECTIONS.b4de61be")],
+  ['equipment', __i18n_k('port.content.equipment.ui.title')],
   ['rival', __i18n_k("ui.office.sECTIONS.a91a78ef")],
   ['ledger', __i18n_k("ui.office.sECTIONS.024b01c3")],
 ];
@@ -212,7 +215,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
   return (
     <>
       <div class="segmented office-tabs" role="group" aria-label={__i18n_t("ui.office.office.6bc69497")}>
-        {__i18n_display(SECTIONS.map(([id, label]) => (
+        {__i18n_display(SECTIONS.filter(([id])=>id!=='equipment'||clubContentEnabled()).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>
             {__i18n_display(label)}
           </button>
@@ -637,6 +640,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
       ))}
 
       {__i18n_display(section === 'facilities' && <Facilities league={league} act={act} />)}
+      {clubContentEnabled() && section === 'equipment' && <AnalysisEquipment league={league} act={act} />}
 
       {__i18n_display(section === 'rival' && (
         <>
