@@ -49,3 +49,14 @@ Steam판에서 생성형 AI 기능과 외부 API 키 입력은 제외했다. 기
 - 최종 Steam 첫 화면: `c9-final-display/report.json`, 1440/390px, 넘침 0·베타 안내 확인.
 
 후속 사용자가 남긴 진행 데이터는 검증이나 배포 파일에 포함하지 않았다. 시험 저장은 별도 audits 폴더에만 있다.
+
+## 전달 파일
+
+- 실행 폴더: `C:/Users/ywoo0/Documents/Codex/2026-10-25/new-chat/work/Baseball-Team-2.0.84-club.1`
+- ZIP: `C:/Users/ywoo0/Downloads/Baseball-Team-2.0.84-club.1-Steam.zip`
+- ZIP 크기: 191199470바이트, 126파일. 압축 CRC 검사 통과.
+- ZIP SHA-256: `7950a1b3faed102a8149d83f2ed50905f16ddee54d775254072c219e7d28800c`
+- 앱 소스 커밋: `b2affac239e77a1cd68531e373615d91632776cc` (club-content).
+- C8 마감: `d3a2e07`, C8 활성화: `bce2674`.
+
+최종 원장은 `../audits/upstream-2.0.84-20261111/c9-delivery.json`이다. 마지막 보고서/라이선스 출처 해시 기록 커밋은 앱 동작이나 패키지를 바꾸지 않는다.
