@@ -454,7 +454,7 @@ try {
       check((await page.locator('.report-table').count()) === 1, 'the futures year was settled');
       await page.screenshot({ path: join(shots, 'office-money.png'), fullPage: false });
     }
-    if (sec === '시설') check((await page.locator('.record-table.facilities tbody tr').count()) >= 10, 'every facility can be built in levels');
+    if (sec === '시설') { check((await page.locator('.campus-facility-list button').count()) === 11, 'all eleven existing facilities remain available'); check(await page.locator('.campus-scene').isVisible(), 'the facility map is visible'); }
     if (sec === '관중 · 티켓') check((await page.locator('.favourites li').count()) >= 3, 'the fans have favourites');
     if (sec === '12구단 · 라이벌') check((await page.getByLabel('창단 연도').inputValue()) === '2030', 'the twelfth-club setting carries over to the front office');
     if (sec === '관중 · 티켓') {

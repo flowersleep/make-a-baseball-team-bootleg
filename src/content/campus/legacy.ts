@@ -7,7 +7,7 @@ import { place, starterCampus, type CampusState } from './layout';
 
 /** Where a migrated building stands on the starter campus (free owned plots that fit; the user can move none of them
     later without rebuilding, as in the game a facility is not moved). */
-const DEFAULT_SPOTS: Record<string, { site: string; x: number; y: number }> = {
+export const DEFAULT_SPOTS: Record<string, { site: string; x: number; y: number }> = {
   indoor: { site: 'stadium', x: 1, y: 6 },
   gym: { site: 'stadium', x: 3, y: 6 },
   rehab: { site: 'stadium', x: 3, y: 7 },
@@ -23,7 +23,7 @@ export function fromFacilities(levels: Partial<Record<FacilityKind, number>>, wo
   let partWork: CampusState['partWork'];
   for (const kind of FACILITY_KINDS) {
     const level = levels[kind] ?? 0;
-    const work = works.find((w) => w.kind === kind);
+    const work = works.find((w) => w.kind === kind && w.level > level);
     if (!level && !work) continue;
     const def = buildingForFacility(kind);
     if (!def) throw new Error(`No campus building for facility ${kind}`);

@@ -1,0 +1,23 @@
+.campus-map { min-width: 0; margin-block: 1rem; border: 1px solid var(--line, #c9c1b2); }
+.campus-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .65rem; border-bottom: 1px solid var(--line, #c9c1b2); }
+.campus-toolbar label { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; }
+.campus-toolbar input[type=range] { width: 7rem; }
+.campus-sites { display: flex; flex-wrap: wrap; gap: .25rem; }
+.campus-map button[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent, #12748c); }
+.campus-scene { display: block; width: 100%; height: clamp(300px, 40vw, 560px); }
+.campus-legend { display: flex; flex-wrap: wrap; gap: .35rem; padding: .65rem; border-top: 1px solid var(--line, #c9c1b2); }
+.campus-legend button { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; text-align: left; white-space: normal; }
+.campus-glyph { display: inline-block; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 4px; }
+@media (max-width: 600px) {
+  .campus-toolbar { gap: .5rem; }
+  .campus-legend button { flex: 1 1 140px; }
+}
+
+.campus-detail { border: 1px solid var(--line, #c9c1b2); padding: 1rem; min-width: 0; }
+.campus-detail h3 { display: flex; align-items: center; gap: .5rem; }
+.campus-costs { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.campus-costs dd { margin: .25rem 0 0; font-family: var(--game-number-font); }
+.campus-facility-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px,100%), 1fr)); gap: .5rem; }
+.campus-facility-list button { display: flex; align-items: center; gap: .5rem; white-space: normal; text-align: left; min-width: 0; }
+.campus-facility-list button span span { display: block; }
+.campus-facilities button[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent, #12748c); }

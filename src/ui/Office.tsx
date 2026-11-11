@@ -37,7 +37,7 @@ import { RivalryBox, TwelveSettingField } from './Twelve';
 import { favourites } from '../league/life';
 import { checkSponsor, regionSchools, schoolRegion, SCHOOLS } from '../league/schools';
 import { checkSpend, cityGain, costOf, SPEND, spendSeason, type SpendKind } from '../league/spending';
-import { FACILITIES, FACILITY_KINDS, facilityLevel, facilityOptions, facilityUpkeep } from '../league/facilities';
+import { CampusFacilities as Facilities } from './CampusFacilities';
 
 type Section = 'summary' | 'owner' | 'money' | 'fans' | 'staff' | 'ballpark' | 'facilities' | 'rival' | 'ledger';
 const SECTIONS: [Section, string][] = [
@@ -810,64 +810,6 @@ function Schools({ league, act }: { league: LeagueState; act: (a: Action) => voi
         </button>
       </label>
       {why && <p class="muted">{why}</p>}
-    </>
-  );
-}
-
-function Facilities({ league, act }: { league: LeagueState; act: (a: Action) => void }) {
-  const u = league.user!;
-  const options = facilityOptions(league);
-  const upkeep = facilityUpkeep(league, u.teamId);
-  const works = (u.facilityWorks ?? []).filter((w) => (u.facilities?.[w.kind] ?? 0) < w.level);
-  return (
-    <>
-      <p class="muted">{__i18n_t("ui.office.facilities.40f51d90", { value: ' ', value2: upkeep.ballpark ? __i18n_k("ui.office.facilities.26b4e2d2", { money: money(upkeep.ballpark) }) : __i18n_k("ui.office.facilities.d58fa73a"), value3: upkeep.training ? __i18n_k("ui.office.facilities.26b4e2d2", { money: money(upkeep.training) }) : __i18n_k("ui.office.facilities.d58fa73a") })}</p>
-      {__i18n_display(works.length > 0 && <p>{__i18n_t("ui.office.facilities.48f9a41d", { value: works.map((w) => __i18n_k("ui.office.facilities.40c13d17", { label: FACILITIES[w.kind].label, level: w.level, opens: w.opens })).join(', ') })}</p>)}
-      {__i18n_display((['ballpark', 'training'] as const).map((group) => (
-        <div key={group}>
-          <h3>{__i18n_display(group === 'ballpark' ? __i18n_k("ui.office.facilities.51cd520c") : __i18n_k("ui.office.facilities.3de88399"))}</h3>
-          <div class="table-wrap" tabIndex={0}>
-            <table class="record-table facilities">
-              <thead>
-                <tr>
-                  <th>{__i18n_t("ui.office.facilities.b4de61be")}</th>
-                  <th>{__i18n_t("ui.office.facilities.d07eb370")}</th>
-                  <th>{__i18n_t("ui.office.facilities.cd6f9480")}</th>
-                  <th class="num">{__i18n_t("ui.office.facilities.47546b51")}</th>
-                  <th class="num">{__i18n_t("ui.office.facilities.e5e81174")}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {__i18n_display(FACILITY_KINDS.filter((k) => FACILITIES[k].group === group).map((kind) => {
-                  const spec = FACILITIES[kind];
-                  const level = facilityLevel(league, kind);
-                  const o = options.find((x) => x.kind === kind);
-                  const nextLevel = o ? spec.levels[o.level - 1]! : null;
-                  return (
-                    <tr key={kind}>
-                      <td>
-                        <strong>{__i18n_display(spec.label)}</strong>
-                        <div class="muted small">{__i18n_display(spec.note)}</div>
-                      </td>
-                      <td class="small">{__i18n_display(level ? __i18n_k("ui.office.facilities.ae6cf329", { level: level, effect: spec.levels[level - 1]!.effect }) : __i18n_k("ui.office.facilities.d58fa73a"))}</td>
-                      <td class="small">{__i18n_display(nextLevel ? __i18n_k("ui.office.facilities.4f82a0da", { level: o!.level, effect: nextLevel.effect, opens: o!.opens }) : __i18n_k("ui.office.facilities.14ab5a3d"))}</td>
-                      <td class="num">{__i18n_display(nextLevel ? money(nextLevel.cost) : '-')}</td>
-                      <td class="num">{__i18n_display(nextLevel ? __i18n_k("ui.office.facilities.26b4e2d2", { money: money(nextLevel.upkeep) }) : '-')}</td>
-                      <td>
-                        {__i18n_display(o && (
-                          <button type="button" disabled={!!o.blocked} title={__i18n_displayText(o.blocked ?? '')} onClick={() => act({ kind: 'facility', facility: kind })}>{__i18n_t("ui.office.facilities.c9f20f50")}</button>
-                        ))}
-                      </td>
-                    </tr>
-                  );
-                }))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )))}
-      {__i18n_display(options[0]?.blocked && <p class="muted small">{__i18n_display(options[0].blocked)}</p>)}
     </>
   );
 }

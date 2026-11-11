@@ -1088,6 +1088,36 @@ export function createSceneCanvas(canvas: HTMLCanvasElement) {
       if (!frame) frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(paint) : (paint(), 0);
     },
     pick(sx: number, sy: number) { return last ? pickCell(sx, sy, last.world, viewOf(last.view)) : null; },
+    /** Hit visible roofs/walls and badges, not the ground behind a tall building. */
+    pickItem(sx: number, sy: number): string | null {
+      if (!last) return null;
+      const pen = new Pen(g!, last.world, viewOf(last.view), PAL[last.world.time]);
+      const items = last.world.items.filter(it => it.sig || it.look === 'ballpark').map(it => {
+        const r = pen.rect(it.x, it.y, it.w, it.d);
+        return { it, r, depth: r.x + r.w + r.y + r.d };
+      }).sort((a, b) => b.depth - a.depth || b.r.x - a.r.x);
+      for (const { it } of items) {
+        if (!it.sig) continue;
+        const badge = badgeAt(pen, it, it.sig!);
+        if (Math.hypot(sx - badge.x, sy - badge.y) <= badge.rad + 3) return it.id;
+      }
+      const inside = (polygon: Pt[]) => {
+        let hit = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const [xi, yi] = polygon[i]!, [xj, yj] = polygon[j]!;
+          if ((yi > sy) !== (yj > sy) && sx < (xj - xi) * (sy - yi) / (yj - yi) + xi) hit = !hit;
+        }
+        return hit;
+      };
+      for (const { it, r } of items) {
+        const P = (x: number, y: number, z: number) => pen.s(x, y, z);
+        const h = Math.max(0.06, it.h), x = r.x, y = r.y, X = x + r.w, Y = y + r.d;
+        if (inside([P(x,y,h),P(X,y,h),P(X,Y,h),P(x,Y,h)]) ||
+            inside([P(X,y,0),P(X,Y,0),P(X,Y,h),P(X,y,h)]) ||
+            inside([P(x,Y,0),P(X,Y,0),P(X,Y,h),P(x,Y,h)])) return it.id;
+      }
+      return null;
+    },
     destroy() { if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame); frame = 0; last = null; canvas.width = canvas.height = 0; },
   };
 }

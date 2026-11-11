@@ -351,3 +351,22 @@ upstream.ui.next.squad.text.fab1018c	투수 기록	Pitching	投手成績
 upstream.ui.playerPanel.text.991b2ed9	이 선수 창의 탭(능력·기록의 보기마다·리포트·프로필·부상)을 차례로 열어, 보이는 표와 능력치를 탭마다 시트 한 장으로 내려받습니다.	Opens each tab of this player's page in turn (ratings, every records view, report, profile, injuries) and downloads what it shows — tables and ratings — a sheet a tab.	この選手画面のタブ(能力・成績の各表示・レポート・プロフィール・故障)を順に開き、表示される表と能力をタブごとに1枚のシートでダウンロードします。
 upstream.ui.standings.text.0bbf8d5f	순위표·상대 전적·포스트시즌 대진 등 이 화면에 보이는 표를 시트 한 장으로 내려받습니다.	Downloads the tables on this page — the standings, head-to-head records, the postseason bracket — as one sheet.	順位表・対戦成績・ポストシーズンの組み合わせなど、この画面の表を1枚のシートでダウンロードします。
 upstream.ui.standings.text.1c6906ad	{year} 순위	{year} Standings	{year} 順位
+content.campus.title	구단 캠퍼스	Club campus	球団キャンパス
+content.campus.site	부지	Site	敷地
+content.campus.stadiumSite	구장 부지	Ballpark site	球場敷地
+content.campus.farmSite	2군 부지	Farm site	ファーム敷地
+content.campus.rotate	회전	Rotate	回転
+content.campus.zoom	확대	Zoom	拡大
+content.campus.fit	화면 맞춤	Fit to view	画面に合わせる
+content.campus.time	시간대	Time of day	時間帯
+content.campus.day	낮	Day	昼
+content.campus.dusk	저녁	Dusk	夕方
+content.campus.night	밤	Night	夜
+content.campus.labels	이름표	Labels	名称ラベル
+content.campus.mapDescription	구단 시설 지도	Club facility map	球団施設マップ
+content.campus.legend	시설 범례	Facility legend	施設の凡例
+content.campus.details	시설 정보	Facility details	施設情報
+content.campus.selectFacility	아래 목록에서 시설이나 구장 개선 항목을 선택하세요.	Select a facility or a ballpark improvement below.	下の一覧から施設または球場の改修項目を選んでください。
+content.campus.level	{level}단계	Level {level}	レベル{level}
+content.campus.farmFacility	{farm} 전용 구장	{farm} training complex	{farm}専用球場
+content.campus.farmFacilityNote	산하 선수의 성장과 훈련을 돕는 전용 구장입니다.	A dedicated training complex for the club’s minor league players.	傘下選手の成長と練習を支える専用球場です。

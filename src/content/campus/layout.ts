@@ -204,7 +204,7 @@ const clamp = (key: EffectKey, v: number) => {
 
 /** Everything the campus adds this season: each ready building at its level (a new one halved beside work), the
     ballpark's parts, the active synergies, each sum cut at EFFECT_CAPS. The simulation reads only this (C1). */
-export function campusEffects(state: CampusState, season: number): Effects {
+export function campusEffects(state: CampusState, season: number, options: { extras?: boolean } = {}): Effects {
   const sum: Effects = {};
   const add = (effects: Effects, k = 1) => {
     for (const [key, v] of Object.entries(effects) as [EffectKey, number][]) sum[key] = (sum[key] ?? 0) + v * k;
@@ -212,6 +212,7 @@ export function campusEffects(state: CampusState, season: number): Effects {
   for (const p of state.placements) {
     if (!ready(p, season)) continue;
     const def = buildingDef(p.building);
+    if (options.extras === false && !def.legacy) continue;
     const level = p.upgrade && p.upgrade.readyIn <= season ? p.upgrade.level : p.level;
     const effects = levelsOf(def)[level - 1]?.effects;
     if (effects) add(effects, !def.legacy && disturbed(state, p, season) ? 0.5 : 1);
@@ -220,8 +221,10 @@ export function campusEffects(state: CampusState, season: number): Effects {
     const effects = level ? levelsOf(buildingDef(id))[level - 1]?.effects : undefined;
     if (effects) add(effects);
   }
-  for (const s of activeSynergies(state, season)) add(s.effects);
-  for (const key of Object.keys(sum) as EffectKey[]) sum[key] = clamp(key, sum[key]!);
+  if (options.extras !== false) {
+    for (const s of activeSynergies(state, season)) add(s.effects);
+    for (const key of Object.keys(sum) as EffectKey[]) sum[key] = clamp(key, sum[key]!);
+  }
   return sum;
 }
 
