@@ -7,7 +7,7 @@
    (the golden file checks it). Where the game simplifies
    2015–2025 (a 28-man first team from 2015, three foreign players in a game, the second draft only from 2023),
    RULES.md §14 says so. The years before 2015 are for the 1982 legacy start (1.9.5). */
-import { boardValue, playsHistory, ruleYear } from '../league/era';
+import { boardValue, playsHistory, ruleYear, foreignCareerEra } from '../league/era';
 import { KBO_2026 } from './kbo2026';
 import { leagueProfile } from './profile';
 
@@ -230,7 +230,7 @@ export function rulesOfYear(year: number, history = true): YearRules {
     today's terms. */
 export const rulesFor = (calendarYear: number) => {
   const profile = leagueProfile();
-  const year = withBoard(profile.rulesOfYear(playsHistory() ? calendarYear : ruleYear(calendarYear), playsHistory()), calendarYear);
+  const year = withBoard(profile.rulesOfYear(playsHistory()||foreignCareerEra() ? calendarYear : ruleYear(calendarYear), playsHistory()), calendarYear);
   const r = profile.rules;
   // An absent subsystem stays off even if an old save's board settings asked for it.
   if (r.foreign && r.development && r.secondaryDraft && r.posting && r.salaryCap && r.foreign.asiaQuota != null && profile.features.overseasMoves) return year;

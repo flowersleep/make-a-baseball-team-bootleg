@@ -19,7 +19,7 @@ export interface MlbDraftLottery { version: 1; seed: string; entries: MlbLottery
 
 /** Input order is already resolved worst-to-best. Eligibility/history are the caller's facts. */
 export function mlbLotteryEntries(nonPlayoffOrder: readonly string[]): MlbLotteryEntry[] {
-  const weights = nonPlayoffOrder.length === 18 ? MLB_DRAFT.lottery.weights30 : nonPlayoffOrder.length === 20 ? MLB_DRAFT.lottery.weights32 : null;
+  const weights = nonPlayoffOrder.length === 18 ? MLB_DRAFT.lottery.weights30 : nonPlayoffOrder.length === 20 ? MLB_DRAFT.lottery.weights32 : nonPlayoffOrder.length===22 ? [...MLB_DRAFT.lottery.weights32,...Array(2).fill(MLB_DRAFT.lottery.weights32.at(-1)!)] : null;
   if (!weights || new Set(nonPlayoffOrder).size !== nonPlayoffOrder.length || nonPlayoffOrder.some((id) => !id)) throw new Error('Invalid MLB non-playoff order');
   return nonPlayoffOrder.map((teamId, index) => ({ teamId, weight: weights[index]! }));
 }
@@ -57,7 +57,7 @@ export interface MlbDraftOrderRequest {
   /** Non-postseason clubs only, worst first, excluding the two priority clubs in their first draft. */
   nonPlayoffOrder: readonly string[];
   /** Only for the approved first-year benefit; user first, expansion AI second. */
-  expansionPriority?: readonly [string, string];
+  expansionPriority?: readonly string[];
 }
 export interface MlbDraftPick { teamId: string; round: number; roundPick: number; overall: number; slot: number }
 
@@ -67,8 +67,8 @@ export function mlbDraftOrder(request: MlbDraftOrderRequest): { lottery: MlbDraf
   const { baseOrder, nonPlayoffOrder, seed } = request;
   const policy = mlbPlanPolicy(request.policy);
   const priority: readonly string[] = request.expansionPriority ?? [];
-  if (![30, 32].includes(baseOrder.length) || new Set(baseOrder).size !== baseOrder.length || baseOrder.some((id) => !id) ||
-      priority.length !== 0 && (baseOrder.length !== 32 || new Set(priority).size !== 2) ||
+  if (![30, 32, 34].includes(baseOrder.length) || new Set(baseOrder).size !== baseOrder.length || baseOrder.some((id) => !id) ||
+      priority.length !== 0 && (![32,34].includes(baseOrder.length) || ![2,4].includes(priority.length) || new Set(priority).size !== priority.length) ||
       priority.some((id) => !baseOrder.includes(id) || nonPlayoffOrder.includes(id)) ||
       nonPlayoffOrder.some((id) => !baseOrder.includes(id)) || nonPlayoffOrder.length !== baseOrder.length - 12 - priority.length) throw new Error('Invalid MLB draft order');
   const lottery = drawMlbDraftLottery(seed, mlbLotteryEntries(nonPlayoffOrder), policy.lotteryPicks);

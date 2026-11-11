@@ -517,7 +517,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
     const era = settings.leagueScenario ? (leagueScenario(settings.leagueScenario)?.year ?? 2026)-2026 : scenarioDef(settings.scenario)?.era ?? 0;
     let base = await build(s, era);
     if (starting.current !== mine) return;
-    base = await applyInWorker(base, { kind: 'toFounding' });
+    if(settings.leagueScenario!=='npbRealignment')base = await applyInWorker(base, { kind: 'toFounding' });
     if (starting.current !== mine) return;
     let next = applyHere(base, { kind: 'found', settings });
     // 살려야 한다: the runaway AI's five years, off the page.

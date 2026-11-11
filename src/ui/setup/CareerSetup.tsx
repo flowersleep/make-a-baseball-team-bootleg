@@ -1,3 +1,4 @@
+import {CareerPreferences} from './CareerPreferences';
 import {useRef,useState} from 'preact/hooks';
 import {t, displayText} from '../../i18n';
 import {scenariosFor, leagueScenario, scenarioText} from '../../content/scenarios/catalog';
@@ -37,7 +38,7 @@ export function CareerSetup(props:CareerSetupProps) {
   const snapshots=preview?careerClubs(preview):[];
   const team=preview?.teams.find(c=>c.id===club);
   const chooseMode=(value:Mode)=>{request.current++;setMode(value);setPreview(null);setClub('');setError('');f.pickScenario(null);setSelected(value==='scenario'?scenariosFor(f.leagueId)[0]!.id:'takeoverFree');};
-  const chooseScenario=(id:string)=>{request.current++;setSelected(id);setPreview(null);setClub('');setError('');f.pickScenario(f.scenarios.find(s=>s.id===id)?.id??null);};
+  const chooseScenario=(id:string)=>{request.current++;setSelected(id);setPreview(null);setClub('');setError('');f.pickScenario(f.scenarios.find(s=>s.id===id)?.id??null);if(leagueScenario(id))f.pickContentScenario(id);};
   const prepare=async()=>{const token=++request.current;setError('');try{
     const next=await props.onPrepare(seed,year-2026);
     if(token!==request.current)return;
@@ -73,6 +74,7 @@ export function CareerSetup(props:CareerSetupProps) {
         <dl><div><dt>{text('year')}</dt><dd>{year}</dd></div><div><dt>{text('role')}</dt><dd>{text('gm')}</dd></div><div><dt>{text('scenario')}</dt><dd>{definition?scenarioText(definition.id,'title'):text('takeover')}</dd></div></dl>
         <p>{text('inherit')}</p><button type="button" class="primary" disabled={!!busy||!club||!preview} onClick={()=>preview&&props.onTakeover(preview,{...f.settings,start:'takeover',takeoverClub:club,leagueScenario:definition!.id})}>{text('appoint')}</button>
       </aside>
+      <CareerPreferences form={f} busy={!!busy}/>
     </div>:mode==='spectate'?<section class="bento-panel spectator-choice"><h3>{text('spectate')}</h3><p>{text('spectateConfirm')}</p>
       <div class="actions"><button type="button" disabled={!!busy} onClick={()=>chooseMode('takeover')}>{text('takeover')}</button><button type="button" class="primary" disabled={!!busy} onClick={()=>props.onSpectate(seed)}>{text('watch')}</button></div>
     </section>:<NextNewGame {...props} onFound={(settings,s)=>props.onFound({...settings,...(definition?{leagueScenario:definition.id,start:'found' as const}:{} )},s)}/>}

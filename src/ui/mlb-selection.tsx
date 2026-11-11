@@ -1,3 +1,4 @@
+import {t} from '../i18n';
 import { nameLocale } from '../i18n';
 import { getDisplayLocale as getLocale, type Locale } from '../i18n';
 import resource from '../i18n/profiles/mlb-selection.json';
@@ -18,6 +19,7 @@ export function alignmentPreviewRows(snapshot: ProfileClubAssignments, userName:
   const metadata = snapshot.expansion;
   if (!metadata || !snapshot.divisions) return [];
   const teamNames = new Map(mlbClubs().map((team) => [team.id, fictionalTeamView(team, locale).name]));
+  for(const site of metadata.established??[])teamNames.set(site.teamId,mlbSelectionText('aiClub',{city:MLB_CITY_LABELS[site.cityId]?.name[nameLocale(locale)]??site.cityId},locale));
   teamNames.set(metadata.user.teamId, userName);
   teamNames.set(metadata.companion.teamId, mlbSelectionText('aiClub', { city: MLB_CITY_LABELS[metadata.companion.cityId]?.name[nameLocale(locale)] ?? metadata.companion.cityId }, locale));
   return [...new Set(Object.values(snapshot.divisions))].sort().map((id) => ({
@@ -31,9 +33,9 @@ export function MlbAlignmentPreview({ snapshot, userName }: { snapshot: ProfileC
   const locale = getLocale();
   return <fieldset class="fields" data-profile-assignment="mlb">
     <legend>{mlbSelectionText('assignment')}</legend>
-    <p>{mlbSelectionText('assignmentDetail', {city:MLB_CITY_LABELS[meta.user.cityId]?.name[nameLocale(locale)] ?? meta.user.cityId,
+    <p>{mlbSelectionText('assignmentDetail', {city:meta.user.cityId==='montreal'?t('port.content.scenario.city.montreal'):MLB_CITY_LABELS[meta.user.cityId]?.name[nameLocale(locale)] ?? meta.user.cityId,
       league:mlbLeagueLabel(meta.user.league), companion:MLB_CITY_LABELS[meta.companion.cityId]?.name[nameLocale(locale)] ?? meta.companion.cityId, otherLeague:mlbLeagueLabel(meta.companion.league)})}</p>
-    <details class="wide" data-alignment-preview><summary>{mlbSelectionText('preview', {year:String(meta.firstTeamYear)})}</summary>
+    <details class="wide" data-alignment-preview><summary>{t('port.content.start.alignment',{year:meta.firstTeamYear,count:Object.keys(snapshot.leagues).length})}</summary>
       <p class="muted small">{mlbSelectionText('previewNote')}</p>
       <div class="choice-grid">{alignmentPreviewRows(snapshot,userName,locale).map((row) => <section class="card" key={row.id} data-division={row.id}>
         <strong>{row.label}</strong><ul>{row.clubs.map((club) => <li key={club.id}>{club.name}</li>)}</ul>

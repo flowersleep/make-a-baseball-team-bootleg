@@ -44,7 +44,7 @@ button,select { min-height:36px; }
 .scenario-story h3 { border:0; margin:0; }
 .scenario-goal { color:var(--accent); font-weight:600; }
 .spectator-choice { max-width:800px; }
-.career-setup .next-new { margin-top:24px; }
+.career-setup .next-new { display:block; max-width:none; margin-top:24px; }
 :root[data-ui='new'] .career-setup .ng-layout { grid-template-columns:minmax(0,1fr) 320px; gap:var(--bento-gap); }
 :root[data-ui='new'] .career-setup .ng-form { display:flex; flex-direction:column; gap:16px; min-width:0; }
 :root[data-ui='new'] .career-setup .ng-row { display:block; padding:20px; border:1px solid var(--rule); border-radius:var(--bento-radius); background:var(--bento-surface); margin:0; }
@@ -75,3 +75,20 @@ button,select { min-height:36px; }
   .career-setup .actions button { flex:1; }
 }
 @media(prefers-reduced-motion:reduce) { .bento-choice { transition:none; } }
+
+/* A compact catalog keeps the selected story beside its choices, rather than below a wall of cards. */
+.scenario-library.bento-panel {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:20px;border:0;padding:0;background:transparent;box-shadow:none;}
+.scenario-library .section-heading {grid-column:1/-1;margin-bottom:0;}
+.scenario-library>.bento-choices {grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;}
+.scenario-library .bento-choice {padding:14px;gap:6px;}
+.scenario-library .bento-choice strong {font-size:15px;}
+.scenario-library .bento-choice>span {display:none;}
+.scenario-library .scenario-story {margin:0;padding:22px;border:1px solid var(--rule);border-radius:var(--bento-radius);background:var(--bento-surface);align-self:start;position:sticky;top:20px;}
+@media(max-width:1000px){.scenario-library.bento-panel {grid-template-columns:1fr;}.scenario-library .scenario-story {position:static;}}
+@media(max-width:600px){.scenario-library>.bento-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}.scenario-library .bento-choice {padding:12px;}}
+
+/* Native hidden semantics must win over legacy flex/grid rules. */
+[hidden] { display:none!important; }
+.career-grid>.bento-panel { align-self:start; }
+
+.career-preferences .switch { margin-top:16px; }

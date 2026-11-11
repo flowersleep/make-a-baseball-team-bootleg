@@ -1,3 +1,6 @@
+import {careerDevelopmentCap} from './league-scenario-effects';
+import {prepareCareerExpansion,finishCareerFounding} from './league-scenario-expansion';
+import {finishMergerDraft} from './league-scenario-merger';
 import {policyEffect} from './club-policy-effects';
 import {clubContentEnabled} from '../content/flags';
 import {budgetFor} from './expansion-budget';
@@ -188,6 +191,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   if (!city) throw new Error(`unknown city ${settings.cityId}`);
   const y0 = startYear();
   if (s.profileCash && !beginProfileSeasonDay(s, foundingDate())) throw new Error('The league paused before the founding day');
+  prepareCareerExpansion(s,settings);
   const firstTeamYear = settings.promotion === 'immediate' ? y0 + 1 : y0 + 2;
   const plan = STADIUM_PLANS[settings.stadium];
   const team: Team = {
@@ -255,6 +259,7 @@ export function foundClub(s: LeagueState, settings: ExpansionSettings) {
   s.pending = settings.scenario === 'steel' ? { kind: 'tryout', candidates: [...comebackPool(s), ...tryoutPool(s).filter((p) => p.status === 'amateur')].map((p) => p.id), max: STEEL.tryout } : { kind: 'tryout', candidates: tryoutPool(s).map((p) => p.id), max: 20 };
   milestone(s, y0, __i18n_k("league.expansion.foundClub.01955d41", { foundingDate: foundingDate(), name: team.name, name2: city.name }), 'founded');
   unlock(s, 'founded', y0);
+  finishCareerFounding(s);
 }
 
 /** 강철야구: how many it signs at the tryout, and the retired players it looks at (the best now, the famous first on a tie). */
@@ -595,6 +600,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
     case 'released':
     case 'devForeign': {
       const dd = d as Extract<Decision, { kind: 'tryout' | 'released' | 'devForeign' }>;
+      if(dd.kind==='released'&&dd.mergerDraft&&(input.ids.length!==dd.max||new Set(input.ids).size!==input.ids.length))return __i18n_k('port.content.scenario.mergerCount',{count:dd.max});
       if (input.ids.some((id) => !dd.candidates.includes(id))) return __i18n_k("league.expansion.checkDecision.98ce3a2b");
       if (input.ids.length > dd.max) return __i18n_k("league.expansion.checkDecision.3c960698", { max: dd.max });
       return null;
@@ -643,7 +649,7 @@ export function checkDecision(s: LeagueState, input: DecisionInput): string | nu
       // 2.0.50: no development contracts before there were any (a league that plays history).
       if (develop.length && developmentClosed(nextSeasonOf(s))) return developmentClosed(nextSeasonOf(s));
       // Only new conversions count: a club can already be over the cap through trades or the second draft.
-      if (develop.length && developmentIds(s, u.teamId).length + develop.length > OFFSEASON.development.cap) return __i18n_k("league.expansion.checkDecision.bb840372", { cap: OFFSEASON.development.cap });
+      if (develop.length && developmentIds(s, u.teamId).length + develop.length > careerDevelopmentCap(s,u.teamId,OFFSEASON.development.cap)) return __i18n_k("league.expansion.checkDecision.bb840372", { cap: careerDevelopmentCap(s,u.teamId,OFFSEASON.development.cap) });
       return null;
     }
     case 'abroad': {
@@ -692,6 +698,7 @@ export function resolveDecision(s: LeagueState, input: DecisionInput) {
   const u = user(s);
   const next = nextSeasonOf(s);
   const d = s.pending!;
+  if(d.kind==='released'&&d.mergerDraft&&input.kind==='released'){finishMergerDraft(s,input.ids);return;}
   if (isAnnualInput(input)) {
     s.pending = resolveAnnual(s, d, input);
     if (!s.pending && s.offseason) advanceOffseason(s);
@@ -969,7 +976,7 @@ export function autoDecision(s: LeagueState): DecisionInput | null {
     case 'fantasyPick':
       return { kind: 'fantasyPick', id: null };
     case 'released':
-      return { kind: 'released', ids: best(d.candidates, Math.min(d.max, 5)) };
+      return { kind: 'released', ids: best(d.candidates, d.mergerDraft?d.max:Math.min(d.max, 5)) };
     case 'devForeign':
       return { kind: 'devForeign', ids: autoDevForeign(s, d) };
     case 'naturalize':

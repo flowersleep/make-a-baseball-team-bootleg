@@ -1,3 +1,4 @@
+import {foreignCareerEra} from './era';
 import { ruleUnavailable } from '../rules/access';
 import { rules, leagueFeatures, leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -19,14 +20,14 @@ export const featureAvailable = (feature: Feature) =>
   feature === 'asiaSeries' ? leagueFeatures().asiaSeries :
   feature === 'faGrades' ? !!rules().freeAgency.grade :
   feature === 'foreignCap' || feature === 'tempForeign' ? !!rules().foreign : true;
-export const featureOpen = (feature: Feature, year: number) => featureAvailable(feature) && (!playsHistory() || year >= leagueProfile().featureYears[feature]);
+export const featureOpen = (feature: Feature, year: number) => featureAvailable(feature) && (!(playsHistory()||foreignCareerEra()) || year >= leagueProfile().featureYears[feature]);
 
 /** Why it cannot be used yet, or null. */
 export const featureClosed = (feature: Feature, year: number): string | null => (!featureAvailable(feature) ? ruleUnavailable() : featureOpen(feature, year) ? null : __i18n_k("league.features.text.22c45d53", { year: leagueProfile().featureYears[feature] }));
 
 /** 2.0.50: development contracts (육성선수; 신고선수 until 2014) in `season` — in a league that plays history from 2005
     (rules/history.ts), the KBO's year; every other game always (its made-up past included). */
-export const developmentOpen = (season: number) => !!rules().development && (!playsHistory() || rulesFor(season).development);
+export const developmentOpen = (season: number) => !!rules().development && (!(playsHistory()||foreignCareerEra()) || rulesFor(season).development);
 /** Why there are none yet, or null. */
 export const developmentClosed = (season: number): string | null => (!rules().development ? ruleUnavailable() : developmentOpen(season) ? null : __i18n_k("league.features.text.22c45d53", { year: 2005 }));
 /** 2.0.50: foreign players at all in `season` (a league that plays history: from 1998). */

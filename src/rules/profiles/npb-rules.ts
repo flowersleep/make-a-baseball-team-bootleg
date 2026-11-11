@@ -1,3 +1,4 @@
+import {foreignCareerEra} from '../../league/era';
 import type { LeagueRules, ExpansionTerms } from '../types';
 import type { YearRules } from '../history';
 
@@ -198,7 +199,7 @@ export function npbRulesOfYear(year: number, _history = false): YearRules {
     rosterLimit: 70,
     futuresLeague: true,
     futuresSimulated: true,
-    development: true,
+    development: !foreignCareerEra() || year>=2005,
     territorialPicks: 0,
     draftRounds: 10,
     // Shared legacy field is a bounded CPU target. Legal ownership is NPB_POLICY.foreign.ownershipLimit.

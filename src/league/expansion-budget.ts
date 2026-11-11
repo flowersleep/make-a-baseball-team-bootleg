@@ -1,3 +1,4 @@
+import {leagueScenario} from '../content/scenarios/catalog';
 import {leagueProfile,expansionTerms} from '../rules/profile';
 import {cityById} from '../club/cities';
 import type {ParentCompanyType} from '../club/types';
@@ -23,7 +24,7 @@ export function budgetFor(settings: ExpansionSettings) {
   // A scenario's owner may be richer or poorer than the usual (1.6.0).
   const sc = scenarioDef(settings.scenario)?.money;
   return {
-    fund: Math.round(m.fund * k * (sc?.fund ?? 1)),
+    fund: Math.round(m.fund * k * (sc?.fund ?? 1)*(settings.leagueScenario?leagueScenario(settings.leagueScenario)?.mods.money?.fund??1:1)),
     payrollBudget: Math.round((m.payroll + marketAdj + stadiumAdj) * k * (sc?.payroll ?? 1)),
     entryFee: expansionTerms().entryFee,
     developmentFund: m.developmentFund,

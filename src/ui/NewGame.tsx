@@ -1,9 +1,11 @@
+import {mlbCareerAlignment} from '../rules/profiles/mlb-career-alignment';
+import {leagueScenario,scenarioClubName} from '../content/scenarios/catalog';
 import { CareerSetup } from './setup/CareerSetup';
 import { hasProfileBoard } from '../league/profile-board-meeting';
 import { Icon } from '../presentation/Icon';
 import { DifficultyStars } from '../presentation/DifficultyStars';
 import { fictionalText } from '../presentation/fictional-labels';
-import { getLocale } from '../i18n/index';
+import { getLocale,t } from '../i18n/index';
 import { display as __i18n_display, displayText as __i18n_displayText } from '../i18n/index';
 import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from './profile-founding-ui';
 import { useMemo, useState } from 'preact/hooks';
@@ -105,9 +107,14 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
   const [twelve, setTwelve] = useState<TwelveSetting>({ mode: 'off' });
   // 1.6.0: a scenario sets some of the conditions (and locks some of them).
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
+  const [contentScenario,setContentScenario]=useState<string|null>(null);
+  const contentDef=contentScenario?leagueScenario(contentScenario):null;
   const def = scenarios.find((choice)=>choice.id===scenario) ?? null;
   const locked = new Set<string>(def?.locked ?? []);
+  if(contentDef?.id==='npbRealignment')for(const field of ['promotion','stadium'])locked.add(field);
   const pickScenario = (id: ScenarioId | null) => {
+    setContentScenario(null);
+    if(!candidateCities().some(c=>c.id===cityId))setCityId(initialCity);
     const before = def?.fixed;
     // What the last scenario named goes with it.
     if (before?.name) setName('');
@@ -138,21 +145,22 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     if (f.tutorial != null) setGuide(f.tutorial);
     if (f.autoPrep != null) setAutoPrep(f.autoPrep);
   };
-  setEra({league: leagueId, era: def?.era ?? 0});
+  setEra({league: leagueId, era: contentDef?.year ? contentDef.year-2026 : def?.era ?? 0});
   const city = cityById(cityId)!;
-  const cityLabel = (value: City, field: 'name' | 'stadium' = 'name') => (leagueId === 'npb' ? NPB_CITY_LABELS : leagueId === 'mlb' ? MLB_CITY_LABELS : {})[value.id]?.[field][getLocale()] ?? (field === 'name' ? value.name : value.stadium.name);
+  const cityLabel = (value: City, field: 'name' | 'stadium' = 'name') => (leagueId === 'npb' ? NPB_CITY_LABELS : leagueId === 'mlb' ? MLB_CITY_LABELS : {})[value.id]?.[field][getLocale()] ?? (value.id==='montreal'?t(field==='name'?'port.content.scenario.city.montreal':'port.content.scenario.city.montrealPark'):__i18n_displayText(field === 'name' ? value.name : value.stadium.name));
   // 1.9.2: the north's scenarios found the club in one of the north's cities.
   // 1.9.5: the legacy start leaves out the cities of the clubs history founds later (전주 — 쌍방울).
-  const cities = locked.has('cityId') ? [city] : def?.north ? NORTH_CITIES : def?.legacy ? CITIES.filter((c) => !LEGACY_TAKEN_CITIES.includes(c.id)) : candidateCities();
+  const contentCities=contentDef?.start.kind==='found'?contentDef.start.city:undefined;
+  const cities = contentCities ? (Array.isArray(contentCities)?contentCities:[contentCities]).map(id=>cityById(id==='saltLake'?'salt-lake-city':id)!).filter(Boolean) : locked.has('cityId') ? [city] : def?.north ? NORTH_CITIES : def?.legacy ? CITIES.filter((c) => !LEGACY_TAKEN_CITIES.includes(c.id)) : candidateCities();
   // 2.0.22: the homes of the clubs already in the league too (not in a legacy or northern start).
   const shared = policy || locked.has('cityId') || def?.north || def?.legacy ? [] : REAL_CLUB_CITIES;
   // The twelfth club comes once ours is in the first team.
   // 1.6.0: 「백 투 더 패스트」 founds the club ten years earlier.
   // The page has no league yet: the calendar follows the scenario picked (the ballpark years and the risks too).
-  setEra({league: leagueId, era: def?.era ?? 0});
+  setEra({league: leagueId, era: contentDef?.year ? contentDef.year-2026 : def?.era ?? 0});
   const y0 = startYear();
-  const twelveFrom = promotion === 'immediate' ? y0 + 1 : y0 + 2;
-  const assignmentPreview = useMemo(() => policy?.resolveAssignments?.({cityId, seed:seed.trim() || initialSeed, firstTeamYear:twelveFrom, userId:EXPANSION_ID, companionId:RIVAL_ID}), [policy, cityId, seed, initialSeed, twelveFrom]);
+  const twelveFrom = contentDef?.id==='npbRealignment'?y0:promotion === 'immediate' ? y0 + 1 : y0 + 2;
+  const assignmentPreview = useMemo(() => (contentDef?.id==='mlbExpansion'||contentDef?.id==='mlbMontreal'?mlbCareerAlignment:policy?.resolveAssignments)?.({cityId, seed:seed.trim() || initialSeed, firstTeamYear:twelveFrom, userId:EXPANSION_ID, companionId:RIVAL_ID}), [policy, cityId, seed, initialSeed, twelveFrom,contentDef]);
   const fundingPending = policy?.entryFeeFunding === 'pending';
   const twelveSetting: TwelveSetting = twelve.mode === 'year' ? { mode: 'year', year: Math.max(twelveFrom, twelve.year ?? twelveFrom + 2) } : twelve;
 
@@ -168,6 +176,7 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     promotion,
     difficulty,
     scenario: null,
+    ...(contentScenario?{leagueScenario:contentScenario,start:'found' as const}:{}),
     ...(firing ? { firing } : {}),
     ...(boardAvailable && (board ?? (!firing || !!def?.legacy)) ? { board: true } : {}),
     ...(guide ? { tutorial: true } : {}),
@@ -177,6 +186,16 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     ...(policy?.budgetPlans ? {financePlan} : {}),
   }, scenario);
   const b = budgetFor(settings);
+
+  const pickContentScenario=(id:string)=>{
+    const next=leagueScenario(id);setContentScenario(id);
+    if(next?.start.kind==='found'){
+      const cities=next.start.city;const target=Array.isArray(cities)?cities[0]:cities;
+      if(target)setCityId(target==='saltLake'?'salt-lake-city':target);
+      if(next.start.club){setName(scenarioClubName(next.start.club));setShort(scenarioClubName(next.start.club,'short'));}
+      if(id==='npbRealignment'){setPromotion('immediate');setStadium('existing');}
+    }
+  };
   const stars = difficultyStars(settings);
   const problems = [
     !name.trim() && __i18n_k("ui.newGame.newGame.problems.55d8035e"),
@@ -188,13 +207,14 @@ export function useFoundingForm(initialSeed: string, leagueId: LeagueId = 'kbo')
     !parentName.trim() && __i18n_k("ui.newGame.newGame.problems.628ec02e"),
   ].filter(Boolean) as string[];
 
-  return { leagueId, policy, financePlan, setFinancePlan, assignmentPreview, fundingPending, boardAvailable, scenarios, majorLeague, setMajorLeague, farmGroup, setFarmGroup, cityLabel, dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
+  return { contentScenario,contentDef,pickContentScenario,leagueId, policy, financePlan, setFinancePlan, assignmentPreview, fundingPending, boardAvailable, scenarios, majorLeague, setMajorLeague, farmGroup, setFarmGroup, cityLabel, dark, clears, name, setName, short, setShort, color, setColor, cityId, setCityId, parentType, setParentType, parentName, setParentName, stadium, setStadium, promotion, setPromotion, guide, setGuide, autoPrep, setAutoPrep, difficulty, setDifficulty, firing, setFiring, board, setBoard, seed, setSeed, twelve, setTwelve, scenario, def, locked, pickScenario, city, cities, shared, y0, twelveFrom, twelveSetting, settings, b, stars, problems };
 }
 
 export type FoundingForm = ReturnType<typeof useFoundingForm>;
 
 /** Both founding layouts submit the same explicit league/farm assignment. */
 export function ProfileAssignment({form: f}: {form: FoundingForm}) {
+  if(f.contentDef?.id==='npbRealignment')return null;
   if (!f.policy) return null;
   if (f.assignmentPreview) return <MlbAlignmentPreview snapshot={f.assignmentPreview} userName={f.name.trim() || `${f.cityLabel(f.city)} ${selectionText('defaultNickname')}`} />;
   return <fieldset class="fields" data-profile-assignment={f.leagueId}>

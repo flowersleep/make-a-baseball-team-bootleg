@@ -1,3 +1,4 @@
+import {foreignCareerEra,startYear} from '../../league/era';
 import resource from '../../i18n/profiles/npb.json';
 import type { Team } from '../../model/types';
 import { nameLocale, type NameLocale, type Locale } from '../../i18n';
@@ -20,5 +21,5 @@ export const npbOwnerName = (c: NpbClub, locale: Locale = 'ko') => label(resourc
 export function npbClubs(): Team[] {
   return NPB_CLUBS.map((c) => ({ id: c.id, name: npbClubName(c), short: c.nickname.ko, color: c.color, region: c.city.ko,
     kind: 'existing', founded: 1950, firstTeamFrom: 1950, parent: { type: 'midsize', name: npbOwnerName(c) },
-    stadium: { name: npbParkName(c), size: c.dome ? 'dome' : 'large', capacity: 35_000, ownership: 'longTermOperation' } }));
+    stadium: { name: npbParkName(c), size: c.dome && (!foreignCareerEra()||startYear()>=1988) ? 'dome' : 'large', capacity: 35_000, ownership: 'longTermOperation' } }));
 }

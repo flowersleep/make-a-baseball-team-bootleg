@@ -11990,5 +11990,12 @@
   "port.content.scenario.noMedal": "Sin medalla",
   "port.content.scenario.progress": "Progreso: {played}/{total} temporadas",
   "port.content.scenario.signingBan": "Este escenario prohíbe fichar agentes libres durante las primeras temporadas.",
-  "port.content.scenario.invalidSave": "El registro del escenario no es válido. Elige una copia de seguridad."
+  "port.content.scenario.invalidSave": "El registro del escenario no es válido. Elige una copia de seguridad.",
+  "port.content.scenario.city.sapporo": "Sapporo",
+  "port.content.scenario.city.montreal": "Montreal",
+  "port.content.scenario.city.montrealPark": "Estadio Municipal de Montreal",
+  "port.content.scenario.mergerTitle": "Draft de distribución de la fusión",
+  "port.content.scenario.mergerCount": "Selecciona a {count} jugadores sin protección para completar la plantilla.",
+  "port.content.start.alignment": "Distribución de {count} clubes desde el ingreso en {year}",
+  "port.content.start.population": "Población: {count}"
 }

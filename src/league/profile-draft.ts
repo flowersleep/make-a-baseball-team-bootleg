@@ -1,3 +1,5 @@
+import {developmentOpen} from './features';
+import {careerDevelopmentCap} from './league-scenario-effects';
 import { rng } from '../draftroom';
 import { getDisplayLocale as getLocale } from '../i18n';
 import messages from '../i18n/profiles/npb-draft.json';
@@ -195,7 +197,7 @@ export function runProfileRegular(s: LeagueState, d: DraftState, handlers: Profi
 export function runProfileDevelopment(s: LeagueState, d: DraftState, handlers: ProfileDraftHandlers): 'wait' | 'done' {
   const state = d.profile!, policy = requireNpbDraftPolicy();
   // The development meeting is held only when the counted regular total is below the official cap.
-  if (state.counted >= policy.countedMaximum) {
+  if (!developmentOpen(d.year) || state.counted >= policy.countedMaximum) {
     d.slots = d.slots.slice(0, d.next);
     state.phase = 'done'; d.developmentDone = true; d.userDevelopmentDone = true;
     return 'done';
@@ -209,7 +211,7 @@ export function runProfileDevelopment(s: LeagueState, d: DraftState, handlers: P
     if (state.developmentPassed.includes(slot.teamId)) { d.next++; continue; }
     if (!d.pool.length) break;
     if (slot.teamId === s.user?.teamId) return offerDecision(s, d, d.pool, false, true);
-    if (developmentIds(s, slot.teamId).length + heldDraftRights(s, slot.teamId, d.year).filter((right) => right.kind === 'development').length >= policy.development.organizationTarget) { state.developmentPassed.push(slot.teamId); d.next++; continue; }
+    if (developmentIds(s, slot.teamId).length + heldDraftRights(s, slot.teamId, d.year).filter((right) => right.kind === 'development').length >= careerDevelopmentCap(s,slot.teamId,policy.development.organizationTarget)) { state.developmentPassed.push(slot.teamId); d.next++; continue; }
     const p = handlers.choose(slot.teamId, d.pool, `development|${slot.round}|${slot.teamId}`);
     if (!p) { state.developmentPassed.push(slot.teamId); d.next++; continue; }
     handlers.commit(p);

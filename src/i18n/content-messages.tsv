@@ -676,3 +676,10 @@ content.scenario.noMedal	메달 없음	No medal	メダルなし	Sin medalla
 content.scenario.progress	목표 평가 {played}/{total}시즌	Goal progress: {played}/{total} seasons	目標評価：{played}/{total}シーズン	Progreso: {played}/{total} temporadas
 content.scenario.signingBan	이 시나리오의 FA 영입 금지 기간입니다.	Free-agent signings are restricted in this scenario’s opening seasons.	このシナリオでは現在FA選手の獲得が禁止されています。	Este escenario prohíbe fichar agentes libres durante las primeras temporadas.
 content.scenario.invalidSave	시나리오 진행 기록을 확인할 수 없습니다. 백업을 선택해 주세요.	The scenario record is invalid. Choose a backup.	シナリオの進行記録を確認できません。バックアップを選んでください。	El registro del escenario no es válido. Elige una copia de seguridad.
+content.scenario.city.sapporo	삿포로	Sapporo	札幌	Sapporo
+content.scenario.city.montreal	몬트리올	Montreal	モントリオール	Montreal
+content.scenario.city.montrealPark	몬트리올 시립구장	Montreal Municipal Park	モントリオール市営球場	Estadio Municipal de Montreal
+content.scenario.mergerTitle	합병 구단 분배 지명	Merger distribution draft	合併球団の分配ドラフト	Draft de distribución de la fusión
+content.scenario.mergerCount	보호 명단 밖에서 {count}명을 선택해 선수단을 구성하세요.	Select {count} unprotected players to complete your roster.	保護名簿以外から{count}人を選び、選手団を編成してください。	Selecciona a {count} jugadores sin protección para completar la plantilla.
+content.start.alignment	{year}년 진입 · {count}개 구단 편성	{count}-club alignment from entry in {year}	{year}年参入・{count}球団の編成	Distribución de {count} clubes desde el ingreso en {year}
+content.start.population	인구 {count}명	Population {count}	人口 {count}人	Población: {count}

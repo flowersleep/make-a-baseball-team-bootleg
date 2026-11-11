@@ -17,7 +17,7 @@ const historicalFixtures: readonly ScheduleFixture[] = Object.freeze(historical.
  * once both newcomers participate in the majors, independent of when their farm clubs begin playing. */
 export function mlbSchedulePlan(request: ScheduleRequest): LeagueSchedule {
   const { teamIds, assignments } = request;
-  if (![30, 32].includes(teamIds.length) || new Set(teamIds).size !== teamIds.length || teamIds.some((id) => !id || id.trim() !== id)) throw new Error('MLB schedule requires 30 or 32 unique clubs');
+  if (![30, 32, 34].includes(teamIds.length) || new Set(teamIds).size !== teamIds.length || teamIds.some((id) => !id || id.trim() !== id)) throw new Error('MLB schedule requires 30, 32 or 34 unique clubs');
   if (MLB_BASE_IDS.some((id) => !teamIds.includes(id))) throw new Error('MLB schedule must retain every base club');
   const own = (map: Readonly<Record<string, string>>, id: string) => Object.prototype.hasOwnProperty.call(map, id) ? map[id] : undefined;
   const leagueOf = (id: string) => own(MLB_BASE_LEAGUES, id) ?? (assignments?.leagues ? own(assignments.leagues, id) : undefined);
@@ -31,15 +31,17 @@ export function mlbSchedulePlan(request: ScheduleRequest): LeagueSchedule {
     const divisions = teamIds.length === 30 ? ['east', 'central', 'west'].map((division) =>
       members.filter((team) => MLB_BASE_DIVISIONS[team] === `${id}-${division}`).sort())
       : [1, 2, 3, 4].map((division) => members.filter((team) => assignments?.divisions?.[team] === `${id}-${division}`).sort());
-    if (divisions.some((division) => division.length !== (teamIds.length === 30 ? 5 : 4))) throw new Error('MLB expansion needs saved four-club divisions in each league');
+    if (teamIds.length===34 ? divisions.map(d=>d.length).sort().join(',')!=='4,4,4,5' : divisions.some((division) => division.length !== (teamIds.length === 30 ? 5 : 4))) throw new Error('MLB expansion needs saved four-club divisions in each league');
     return { id, divisions };
   });
+  const pairs=new Map<string,string>();
+  if(teamIds.length===34){const [a,b]=['al','nl'].map(side=>teamIds.filter(id=>leagueOf(id)===side).sort());a!.forEach((id,i)=>{pairs.set(id,b![i]!);pairs.set(b![i]!,id);});}
   const shape: LeagueSchedule = teamIds.length === 30 ? {
     games: 162, leagues, opponents: { kind: 'fixtures', fixtures: historicalFixtures }, interleague: { kind: 'mixed' },
   } : {
     games: 162, leagues,
     opponents: { kind: 'matrix', counts: teamIds.map((a) => teamIds.map((b) => a === b ? 0
-      : leagueOf(a) !== leagueOf(b) ? 3 : assignments!.divisions![a] === assignments!.divisions![b] ? 14 : 6)),
+      : teamIds.length===34 ? leagueOf(a)===leagueOf(b)?6:pairs.get(a)===b?2:4 : leagueOf(a) !== leagueOf(b) ? 3 : assignments!.divisions![a] === assignments!.divisions![b] ? 14 : 6)),
     calendar: { ...MLB_EXPANDED_CALENDAR, offWeekdays: [], breaks: MLB_EXPANDED_CALENDAR.breaks.map((row) => ({ ...row })) } },
     interleague: { kind: 'mixed' },
   };

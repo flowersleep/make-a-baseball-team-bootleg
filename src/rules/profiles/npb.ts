@@ -1,3 +1,4 @@
+import {foreignCareerEra} from '../../league/era';
 import { NPB_WEATHER } from './npb-weather';
 import { NPB_POSTING_MARKET } from './npb-posting-market';
 import { NPB_TRAVEL } from './npb-travel';
@@ -34,7 +35,7 @@ export function npbGameRules(context: GameRuleContext & { homeLeague?: string })
   return {
     maxInnings: 12,
     ties: true,
-    designatedHitter: context.phase === 'farm' || homeLeague === 'pacific' || context.year >= NPB_POLICY.designatedHitter.centralFrom,
+    designatedHitter: (!foreignCareerEra() || context.year>=1975) && (context.phase === 'farm' || homeLeague === 'pacific' || context.year >= NPB_POLICY.designatedHitter.centralFrom),
   };
 }
 

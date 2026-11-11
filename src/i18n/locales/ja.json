@@ -11990,5 +11990,12 @@
   "port.content.scenario.noMedal": "メダルなし",
   "port.content.scenario.progress": "目標評価：{played}/{total}シーズン",
   "port.content.scenario.signingBan": "このシナリオでは現在FA選手の獲得が禁止されています。",
-  "port.content.scenario.invalidSave": "シナリオの進行記録を確認できません。バックアップを選んでください。"
+  "port.content.scenario.invalidSave": "シナリオの進行記録を確認できません。バックアップを選んでください。",
+  "port.content.scenario.city.sapporo": "札幌",
+  "port.content.scenario.city.montreal": "モントリオール",
+  "port.content.scenario.city.montrealPark": "モントリオール市営球場",
+  "port.content.scenario.mergerTitle": "合併球団の分配ドラフト",
+  "port.content.scenario.mergerCount": "保護名簿以外から{count}人を選び、選手団を編成してください。",
+  "port.content.start.alignment": "{year}年参入・{count}球団の編成",
+  "port.content.start.population": "人口 {count}人"
 }

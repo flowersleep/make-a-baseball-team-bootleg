@@ -53,13 +53,13 @@ export function prepareMlbDraftPlan(s: LeagueState, year: number): MlbSavedDraft
     return saved;
   }
   const summary = s.history.find((row) => row.year === year - 1);
-  if (!summary || ![30, 32].includes(summary.table.length) || summary.table.some((row) => row.w + row.l <= 0)) throw new Error('MLB draft needs the previous completed season, not current July standings');
+  if (!summary || ![30, 32, 34].includes(summary.table.length) || summary.table.some((row) => row.w + row.l <= 0)) throw new Error('MLB draft needs the previous completed season, not current July standings');
   const participants = s.teams.filter((team) => s.rosters[team.id] && (team.founded === undefined || team.founded <= year)).map((team) => team.id);
-  if (![30, 32].includes(participants.length)) throw new Error('MLB draft requires thirty or thirty-two participating organizations');
+  if (![30, 32, 34].includes(participants.length)) throw new Error('MLB draft requires thirty or thirty-two participating organizations');
   const unknown = participants.filter((id) => !summary.table.some((row) => row.teamId === id));
-  const expansion = s.user && s.twelve && s.user.firstTeamYear >= year ? [s.user.teamId, s.twelve.teamId] : [];
-  if (unknown.length && (unknown.length !== 2 || unknown.some((id) => !expansion.includes(id)))) throw new Error('A draft participant has no previous-season record or approved expansion priority');
-  const priority = unknown.length ? expansion as [string, string] : undefined;
+  const expansion = s.user && s.twelve && s.user.firstTeamYear >= year ? [s.user.teamId, s.twelve.teamId,...(s.profileAssignments?.expansion?.established??[]).map(t=>t.teamId).filter(id=>unknown.includes(id))] : [];
+  if (unknown.length && (unknown.length !== expansion.length || unknown.some((id) => !expansion.includes(id)))) throw new Error('A draft participant has no previous-season record or approved expansion priority');
+  const priority = unknown.length ? expansion : undefined;
   const draw = rng(`${s.seed}|mlb-profile-draft-ties|${year}`);
   const tiedDraws = Object.fromEntries([...participants].sort().map((id) => [id, draw()]));
   const histories = [...s.history].filter((row) => row.year < year).sort((a, b) => b.year - a.year);
@@ -96,7 +96,7 @@ export function mlbProfileDraftSlots(s: LeagueState, year: number): DraftSlot[] 
     const ledger = s.profileMlbDraftLedger ?? emptyMlbDraftLedger();
     const registeredOn = mlbYearDates(year).draftOn;
     if (!ledger.years[year] && profileCalendarDate(s) !== registeredOn) throw new Error('The live MLB draft must open on its scheduled date');
-    if (!ledger.years[year] && s.teams.some(team => team.id === s.user?.teamId && team.founded < year) && !ledger.years[year - 1]) {
+    if (!ledger.years[year] && s.teams.some(team => team.id === s.user?.teamId && team.founded < year && !(s.user?.settings.start==='takeover' && year===(s.user.managementSince??s.user.leagueScenario?.since))) && !ledger.years[year - 1]) {
       throw new Error('The prior live MLB draft ledger is missing');
     }
     const next = registerMlbLedgerPlan(ledger, {

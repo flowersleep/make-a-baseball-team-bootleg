@@ -24,9 +24,9 @@ import {validClubInsurance} from './club-insurance';
 import {validClubCity} from './club-city';
 import {DIFFICULTY} from './tuning';
 
-type Personal='industry'|'industryActivity'|'jobOffers'|'managementSince'|'scenario'|'timeline'|'achievements'|'log'|'tutorialSeen'|'tutorialOff'|'entry'|'former';
+type Personal='leagueScenario'|'industry'|'industryActivity'|'jobOffers'|'managementSince'|'scenario'|'timeline'|'achievements'|'log'|'tutorialSeen'|'tutorialOff'|'entry'|'former';
 export interface ManagedClubArchive {leftIn:number;operations:Omit<UserClub,Personal>}
-const personal:Personal[]=['industry','industryActivity','jobOffers','managementSince','scenario','timeline','achievements','log','tutorialSeen','tutorialOff','entry','former'];
+const personal:Personal[]=['leagueScenario','industry','industryActivity','jobOffers','managementSince','scenario','timeline','achievements','log','tutorialSeen','tutorialOff','entry','former'];
 /** Archive belongs to the club. AI operation continues through the original path, without a second campus simulation. */
 export function archiveManagedClub(s:LeagueState,year=s.year):void{
  if(!clubContentEnabled()||!s.user)return;
@@ -66,7 +66,7 @@ export function takeOverExistingClub(s:LeagueState,id:string,year=s.year):void{
   difficulty:old.settings.difficulty,stops:old.settings.stops,offerStop:old.settings.offerStop,combineStop:old.settings.combineStop,
   firing:old.settings.firing,tutorial:old.settings.tutorial,autoPrep:old.settings.autoPrep,board:old.settings.board,
   financePlan:saved?.settings.financePlan??'standard' as const};
- delete settings.twelve;delete settings.profileAssignment;
+ delete settings.twelve;delete settings.profileAssignment;delete settings.leagueScenario;delete settings.takeoverClub;delete settings.start;
  const cash=s.profileCash?.cash.clubs[id];
  if(s.profileCash&&!cash)throw Error(k('port.content.jobs.unavailable'));
  // fund does not use the city's market; a known template lets the existing budget function supply it unchanged.

@@ -1,3 +1,4 @@
+import {foundMergerCareer} from './league-scenario-merger';
 import {choosePolicies} from './club-policies';
 import {answerClubEvent} from './club-events';
 import {displayExhibits,museumSeason} from './club-museum';
@@ -283,7 +284,8 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       while (s.year === startYear() && (nextDate(s) ?? '9999') < foundingDate() && playDay(s));
       break;
     case 'found':
-      foundClub(s, action.settings);
+      if(action.settings.leagueScenario==='npbRealignment')foundMergerCareer(s,action.settings);
+      else foundClub(s, action.settings);
       break;
     case 'takeover':
       takeOver(s, action.settings);

@@ -89,3 +89,6 @@ export const ruleYear = (year: number) => year - shift;
 
 /** Texts written for the usual calendar ("2027년 퓨처스리그"), with their years moved to this game's. */
 export const shiftYears = (text: string) => (shift ? text.replace(/\b(20[2-4]\d)(년|~|\)| 시즌)/g, (m, y: string, tail: string) => (Number(y) >= USUAL_START ? `${Number(y) + shift}${tail}` : m)) : text);
+
+/** Only the added historical careers use historical feature gates. */
+export const foreignCareerEra = () => league==='npb' ? (shift===-61||shift===-22) : league==='mlb' && (shift===-69||shift===-24);

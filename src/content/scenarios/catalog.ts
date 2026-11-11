@@ -1,6 +1,6 @@
 /* League scenarios (league-scenarios foundation): scenarios built on each league's own character and history, and a
    new way to start, taking over a club that already exists instead of founding one. Data and pure functions only;
-   nothing in the game reads this yet (docs/LEAGUE-SCENARIOS-HANDOFF.md).
+   connected through optional career modules (docs/LEAGUE-SCENARIOS-STEP0.md).
 
    Names (the user's rule for the Steam release): no real club, owner or ballpark name appears in this file or its
    texts. A scenario names a club by its game id (`pick: { club: … }`) or by a rule (the smallest market, last season's

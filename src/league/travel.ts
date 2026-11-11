@@ -1,3 +1,4 @@
+import {careerTravelLocation} from './league-scenario-travel';
 import {managedCityId} from './club-ownership';
 import { clubCityEffect } from './club-city-effects';
 import { campusEffect } from './club-campus';
@@ -102,7 +103,7 @@ export function profileTravelLocation(s: LeagueState, teamId: TeamId): TravelCoo
   const policy = leagueProfile().travel;
   if (!policy) return undefined;
   const cityId = managedCityId(s,teamId) ?? (teamId === s.user?.teamId ? s.user.settings.cityId : teamId === s.twelve?.teamId ? s.twelve.cityId : undefined);
-  const location = cityId === undefined || cityId===`club:${teamId}` ? policy.clubLocations[teamId] : policy.cityLocations[cityId];
+  const location = (cityId === undefined || cityId===`club:${teamId}` ? policy.clubLocations[teamId] : policy.cityLocations[cityId]) ?? careerTravelLocation(s,teamId,cityId,policy);
   if (!location || !location.every(Number.isFinite)) throw new Error(`Missing profile travel location: ${cityId ?? teamId}`);
   return location;
 }

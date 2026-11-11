@@ -6,8 +6,8 @@ import { mlbInternationalDates, mlbYearDates } from '../rules/profiles/mlb-calen
 import { chargeUSInternationalPool, remainingUSInternationalPool, usInternationalWindow, type USInternationalPool, type USInternationalRegistration } from '../leagues/us/amateur-rules';
 import { US_DI1_POOLS } from '../leagues/us/international-pools';
 import { usInitialCompetitiveBalanceRound } from '../leagues/us/club-classification';
-import { generateUSProspectSupply } from '../leagues/us/prospect-supply';
-import { prepareUSRecruitmentProspects } from '../leagues/us/recruitment-factory';
+import {profileInternationalSupply} from './career-international-supply';
+
 import { createProfileMinorSigning } from './profile-service-contracts';
 import { syncProfileCashMirror } from './profile-cash-state';
 import { profileMlbCpuAcquisitionCash } from './profile-mlb-roster-cash';
@@ -30,7 +30,7 @@ export interface ProfileMlbInternational {
 }
 
 function openInternational(s: LeagueState, year: number, date: string): ProfileMlbInternational {
-  const prepared = prepareUSRecruitmentProspects(generateUSProspectSupply(s.seed, year, s.teams.length, 0, 'international'));
+  const prepared = profileInternationalSupply(s.seed,year,s.teams.length);
   const pools = Object.fromEntries(s.teams.map(team => {
     const original = MLB_CLUBS.find(club => club.id === team.id);
     const group = original ? usInitialCompetitiveBalanceRound(original.sourceId) : null;

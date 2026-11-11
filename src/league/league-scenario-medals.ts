@@ -1,3 +1,4 @@
+import {careerDepartures} from './league-scenario-events';
 import {medalLabel} from './scenarios';
 import {k} from '../i18n';
 import {decided,type SeasonRecord} from '../content/scenarios/rules';
@@ -12,8 +13,8 @@ export function scoreCareerSeason(s:LeagueState,year:number):void {
   const history=s.history.find(h=>h.year===year),me=u.teamId;
   if(!history||year<run.since||year<u.firstTeamYear)return;
   if(def.scoreFrom==='afterPosting'){
-    if(!run.postingPlayers?.length||run.postingPlayers.some(id=>s.players[id]?.teamId===me))return;
-    run.scoreFrom??=year+1;if(year<run.scoreFrom)return;
+    const departures=careerDepartures(s);if(new Set(departures.map(w=>w.playerId)).size<2)return;
+    run.scoreFrom??=Math.max(...departures.map(w=>Number(w.resolvedOn!.slice(0,4))))+1;if(year<run.scoreFrom)return;
   }
   const row=history.table.find(r=>r.teamId===me);if(!row)return;
   const assignments=s.profileAssignments;

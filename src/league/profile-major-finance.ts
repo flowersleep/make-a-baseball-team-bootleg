@@ -24,7 +24,7 @@ export interface ProfileCbtReceipt {
 
 export function assessProfileCbt(policy: LeagueCompetitiveBalanceTaxPolicy, year: number, clubId: string, clubCount: number,
   rows: readonly ProfileCbtAssessmentRow[], previousConsecutiveOverages: number): ProfileCbtReceipt {
-  if (!Number.isSafeInteger(year) || !clubId || ![30, 32].includes(clubCount) || new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Invalid CBT assessment context');
+  if (!Number.isSafeInteger(year) || !clubId || ![30, 32, 34].includes(clubCount) || new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('Invalid CBT assessment context');
   for (const row of rows) if (!row.id || !row.playerId || !row.clubId || row.year !== year || !nonnegative(row.amount) || !row.evidenceId ||
     !['contract-aav', 'minor-base-pay', 'retained-obligation'].includes(row.basis)) throw new Error('Invalid CBT charge evidence');
   const own = rows.filter(row => row.clubId === clubId);

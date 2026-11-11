@@ -38,7 +38,7 @@ export function openProfileDistribution(s: LeagueState, next: number): ProfileDi
   const policy = leagueProfile().founding;
   if (!policy || !s.user || !s.twelve || s.year !== s.teams.find((t) => t.id === s.user!.teamId)?.founded) return s.profileDistribution;
   if (s.profileDistribution) return s.profileDistribution;
-  const clubs = Object.keys(policy.baseLeagues).sort();
+  const clubs = [...Object.keys(policy.baseLeagues),...(s.profileAssignments?.expansion?.established??[]).map(c=>c.teamId)].sort();
   const date = profileCalendarDate(s);
   const mlb = leagueProfile().serviceArbitration ? snapshotMlbExpansionPool(s, clubs, date) : undefined;
   if (mlb && (date !== mlbYearDates(s.year).expansionDraftOn || [s.user.teamId, s.twelve.teamId].some(id =>

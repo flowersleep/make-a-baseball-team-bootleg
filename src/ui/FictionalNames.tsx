@@ -1,3 +1,4 @@
+import {t} from '../i18n';
 import { useState } from 'preact/hooks';
 import { FICTIONAL_CATALOG, MLB_FICTIONAL_CATALOG, fictionalNameSettings, saveFictionalNames, type FictionalLabel } from '../presentation/fictional-labels';
 import type { OverseasClub } from '../league/overseas-clubs';
@@ -20,7 +21,7 @@ export function FictionalNames({ busy, overseasClubs = [], sharedMlb = false }: 
   const [message, setMessage] = useState('');
   const edit = (row: FictionalLabel) => (
     <label key={row.id}>
-      {row.group === 'mlb-profile' ? `${MLB_FICTIONAL_CATALOG.find((entry) => entry.clubId === row.clubId && entry.field === 'name')!.defaults[locale]} · ${groupLabel(row.field)}` : row.group === 'domestic' ? `${FICTIONAL_CATALOG.find(x => x.clubId === row.clubId && x.field === 'name')!.defaults[locale]} · ${profile ? groupLabel(row.field) : FIELDS[row.field]}` : row.group === 'league' || row.group === 'tournament' ? row.defaults[locale] : `${profile ? groupLabel(row.group) : GROUPS.find(([id]) => id === row.group)![1]} ${Number(row.id.split(':').at(-1)) + 1}`}
+      {row.group === 'mlb-profile' ? `${MLB_FICTIONAL_CATALOG.find((entry) => entry.clubId === row.clubId && entry.field === 'name')!.defaults[locale]} · ${groupLabel(row.field)}` : row.group === 'domestic' ? `${FICTIONAL_CATALOG.find(x => x.clubId === row.clubId && x.field === 'name')!.defaults[locale]} · ${profile ? groupLabel(row.field) : FIELDS[row.field]}` : row.group === 'league' || row.group === 'tournament' || row.group === 'scenario' ? row.defaults[locale] : `${profile ? groupLabel(row.group) : GROUPS.find(([id]) => id === row.group)![1]} ${Number(row.id.split(':').at(-1)) + 1}`}
       <input data-fictional-label={row.id} value={draft[row.id] ?? row.defaults[locale]} maxLength={80} disabled={busy} onInput={event => setDraft(old => ({ ...old, [row.id]: event.currentTarget.value }))} />
     </label>
   );
@@ -33,6 +34,7 @@ export function FictionalNames({ busy, overseasClubs = [], sharedMlb = false }: 
       <h3>{text('title')}</h3>
       <p class="muted">{text('hint')}</p>
       {GROUPS.filter(([group]) => !sharedMlb || group !== 'mlb').map(([group, label]) => <details key={group}><summary>{profile ? groupLabel(group) : label}</summary><div class="form-grid">{FICTIONAL_CATALOG.filter(row => row.group === group).map(edit)}</div></details>)}
+      <details><summary>{t('port.content.start.scenario')}</summary><div class="form-grid">{FICTIONAL_CATALOG.filter(row=>row.group==='scenario').map(edit)}</div></details>
       {sharedMlb && <details><summary>{mlbSelectionText('clubSettings')}</summary><div class="form-grid">{MLB_FICTIONAL_CATALOG.map(edit)}</div></details>}
       {additional.length > 0 && <details><summary>{selectionText('overseasNames')}</summary><div class="form-grid">{additional.map(row => <label key={row.id}>{row.names[getLocale()]}<input data-fictional-label={row.id} value={draft[row.id] ?? row.names[locale]} maxLength={80} disabled={busy} onInput={event => setDraft(old => ({...old,[row.id]:event.currentTarget.value}))}/></label>)}</div></details>}
       {message && <p class="notice" role="status">{message}</p>}

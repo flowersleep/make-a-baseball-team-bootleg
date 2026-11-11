@@ -1,3 +1,5 @@
+import {foreignCareerEra} from '../../league/era';
+import {MLB_BASE_LEAGUES} from './mlb-clubs';
 import type { LeagueProfile } from '../profile';
 import type { GameRuleContext, LeagueGameRules } from '../game';
 import { FUTURES, INJURY } from '../../league/tuning';
@@ -21,7 +23,7 @@ import { mlbSchedulePlan } from './mlb-schedule';
 
 export function mlbGameRules(context: GameRuleContext): LeagueGameRules {
   const runner = context.phase === 'regular' || context.phase === 'farm';
-  return { maxInnings: null, ties: false, designatedHitter: true, threeBatterMinimum: true,
+  return { maxInnings: null, ties: false, designatedHitter: !foreignCareerEra() || context.year>=2022 || context.year>=1973&&(context.homeLeague??MLB_BASE_LEAGUES[context.homeId])==='al', threeBatterMinimum: true,
     ...(runner ? { ghostRunner: { from: (context.regulationInnings ?? 9) + 1, base: 2, scope: 'all' } as const } : {}) };
 }
 

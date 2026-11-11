@@ -15,7 +15,7 @@ export interface MlbFarmGroup { id: string; teamIds: string[] }
 /** Pre-expansion uses the official 10/20 affiliate leagues. Expanded M1's two groups follow
  * parent AL/NL membership (the already-approved frozen-US rule), not the new four major divisions. */
 export function mlbFarmGroups(teamIds: readonly string[], assignments: Readonly<Record<string, string>> = {}): MlbFarmGroup[] {
-  if (![30, 32].includes(teamIds.length) || new Set(teamIds).size !== teamIds.length || teamIds.some((id) => !id || id.trim() !== id)) throw new Error('MLB farm requires 30 or 32 unique parent clubs');
+  if (![30, 32, 34].includes(teamIds.length) || new Set(teamIds).size !== teamIds.length || teamIds.some((id) => !id || id.trim() !== id)) throw new Error('MLB farm requires 30 or 32 unique parent clubs');
   if (MLB_BASE_IDS.some((id) => !teamIds.includes(id))) throw new Error('MLB farm must retain every base parent club');
   if (teamIds.length === 30) return [112, 117].map((league) => ({ id: `aaa-${league}`, teamIds: tripleA.filter((team) => team.league === league).map((team) => parents.get(team.id)!).sort() }));
   const own = (map: Readonly<Record<string, string>>, id: string) => Object.prototype.hasOwnProperty.call(map, id) ? map[id] : undefined;
@@ -27,7 +27,7 @@ export function mlbFarmGroups(teamIds: readonly string[], assignments: Readonly<
   const groupOf = (id: string) => baseGroup(id) ?? own(assignments, id);
   if (teamIds.some((id) => !groupOf(id))) throw new Error('Expansion farm clubs need explicit group assignments');
   const groups = ['aaa-a', 'aaa-b'].map((id) => ({ id, teamIds: teamIds.filter((team) => groupOf(team) === id).sort() }));
-  if (groups.some((group) => group.teamIds.length !== 16)) throw new Error('Expanded AAA groups require sixteen clubs each');
+  if (groups.some((group) => group.teamIds.length !== teamIds.length/2)) throw new Error('Expanded AAA groups require sixteen clubs each');
   return groups;
 }
 
@@ -36,10 +36,16 @@ export function mlbFarmGroups(teamIds: readonly string[], assignments: Readonly<
 export function mlbFarmSchedule(teamIds: string[], _year: number, _seed: string, assignments?: Readonly<Record<string, string>>): LeagueSchedule {
   const groups = mlbFarmGroups(teamIds, assignments);
   const groupOf = new Map(groups.flatMap((group) => group.teamIds.map((id) => [id, group.id] as const)));
+  const pairCount=(a:string,b:string)=>{
+    if(a===b||groupOf.get(a)!==groupOf.get(b))return 0;
+    if(teamIds.length!==34)return 10;
+    const ids=groups.find(g=>g.id===groupOf.get(a))!.teamIds;const gap=Math.abs(ids.indexOf(a)-ids.indexOf(b));
+    return 9+(Math.min(gap,ids.length-gap)<=3?1:0);
+  };
   const shape: LeagueSchedule = {
     games: 150, leagues: groups.map((group) => ({ id: group.id, divisions: [group.teamIds] })), interleague: { kind: 'mixed' },
     opponents: teamIds.length === 30 ? { kind: 'fixtures', fixtures: historicalFixtures }
-      : { kind: 'matrix', counts: teamIds.map((a) => teamIds.map((b) => a !== b && groupOf.get(a) === groupOf.get(b) ? 10 : 0)),
+      : { kind: 'matrix', counts: teamIds.map((a) => teamIds.map((b) => pairCount(a,b))),
         calendar: { opening: '04-01', closing: '09-20', distribution: 'spread-over-window', offWeekdays: [], breaks: [] } },
   };
   validateSchedule(shape, teamIds);

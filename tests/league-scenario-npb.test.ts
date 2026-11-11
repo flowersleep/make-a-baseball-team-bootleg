@@ -1,0 +1,48 @@
+import {beforeEach,afterEach,expect,it} from 'vitest';
+import {createLeague} from '../src/league/history';
+import {setEra} from '../src/league/era';
+import {apply} from '../src/league/actions';
+import {autoDecision} from '../src/league/expansion';
+import {registeredIds,type ExpansionSettings} from '../src/league/state';
+import {stateProblem} from '../src/save/check';
+import {takeOver} from '../src/league/takeover';
+import {careerRelocationDecision} from '../src/league/league-scenario-events';
+import {resolveRelocation} from '../src/league/relocation';
+import {npbGameRules} from '../src/rules/profiles/npb';
+import {developmentOpen} from '../src/league/features';
+import {projectOptions} from '../src/league/ballpark';
+import {registerProfileForTest} from '../src/rules/profile';
+import {NPB_PROFILE} from '../src/rules/profiles/npb';
+let remove:()=>void;beforeEach(()=>{remove=registerProfileForTest(NPB_PROFILE)});
+const settings:ExpansionSettings={name:'센다이 노스윈즈',short:'노스윈즈',parentName:'구단주',parentType:'conglomerate',color:'#0f6e8c',cityId:'sendai',stadium:'existing',promotion:'immediate',difficulty:'normal',scenario:null,leagueScenario:'npbRealignment'};
+afterEach(()=>{remove();setEra(null)});
+it('starts the realignment with twelve clubs, protects 25, transfers contracts and plays after drafting',()=>{
+ const s=createLeague('career-merger-a',undefined,-22,false,undefined,{league:'npb'});
+ expect(s.year).toBe(2004);expect(s.teams).toHaveLength(12);
+ const before=Object.fromEntries(Object.values(s.players).map(p=>[p.id,JSON.stringify(p.contract?.salaries)]));
+ apply(s,{kind:'found',settings});
+ expect(s.pending?.kind).toBe('released');
+ if(s.pending?.kind!=='released')throw Error('Missing distribution');
+ expect(s.pending.mergerDraft).toBe(true);expect(s.pending.max).toBe(70);
+ const pool=new Set(s.pending.candidates);
+ expect(registeredIds(s,'npb-p02').filter(id=>!pool.has(id))).toHaveLength(25);
+ const input=autoDecision(s)!;apply(s,{kind:'decide',input});
+ expect(registeredIds(s,'npb-p04')).toHaveLength(70);expect(s.teams).toHaveLength(12);
+ for(const id of registeredIds(s,'npb-p04'))expect(JSON.stringify(s.players[id]!.contract?.salaries)).toBe(before[id]);
+ expect(stateProblem(s)).toBeNull();
+ const start=s.profileCalendar?.date;apply(s,{kind:'days',days:7});expect(s.profileCalendar?.date).not.toBe(start);
+ expect(stateProblem(JSON.parse(JSON.stringify(s)))).toBeNull();
+ // First-winter relocation uses the same refusal path; no random forced relocation.
+ s.user=null;s.pending=null;takeOver(s,{...settings,leagueScenario:'npbHokkaido',takeoverClub:'npb-c05'});
+ const d=careerRelocationDecision(s,s.year);expect(d?.kind).toBe('relocate');
+ if(d?.kind!=='relocate')throw Error('Missing relocation');
+ resolveRelocation(s,d,'refuse',s.year);expect(s.user!.settings.cityId).toBe('club:npb-c05');
+ expect(careerRelocationDecision(s,s.year)).toBeNull();
+ s.phase='offseason';s.user!.fund=1e9;expect(projectOptions(s).find(p=>p.kind==='newPark')!.blocked).toBeNull();
+},300_000);
+it('opens historical NPB features only in the historical career, leaving normal profiles alone',()=>{
+ const game={year:1965,homeId:'npb-p02',awayId:'npb-c01',phase:'regular' as const};
+ setEra({league:'npb',era:-61});expect(npbGameRules(game).designatedHitter).toBe(false);expect(developmentOpen(1965)).toBe(false);
+ expect(npbGameRules({...game,year:1975}).designatedHitter).toBe(true);expect(developmentOpen(2005)).toBe(true);
+ setEra({league:'npb'});expect(npbGameRules(game).designatedHitter).toBe(true);expect(developmentOpen(1965)).toBe(true);
+});

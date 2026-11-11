@@ -736,7 +736,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
               ? __i18n_k("ui.decision.decision.09fd3350")
               : d.kind === 'tryout'
               ? __i18n_k("ui.decision.decision.a744187e")
-              : __i18n_k("ui.decision.decision.b8168578"), value2: ' ', max: d.max, size: selected.size })}</p>
+              : d.mergerDraft ? __i18n_k('port.content.scenario.mergerTitle') : __i18n_k("ui.decision.decision.b8168578"), value2: ' ', max: d.max, size: selected.size })}</p>
           <PlayerTable league={league} players={byValue(d.candidates)} selected={selected} toggle={toggle} onPlayer={onPlayer} max={d.max} />
         </>
       );
@@ -2032,7 +2032,7 @@ export function Decision({ league, onSubmit, onPlayer, onAct }: Props) {
       <div class={newUi ? 'decision-head' : undefined}>
         <h2 id="decision-title">{d.kind === 'developmentRights' ? developmentRightsText('title') : d.kind === 'secondSubmit' ? draftMessage('submitTitle') :
           (d.kind === 'secondPick' || d.kind === 'secondProtect') && d.rule5 ? __i18n_t('port.us.rule5.title') :
-          d.kind === 'secondPick' && draftPolicy() ? adminText('activeDraft') : __i18n_display(TITLES[d.kind])}</h2>
+          d.kind === 'released' && d.mergerDraft ? __i18n_t('port.content.scenario.mergerTitle') : d.kind === 'secondPick' && draftPolicy() ? adminText('activeDraft') : __i18n_display(TITLES[d.kind])}</h2>
         {__i18n_display(decisionTip(d.kind) && (
           <Help title={__i18n_t("ui.decision.decision.dcde1318")}>
             {__i18n_display(decisionTip(d.kind)!.body.map((line) => (

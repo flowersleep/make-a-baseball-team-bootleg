@@ -1,3 +1,4 @@
+import {careerRelocationDecision,careerRelocated} from './league-scenario-events';
 import { clubContentEnabled } from '../content/flags';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.37 (the user's request): the parent wants to move our club out of a small market (the 현대 유니콘스 case: from
@@ -12,7 +13,7 @@ import { k as __i18n_k } from '../i18n/index';
    board likelier to give in each time (three tries, then it stays where it is), or drops the plan (the parent is
    more put out; the old fans are relieved). A citizen club belongs to its city and does not move. */
 import { rng } from '../draftroom';
-import { CITIES, cityById, type City } from '../club/cities';
+import { candidateCities, cityById, type City } from '../club/cities';
 import { addAlert } from './alerts';
 import { clubState } from './fans';
 import { eulreul, iga, ro } from './josa';
@@ -51,7 +52,7 @@ export function takenCities(s: LeagueState): Set<string> {
 /** Free cities with a bigger market than `than`, biggest first. */
 export function biggerCities(s: LeagueState, than: number, except: string[] = []): City[] {
   const taken = takenCities(s);
-  return CITIES.filter((c) => !taken.has(c.id) && !except.includes(c.id) && c.market >= than + RELOCATE.gap).sort((a, b) => b.market - a.market);
+  return candidateCities().filter((c) => !taken.has(c.id) && !except.includes(c.id) && c.market >= than + RELOCATE.gap).sort((a, b) => b.market - a.market);
 }
 
 /** The board's chance of saying yes. */
@@ -63,6 +64,7 @@ export function approveChance(from: City, to: City, tries: number): number {
 /** The winter's turn: a retry from a temporary home, or now and then the parent's proposal. */
 export function relocationDecision(s: LeagueState, year: number): Decision | null {
   const u = s.user;
+  const scripted=careerRelocationDecision(s,year);if(scripted)return scripted;
   if (!u || clubContentEnabled()&&u.independent || u.settings.parentType === 'citizen' || year < u.firstTeamYear + RELOCATE.after - 1) return null;
   const r = rng(`${s.seed}|relocate|${year}`);
   const plan = u.relocation;
@@ -135,6 +137,7 @@ export function relocate(s: LeagueState, cityId: string, year: number, temporary
   if (team.name.startsWith(from.name)) team.name = to.name + team.name.slice(from.name.length);
   const seats = to.stadium.seats;
   team.stadium = { name: to.stadium.name, size: seats < 10_000 ? 'small' : seats >= 20_000 ? 'large' : 'medium', capacity: seats, ownership: 'municipalLease' };
+  careerRelocated(s,year,cityId);
   const c = clubState(s, u.teamId);
   const fresh = FANS.newClub.base + to.market * FANS.newClub.perMarket;
   c.popularity = Math.round(c.popularity * RELOCATE.keep + fresh * (1 - RELOCATE.keep));

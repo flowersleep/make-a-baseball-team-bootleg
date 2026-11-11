@@ -218,7 +218,7 @@ export type Decision =
   /** 1.9.8: `eligible` — a territorial (1차) pick: only these (the region's high-school players) may be taken. */
   | { kind: 'draftPick'; overall: number; label: string; eligible?: PlayerId[]; nomination?: { attempt: number }; development?: boolean; canPass?: boolean }
   | { kind: 'specialDraft'; lists: Record<TeamId, PlayerId[]>; protectedCount: number; fee: number; distribution?: { round: number; turn: number } }
-  | { kind: 'released'; candidates: PlayerId[]; max: number }
+  | { kind: 'released'; candidates: PlayerId[]; max: number; mergerDraft?: true }
   | {
       kind: 'foreign';
       candidates: PlayerId[];

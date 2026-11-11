@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import { DifficultyStars } from '../../presentation/DifficultyStars';
 import { Icon } from '../../presentation/Icon';
 import { fictionalText } from '../../presentation/fictional-labels';
-import { getDisplayLocale as getLocale } from '../../i18n/index';
+import { getDisplayLocale as getLocale,displayText as __i18n_displayText } from '../../i18n/index';
 import { profileFoundingT as __i18n_t, profileFoundingK as __i18n_k, profileFoundingRisks as foundingRisks } from '../profile-founding-ui';
 import { PARENT_COMPANY_TYPES, type ParentCompanyType } from '../../club/types';
 import { budgetFor, STADIUM_PLANS } from '../../league/expansion';
@@ -86,7 +86,7 @@ export function NextNewGame({
     <section class="new-game next-new" style={accentStyle(f.color, f.dark)}>
       <div class="ng-layout">
         <div class="ng-form">
-          {(!def || def.free) && eras.length > 0 && <Row label={__i18n_t("ui.next.newGame.text.4b8b4a20")}><div class="chip-row">
+          {!f.contentDef && (!def || def.free) && eras.length > 0 && <Row label={__i18n_t("ui.next.newGame.text.4b8b4a20")}><div class="chip-row">
             <button type="button" class="chip-btn" aria-pressed={!f.scenario} onClick={() => pick(null)}>2026</button>
             {eras.map(x => <button type="button" class="chip-btn" aria-pressed={f.scenario===x.id} onClick={() => pick(x.id)}>{x.title}</button>)}
           </div></Row>}
@@ -94,11 +94,11 @@ export function NextNewGame({
             <div class="ng-names">
               <label>
                 <span>{__i18n_t("ui.next.newGame.text.3417788b")}</span>
-                <input value={fictionalText(f.name, getLocale())} maxLength={12} disabled={locked.has('name')} placeholder={displayName} onInput={(e) => f.setName((e.currentTarget as HTMLInputElement).value)} />
+                <input value={fictionalText(__i18n_displayText(f.name), getLocale())} maxLength={12} disabled={locked.has('name')} placeholder={displayName} onInput={(e) => f.setName((e.currentTarget as HTMLInputElement).value)} />
               </label>
               <label class="short">
                 <span>{__i18n_t("ui.next.newGame.text.7d2842b0")}</span>
-                <input value={fictionalText(f.short, getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={f.leagueId === 'npb' && !f.short.trim() ? f.cityLabel(city) : rec.short} onInput={(e) => f.setShort((e.currentTarget as HTMLInputElement).value)} />
+                <input value={fictionalText(__i18n_displayText(f.short), getLocale())} maxLength={4} disabled={locked.has('short')} placeholder={f.leagueId === 'npb' && !f.short.trim() ? f.cityLabel(city) : rec.short} onInput={(e) => f.setShort((e.currentTarget as HTMLInputElement).value)} />
               </label>
               <div class="dots" role="radiogroup" aria-label={__i18n_t("ui.newGame.newGame.4b828e65")}>
                 {COLORS.map((c) => (
@@ -128,7 +128,7 @@ export function NextNewGame({
                   <strong>{f.cityLabel(c)}</strong>
                   <Bar v={c.population} max={maxPop} />
                   <span class="city-facts">
-                    <span>{__i18n_t("ui.next.newGame.text.5781354d", { n: Math.round(c.population / 10000) })}</span>
+                    <span>{__i18n_t('port.content.start.population',{count:c.population.toLocaleString(getLocale())})}</span>
                     <span>
                       {__i18n_t("ui.next.newGame.text.a566fa28", { n: (c.stadium.seats / 1000).toFixed(1) })}
                       {!c.stadium.real && <em class="minus"> {__i18n_t("ui.next.newGame.text.ee33dfee")}</em>}
@@ -169,7 +169,7 @@ export function NextNewGame({
           </Row>
 
           <Row label={__i18n_t("ui.next.newGame.text.48bea069")}>
-            <div class="timeline-pick" role="radiogroup" aria-label={__i18n_t("ui.next.newGame.text.48bea069")}>
+            {f.contentDef?.id==='npbRealignment'?<p>{y0} · {__i18n_t("ui.next.newGame.text.f3290301")}</p>:<div class="timeline-pick" role="radiogroup" aria-label={__i18n_t("ui.next.newGame.text.48bea069")}>
               <button type="button" role="radio" class="timeline" aria-checked={f.promotion === 'afterFutures'} disabled={locked.has('promotion')} onClick={() => f.setPromotion('afterFutures')}>
                 <span>
                   <b>{y0}</b> {__i18n_t("ui.next.newGame.text.15d3e44b")}
@@ -190,7 +190,7 @@ export function NextNewGame({
                 </span>
                 <span class="none">—</span>
               </button>
-            </div>
+            </div>}
           </Row>
 
           <Row label={__i18n_t("ui.next.newGame.text.e8ee93fa")}>
@@ -219,7 +219,7 @@ export function NextNewGame({
             <Row label={__i18n_t("ui.newGame.newGame.5b164a3b")}>
               <div class="parent-grid">
                 {(Object.keys(STADIUM_PLANS) as Stadium[]).map((k) => (
-                  <button key={k} type="button" class="pick-card" aria-pressed={k === f.stadium} onClick={() => f.setStadium(k)}>
+                  <button key={k} type="button" class="pick-card" aria-pressed={k === f.stadium} disabled={locked.has('stadium')} onClick={() => f.setStadium(k)}>
                     <strong>{STADIUM_PLANS[k].label}</strong>
                     <span class="muted small">{k === 'existing' ? __i18n_k("ui.newGame.newGame.bae3c0d0", { name: f.cityLabel(city,'stadium'), value: city.stadium.seats.toLocaleString('ko-KR') }) : __i18n_k("ui.newGame.newGame.67558972", { opens: STADIUM_PLANS[k].opens, name: f.cityLabel(city,'stadium') })}</span>
                   </button>
@@ -265,7 +265,7 @@ export function NextNewGame({
             </div>
             <div>
               <dt>{__i18n_t("ui.next.newGame.text.48bea069")}</dt>
-              <dd>{f.promotion === 'afterFutures' ? __i18n_t("ui.next.newGame.text.8ba1ac8b", { year: y0 + 2 }) : __i18n_t("ui.next.newGame.text.d27597e6", { year: y0 + 1 })}</dd>
+              <dd>{f.promotion === 'afterFutures' ? __i18n_t("ui.next.newGame.text.8ba1ac8b", { year: y0 + 2 }) : __i18n_t("ui.next.newGame.text.d27597e6", { year: f.twelveFrom })}</dd>
             </div>
             {def && (
               <div>

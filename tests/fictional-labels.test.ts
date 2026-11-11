@@ -10,11 +10,12 @@ const memory = () => {
 afterEach(() => { memory(); loadFictionalNames(); vi.unstubAllGlobals(); });
 describe('Steam display labels', () => {
   it('covers domestic fields, every overseas club used by the simulation, and six leagues', () => {
-    expect(FICTIONAL_CATALOG).toHaveLength(99);
+    expect(FICTIONAL_CATALOG.filter(row=>row.group!=='scenario')).toHaveLength(99);
+    expect(FICTIONAL_CATALOG.filter(row=>row.group==='scenario')).toHaveLength(12);
     expect(FICTIONAL_CATALOG.filter(row => row.id.startsWith('overseas:'))).toHaveLength(44);
     expect(FICTIONAL_CATALOG.filter(row => row.group === 'league')).toHaveLength(6);
     expect(FICTIONAL_CATALOG.filter(row => row.group === 'tournament')).toHaveLength(9);
-    expect(new Set(FICTIONAL_CATALOG.map(row => row.id)).size).toBe(99);
+    expect(new Set(FICTIONAL_CATALOG.map(row => row.id)).size).toBe(111);
   });
   it('replaces actual club names in old reports without replacing ordinary words or player substrings', () => {
     expect(fictionalText('LG는 한화와 경기', 'ko', true)).toBe('제미니스는 팰컨스와 경기');

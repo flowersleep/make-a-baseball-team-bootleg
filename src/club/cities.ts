@@ -1,3 +1,4 @@
+import {careerCity} from './career-cities';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
 /* Candidate homes for the expansion club. Population is the 2022-11 resident count (Korean Wikipedia
@@ -68,4 +69,4 @@ export const REAL_CLUB_CITIES: City[] = [
 ];
 
 export const candidateCities = () => leagueProfile().founding?.cities() ?? CITIES;
-export const cityById = (id: string) => leagueProfile().founding ? candidateCities().find((c) => c.id === id) : CITIES.find((c) => c.id === id) ?? SCENARIO_CITIES.find((c) => c.id === id) ?? REAL_CLUB_CITIES.find((c) => c.id === id) ?? NORTH_CITIES.find((c) => c.id === id);
+export const cityById = (id: string) => leagueProfile().founding ? (candidateCities().find((c) => c.id === id) ?? careerCity(id,leagueProfile().id,candidateCities()[0])) : CITIES.find((c) => c.id === id) ?? SCENARIO_CITIES.find((c) => c.id === id) ?? REAL_CLUB_CITIES.find((c) => c.id === id) ?? NORTH_CITIES.find((c) => c.id === id);

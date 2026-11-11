@@ -11990,5 +11990,12 @@
   "port.content.scenario.noMedal": "메달 없음",
   "port.content.scenario.progress": "목표 평가 {played}/{total}시즌",
   "port.content.scenario.signingBan": "이 시나리오의 FA 영입 금지 기간입니다.",
-  "port.content.scenario.invalidSave": "시나리오 진행 기록을 확인할 수 없습니다. 백업을 선택해 주세요."
+  "port.content.scenario.invalidSave": "시나리오 진행 기록을 확인할 수 없습니다. 백업을 선택해 주세요.",
+  "port.content.scenario.city.sapporo": "삿포로",
+  "port.content.scenario.city.montreal": "몬트리올",
+  "port.content.scenario.city.montrealPark": "몬트리올 시립구장",
+  "port.content.scenario.mergerTitle": "합병 구단 분배 지명",
+  "port.content.scenario.mergerCount": "보호 명단 밖에서 {count}명을 선택해 선수단을 구성하세요.",
+  "port.content.start.alignment": "{year}년 진입 · {count}개 구단 편성",
+  "port.content.start.population": "인구 {count}명"
 }

@@ -1922,5 +1922,137 @@
       "WBSC U-23 Baseball World Cup (U-23 national team)",
       "WBSC U-23野球ワールドカップ（U-23代表）"
     ]
+  },
+  {
+    "id": "scenario:sendai:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "센다이 노스윈즈",
+      "en": "Sendai Northwinds",
+      "ja": "仙台ノースウインズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:sendai:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "노스윈즈",
+      "en": "Northwinds",
+      "ja": "ノースウインズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:montreal:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "몬트리올 보야저스",
+      "en": "Montreal Voyageurs",
+      "ja": "モントリオール・ヴォヤジャーズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:montreal:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "보야저스",
+      "en": "Voyageurs",
+      "ja": "ヴォヤジャーズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:nashville:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "내슈빌 스트링스",
+      "en": "Nashville Strings",
+      "ja": "ナッシュビル・ストリングス"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:nashville:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "스트링스",
+      "en": "Strings",
+      "ja": "ストリングス"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:saltLake:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "솔트레이크 피크스",
+      "en": "Salt Lake Peaks",
+      "ja": "ソルトレイク・ピークス"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:saltLake:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "피크스",
+      "en": "Peaks",
+      "ja": "ピークス"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:portland:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "포틀랜드 팀버라인스",
+      "en": "Portland Timberlines",
+      "ja": "ポートランド・ティンバーラインズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:portland:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "팀버라인스",
+      "en": "Timberlines",
+      "ja": "ティンバーラインズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:charlotte:name",
+    "group": "scenario",
+    "field": "name",
+    "defaults": {
+      "ko": "샬럿 크라운스",
+      "en": "Charlotte Crowns",
+      "ja": "シャーロット・クラウンズ"
+    },
+    "aliases": []
+  },
+  {
+    "id": "scenario:charlotte:short",
+    "group": "scenario",
+    "field": "short",
+    "defaults": {
+      "ko": "크라운스",
+      "en": "Crowns",
+      "ja": "クラウンズ"
+    },
+    "aliases": []
   }
 ]

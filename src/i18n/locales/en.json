@@ -11990,5 +11990,12 @@
   "port.content.scenario.noMedal": "No medal",
   "port.content.scenario.progress": "Goal progress: {played}/{total} seasons",
   "port.content.scenario.signingBan": "Free-agent signings are restricted in this scenario’s opening seasons.",
-  "port.content.scenario.invalidSave": "The scenario record is invalid. Choose a backup."
+  "port.content.scenario.invalidSave": "The scenario record is invalid. Choose a backup.",
+  "port.content.scenario.city.sapporo": "Sapporo",
+  "port.content.scenario.city.montreal": "Montreal",
+  "port.content.scenario.city.montrealPark": "Montreal Municipal Park",
+  "port.content.scenario.mergerTitle": "Merger distribution draft",
+  "port.content.scenario.mergerCount": "Select {count} unprotected players to complete your roster.",
+  "port.content.start.alignment": "{count}-club alignment from entry in {year}",
+  "port.content.start.population": "Population {count}"
 }

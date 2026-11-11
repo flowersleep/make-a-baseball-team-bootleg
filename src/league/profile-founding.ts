@@ -1,3 +1,4 @@
+import {mlbCareerAlignment} from '../rules/profiles/mlb-career-alignment';
 import { getLocale } from '../i18n';
 import messages from '../i18n/profiles/npb-founding.json';
 import { leagueProfile } from '../rules/profile';
@@ -15,6 +16,7 @@ export function foundingAssignments(settings: ExpansionSettings, userId: string,
   if (!policy) return undefined;
   if (policy.resolveAssignments) {
     if (!context) throw new Error('Automatic founding assignments need the saved seed and first-team year');
+    if(settings.leagueScenario==='mlbExpansion'||settings.leagueScenario==='mlbMontreal')return mlbCareerAlignment({...context,cityId:settings.cityId,userId,companionId});
     return policy.resolveAssignments({ ...context, cityId: settings.cityId, userId, companionId });
   }
   const choice = settings.profileAssignment;

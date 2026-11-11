@@ -1,3 +1,4 @@
+import {careerPostingDecision,noteCareerPosting,careerWinterEvents} from './league-scenario-events';
 import {scoreCareerSeason} from './league-scenario-medals';
 import {applyCareerBudget,careerDevelopmentCap} from './league-scenario-effects';
 import {clubContentEnabled} from '../content/flags';
@@ -219,6 +220,7 @@ function payForeignOptions(s: LeagueState) {
 const operatingPayrollBase = (s:LeagueState) => clubContentEnabled()&&s.user?.takeoverPayrollBase!==undefined?s.user.takeoverPayrollBase:budgetFor(s.user!.settings).payrollBudget;
 
 export function yearlyGrant(s: LeagueState) {
+  careerWinterEvents(s,s.offseason?.year??s.year);
   openNewStadium(s);
   payForeignOptions(s);
   const u = s.user;
@@ -372,6 +374,7 @@ export function sponsorDecision(s: LeagueState, year: number): Decision | null {
 const postedIds = (input: Extract<AnnualInput, { kind: 'posting' }>) => input.ids ?? (input.id ? [input.id] : []);
 
 export function postingDecision(s: LeagueState, next: number): Decision | null {
+  const scripted=careerPostingDecision(s,next);if(scripted!==undefined)return scripted;
   const u = s.user!;
   if (next <= u.firstTeamYear) return null;
   const candidates = postingCandidates(s, u.teamId, next).map((p) => p.id);
@@ -821,6 +824,7 @@ export function resolveAnnual(s: LeagueState, d: Decision, input: AnnualInput): 
     case 'posting': {
       const dd = d as Extract<Decision, { kind: 'posting' }>;
       const ids = postedIds(input);
+      noteCareerPosting(s,ids);
       for (const id of dd.candidates) {
         const name = s.players[id]!.name;
         if (ids.includes(id)) note(u, year, postingNote(s, post(s, id, next), name));

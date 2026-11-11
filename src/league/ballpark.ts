@@ -1,3 +1,5 @@
+import {foreignCareerEra} from './era';
+import {careerScenario} from './league-scenario-effects';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -53,7 +55,7 @@ export function projectOptions(s: LeagueState): ProjectOption[] {
       cost: prices?.newPark ?? B.newCost,
       opens: next + B.newYears - 1,
       note: __i18n_k("league.ballpark.projectOptions.note.e1639571", { value: next + B.newYears - 1 }),
-      blocked: planned ? __i18n_k("league.ballpark.projectOptions.blocked.a335d518") : cap >= B.newSeats ? __i18n_k("league.ballpark.projectOptions.blocked.2b425661") : (u.projects ?? []).some((p) => p.kind === 'newPark' && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.newPark ?? B.newCost),
+      blocked: planned ? __i18n_k("league.ballpark.projectOptions.blocked.a335d518") : cap >= B.newSeats && !careerScenario(s)?.needs.includes('newPark') ? __i18n_k("league.ballpark.projectOptions.blocked.2b425661") : (u.projects ?? []).some((p) => p.kind === 'newPark' && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.newPark ?? B.newCost),
     },
     // 2.0.42 (the user's request): past 40,000 seats, a Camp Nou of our own.
     {
@@ -71,7 +73,7 @@ export function projectOptions(s: LeagueState): ProjectOption[] {
       cost: prices?.dome ?? B.domeCost,
       opens: next + B.domeYears - 1,
       note: __i18n_k("league.ballpark.text.15b22bf3", { opens: next + B.domeYears - 1 }),
-      blocked: team.stadium.size === 'dome' ? __i18n_k("league.ballpark.text.bb64c0a7") : (u.projects ?? []).some((p) => (p.kind === 'newPark' || p.kind === 'dome') && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.dome ?? B.domeCost),
+      blocked: foreignCareerEra()&&s.league==='npb'&&next<1988 ? __i18n_k('league.features.text.22c45d53',{year:1988}) : team.stadium.size === 'dome' ? __i18n_k("league.ballpark.text.bb64c0a7") : (u.projects ?? []).some((p) => (p.kind === 'newPark' || p.kind === 'dome') && p.opens >= next) ? __i18n_k("league.ballpark.projectOptions.blocked.908d3d51") : common(prices?.dome ?? B.domeCost),
     },
   ];
 }

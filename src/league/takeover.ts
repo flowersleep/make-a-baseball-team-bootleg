@@ -1,3 +1,5 @@
+import {startCareerEvents} from './league-scenario-events';
+import {setGoals} from './parent';
 /** New-career appointment. Does not run founding, draft players, or replace the club's books. */
 import { k } from '../i18n';
 import { leagueScenario, type LeagueScenario } from '../content/scenarios/catalog';
@@ -55,4 +57,7 @@ export function takeOver(s: LeagueState, settings: ExpansionSettings): void {
   s.user.settledAt = s.user.ledger.length;
   s.managedClubs ??= {};
   syncCampus(s);
+  startCareerEvents(s);
+  setGoals(s,s.year);
+  if(s.user.goals)s.user.goals.rank=pkg.rankGoal;
 }

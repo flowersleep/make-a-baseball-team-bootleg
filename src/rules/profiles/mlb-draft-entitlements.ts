@@ -109,7 +109,7 @@ function validateBase(request: MlbDraftEntitlementsRequest): Map<number, Map<str
   if (!request || !calendarYear(request.year) || !Array.isArray(request.baseOrder) || !Array.isArray(request.basePicks) || !Array.isArray(request.compensations) || !Array.isArray(request.forfeitures)) invalid('request');
   const policy = mlbPlanPolicy(request.policy);
   const clubs = new Set(request.baseOrder), count = request.baseOrder.length;
-  if (![30, 32].includes(count) || clubs.size !== count || request.baseOrder.some(id => !nonempty(id)) || request.basePicks.length !== count * policy.rounds) invalid('ordinary order size');
+  if (![30, 32, 34].includes(count) || clubs.size !== count || request.baseOrder.some(id => !nonempty(id)) || request.basePicks.length !== count * policy.rounds) invalid('ordinary order size');
   validateLottery(request.lottery, clubs, policy.lotteryPicks);
   const orderByRound = new Map<number, Map<string, number>>();
   for (let round = 1; round <= policy.rounds; round++) {
@@ -124,7 +124,8 @@ function validateBase(request: MlbDraftEntitlementsRequest): Map<number, Map<str
   }
   const actualFirst = request.basePicks.slice(0, count).map(pick => pick.teamId);
   const eligible = request.lottery.entries.map(entry => entry.teamId);
-  const priority = count === 32 && eligible.length === 18 ? actualFirst.slice(policy.lotteryPicks, policy.lotteryPicks + 2) : [];
+  const expansionCount=count-eligible.length-12;
+  const priority = [2,4].includes(expansionCount) ? actualFirst.slice(policy.lotteryPicks, policy.lotteryPicks + expansionCount) : [];
   if (priority.some((id, index) => eligible.includes(id) || id !== request.baseOrder[index])) invalid('expansion lottery placement');
   const expectedFirst = [
     ...request.lottery.winners,

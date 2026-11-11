@@ -12,6 +12,7 @@ export interface ProfileClubAssignments {
     user: { teamId: string; cityId: string; league: string };
     companion: { teamId: string; cityId: string; league: string };
     objectiveMetres?: Record<string, number>;
+    established?: {teamId:string;cityId:string;league:string}[];
   };
 }
 
