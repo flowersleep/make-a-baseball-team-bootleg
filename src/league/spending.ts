@@ -1,3 +1,4 @@
+import { noteLegacyCityInvestment } from './club-city-effects';
 import { hasClubJet,investmentEffect } from './club-investments';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
@@ -151,6 +152,7 @@ export function spend(s: LeagueState, kind: SpendKind, tier = 0) {
       sp.cityYear = s.year;
       sp.cityCount = (sp.cityCount ?? 0) + 1;
       sp.cityTotal = (sp.cityTotal ?? 0) + cost;
+      noteLegacyCityInvestment(s);
       u.ledger.push({ year: s.year, label: __i18n_k("league.spending.text.f6661869"), amount: -cost, capital: true });
       (u.log ??= []).push({ year: s.year, text: __i18n_k("league.spending.text.a6216900", { cost: Math.round(cost / 10_000), pct: Math.round(gain * 100) }) });
       break;

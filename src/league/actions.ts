@@ -1,3 +1,4 @@
+import { requestCityProject } from './club-city';
 import { buyInvestment,cancelInvestment } from './club-investments';
 import { installEquipment } from './club-equipment';
 import { hasProfileBoard, setProfileBoardOn, setProfileRule } from './profile-board-meeting';
@@ -165,6 +166,7 @@ export type Action =
   | { kind: 'campus'; action: CampusAction }
   | { kind: 'equipment'; id: string }
   | { kind: 'investment'; id: string; cancel?: boolean }
+  | { kind: 'cityProject'; id: string }
   /** The general manager gives one of our players a uniform number (V0.12). */
   | { kind: 'number'; id: PlayerId; number: number }
   /** 1.9.3 (nicknames.ts): the general manager's own nickname for one of our players (empty: the fans' again). */
@@ -244,7 +246,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -489,6 +491,8 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'learnPitch':
       planLearn(s, action.id, action.type);
       break;
+    case 'cityProject':
+      requestCityProject(s,action.id);break;
     case 'investment':
       if(action.cancel)cancelInvestment(s,action.id);else buyInvestment(s,action.id);
       break;

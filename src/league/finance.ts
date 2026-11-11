@@ -1,3 +1,5 @@
+import { clubContentEnabled } from '../content/flags';
+import { clubCityEffect } from './club-city-effects';
 import { investmentReport,settleInvestments } from './club-investment-finance';
 import { investmentRevenueShare } from './club-investments';
 import { campusEffect } from './club-campus';
@@ -178,11 +180,11 @@ export function clubReport(s: LeagueState, teamId: TeamId, year: number, shares:
     naming: team.parent.type === 'namingRights' ? namingFee(s, teamId) : 0,
     // The user's club (V0.10): its best-loved players sell shirts, and its shops sell more food.
     merchandise: Math.round(fans * (E?.merchPerFan ?? F.merchPerFan) * heat * (1 + favouritesMerch(s, teamId))),
-    concessions: Math.round(fans * (longTerm ? (E?.concessions.operator ?? F.concessions.operator) : (E?.concessions.tenant ?? F.concessions.tenant)) * (1 + concessionsShare(s, teamId))),
+    concessions: Math.round((fans + (gate?.games??0)*clubCityEffect(s,'footfall',teamId,year)) * (longTerm ? (E?.concessions.operator ?? F.concessions.operator) : (E?.concessions.tenant ?? F.concessions.tenant)) * (1 + concessionsShare(s, teamId) + clubCityEffect(s,'concessionRevenue',teamId,year))),
     postseason: shares[teamId] ?? 0,
   };
-  revenue.sponsors = Math.round(revenue.sponsors * (1 + campusEffect(s,'sponsorRevenue',teamId,year)+investmentRevenueShare(s,'sponsor',teamId,year)));
-  revenue.merchandise = Math.round(revenue.merchandise * (1 + campusEffect(s,'merchRevenue',teamId,year)+investmentRevenueShare(s,'merch',teamId,year)));
+  revenue.sponsors = Math.round(revenue.sponsors * (1 + campusEffect(s,'sponsorRevenue',teamId,year)+investmentRevenueShare(s,'sponsor',teamId,year)+clubCityEffect(s,'sponsorRevenue',teamId,year)));
+  revenue.merchandise = Math.round(revenue.merchandise * (1 + campusEffect(s,'merchRevenue',teamId,year)+investmentRevenueShare(s,'merch',teamId,year)+clubCityEffect(s,'merchRevenue',teamId,year)));
   const homeGames = gate?.games ?? 0;
   const dome = team.stadium.size === 'dome';
   const upkeep = facilityUpkeep(s, teamId);
@@ -210,6 +212,7 @@ export function parentSupport(s: LeagueState, teamId: TeamId, deficit: number, y
   if(leagueProfile().serviceArbitration) return 0;
   if (deficit <= 0) return 0;
   if (teamId !== s.user?.teamId) return deficit;
+  if(clubContentEnabled()&&s.user.independent)return 0;
   // The founding years (before the first-team debut) are the owner's investment: all covered.
   if (year < s.user.firstTeamYear) return deficit;
   // 2.0.42: an independent club has no owner to cover it (spending.ts).

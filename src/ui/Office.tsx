@@ -1,3 +1,4 @@
+import { ClubCity } from './ClubCity';
 import { ClubInvestments } from './ClubInvestments';
 import { hasClubJet } from '../league/club-investments';
 import { clubContentEnabled } from '../content/flags';
@@ -43,7 +44,7 @@ import { checkSponsor, regionSchools, schoolRegion, SCHOOLS } from '../league/sc
 import { checkSpend, cityGain, costOf, SPEND, spendSeason, type SpendKind } from '../league/spending';
 import { CampusFacilities as Facilities } from './CampusFacilities';
 
-type Section = 'summary' | 'owner' | 'money' | 'fans' | 'staff' | 'ballpark' | 'facilities' | 'equipment' | 'rival' | 'ledger';
+type Section = 'summary' | 'owner' | 'money' | 'fans' | 'staff' | 'ballpark' | 'facilities' | 'equipment' | 'city' | 'rival' | 'ledger';
 const SECTIONS: [Section, string][] = [
   ['summary', __i18n_k("ui.office.sECTIONS.3ea27a4d")],
   ['owner', __i18n_k("ui.office.sECTIONS.cf76b767")],
@@ -53,6 +54,7 @@ const SECTIONS: [Section, string][] = [
   ['ballpark', __i18n_k("ui.office.sECTIONS.c2998c5f")],
   ['facilities', __i18n_k("ui.office.sECTIONS.b4de61be")],
   ['equipment', __i18n_k('port.content.equipment.ui.title')],
+  ['city', __i18n_k('port.content.city.ui.title')],
   ['rival', __i18n_k("ui.office.sECTIONS.a91a78ef")],
   ['ledger', __i18n_k("ui.office.sECTIONS.024b01c3")],
 ];
@@ -220,7 +222,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
   return (
     <>
       <div class="segmented office-tabs" role="group" aria-label={__i18n_t("ui.office.office.6bc69497")}>
-        {__i18n_display(SECTIONS.filter(([id])=>id!=='equipment'||clubContentEnabled()).map(([id, label]) => (
+        {__i18n_display(SECTIONS.filter(([id])=>!['equipment','city'].includes(id)||clubContentEnabled()).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>
             {__i18n_display(label)}
           </button>
@@ -646,6 +648,7 @@ export function Office({ league, onAct, setMsg, onPlayer }: { league: LeagueStat
       ))}
 
       {__i18n_display(section === 'facilities' && <Facilities league={league} act={act} />)}
+      {clubContentEnabled() && section === 'city' && <ClubCity league={league} act={act}/>}
       {clubContentEnabled() && section === 'equipment' && <AnalysisEquipment league={league} act={act} />}
 
       {__i18n_display(section === 'rival' && (

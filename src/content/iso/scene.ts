@@ -1089,10 +1089,10 @@ export function createSceneCanvas(canvas: HTMLCanvasElement) {
     },
     pick(sx: number, sy: number) { return last ? pickCell(sx, sy, last.world, viewOf(last.view)) : null; },
     /** Hit visible roofs/walls and badges, not the ground behind a tall building. */
-    pickItem(sx: number, sy: number): string | null {
+    pickItem(sx: number, sy: number, selectable?: ReadonlySet<string>): string | null {
       if (!last) return null;
       const pen = new Pen(g!, last.world, viewOf(last.view), PAL[last.world.time]);
-      const items = last.world.items.filter(it => it.sig || it.look === 'ballpark').map(it => {
+      const items = last.world.items.filter(it => selectable ? selectable.has(it.id) : it.sig || it.look === 'ballpark').map(it => {
         const r = pen.rect(it.x, it.y, it.w, it.d);
         return { it, r, depth: r.x + r.w + r.y + r.d };
       }).sort((a, b) => b.depth - a.depth || b.r.x - a.r.x);

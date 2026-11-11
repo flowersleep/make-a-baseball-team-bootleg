@@ -1,3 +1,4 @@
+import { clubCityEffect } from './club-city-effects';
 import { investmentAnnual,investmentRevenueShare } from './club-investments';
 import { equipmentMaintenance } from './club-equipment';
 import { clubContentEnabled } from '../content/flags';
@@ -52,8 +53,8 @@ export function profileCashOperatingPlans(s:LeagueState,date:string):Record<stri
     const opening=s.profileCash?.cash.clubs[team.id]?.opening.openedOn;
     const founding=expansion && opening?.startsWith(`${year}-`);
     const upkeep = team.id===s.user?.teamId && clubContentEnabled() ? campusNewUpkeep(s,team.id,year) : undefined;
-    const content = upkeep ? { maintenance:upkeep.ballpark, training:upkeep.training, equipment:equipmentMaintenance(s,team.id), investment:investmentAnnual(s,year,team.id), sponsorShare:campusEffect(s,'sponsorRevenue',team.id,year)+investmentRevenueShare(s,'sponsor',team.id,year), merchShare:campusEffect(s,'merchRevenue',team.id,year)+investmentRevenueShare(s,'merch',team.id,year) } : undefined;
-    plans[team.id]={plan,...(content ? {content} : {}),...(team.id===s.user?.teamId && s.user.settings.scenario ? {supportMultiplier:supportFactor(s.user.settings)} : {}),phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
+    const content = upkeep ? { maintenance:upkeep.ballpark, training:upkeep.training, equipment:equipmentMaintenance(s,team.id), investment:investmentAnnual(s,year,team.id), sponsorShare:campusEffect(s,'sponsorRevenue',team.id,year)+investmentRevenueShare(s,'sponsor',team.id,year)+clubCityEffect(s,'sponsorRevenue',team.id,year), merchShare:campusEffect(s,'merchRevenue',team.id,year)+investmentRevenueShare(s,'merch',team.id,year)+clubCityEffect(s,'merchRevenue',team.id,year) } : undefined;
+    plans[team.id]={plan,...(content ? {content} : {}),...(team.id===s.user?.teamId && (s.user.settings.scenario||clubContentEnabled()&&s.user.independent) ? {supportMultiplier:clubContentEnabled()&&s.user.independent?0:supportFactor(s.user.settings)} : {}),phase:founding?'founding':year<first?'preparation':'major',...(founding?{startedOn:opening}: {})};
   }
   return plans;
 }
@@ -191,7 +192,7 @@ export function recordProfileRegularGameCash(s:LeagueState,game:{id:string;home:
   if(s.user) assertProfileCashMirror(s.profileCash.cash,s.user.teamId,s.user.fund);
   const e=profileOf(s.league ?? 'kbo').economy!;
   if(!Number.isSafeInteger(attendance)||attendance<0) throw new Error('Invalid actual game attendance');
-  for(const [category,amount] of [['gate',attendance*e.ticket.price*(1+investmentRevenueShare(s,'gate',game.home))],['concessions',attendance*e.concessions.operator*(1+campusEffect(s,'concessionRevenue',game.home))],['game-operations',e.perHomeGame]] as const) {
+  for(const [category,amount] of [['gate',attendance*e.ticket.price*(1+investmentRevenueShare(s,'gate',game.home))],['concessions',(attendance+clubCityEffect(s,'footfall',game.home))*e.concessions.operator*(1+campusEffect(s,'concessionRevenue',game.home)+clubCityEffect(s,'concessionRevenue',game.home))],['game-operations',e.perHomeGame]] as const) {
     const amountCents=Math.round(amount*100_000),expense=category==='game-operations';
     applyProfileRuntimePayment(s.profileCash,{id:`game:${game.id}:${category}`,basis:'actual',kind:'payment',date:game.date,accountingYear:Number(game.date.slice(0,4)),category,evidenceRef:`completed-game:${game.id}`,
       ...(expense?{fromClubId:game.home,admission:'obligation' as const}:{toClubId:game.home}),amountCents});

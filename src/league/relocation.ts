@@ -1,3 +1,4 @@
+import { clubContentEnabled } from '../content/flags';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.37 (the user's request): the parent wants to move our club out of a small market (the 현대 유니콘스 case: from
    Incheon toward Seoul, a temporary home at Suwon that became for good). Now and then, a winter after the club has
@@ -62,7 +63,7 @@ export function approveChance(from: City, to: City, tries: number): number {
 /** The winter's turn: a retry from a temporary home, or now and then the parent's proposal. */
 export function relocationDecision(s: LeagueState, year: number): Decision | null {
   const u = s.user;
-  if (!u || u.settings.parentType === 'citizen' || year < u.firstTeamYear + RELOCATE.after - 1) return null;
+  if (!u || clubContentEnabled()&&u.independent || u.settings.parentType === 'citizen' || year < u.firstTeamYear + RELOCATE.after - 1) return null;
   const r = rng(`${s.seed}|relocate|${year}`);
   const plan = u.relocation;
   if (plan) {
@@ -89,6 +90,7 @@ export function relocationDecision(s: LeagueState, year: number): Decision | nul
 /** The general manager's answer. Returns the next decision (the board said no: temporary home or drop). */
 export function resolveRelocation(s: LeagueState, d: Extract<Decision, { kind: 'relocate' }>, answer: 'accept' | 'refuse' | 'temporary' | 'drop', year: number): Decision | null {
   const u = s.user!;
+  if(clubContentEnabled()&&u.independent)return null;
   const from = cityById(d.from)!,
     to = cityById(d.target)!;
   const r = rng(`${s.seed}|relocate-vote|${year}`);

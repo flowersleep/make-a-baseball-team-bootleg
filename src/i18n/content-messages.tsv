@@ -538,3 +538,28 @@ content.invest.ui.invalidSave	투자 또는 보험 기록이 올바르지 않습
 content.invest.ui.insuranceKind	보험 가입	Insurance coverage	保険加入
 content.invest.ui.starts	가동 시즌	Starts in	稼働シーズン
 content.invest.ui.ends	{year}년부터 해지	Cancelled from {year}	{year}年から解約
+content.city.ui.title	연고 도시	Home city	本拠地の街
+content.city.ui.closed	구단 독립 후 도시 개발을 시작할 수 있습니다.	City development opens after the club becomes independent.	球団の独立後に街の開発を始められます。
+content.city.ui.shared	기존 연고지 투자와 겨울 1회 기회를 공유합니다. 건설비는 한 번 지불하며, 별도 도시 운영 과제는 없습니다.	Uses the same once-per-winter opportunity as city investment. Construction is paid once; there are no extra city management tasks.	従来の地域投資と冬季1回の機会を共有します。建設費は一度だけ支払い、街の管理作業は増えません。
+content.city.ui.used	이번 겨울의 지역 투자 기회를 사용했습니다.	This winter’s city investment opportunity has been used.	今冬の地域投資の機会は使用済みです。
+content.city.ui.available	이번 겨울에 지역 사업 한 가지를 선택할 수 있습니다.	You can choose one city project this winter.	今冬は地域事業を一つ選べます。
+content.city.ui.goodwillLow	도시 호감도가 부족합니다.	City goodwill is too low.	街の好感度が足りません。
+content.city.ui.built	사업 진행 중 또는 완료	Under construction or completed	建設中・完成済み
+content.city.ui.denied	{name} 요청이 거절되었습니다. 비용은 발생하지 않았으며 이번 겨울의 투자 기회를 사용했습니다.	The {name} request was declined. No cost was charged; this winter’s investment opportunity was used.	{name}の申請は却下されました。費用は発生せず、今冬の投資機会を使用しました。
+content.city.ui.started	{name} 사업 착수 · {year}년 완공	{name} started · opens in {year}	{name}に着手・{year}年完成
+content.city.ui.description	구장 주변 여덟 구역과 저장된 개발 사업을 보여주는 도시 지도	City map showing eight blocks around the ballpark and saved development projects	球場周辺の8区画と保存された開発事業を示す街の地図
+content.city.ui.goodwill	도시 호감도 {n}/100	City goodwill {n}/100	街の好感度 {n}/100
+content.city.ui.footfall	경기일 주변 유동인구 +{n}명	Additional game-day foot traffic: {n}	試合日の周辺通行人数 +{n}人
+content.city.ui.requiresGoodwill	필요 호감도	Required goodwill	必要好感度
+content.city.ui.fade	기존 투자 횟수에 따라 감소	Diminishes with previous investments	過去の投資回数に応じて減少
+content.city.ui.request	승인 확률 {n}% · 거절 시 비용 없음	Approval chance {n}% · no charge if declined	承認確率 {n}%・却下時の費用なし
+content.city.ui.requestButton	도시에 요청	Submit request	街に申請
+content.city.ui.start	사업 시작	Start project	事業を開始
+content.city.ui.effect.popularity	팬 기반	Fan base	ファン基盤
+content.city.ui.effect.footfall	경기일 유동인구	Game-day foot traffic	試合日の通行人数
+content.city.ui.effect.concessionRevenue	매점 수입	Concession revenue	売店収入
+content.city.ui.effect.merchRevenue	상품 수입	Merchandise revenue	グッズ収入
+content.city.ui.effect.sponsorRevenue	후원 수입	Sponsorship revenue	スポンサー収入
+content.city.ui.effect.goodwill	도시 호감도	City goodwill	都市の好感度
+content.city.ui.effect.fatigue.road	원정 피로	Road fatigue	遠征疲労
+content.city.ui.invalidSave	도시 개발 저장 자료가 올바르지 않습니다.	Invalid city development save data.	街の開発のセーブデータが不正です。

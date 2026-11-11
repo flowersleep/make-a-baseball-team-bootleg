@@ -599,6 +599,7 @@ export interface UserClub {
   campus?: import('../content/campus/layout').CampusState;
   /** Optional installed analysis equipment; old saves own none. */
   equipment?: string[];
+  city?: import('../content/city/districts').CityState;
   investments?: import('./club-investments').ClubInvestment[];
   investmentInsurance?: import('./club-insurance').ClubInsurance;
   investmentSettlements?: import('./club-investments').InvestmentSettlement[];
