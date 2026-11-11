@@ -122,8 +122,8 @@ it('settles MLB event proceeds through actual cash once and preserves the fund m
  const restore=registerProfileForTest(MLB_PROFILE);try{
  const s=state();s.league='mlb';setEra(s);s.profileCalendar={year:2030,date:'2030-11-01',completed:[]};
  s.profileCash=createProfileCashRuntime('invest-cash','2030-11-01',[{id:'opening-u',clubId:'u',openedOn:'2030-11-01',amountCents:profileNativeToCashCents(s.user!.fund),source:{kind:'owner-operating-capital',plan:'standard',evidenceRef:'test'}}]);
- buyInvestment(s,'jerseyDrop');buyInvestment(s,'concert');next(s);s.profileCalendar={year:2031,date:'2031-10-31',completed:[]};
- const before=s.user!.fund,expected=investmentReport(s,2031)!.income;settleInvestments(s,2031);
+ s.user!.independent=s.year;buyInvestment(s,'solarRoof');buyInvestment(s,'jerseyDrop');buyInvestment(s,'concert');next(s);s.profileCalendar={year:2031,date:'2031-10-31',completed:[]};
+ const before=s.user!.fund,expected=investmentReport(s,2031)!.income-investmentAnnual(s,2031).fixed;settleInvestments(s,2031);
  expect(s.user!.fund-before).toBeCloseTo(expected,5);expect(s.user!.fund).toBe(profileCashToNative(s.profileCash.cash.clubs.u!.balanceCents));
  const settled=s.user!.fund;settleInvestments(s,2031);expect(s.user!.fund).toBe(settled);expect(s.user!.investmentSettlements).toHaveLength(1);
  }finally{restore();}

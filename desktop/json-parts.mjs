@@ -41,14 +41,16 @@ export function encodeJSONParts(value,budget=4*1024*1024){
  };
  visit(value);return {version:1,parts};
 }
-export function decodeJSONParts(bundle){
- if(!bundle||bundle.version!==1||!Array.isArray(bundle.parts)||!bundle.parts.length)throw new TypeError('Invalid JSON parts');
+export function createJSONPartsDecoder(){
+ let count=0,finished=false;
  const values=[],used=new Set();
  const take=(index,before)=>{
   if(!Number.isSafeInteger(index)||index<0||index>=before||used.has(index))throw new TypeError('Invalid JSON part reference');
   used.add(index);const value=values[index];values[index]=undefined;return value;
  };
- for(const [i,text] of bundle.parts.entries()){
+ return {push(text){
+  if(finished)throw new TypeError('JSON decoder already finished');
+  const i=count++;
   if(typeof text!=='string'||text.length>32*1024*1024)throw new TypeError('Invalid JSON part');
   const r=JSON.parse(text);let v;
   if(r?.kind==='value'&&Object.hasOwn(r,'value')&&Object.keys(r).length===2)v=r.value;
@@ -62,6 +64,12 @@ export function decodeJSONParts(bundle){
    }
   }else throw new TypeError('Invalid JSON part kind');
   values.push(v);
- }
- if(used.size!==bundle.parts.length-1)throw new TypeError('Unreachable JSON part');return values.at(-1);
+ },finish(){
+  if(finished||!count||used.size!==count-1)throw new TypeError('Unreachable JSON part');
+  finished=true;return values.at(-1);
+ }};
+}
+export function decodeJSONParts(bundle){
+ if(!bundle||bundle.version!==1||!Array.isArray(bundle.parts)||!bundle.parts.length)throw new TypeError('Invalid JSON parts');
+ const decoder=createJSONPartsDecoder();for(const text of bundle.parts)decoder.push(text);return decoder.finish();
 }

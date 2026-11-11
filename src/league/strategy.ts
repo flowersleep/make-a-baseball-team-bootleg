@@ -92,8 +92,12 @@ function standing(s: LeagueState, teamId: TeamId, context?: ClubStrategyContext)
   return { rank: row.rank, clubs: rows.length, behind, share };
 }
 
+const strategies = new WeakMap<ClubStrategyContext, Map<TeamId, ClubStrategy>>();
+
 export function clubStrategy(s: LeagueState, teamId: TeamId, context?: ClubStrategyContext): ClubStrategy {
   if (context && (context.state !== s || context.year !== s.year || context.phase !== s.phase || !context.players.has(teamId))) throw new Error('Invalid club strategy context');
+  const cached = context && strategies.get(context)?.get(teamId);
+  if (cached) return cached;
   const players = context ? context.players.get(teamId)! : domestic(s, teamId);
   const next = s.phase === 'regular' || s.phase === 'postseason' ? s.year : s.year + 1;
   // Needs: the spots where this club's core trails the league's average core the most.
@@ -119,7 +123,9 @@ export function clubStrategy(s: LeagueState, teamId: TeamId, context?: ClubStrat
     mode = 'rebuild';
     why = age >= S.oldCore ? __i18n_k("league.strategy.clubStrategy.4b263ca3", { value: age.toFixed(1) }) : __i18n_k("league.strategy.clubStrategy.65566450", { value: Math.round(st.behind) });
   }
-  return { mode, why, needs, age, room };
+  const result = { mode, why, needs, age, room };
+  if (context) { let entries = strategies.get(context); if (!entries) strategies.set(context, entries = new Map()); entries.set(teamId, result); }
+  return result;
 }
 
 /** How much more (or less) a club with this plan values a player it would get, against the common value. */

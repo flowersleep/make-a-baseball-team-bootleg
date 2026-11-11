@@ -1,7 +1,7 @@
 import type { FoundingFinancePlan } from '../rules/founding';
 import { MLB_FOUNDING_BUDGETS } from '../rules/profiles/mlb-founding';
 import { MLB_ECONOMY } from '../rules/profiles/mlb-economy';
-import { profileNativeToCashCents } from './profile-cash-book';
+import { PROFILE_CASH_CENTS_PER_NATIVE } from './profile-cash-book';
 import { addCalendarDays } from './profile-calendar';
 
 /** User-approved C-month/P15, not a claim about any real club's banking calendar. */
@@ -49,7 +49,12 @@ export function profileMonthlyFixedCash(date: string, plan: ProfileCashOperating
     (plan.phase === 'founding') !== !!plan.startedOn) throw new Error('Invalid monthly operating plan');
   if (plan.supportMultiplier !== undefined && (!Number.isFinite(plan.supportMultiplier) || plan.supportMultiplier < 0)) throw new Error('Invalid scenario support');
   const e = MLB_ECONOMY, major = e.major!, active = plan.phase === 'major';
-  const installment = (native: number) => profileMonthlyInstallment(profileNativeToCashCents(native), date, plan.startedOn);
+  // Percentage-derived annual budgets are calculated amounts, not saved cash mirrors.
+  // Round once to cents, then distribute that exact annual total across the twelve months.
+  const installment = (native: number) => {
+    if (!Number.isFinite(native) || native < 0) throw new Error('Invalid annual cash amount');
+    return profileMonthlyInstallment(Math.round(native * PROFILE_CASH_CENTS_PER_NATIVE), date, plan.startedOn);
+  };
   return {
     support: installment(MLB_FOUNDING_BUDGETS[plan.plan].support * (plan.supportMultiplier ?? 1)),
     broadcast: installment(active ? e.localBroadcast.base : 0),

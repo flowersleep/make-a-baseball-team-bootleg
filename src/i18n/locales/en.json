@@ -11954,5 +11954,6 @@
   "port.content.operations.deadline.help": "The date stays the same. Offers last two rounds. Advancing the game automatically completes the remaining rounds.",
   "port.content.operations.invalidSave": "The club operations record could not be read.",
   "port.content.operations.invalidSelection": "Select earned exhibits within the available display slots.",
-  "port.content.operations.reel.loading": "Loading replay…"
+  "port.content.operations.reel.loading": "Loading replay…",
+  "port.content.scenario.incomeLocked": "Extra income and attendance projects are unavailable while this scenario is active."
 }

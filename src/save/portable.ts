@@ -1,5 +1,5 @@
 import { k } from '../i18n';
-import { decodeJSONParts } from '../../desktop/json-parts.mjs';
+import { createJSONPartsDecoder } from '../../desktop/json-parts.mjs';
 import { gzipText, gunzipText, packText, readSaveFile } from './compress';
 import { parseSave, parseSaveValue, SaveError, serializeSave, type SaveFile } from './format';
 import { encodeSaveParts, needsSaveParts } from './parts';
@@ -60,17 +60,17 @@ export async function importSaveFile(file: Blob): Promise<SaveFile> {
       const payload = body.subarray(9 + length);
       if (prefix === 'MBT-SAVE/2\n') value = JSON.parse(await gunzipText(payload));
       else {
-        const parts: string[] = [];
-        let offset = 0;
+        const decoder = createJSONPartsDecoder();
+        let offset = 0, count = 0;
         while (offset < payload.byteLength) {
-          if (offset + 4 > payload.byteLength || parts.length >= 100_000) throw damaged();
+          if (offset + 4 > payload.byteLength || count++ >= 100_000) throw damaged();
           const frameSize = new DataView(payload.buffer, payload.byteOffset + offset, 4).getUint32(0); offset += 4;
           if (!frameSize || offset + frameSize > payload.byteLength) throw damaged();
           const text = await gunzipText(payload.subarray(offset, offset + frameSize)); offset += frameSize;
           if (text.length > 32 * 1024 * 1024) throw damaged();
-          parts.push(text);
+          decoder.push(text);
         }
-        value = decodeJSONParts({ version: 1, parts });
+        value = decoder.finish();
       }
     }
   } catch { throw damaged(); }

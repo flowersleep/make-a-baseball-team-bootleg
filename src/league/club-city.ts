@@ -1,3 +1,4 @@
+import {limitedClubIncome,addsClubIncome} from './club-scenario-limits';
 import { k } from '../i18n';
 import { hashUnit } from '../draftroom';
 import { clubContentEnabled } from '../content/flags';
@@ -23,10 +24,12 @@ export function cityProjectProblem(s:LeagueState,id:string):string|null{
  if(s.phase!=='offseason')return 'winter';
  if(scenarioOf(s)?.locked.includes('firing'))return 'closed';
  const p=CITY_PROJECTS.find(p=>p.id===id);if(!p)return 'unknown';
+ if(limitedClubIncome(s)&&addsClubIncome(p.effects))return 'scenario';
  const problem=cityProblem(viewCity(s),id,s.year);if(problem)return problem;
  return profileUserSpendingCash(s)<contentMoney(p.cost)?'cash':null;
 }
 export function cityProjectReason(problem:string):string{
+ if(problem==='scenario')return k('port.content.scenario.incomeLocked');
  if(problem==='winter')return k('port.content.campus.blockWinter');
  if(problem==='cash')return k('port.content.campus.blockCash');
  if(problem==='closed')return k('port.content.city.ui.closed');

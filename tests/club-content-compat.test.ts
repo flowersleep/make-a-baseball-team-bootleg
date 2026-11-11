@@ -1,0 +1,33 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {parseSaveValue,makeSave,serializeSave} from '../src/save/format';
+import {SIM_VERSION} from '../src/core/version';
+import {profileOf} from '../src/rules/profile';
+import {setEra} from '../src/league/era';
+import {syncLegacyCampus} from '../src/content/campus/sync';
+import {apply} from '../src/league/actions';
+import {autoDecision} from '../src/league/expansion';
+import {stateProblem} from '../src/save/check';
+import {displaySaveCatalog} from '../src/save/summary';
+import type {LeagueState} from '../src/league/state';
+beforeEach(()=>{vi.stubEnv('VITE_LEAGUES','npb,mlb');setEra(null);});
+afterEach(()=>{setEra(null);vi.unstubAllEnvs();});
+const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+for(const league of ['kbo','npb','mlb'] as const)it(`preserves the recorded 2.0.84 ${league} snapshot and continues its first action`,()=>{
+ const name=league==='kbo'?'save-2.0.84.json.gz':`save-${league}-${league}-2026-v5.json.gz`;
+ const raw=JSON.parse(gunzipSync(readFileSync(new URL(`./fixtures/${name}`,import.meta.url))).toString()),before=hash(raw.snapshot.state);
+ const loaded=parseSaveValue(raw),s=loaded.snapshot!.state as LeagueState;setEra(s);
+ expect(loaded.sim).toBe(SIM_VERSION);expect(s.sim).toBe(SIM_VERSION);
+ const current={sim:s.sim,version:s.leagueVersion,campus:s.user?.campus};
+ if(s.user){expect(s.user.campus).toEqual(syncLegacyCampus(s.user,s.year));delete s.user.campus;}
+ s.sim='2.0.84';if(league!=='kbo')s.leagueVersion=`${league}-2026-v5`;
+ expect(hash(s)).toBe(before);
+ s.sim=current.sim;if(league!=='kbo')s.leagueVersion=current.version;if(s.user)s.user.campus=current.campus;
+ expect(stateProblem(s)).toBeNull();
+ expect(displaySaveCatalog({version:1,saveVersion:1,format:'kbo-expansion-save',sim:'2.0.84',seed:s.seed,savedAt:loaded.savedAt,name:null,at:loaded.snapshot!.at,league,...(league==='kbo'?{}:{leagueVersion:`${league}-2026-v5`}),identity:{mode:'korean',team:'Club',spectator:!s.user}})).toBe(true);
+ if(s.pending)apply(s,{kind:'decide',input:autoDecision(s)!});else if(s.phase==='regular')apply(s,{kind:'days',days:1});else apply(s,{kind:'toFounding'});
+ expect(stateProblem(s)).toBeNull();
+ const again=parseSaveValue(JSON.parse(serializeSave(makeSave(s.seed,[],{at:loaded.snapshot!.at,state:s}))));expect(again.migratedProfileFrom).toBeUndefined();
+},120_000);

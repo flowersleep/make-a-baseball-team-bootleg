@@ -9,15 +9,16 @@ const identities=new Map<string,number>();
 const identity=(id:string)=>{const old=identities.get(id);if(old!==undefined)return old;const value=hashUnit(`club-content:measurement-model:${id}`)-.5;if(identities.size>=100000)identities.clear();identities.set(id,value);return value;};
 /** Bat speed km/h x10, swing length m x100, squared-up percent x10, attack angle x10,
  * home-to-first seconds x100, route efficiency percent x10, throw km/h x10, pop seconds x100. */
-const bats=new Map<string,{key:string;value:number[]}>();
+const bats=new Map<string,{inputs:number[];value:number[]}>();
 export function batterModel(b:BatterIn):number[] {
- const key=[b.contact,b.power,b.speed,b.defense,b.range,b.arm,b.lift].join(','),old=bats.get(b.id);if(old?.key===key)return old.value;
+ const old=bats.get(b.id),v=old?.inputs;
+ if(v&&v[0]===b.contact&&v[1]===b.power&&v[2]===b.speed&&v[3]===b.defense&&v[4]===b.range&&v[5]===b.arm&&v[6]===b.lift)return old!.value;
  const n=identity(b.id),range=b.range??b.defense,arm=b.arm??b.defense;
  const value=[Math.round(clamp(100+(b.power-20)*.5+n*4,90,145)*10),Math.round(clamp(2.1+(b.power-b.contact)*.006+n*.15,1.7,2.8)*100),
   Math.round(clamp(55+(b.contact-50)*.6+n*8,20,90)*10),Math.round(clamp(10+(b.lift??0)*3+(b.power-50)*.08+n*3,-10,30)*10),
   Math.round(clamp(4.6-(b.speed-20)*.012+n*.12,3.6,4.9)*100),Math.round(clamp(80+(range-20)*.25+n*3,70,99)*10),
   Math.round(clamp(105+(arm-20)*.65+n*4,95,155)*10),Math.round(clamp(2.22-(arm-20)*.005+n*.05,1.7,2.4)*100)];
- if(bats.size>100000)bats.clear();bats.set(b.id,{key,value});return value;
+ if(bats.size>100000)bats.clear();bats.set(b.id,{inputs:[b.contact,b.power,b.speed,b.defense,b.range,b.arm,b.lift] as number[],value});return value;
 }
 /** Estimated tempo seconds x10 and arm-slot drift degrees x100 from today's (fatigue-adjusted) tools. */
 export function pitcherModel(p:PitcherIn):number[] {

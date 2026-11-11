@@ -1,3 +1,5 @@
+import { inMajorDayScope } from './profile-ownership-scope';
+import type { ProfilePayrollAccrualBook } from './profile-payroll-accrual';
 import { k } from '../i18n';
 import type { PlayerId } from '../model/types';
 import type { LeagueState } from './state';
@@ -47,6 +49,22 @@ export function observeProfileRule5Trials(s: LeagueState, date: string): void {
 
 /** The selected contract's weekly rate is captured before January promotion. A prior Major
  * UPC instead needs completed, paid salary evidence; no annual rate substitutes for receipts. */
+// A closed payroll year cannot gain new batches. Receipts may later be paid, so
+// cache only their fixed player amounts and read payment status live on every call.
+const closedPayRows = new WeakMap<ProfilePayrollAccrualBook['batches'], Map<string, {id:string; amountCents:number}[]>>();
+function priorPayRows(s: LeagueState, payroll: ProfilePayrollAccrualBook, id: string) {
+  let index = inMajorDayScope(s) ? closedPayRows.get(payroll.batches) : undefined;
+  if (!index) {
+    index = new Map();
+    for (const batch of Object.values(payroll.batches)) for (const row of batch.players) {
+      let entries = index.get(row.playerId); if (!entries) index.set(row.playerId, entries = []);
+      entries.push({ id: batch.id, amountCents: row.amountCents });
+    }
+    if (inMajorDayScope(s)) closedPayRows.set(payroll.batches, index);
+  }
+  return index.get(id) ?? [];
+}
+
 function returnBaseline(s: LeagueState, id: PlayerId, hold: ProfileMlbRule5Hold): USRule5SalaryBaseline | undefined {
   const year = Number(hold.selectedOn.slice(0, 4));
   const payroll = s.profileCash?.payroll[year], evidence = payroll?.players[id];
@@ -54,10 +72,8 @@ function returnBaseline(s: LeagueState, id: PlayerId, hold: ProfileMlbRule5Hold)
   const major = evidence.segments.some(row => row.assignment.contractKind === 'major');
   if (major) {
     let paid = 0;
-    for (const batch of Object.values(payroll.batches)) {
-      const row = batch.players.find(row => row.playerId === id);
-      if (!row) continue;
-      if (s.profileCash!.cash.operations[batch.id]?.status !== 'paid') return undefined;
+    for (const row of priorPayRows(s, payroll, id)) {
+      if (s.profileCash!.cash.operations[row.id]?.status !== 'paid') return undefined;
       paid += row.amountCents;
     }
     return { kind: 'priorMajorUPC', actualBaseballSalaryUSD: paid / 100 };

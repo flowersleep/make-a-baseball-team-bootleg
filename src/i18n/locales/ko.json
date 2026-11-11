@@ -11954,5 +11954,6 @@
   "port.content.operations.deadline.help": "날짜는 그대로이며 제안은 두 시간대 동안 유효합니다. 경기를 진행하면 남은 시간대도 자동으로 진행합니다.",
   "port.content.operations.invalidSave": "구단 운영 기록을 읽을 수 없습니다.",
   "port.content.operations.invalidSelection": "획득한 전시물을 전시 칸 안에서 선택해 주세요.",
-  "port.content.operations.reel.loading": "중계를 불러오는 중…"
+  "port.content.operations.reel.loading": "중계를 불러오는 중…",
+  "port.content.scenario.incomeLocked": "이 시나리오를 진행하는 동안에는 추가 수입·관중 사업을 할 수 없습니다."
 }

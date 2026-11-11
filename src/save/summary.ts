@@ -33,7 +33,7 @@ export function displaySaveCatalog(value: unknown): value is SaveCatalogMetadata
  const m = value as SaveCatalogMetadata | undefined;
  if (!m || m.format !== 'kbo-expansion-save' || !MIGRATABLE.includes(m.sim)) return false;
  if (m.league === undefined || m.league === 'kbo') return currentSaveCatalog({ ...m, sim: SIM_VERSION });
- if (m.sim !== '2.0.77' || !hasProfileMigrationRoute(m)) return false;
+ if (!['2.0.77','2.0.84'].includes(m.sim) || !hasProfileMigrationRoute(m)) return false;
  return currentSaveCatalog({ ...m, sim: SIM_VERSION, leagueVersion: profileOf(m.league).version });
 }
 const spectator=()=>({ko:'관전',en:'Spectator',ja:'観戦'})[getLocale()];

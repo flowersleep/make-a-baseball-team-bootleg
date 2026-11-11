@@ -85,6 +85,13 @@ const STEPS: readonly Step[] = [{
 }, {
   league: 'mlb', from: 'mlb-2026-v4', to: 'mlb-2026-v5',
   apply: () => true,
+}, {
+  // Club content affects future choices only. Keep every played game and signed obligation.
+  league: 'npb', from: 'npb-2026-v5', to: 'npb-2026-v6',
+  apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v5', to: 'mlb-2026-v6',
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {

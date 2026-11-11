@@ -1,3 +1,4 @@
+import {limitedClubIncome,addsClubIncome} from './club-scenario-limits';
 import {policyEffect} from './club-policy-effects';
 import { cityGoodwill } from './club-city-effects';
 import { k } from '../i18n';
@@ -47,6 +48,7 @@ export function campusActionProblem(s: LeagueState, action: CampusAction): strin
   if (!BUILDINGS.some(b => b.id === action.building)) return 'unknown';
   const def = buildingDef(action.building);
   if (['ballpark','office'].includes(def.id) || action.op !== 'move' && def.legacy) return 'legacy';
+  if (action.op!=='move'&&!def.legacy&&limitedClubIncome(s)&&levelsOf(def).some(l=>addsClubIncome(l.effects))) return 'scenario';
   if (busy(campus,next)) return 'busy';
   const old = campus.placements.find(p => p.building === def.id);
   if (action.op === 'move' && (!old || old.readyIn >= next || old.upgrade)) return 'notReady';
@@ -66,6 +68,7 @@ export function campusActionProblem(s: LeagueState, action: CampusAction): strin
 
 export function campusProblemText(problem: string): string {
   switch (problem) {
+    case 'scenario': return k('port.content.scenario.incomeLocked');
     case 'winter': return k('port.content.campus.blockWinter');
     case 'busy': return k('port.content.campus.blockBusy');
     case 'cash': return k('port.content.campus.blockCash');

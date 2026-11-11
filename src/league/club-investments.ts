@@ -1,3 +1,4 @@
+import {limitedClubIncome,addsClubIncome} from './club-scenario-limits';
 import { k } from '../i18n';
 import { hashUnit } from '../draftroom';
 import { clubContentEnabled } from '../content/flags';
@@ -52,6 +53,7 @@ export function investmentVariable(s:LeagueState,year:number,attendance:number,l
 export function investmentProblem(s:LeagueState,id:string):string|null{
   if(!clubContentEnabled()||!s.user||!AVAILABLE_INVESTMENTS.some(d=>d.id===id))return 'disabled';
   const d=investmentDef(id),year=investmentSeason(s),rows=s.user.investments??[];
+  if(limitedClubIncome(s)&&(d.returns.fixed||d.returns.dividend||d.returns.random||d.returns.revenue||addsClubIncome(d.returns.effects??{})))return 'scenario';
   if(s.phase!=='offseason'&&!d.repeatable)return 'winter';
   if(d.needs==='independent'&&!s.user.independent)return 'independent';
   if(rows.some(r=>r.id===id&&(d.repeatable?r.readyIn===year:r.since===year||r.until===undefined||r.until>=year)))return 'owned';
@@ -60,6 +62,7 @@ export function investmentProblem(s:LeagueState,id:string):string|null{
   return null;
 }
 export function investmentReason(problem:string):string{
+  if(problem==='scenario')return k('port.content.scenario.incomeLocked');
   if(problem==='winter')return k('port.content.campus.blockWinter');
   if(problem==='cash')return k('port.content.campus.blockCash');
   if(problem==='independent')return k('port.content.invest.ui.independent');

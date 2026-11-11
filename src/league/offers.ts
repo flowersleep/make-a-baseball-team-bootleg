@@ -57,16 +57,29 @@ const addDays = (date: string, n: number) => new Date(Date.parse(date) + n * 864
 const shortOf = (s: LeagueState, id: TeamId) => s.teams.find((t) => t.id === id)?.short ?? id;
 
 /** The offers still standing: not lapsed, and still possible (for the screen; it changes nothing). */
-export function liveOffers(s: LeagueState): TradeOffer[] {
+export function liveOffers(s: LeagueState, batch?: ClubStrategyContext): TradeOffer[] {
   const now = today(s);
-  return (s.user?.tradeOffers ?? []).filter((o) => o.expires >= now && (o.deadlineRound===undefined||!clubContentEnabled()||(s.user?.deadline?.clock??0)<o.deadlineRound+DEADLINE.ttl) && !checkTrade(s, o.teamId, o.give, o.get, o.extras).problem);
+  const eligible = (s.user?.tradeOffers ?? []).filter(o => o.expires >= now &&
+    (o.deadlineRound === undefined || !clubContentEnabled() || (s.user?.deadline?.clock ?? 0) < o.deadlineRound + DEADLINE.ttl));
+  // Reading offers cannot change roster, ratings or standings. Share one snapshot,
+  // keeping the original no-content KBO path and all guards/draws untouched.
+  const context = batch ?? (eligible.length && (s.league === 'mlb' || clubContentEnabled()) ? createClubStrategyContext(s) : undefined);
+  const plans = new Map<TeamId, {strategy: ReturnType<typeof clubStrategy>; kept: PlayerId[]}>();
+  return eligible.filter(o => {
+    let offer = plans.get(o.teamId);
+    if (!offer && context && context.players.has(o.teamId)) {
+      offer = { strategy: clubStrategy(s, o.teamId, context), kept: aiNotForSale(s, o.teamId, context) };
+      plans.set(o.teamId, offer);
+    }
+    return !checkTrade(s, o.teamId, o.give, o.get, o.extras, false, offer).problem;
+  });
 }
 
 /** The same, the rest dropped from the save. */
-export function standingOffers(s: LeagueState): TradeOffer[] {
+export function standingOffers(s: LeagueState, batch?: ClubStrategyContext): TradeOffer[] {
   const u = s.user;
   if (!u?.tradeOffers?.length) return [];
-  return (u.tradeOffers = liveOffers(s));
+  return (u.tradeOffers = liveOffers(s, batch));
 }
 
 export { isNotForSale, notForSale } from './nfs';
@@ -110,8 +123,8 @@ export function blockOffers(s: LeagueState, id: PlayerId, date: string, batch?: 
   const u = s.user;
   const p = s.players[id];
   if (!u || !p || tradeWindow(s)) return 0;
-  const standing = standingOffers(s);
   const context = batch ?? ((s.league === 'mlb' || clubContentEnabled()) ? createClubStrategyContext(s) : undefined);
+  const standing = standingOffers(s, context);
   const deals = firstTeamIds(s)
     .filter((teamId) => teamId !== u.teamId && s.rosters[teamId] && !tradeBarred(s, u.teamId, teamId) && !standing.some((o) => o.teamId === teamId && o.give.includes(id)))
     .map((teamId) => ({ teamId, deal: package_(s, teamId, id, OFFERS.blockFair, context) }))
@@ -196,8 +209,8 @@ export function aiOffers(s: LeagueState, date: string, r: () => number) {
   let context: ClubStrategyContext | undefined;
   const contextFor = () => (s.league === 'mlb' || clubContentEnabled()) ? (context ??= createClubStrategyContext(s)) : undefined;
   // 2.0.59: the clubs look again at ours on the block whose offers have all gone.
-  for (const id of tradeBlock(s)) if (!standingOffers(s).some((o) => o.give.includes(id))) blockOffers(s, id, date, contextFor());
-  const open = standingOffers(s);
+  for (const id of tradeBlock(s)) if (!standingOffers(s, u.tradeOffers?.length ? contextFor() : undefined).some((o) => o.give.includes(id))) blockOffers(s, id, date, contextFor());
+  const open = standingOffers(s, u.tradeOffers?.length ? contextFor() : undefined);
   const clubs = firstTeamIds(s)
     .filter((id) => id !== u.teamId && s.rosters[id] && !tradeBarred(s, u.teamId, id) && !open.some((o) => o.teamId === id))
     .map((id) => ({ id, k: r() }))

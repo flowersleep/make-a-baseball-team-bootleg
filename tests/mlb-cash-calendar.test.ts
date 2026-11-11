@@ -43,3 +43,12 @@ it('counts distinct negative club-days and stops at four clubs with more than th
   expect(() => recordProfileCashSolvency(book, '2026-01-01', { a: 1 })).toThrow();
   expect(book).toEqual(before);
 });
+
+it('settles percentage-derived content income to annual cents before splitting months',()=>{
+ const plan={plan:'standard',phase:'major',content:{maintenance:0,training:0,sponsorShare:.09,merchShare:.11,investment:{fixed:171.428,upkeep:328.571}}} as const;
+ const months=ends(2032).map(date=>profileMonthlyFixedCash(date,plan));
+ expect(months.reduce((n,r)=>n+r.merchandise,0)).toBe(1_110_000_000);
+ expect(months.reduce((n,r)=>n+r['investment-income']!,0)).toBe(17_142_800);
+ expect(months.reduce((n,r)=>n+r['investment-upkeep']!,0)).toBe(32_857_100);
+ expect(()=>profileMonthlyFixedCash('2032-01-31',{...plan,content:{...plan.content,maintenance:-.000001}})).toThrow();
+});

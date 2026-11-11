@@ -1,3 +1,4 @@
+import * as contentFlags from '../src/content/flags';
 import { beforeAll, afterAll, afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ModuleKind, ScriptTarget, createSourceFile, isImportDeclaration, isExportDeclaration, transpileModule } from 'typescript';
@@ -106,6 +107,7 @@ function execute(fn:typeof aiOffers, initial:LeagueState, blocked=false, reject=
  return {s,draws,next:random()};
 }
 for(const league of ['mlb','kbo'] as const)it(`preserves ${league} rejected approaches, alerts and random stream`,()=>{
+ if(league==='kbo')vi.spyOn(contentFlags,'clubContentEnabled').mockReturnValue(false);
  const initial=owned(league), expected=execute(reference().aiOffers,initial), calls=vi.spyOn(strategy,'createClubStrategyContext');
  const actual=execute(aiOffers,initial);
  expect(actual).toEqual(expected);

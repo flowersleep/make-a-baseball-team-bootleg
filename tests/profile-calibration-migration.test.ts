@@ -4,7 +4,8 @@ import { gunzipSync } from 'node:zlib';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { parseSaveValue, serializeSave } from '../src/save/format';
 import { profileOf } from '../src/rules/profile';
-import { setEra, leagueId } from '../src/league/era';
+import { setEra, leagueId, withEra } from '../src/league/era';
+import { syncLegacyCampus } from '../src/content/campus/sync';
 import type { LeagueState } from '../src/league/state';
 import { SIM_VERSION } from '../src/core/version';
 
@@ -20,12 +21,18 @@ for (const league of ['npb', 'mlb'] as const) it(`carries actual ${league} v3 hi
   expect(state.sim).toBe(SIM_VERSION);
   expect(loaded.sim).toBe(SIM_VERSION);
   expect(state).not.toBe(raw.snapshot.state);
+  const campus = state.user?.campus;
+  if (state.user && !raw.snapshot.state.user?.campus) {
+    expect(campus).toEqual(withEra(state, () => syncLegacyCampus(state.user!, state.year)));
+    delete state.user.campus;
+  }
   state.leagueVersion = `${league}-2026-v3`;
   state.sim = raw.snapshot.state.sim;
   expect(digest(state)).toBe(stateBefore);
   expect(digest(raw)).toBe(before);
   state.leagueVersion = profileOf(league).version;
   state.sim = SIM_VERSION;
+  if (state.user && campus) state.user.campus = campus;
   expect(JSON.parse(serializeSave(loaded)).migratedProfileFrom).toBeUndefined();
   expect(leagueId()).toBe('kbo');
   raw.inputs = [{ at: raw.snapshot.at, kind: 'advance', data: {} }];

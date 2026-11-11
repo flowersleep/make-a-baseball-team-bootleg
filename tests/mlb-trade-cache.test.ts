@@ -1,3 +1,4 @@
+import * as contentFlags from '../src/content/flags';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ModuleKind, ScriptTarget, createSourceFile, isFunctionDeclaration, transpileModule } from 'typescript';
@@ -151,6 +152,7 @@ describe('MLB transaction-local NFS cache', () => {
   });
 
   it('keeps the KBO uncached path, state and random draws unchanged', () => {
+    vi.spyOn(contentFlags, 'clubContentEnabled').mockReturnValue(false);
     const { s } = fixture('kbo'), calls = vi.spyOn(nfs, 'aiNotForSale');
     const expected = execute(referenceDeal(), s), originalCalls = calls.mock.calls.length;
     calls.mockClear();

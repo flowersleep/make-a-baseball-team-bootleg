@@ -74,12 +74,14 @@ export function finishProfileMlbRelease(s: LeagueState, p: Player, date: string)
   if (s.profileMlbReleases?.some(row => row.id === record.id)) throw new Error('Duplicate MLB release');
   // Validate/record future obligations before removing the contract. Already accrued wages
   // and existing bonus installments remain in their original books and are never added again.
-  const runtime = s.profileCash, cash = runtime.cash, key = `${date.slice(0, 7)}:${clubId}`;
-  const staged = { ...runtime, cash: { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } },
-    months: { ...runtime.months, ...(runtime.months[key] ? { [key]: { ...runtime.months[key]! } } : {}) } };
-  confirmProfileCashObligations(staged, date, payments.filter(row => row.date > date));
-  for (const payment of payments.filter(row => row.date === date)) applyProfileRuntimePayment(staged, payment);
-  Object.assign(runtime, staged);
+  if (payments.length) {
+    const runtime = s.profileCash, cash = runtime.cash, key = `${date.slice(0, 7)}:${clubId}`;
+    const staged = { ...runtime, cash: { ...cash, clubs: { ...cash.clubs }, operations: { ...cash.operations }, reservations: { ...cash.reservations } },
+      months: { ...runtime.months, ...(runtime.months[key] ? { [key]: { ...runtime.months[key]! } } : {}) } };
+    confirmProfileCashObligations(staged, date, payments.filter(row => row.date > date));
+    for (const payment of payments.filter(row => row.date === date)) applyProfileRuntimePayment(staged, payment);
+    Object.assign(runtime, staged);
+  }
   (s.profileMlbReleases ??= []).push(record);
   if (s.user?.teamId === clubId) {
     const totals = new Map<number, number>();

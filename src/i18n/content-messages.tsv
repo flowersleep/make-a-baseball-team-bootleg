@@ -640,3 +640,4 @@ content.operations.deadline.help	날짜는 그대로이며 제안은 두 시간�
 content.operations.invalidSave	구단 운영 기록을 읽을 수 없습니다.	The club operations record could not be read.	球団運営記録を読み込めません。
 content.operations.invalidSelection	획득한 전시물을 전시 칸 안에서 선택해 주세요.	Select earned exhibits within the available display slots.	展示枠の範囲内で獲得済みの展示品を選んでください。
 content.operations.reel.loading	중계를 불러오는 중…	Loading replay…	リプレイを読み込み中…
+content.scenario.incomeLocked	이 시나리오를 진행하는 동안에는 추가 수입·관중 사업을 할 수 없습니다.	Extra income and attendance projects are unavailable while this scenario is active.	このシナリオの進行中は、追加収入・観客増加事業を利用できません。

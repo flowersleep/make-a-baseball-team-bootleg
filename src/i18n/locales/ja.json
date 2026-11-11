@@ -11954,5 +11954,6 @@
   "port.content.operations.deadline.help": "日付は変わらず、提案は2ラウンド有効です。試合を進めると残りのラウンドも自動で進みます。",
   "port.content.operations.invalidSave": "球団運営記録を読み込めません。",
   "port.content.operations.invalidSelection": "展示枠の範囲内で獲得済みの展示品を選んでください。",
-  "port.content.operations.reel.loading": "リプレイを読み込み中…"
+  "port.content.operations.reel.loading": "リプレイを読み込み中…",
+  "port.content.scenario.incomeLocked": "このシナリオの進行中は、追加収入・観客増加事業を利用できません。"
 }

@@ -132,12 +132,16 @@ export function profileCashRuntimeProblem(raw:unknown):string|null {
       }
     }
     const closing:Record<string,number>={};
+    const latest:Record<string,ProfileCashRuntime['months'][string]>={};
     for(const [key,row] of Object.entries(book.months).sort(([a],[b])=>a.localeCompare(b))) {
       const account=book.cash.clubs[row.clubId],flow=flows[key] ?? {inflow:0,outflow:0};
       if(!account||account.opening.source.kind==='restricted-minor-operations'||key!==`${row.month}:${row.clubId}`||!row.openedOn.startsWith(`${row.month}-`)||!row.through.startsWith(`${row.month}-`)||row.openedOn>row.through||row.inflowCents!==flow.inflow||row.outflowCents!==flow.outflow||row.openingCents!==(closing[row.clubId] ?? account.opening.amountCents)||row.closingCents!==row.openingCents+row.inflowCents-row.outflowCents||!Number.isSafeInteger(row.availableCents)) fail('Monthly cash flow differs from paid receipts');
       profileCashDate(row.openedOn);profileCashDate(row.through);closing[row.clubId]=row.closingCents;delete flows[key];
-      if(row.through===through && row.availableCents!==runtimeAcquisitionCash(book,row.clubId)) fail('Latest available cash differs');
+      latest[row.clubId]=row;
     }
+    // An open first-of-month transaction follows the previous closed day. Compare
+    // current available cash with the newest month, never yesterday's closing snapshot.
+    for(const row of Object.values(latest)) if(row.through>=through && row.availableCents!==runtimeAcquisitionCash(book,row.clubId)) fail('Latest available cash differs');
     if(Object.keys(flows).length) fail('Missing monthly cash flow');
     for(const [id,value] of Object.entries(closing)) if(value!==book.cash.clubs[id]!.balanceCents) fail('Monthly closing balance differs');
     for(const [yearKey,year] of Object.entries(book.solvency)) {

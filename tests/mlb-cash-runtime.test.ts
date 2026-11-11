@@ -145,3 +145,15 @@ it('isolates existing player interval tails when a payday fails after accrual pr
   expect(closeProfileCashDay(book, '2026-01-15', [observed], plans, () => calendar)).toBe(true);
   expect(profileCashRuntimeProblem(book)).toBeNull();
 });
+
+it('validates an open new-month payment against that month while preserving the previous close',()=>{
+ const book=fixture(),calendar=createProfileMajorPayCalendar(2026);
+ for(let date='2026-01-01';date<='2026-01-31';date=addCalendarDays(date,1))closeProfileCashDay(book,date,[],plans,()=>calendar);
+ const previous=structuredClone(book.months['2026-01:club']);
+ applyProfileRuntimePayment(book,{id:'first-day-payment',kind:'payment',basis:'actual',date:'2026-02-01',accountingYear:2026,category:'fa-incentive',evidenceRef:'earned-incentive',fromClubId:'club',admission:'obligation',amountCents:100});
+ expect(book.through).toBe('2026-01-31');
+ expect(book.months['2026-01:club']).toEqual(previous);
+ expect(profileCashRuntimeProblem(book)).toBeNull();
+ book.months['2026-02:club']!.availableCents++;
+ expect(profileCashRuntimeProblem(book)).toBe('Latest available cash differs');
+});
