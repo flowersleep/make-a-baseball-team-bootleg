@@ -1,5 +1,3 @@
-import { inMajorDayScope } from './profile-ownership-scope';
-import type { ProfilePayrollAccrualBook } from './profile-payroll-accrual';
 import { k } from '../i18n';
 import type { PlayerId } from '../model/types';
 import type { LeagueState } from './state';
@@ -49,22 +47,6 @@ export function observeProfileRule5Trials(s: LeagueState, date: string): void {
 
 /** The selected contract's weekly rate is captured before January promotion. A prior Major
  * UPC instead needs completed, paid salary evidence; no annual rate substitutes for receipts. */
-// A closed payroll year cannot gain new batches. Receipts may later be paid, so
-// cache only their fixed player amounts and read payment status live on every call.
-const closedPayRows = new WeakMap<ProfilePayrollAccrualBook['batches'], Map<string, {id:string; amountCents:number}[]>>();
-function priorPayRows(s: LeagueState, payroll: ProfilePayrollAccrualBook, id: string) {
-  let index = inMajorDayScope(s) ? closedPayRows.get(payroll.batches) : undefined;
-  if (!index) {
-    index = new Map();
-    for (const batch of Object.values(payroll.batches)) for (const row of batch.players) {
-      let entries = index.get(row.playerId); if (!entries) index.set(row.playerId, entries = []);
-      entries.push({ id: batch.id, amountCents: row.amountCents });
-    }
-    if (inMajorDayScope(s)) closedPayRows.set(payroll.batches, index);
-  }
-  return index.get(id) ?? [];
-}
-
 function returnBaseline(s: LeagueState, id: PlayerId, hold: ProfileMlbRule5Hold): USRule5SalaryBaseline | undefined {
   const year = Number(hold.selectedOn.slice(0, 4));
   const payroll = s.profileCash?.payroll[year], evidence = payroll?.players[id];
@@ -72,8 +54,10 @@ function returnBaseline(s: LeagueState, id: PlayerId, hold: ProfileMlbRule5Hold)
   const major = evidence.segments.some(row => row.assignment.contractKind === 'major');
   if (major) {
     let paid = 0;
-    for (const row of priorPayRows(s, payroll, id)) {
-      if (s.profileCash!.cash.operations[row.id]?.status !== 'paid') return undefined;
+    for (const batch of Object.values(payroll.batches)) {
+      const row = batch.players.find(row => row.playerId === id);
+      if (!row) continue;
+      if (s.profileCash!.cash.operations[batch.id]?.status !== 'paid') return undefined;
       paid += row.amountCents;
     }
     return { kind: 'priorMajorUPC', actualBaseballSalaryUSD: paid / 100 };
@@ -84,13 +68,18 @@ function returnBaseline(s: LeagueState, id: PlayerId, hold: ProfileMlbRule5Hold)
   return { kind: 'minorUPC', originalWeeklyUSD: Math.round(weekly * 1_000) };
 }
 
-export function profileRule5ReturnProblem(s: LeagueState, id: PlayerId, date = profileAcquisitionDate(s)): string | null {
+function rule5ReturnEligibility(s: LeagueState, id: PlayerId, date: string): string | null {
   const hold = s.profileMlbRule5Holds?.[id], p = s.players[id];
   if (!s.profileCash || !hold || hold.from === hold.to || !p?.contract?.major || p.teamId !== hold.to || hold.returnNotice ||
       hold.restrictionEndedOn || !profileRule5RequiresActive(s, id, date) || pendingMlbDfa(s, id)) return k('port.mlb.return.unavailable');
   if ((hold.trialDates?.filter(day => day < date).length ?? 0) < 15) return k('port.mlb.return.trial');
-  if (s.injuries[id] || !returnBaseline(s, id, hold)) return k('port.mlb.return.evidence');
-  return null;
+  return s.injuries[id] ? k('port.mlb.return.evidence') : null;
+}
+
+export function profileRule5ReturnProblem(s: LeagueState, id: PlayerId, date = profileAcquisitionDate(s)): string | null {
+  const problem = rule5ReturnEligibility(s, id, date);
+  if (problem) return problem;
+  return returnBaseline(s, id, s.profileMlbRule5Holds![id]!) ? null : k('port.mlb.return.evidence');
 }
 
 export function requestProfileRule5Return(s: LeagueState, id: PlayerId, date = profileAcquisitionDate(s)): void {
@@ -189,7 +178,7 @@ export function processProfileRule5Returns(s: LeagueState, date: string): boolea
   let ownership: MajorOwnershipIndex | undefined;
   const rankings = new Map<string, PlayerId[]>();
   for (const [id, hold] of Object.entries(s.profileMlbRule5Holds ?? {})) {
-    if (hold.to === s.user?.teamId || profileRule5ReturnProblem(s, id, date)) continue;
+    if (hold.to === s.user?.teamId || rule5ReturnEligibility(s, id, date)) continue;
     // Game assumption: the same public-grade roster recommendation, with this hold removed,
     // decides whether the CPU still has a major role. There is no new ability or random draw.
     let ranked = rankings.get(hold.to);
@@ -201,7 +190,7 @@ export function processProfileRule5Returns(s: LeagueState, date: string): boolea
     const view = { ...s, profileMlbRule5Holds: holds };
     ownership ??= createMajorOwnershipIndex(s);
     const wanted = ranked && filterMajorActive(view, hold.to, ranked, date, ownership && { ...ownership, state: view });
-    if (wanted && !wanted.includes(id)) {
+    if (wanted && !wanted.includes(id) && !profileRule5ReturnProblem(s, id, date)) {
       requestProfileRule5Return(s, id, date);
       // DFA changes the available reserve list, so the next player sees a new ranking.
       rankings.delete(hold.to);
