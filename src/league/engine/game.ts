@@ -1,3 +1,5 @@
+import { clubContentEnabled } from '../../content/flags';
+import { MatchObserver } from '../../content/data/game-observer';
 import { engineBaseRates } from './calibration';
 /* One game, plate appearance by plate appearance.
 
@@ -224,6 +226,9 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
   if (regulation !== 7 && regulation !== 9) throw new RangeError('Invalid regulation innings');
   const home = makeSide(game.home),
     away = makeSide(game.away);
+  const capture = game.observe ?? clubContentEnabled();
+  const observations = capture ? {home:new MatchObserver(game.gameId),away:new MatchObserver(game.gameId)} : undefined;
+  const observer = (side:Side) => side===home ? observations?.home : observations?.away;
   const shape = game.layout ? layoutEffects(game.layout) : null;
   // 2.0.70: the official ball's liveliness rides on the park's (ball.ts).
   const parkHr = (shape ? shape.hr : Math.log(game.park) * 1.4) + (game.ball?.hr ?? 0),
@@ -264,7 +269,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     };
 
     // The plate appearance in progress, credited to both players' platoon splits once it is over.
-    type OpenPa = { bl: BattingLine; pl: PitchingLine; vsPitcher: 'L' | 'R'; vsBatter: 'L' | 'R'; before: Split; runs: number; err: number; gdp: number; rbi: number; ball?: BattedBall; risp?: boolean; sit: string[]; trace?: TraceDraft };
+    type OpenPa = { bl: BattingLine; pl: PitchingLine; vsPitcher: 'L' | 'R'; vsBatter: 'L' | 'R'; before: Split; runs: number; err: number; gdp: number; rbi: number; ball?: BattedBall; risp?: boolean; sit: string[]; trace?: TraceDraft; observation?: {b:BatterIn;p:PitcherIn;outs:number;runners:{id:string;from:number;runs:number;line:BattingLine}[]} };
     let open: OpenPa | null = null;
     const scoreNow = (): [number, number] => [away.box.runs, home.box.runs];
     const record = (o: OpenPa, res: PlayResult) => {
@@ -309,6 +314,16 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         for (let i = 0; i < 7; i++) v[i]! += add[i]!;
         // 2.0.7: each at-bat, a home run or not (consecutive home runs, feats.ts).
         if (delta.ab > 0) (o.bl.hrSeq ??= []).push(delta.hr > 0 ? 1 : 0);
+      }
+      if (open.observation) {
+        const o=open.observation;
+        observer(bat)!.appearance(o.b,o.p,open.bl.pa,delta,open.pl.outs-o.outs,bat.box.runs-open.runs,open.ball,open.bl.gdp>open.gdp,field.box.errors>open.err);
+        if (delta.h && (delta.tb===1 || delta.tb===2)) for(const runner of o.runners) {
+          if(runner.from===1 || runner.from===2&&delta.tb===1){
+            const to=runner.line.r>runner.runs?4:1+bases.findIndex(x=>x&&bat.bat[x.bat]!.id===runner.id);
+            observer(bat)!.run(runner.id,to>runner.from+delta.tb);
+          }
+        }
       }
       if (log) {
         const d = (k: keyof Split) => delta[k];
@@ -532,6 +547,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         buntTrace?.retired.add(bl.id);
         bl.pa++;
         bl.sh++;
+        observer(bat)?.appearance(batter,p,bl.pa,{...emptySplit(),pa:1},1,0);
         pl.bf++;
         // 2.0.4: a plate appearance against him too (not an at-bat).
         if (game.balls) ((bat.box.vs ??= {})[`${bl.id}|${pl.id}`] ??= [0, 0, 0, 0, 0, 0, 0])[0]!++;
@@ -571,6 +587,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
 
       const hitsFrom = batter.bats === 'S' ? (p.throws === 'L' ? 'R' : 'L') : batter.bats;
       const pa: OpenPa = { bl, pl, vsPitcher: p.throws, vsBatter: hitsFrom, before: counts(bl), runs: bat.box.runs, err: field.box.errors, gdp: bl.gdp, rbi: bl.rbi, ...(bases[1] || bases[2] ? { risp: true } : {}), sit: situationKeys(inning, outs, [!!bases[0], !!bases[1], !!bases[2]], lead(bat)) };
+      if(capture) pa.observation={b:batter,p,outs:pl.outs,runners:[]};
       pa.trace = beginTrace('pa', bl.id);
       activeTrace = pa.trace;
       open = pa;
@@ -685,6 +702,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
         const pHit0 = inv(hitBase + E.fielding.babip * ((fielder ? 0.5 * R.range + 0.5 * field.fieldZ : field.fieldZ) - shift));
         const credit = (made: boolean, error = false) => {
           if (!fielder) return;
+          observer(field)?.defense(fielder,(1-pErr)*(1-pHit),made,error);
           const f = fieldLine(field, fslot);
           f.ch++;
           if (error) f.e++;
@@ -712,6 +730,7 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
           bases[0] = me;
         } else {
           if (r() < pHit) {
+            if(pa.observation)pa.observation.runners=bases.flatMap((x,i)=>x&&i<2?[{id:bat.bat[x.bat]!.id,from:i+1,runs:bat.bat[x.bat]!.r,line:bat.bat[x.bat]!}]:[]);
             credit(false);
             bl.h++;
             pl.h++;
@@ -866,7 +885,8 @@ export function simulateGame(game: GameIn, r: R, log?: PlayEvent[]): GameOut {
     s.box.batting = s.lines;
     s.box.pitching = s.apps.map((a) => a.line);
   }
-  return { gameId: game.gameId, innings: inning, home: home.box, away: away.box, result };
+  return { gameId: game.gameId, innings: inning, home: home.box, away: away.box, result,
+    ...(observations?{observed:{v:1 as const,home:observations.home.finish(home.box,away.box),away:observations.away.finish(away.box,home.box)}}:{}) };
 }
 
 /** Wins, losses, saves and holds (simplified official scoring). */

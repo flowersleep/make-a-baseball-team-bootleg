@@ -1,3 +1,4 @@
+import { clubContentEnabled } from '../content/flags';
 import { k as __i18n_k } from '../i18n/index';
 /* 2.0.28 (the user's request): the AI clubs come to us with trades. A few times before the deadline a club looks at
    our roster with its plan (strategy.ts) — a contender for a ready player at the spot it lacks most, a rebuilding club
@@ -108,7 +109,7 @@ export function blockOffers(s: LeagueState, id: PlayerId, date: string, batch?: 
   const p = s.players[id];
   if (!u || !p || tradeWindow(s)) return 0;
   const standing = standingOffers(s);
-  const context = batch ?? (s.league === 'mlb' ? createClubStrategyContext(s) : undefined);
+  const context = batch ?? ((s.league === 'mlb' || clubContentEnabled()) ? createClubStrategyContext(s) : undefined);
   const deals = firstTeamIds(s)
     .filter((teamId) => teamId !== u.teamId && s.rosters[teamId] && !tradeBarred(s, u.teamId, teamId) && !standing.some((o) => o.teamId === teamId && o.give.includes(id)))
     .map((teamId) => ({ teamId, deal: package_(s, teamId, id, OFFERS.blockFair, context) }))
@@ -155,7 +156,7 @@ const packageValue = (vs: number[]) => [...vs].sort((a, b) => b - a).reduce((a, 
 function package_(s: LeagueState, teamId: TeamId, target: PlayerId, fair: number = OFFERS.fair, context?: ClubStrategyContext) {
   const vt = tradeValue(s, s.players[target]!);
   const spot = spotOf(s.players[target]!);
-  const strategyContext = context ?? (s.league === 'mlb' ? createClubStrategyContext(s) : undefined);
+  const strategyContext = context ?? ((s.league === 'mlb' || clubContentEnabled()) ? createClubStrategyContext(s) : undefined);
   const protectedIds = aiNotForSale(s, teamId, strategyContext);
   const kept = new Set(protectedIds);
   const offer = strategyContext ? { strategy: clubStrategy(s, teamId, strategyContext), kept: protectedIds } : undefined;
@@ -188,10 +189,10 @@ export function aiOffers(s: LeagueState, date: string, r: () => number) {
   const u = s.user;
   if (!u || tradeWindow(s)) return;
   // Offers do not move players or change contracts, ratings or standings. Reuse one
-  // ephemeral MLB strategy snapshot for this batch; the next invocation creates a new one.
-  // Keep the original Korean path and random draws, including a skipped batch.
+  // ephemeral strategy snapshot for this batch; the next invocation creates a new one.
+  // C2 enables the same result-preserving cache for other leagues. Random draws stay in place.
   let context: ClubStrategyContext | undefined;
-  const contextFor = () => s.league === 'mlb' ? (context ??= createClubStrategyContext(s)) : undefined;
+  const contextFor = () => (s.league === 'mlb' || clubContentEnabled()) ? (context ??= createClubStrategyContext(s)) : undefined;
   // 2.0.59: the clubs look again at ours on the block whose offers have all gone.
   for (const id of tradeBlock(s)) if (!standingOffers(s).some((o) => o.give.includes(id))) blockOffers(s, id, date, contextFor());
   const open = standingOffers(s);

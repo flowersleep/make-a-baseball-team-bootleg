@@ -1,3 +1,4 @@
+import { validObservationRecord } from '../league/club-observation-archive';
 import { validEquipment } from '../league/club-equipment';
 import { validCampus } from '../content/campus/validate';
 import { leagueSaveProblem } from './profile';
@@ -38,6 +39,12 @@ export function stateProblem(raw: unknown): string | null {
     if (!validCampus(s.user.campus)) return __i18n_k('port.content.campus.invalidSave');
     if (!validEquipment(s.user.equipment)) return __i18n_k('port.content.equipment.ui.invalidSave');
     if (!Array.isArray(s.user.ledger) || !isObj(s.user.settings)) return __i18n_k("save.check.stateProblem.51e45469");
+  }
+  for(const collection of [s.lines,s.postLines,s.futures?.lines,s.exhibition?.lines])if(collection)for(const line of Object.values(collection)){
+    if(isObj(line)&&!validObservationRecord(line.observed))return __i18n_k('port.content.measured.invalidSave');
+  }
+  for(const p of Object.values(players))if(isObj(p))for(const rows of [p.career,p.post])if(Array.isArray(rows))for(const row of rows){
+    if(isObj(row)&&!validObservationRecord(row.observed))return __i18n_k('port.content.measured.invalidSave');
   }
   if (s.pending !== null && (!isObj(s.pending) || typeof s.pending.kind !== 'string')) return __i18n_k("save.check.stateProblem.b670d20d");
   if (s.offseason !== null && s.offseason !== undefined && !isObj(s.offseason)) return __i18n_k("save.check.stateProblem.41045df0");

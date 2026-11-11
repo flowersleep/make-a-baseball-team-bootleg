@@ -1,3 +1,4 @@
+import { archiveObservations } from './club-observation-archive';
 import { closeProfileBoardProspects } from './profile-board-prospects';
 import { invalidateMajorOwnership } from './profile-ownership-scope';
 import { hasProfileBoard, holdProfileBoardMeeting } from './profile-board-meeting';
@@ -139,7 +140,7 @@ export function closeSeason(s: LeagueState) {
     }
     // 2.0.64 (gamelog.ts): a season between clubs keeps each club's line, with its WAR.
     const parts = line.parts?.map((x) => ({ ...x, war: Math.round(((x.bat ? batterWar(x.bat, p.position ?? 'DH', lg) : 0) + (x.pit ? pitcherWar(x.pit, lg) : 0)) * 10) / 10 }));
-    const rec: SeasonRecord = { year: s.year, teamId: line.teamId, age: ageIn(p, s.year), days: line.days, ...(line.registeredDays === undefined ? {} : { registeredDays: line.registeredDays }), ...(line.injuryCreditDays ? { injuryCreditDays: line.injuryCreditDays } : {}), bat: line.bat ? (batKept as typeof line.bat) : null, pit: line.pit, war: Math.round(war * 10) / 10, ...(line.pit ? seasonMix(p, s.year) : {}), ...(parts ? { parts } : {}) };
+    const rec: SeasonRecord = { ...(line.observed?{observed:archiveObservations(line.observed)}:{}), year: s.year, teamId: line.teamId, age: ageIn(p, s.year), days: line.days, ...(line.registeredDays === undefined ? {} : { registeredDays: line.registeredDays }), ...(line.injuryCreditDays ? { injuryCreditDays: line.injuryCreditDays } : {}), bat: line.bat ? (batKept as typeof line.bat) : null, pit: line.pit, war: Math.round(war * 10) / 10, ...(line.pit ? seasonMix(p, s.year) : {}), ...(parts ? { parts } : {}) };
     if (line.bat || line.pit || line.days) p.career.push(rec);
     // 2.0.15: the season's venues join his career's.
     if (line.venues) addVenues((p.venues ??= emptyVenues()), line.venues);
@@ -154,7 +155,7 @@ export function closeSeason(s: LeagueState) {
   // 1.4.0: the postseason's lines go to each player's postseason record.
   for (const [id, line] of Object.entries(s.postLines ?? {})) {
     const p = s.players[id];
-    if (p && (line.bat || line.pit)) (p.post ??= []).push({ year: s.year, teamId: line.teamId, bat: line.bat, pit: line.pit });
+    if (p && (line.bat || line.pit)) (p.post ??= []).push({ ...(line.observed?{observed:archiveObservations(line.observed)}:{}), year: s.year, teamId: line.teamId, bat: line.bat, pit: line.pit });
   }
   delete s.postLines;
   // 2.0.66: the last month's report on our futures and reserve players (farmreport.ts).
@@ -170,7 +171,7 @@ export function closeSeason(s: LeagueState) {
       if (!p) continue;
       const line = f.lines[id];
       const thirdDays = f.training[id] ?? 0;
-      p.career.push({ year: s.year, teamId: line?.teamId ?? p.teamId ?? '', level: farmLevel().careerLevel, age: ageIn(p, s.year), days: 0, bat: line?.bat ?? null, pit: line?.pit ?? null, war: 0, ...(thirdDays ? { thirdDays } : {}) });
+      p.career.push({ year: s.year, ...(line?.observed?{observed:archiveObservations(line.observed)}:{}), teamId: line?.teamId ?? p.teamId ?? '', level: farmLevel().careerLevel, age: ageIn(p, s.year), days: 0, bat: line?.bat ?? null, pit: line?.pit ?? null, war: 0, ...(thirdDays ? { thirdDays } : {}) });
     }
     futuresTable = standings(f.teams, f.scores);
   }

@@ -1,3 +1,4 @@
+import { recordObservations } from './club-observations';
 import { k as __i18n_k } from '../i18n/index';
 /* KBO postseason (RULES.md §1): wild card (4th vs 5th, 4th starts one win up and advances on a tie),
    semi-playoff (3rd, best of five), playoff (2nd, best of five), Korean Series (1st, best of seven).
@@ -159,6 +160,7 @@ function playSeriesGame(s: LeagueState, x: LiveSeries) {
     s.postLines ??= {};
     record(s, out.home, date, s.postLines);
     record(s, out.away, date, s.postLines);
+    recordObservations(out,date,s.postLines);
     const seats = s.teams.find((t) => t.id === home)!.stadium.capacity;
     const game = { id, home, away, date };
     const att = s.profileCash ? attendance(s, game) : Math.round(seats * (0.97 + (i % 3) * 0.01));

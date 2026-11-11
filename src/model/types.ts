@@ -285,6 +285,7 @@ export interface PitTotals {
 }
 
 export interface SeasonRecord {
+  observed?: import('../league/club-observation-archive').ObservationRecord;
   registeredDays?: number;
   injuryCreditDays?: number;
   year: number;
@@ -308,6 +309,7 @@ export interface SeasonRecord {
 
 /** A postseason's line (1.4.0). */
 export interface PostRecord {
+  observed?: import('../league/club-observation-archive').ObservationRecord;
   year: number;
   teamId: TeamId;
   bat: BatTotals | null;

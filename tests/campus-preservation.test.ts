@@ -14,7 +14,8 @@ it('advances an existing save identically when its old facilities are projected 
   const projected=structuredClone(s);
   apply(s,{kind:'days',days:20});
   gate.enabled=true;syncCampus(projected);apply(projected,{kind:'days',days:20});
-  // The sole additive data is the optional map; old facilities have no newly purchased effects.
+  // C1 adds a map, C2 adds observation books; neither changes existing stored values.
   expect(projected.user!.campus).toBeDefined();delete projected.user!.campus;
-  expect(projected).toEqual(s);
+  const original=(value:unknown)=>JSON.parse(JSON.stringify(value,(key,v)=>key==='observed'?undefined:v));
+  expect(original(projected)).toEqual(original(s));
 });

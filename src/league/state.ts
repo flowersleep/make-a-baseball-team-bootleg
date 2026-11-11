@@ -39,6 +39,7 @@ export interface Injury {
 }
 
 export interface SeasonLine {
+  observed?: import('./club-observations').ObservationSeason;
   registeredDays?: number;
   injuryCreditDays?: number;
   teamId: TeamId;

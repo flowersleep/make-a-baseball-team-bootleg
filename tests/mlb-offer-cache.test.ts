@@ -30,12 +30,12 @@ function reference() {
   const text = readFileSync(new URL('../src/league/offers.ts',import.meta.url),'utf8');
   const parsed = createSourceFile('offers.ts',text,ScriptTarget.ES2022,true);
   let body = parsed.statements.filter(n=>!isImportDeclaration(n)&&!isExportDeclaration(n)).map(n=>n.getText(parsed)).join('\n').replace(/^export /gm,'');
-  const batch = /  const context = batch \?\? \(s.league === 'mlb' \? createClubStrategyContext\(s\) : undefined\);/;
-  const lazy = /  const contextFor = \(\) => s.league === 'mlb' \? \(context \?\?= createClubStrategyContext\(s\)\) : undefined;/;
+  const batch = /  const context = batch \?\? \(\(s.league === 'mlb' \|\| clubContentEnabled\(\)\) \? createClubStrategyContext\(s\) : undefined\);/;
+  const lazy = /  const contextFor = \(\) => \(s.league === 'mlb' \|\| clubContentEnabled\(\)\) \? \(context \?\?= createClubStrategyContext\(s\)\) : undefined;/;
   if (!batch.test(body) || !lazy.test(body)) throw new Error('Review offer cache oracle after source changes');
   body=body.replace(batch,'  const context = undefined;').replace(lazy,'  const contextFor = () => undefined;');
   const js=transpileModule(body,{compilerOptions:{target:ScriptTarget.ES2022,module:ModuleKind.None}}).outputText;
-  const deps={__i18n_k:k,addAlert,tradeBarred,today,iga,currentValue,ageIn,futureValue,aiNotForSale,notForSale,firstTeamIds,
+  const deps={clubContentEnabled:()=>false,__i18n_k:k,addAlert,tradeBarred,today,iga,currentValue,ageIn,futureValue,aiNotForSale,notForSale,firstTeamIds,
     ...strategy,...trade,TRADES};
   return new Function(...Object.keys(deps),js+'\nreturn {aiOffers,blockOffers};')(...Object.values(deps)) as {aiOffers:typeof aiOffers;blockOffers:typeof blockOffers};
 }

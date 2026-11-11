@@ -1,3 +1,4 @@
+import { EquipmentMeasurements,MeasuredCountCard } from './MeasuredSavant';
 /* 2.0.4 (the 2.0 plan's fifth stage, the user's request): a player's Savant-style page — his percentile bars among
    the league's regulars this season, where his hits came down (drawn on his home park's fences), a pitcher's mix and
    velocity by season — and his head-to-head records against the other side's men (savant.ts, matchups.ts). */
@@ -17,7 +18,7 @@ import type { LeagueState } from '../league/state';
 import { shortName } from '../league/views';
 import { hitterOuterZones, hitterZones, pitcherOuterZones, pitcherZones } from '../league/zones';
 import { t as __content_t } from '../i18n/index';
-import { CountDataUnavailable, BattedProfileCard, ExpectedCard, LastGamesCard, LeaderboardCard, ReleaseCardView, VeloDistributionCard } from './SavantExtra';
+import { BattedProfileCard, ExpectedCard, LastGamesCard, LeaderboardCard, ReleaseCardView, VeloDistributionCard } from './SavantExtra';
 
 export const BAT_LABEL = (): Record<PercentileKey, string> => ({
   xwoba: 'xwOBA',
@@ -367,8 +368,9 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
         {!pitcher && card(__content_t('port.content.savant.ui.lastGames'), <LastGamesCard league={league} id={id} />)}
         {pitcher && card(__content_t('port.content.savant.ui.release'), <ReleaseCardView league={league} id={id} />)}
         {pitcher && card(__content_t('port.content.savant.ui.veloDist'), <VeloDistributionCard league={league} id={id} colour={pitchColour} name={pitchName} />)}
-        {card(__content_t('port.content.savant.countSplits'), <CountDataUnavailable />)}
-        {pitcher && card(__content_t('port.content.savant.pitchRunValueByCount'), <CountDataUnavailable />)}
+        {card(__content_t('port.content.savant.countSplits'), <MeasuredCountCard league={league} id={id} pitcher={pitcher} />)}
+        {pitcher && card(__content_t('port.content.savant.pitchRunValueByCount'), <MeasuredCountCard league={league} id={id} pitcher={pitcher} byPitch />)}
+        {<EquipmentMeasurements league={league} id={id} pitcher={pitcher} />}
         {card(__content_t('port.content.savant.ui.leaderboard'), <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />, undefined, true)}
       </div>
     );
@@ -430,8 +432,9 @@ export function SavantView({ league, id, pitcher }: { league: LeagueState; id: s
         </>
       )}
       <h4>{__content_t('port.content.savant.countSplits')}</h4>
-      <CountDataUnavailable />
-      {pitcher && <><h4>{__content_t('port.content.savant.pitchRunValueByCount')}</h4><CountDataUnavailable /></>}
+      <MeasuredCountCard league={league} id={id} pitcher={pitcher} />
+      {pitcher && <><h4>{__content_t('port.content.savant.pitchRunValueByCount')}</h4><MeasuredCountCard league={league} id={id} pitcher={pitcher} byPitch /></>}
+      <EquipmentMeasurements league={league} id={id} pitcher={pitcher} />
       <h4>{__content_t('port.content.savant.ui.leaderboard')}</h4>
       <LeaderboardCard league={league} id={id} pitcher={pitcher} label={leaderLabel(pitcher)} />
     </div>

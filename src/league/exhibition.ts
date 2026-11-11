@@ -1,3 +1,4 @@
+import { recordObservations } from './club-observations';
 import { profileGameContext } from './profile-founding';
 import { gameRules } from '../rules/game';
 import { k as __i18n_k } from '../i18n/index';
@@ -110,6 +111,7 @@ export function playExhibitionDay(s: LeagueState, record: (box: import('./engine
     const out = simulateGame({ gameId: g.id, home, away, maxInnings: 9, ...profileFraming(s.year), rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'exhibition', legacyMaxInnings: 9 })), park: host?.stadium.park ?? parkFactor(g.home), balls: rng(`${s.seed}|balls|${g.id}`), ...(layout ? { layout } : {}) }, rng(`${s.seed}|game|${g.id}`), log);
     record(out.home, date, ex.lines);
     record(out.away, date, ex.lines);
+    recordObservations(out,date,ex.lines);
     ex.scores.push({ id: g.id, date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     ex.boxes[g.id] = compactBox(out, g.id, date);
     if (log) (s.pbp ??= {})[g.id] = log;

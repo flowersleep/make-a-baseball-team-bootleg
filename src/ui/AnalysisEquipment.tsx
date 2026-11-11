@@ -1,3 +1,6 @@
+import { useState } from 'preact/hooks';
+import { EquipmentMeasurements } from './MeasuredSavant';
+import { isPitcher } from '../league/players';
 import { displayText, t } from '../i18n';
 import { EQUIPMENT, TIER_FROM, TIER_NEEDS, equipmentDef } from '../content/data/equipment';
 import { contentMoney } from '../content/money';
@@ -11,6 +14,8 @@ import './AnalysisEquipment.css';
 export function AnalysisEquipment({league,act}:{league:LeagueState;act:(a:Action)=>void}) {
   const owned=installedEquipment(league),analysts=equipmentAnalysts(league),used=owned.reduce((n,id)=>n+equipmentDef(id).staff,0);
   const year=league.offseason?.year??league.year;
+  const [search,setSearch]=useState(''),[report,setReport]=useState('');
+  const candidates=Object.values(league.players).filter(p=>(p.status==='amateur'||!p.teamId&&p.origin.kind==='foreign')&&p.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())).slice(0,50);
   return <section class="analysis-equipment">
     <h3>{t('port.content.equipment.ui.title')}</h3>
     <p>{t('port.content.equipment.ui.free')}</p>
@@ -38,5 +43,10 @@ export function AnalysisEquipment({league,act}:{league:LeagueState;act:(a:Action
         })}</div>
       </section>;
     })}
+    <section class="equipment-reports"><h4>{t('port.content.measured.scoutTitle')}</h4>
+      <label>{t('port.content.measured.search')} <input type="search" value={search} onInput={e=>setSearch(e.currentTarget.value)}/></label>
+      <select aria-label={t('port.content.measured.choose')} value={report} onChange={e=>setReport(e.currentTarget.value)}><option value="">{t('port.content.measured.choose')}</option>{candidates.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+      {report&&league.players[report]&&<EquipmentMeasurements league={league} id={report} pitcher={isPitcher(league.players[report]!)}/>}
+    </section>
   </section>;
 }

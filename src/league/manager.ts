@@ -1,3 +1,5 @@
+import { clubContentEnabled } from '../content/flags';
+import { observationalRepertoire } from '../content/data/observation-repertoire';
 import { equipmentEffect } from './club-equipment';
 import { pitchedProfileFarmToday } from './profile-farm';
 import type { MajorOwnershipIndex } from './profile-major-ownership';
@@ -442,7 +444,8 @@ export function pitcherBatter(p: Player): BatterIn {
 }
 
 export function armIn(p: Player, pitchLimit: number): PitcherIn {
-  return { id: p.id, throws: p.throws === '좌' ? 'L' : 'R', stuff: t(p, 'stuff'), command: t(p, 'command'), breaking: t(p, 'breaking'), stamina: t(p, 'stamina'), pitchLimit, platoon: platoonFactor(p), oppo: oppositeFactor(p), lift: pitchingLift(p) };
+  const observation = clubContentEnabled() ? observationalRepertoire(p) : undefined;
+  return { ...(observation?{observation}:{}), id: p.id, throws: p.throws === '좌' ? 'L' : 'R', stuff: t(p, 'stuff'), command: t(p, 'command'), breaking: t(p, 'breaking'), stamina: t(p, 'stamina'), pitchLimit, platoon: platoonFactor(p), oppo: oppositeFactor(p), lift: pitchingLift(p) };
 }
 
 /** Pitchers set as starters come first: a reliever only starts when there are not five starters. */

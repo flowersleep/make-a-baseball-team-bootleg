@@ -1,3 +1,4 @@
+import { recordObservations } from './club-observations';
 import { leagueProfile, rules } from '../rules/profile';
 import { createMajorOwnershipIndex, type MajorOwnershipIndex } from './profile-major-ownership';
 import { withMajorOwnershipScope } from './profile-ownership-scope';
@@ -201,6 +202,7 @@ export function playFuturesDay(s: LeagueState, date: string, idleFarm?: IdleFarm
     }
     if (level.emergencyRegisteredPitcher) { s.rotation = draft.rotation; f.next++; }
     const out = simulateGame({ gameId: g.id, home, away, maxInnings: ENGINE.maxInnings, park: 1, ...regulation, ...profileFraming(s.year), rules: gameRules(profileGameContext(s, { year: s.year, homeId: g.home, awayId: g.away, phase: 'farm', legacyMaxInnings: ENGINE.maxInnings, ...regulation })) }, gameRng(s, g.id));
+    recordObservations(out,g.date,f.lines);
     f.scores.push({ id: g.id, date: g.date, home: g.home, away: g.away, hs: out.home.runs, as: out.away.runs });
     const r = rng(`${s.seed}|injury|${g.id}`);
     for (const box of [out.home, out.away]) {
@@ -723,6 +725,7 @@ function playDayInScope(s: LeagueState): boolean {
     notePart(s.lines, out.away);
     record(s, out.home, date);
     record(s, out.away, date);
+    recordObservations(out,date,s.lines);
     logGame(s.lines, out.home, date, g.away, true);
     logGame(s.lines, out.away, date, g.home, false);
     // 2.0.15: home and road, and the ballpark.

@@ -98,21 +98,21 @@ content.savant.rollingWoba	최근 10경기 흐름(wOBA)	Last 10 Games (wOBA)	直
 content.savant.countSplits	볼카운트별 결과	Results by Count	カウント別成績
 content.savant.pitchRunValueByCount	구종×카운트 득점 가치	Run Value by Pitch & Count	球種×カウント別得点価値
 content.savant.leaderboards	리그 리더보드(지표 선택, 정렬)	League Leaderboards (Pick a Metric, Sort)	リーグリーダーボード（指標選択・並べ替え）
-content.savant.spinRate	액티브 스핀·회전 효율(관측)	Active Spin & Spin Efficiency (Measured)	アクティブスピン・回転効率（実測）
-content.savant.spinAxis	회전축 시계(관측 대 회전 기반 무브먼트)	Spin Axis Clock (Observed vs. Spin-Based Movement)	回転軸クロック（実測と回転由来の変化量）
+content.savant.spinRate	추정 액티브 스핀	Estimated Active Spin	推定アクティブスピン
+content.savant.spinAxis	추정 회전축	Estimated Spin Axis	推定回転軸
 content.savant.evLaScatter	타구 속도×발사각 산점도(배럴 영역)	Exit Velocity × Launch Angle Scatter (Barrel Zone)	打球速度×打球角度の散布図（バレルゾーン）
 content.savant.extension	익스텐션·체감 구속	Extension & Perceived Velocity	エクステンション・体感球速
-content.savant.pitchTempo	투구 간격(주자 유무)	Pitch Tempo (Bases Empty & Runners On)	投球間隔（走者なし・あり）
-content.savant.gripVideo	그립·릴리스 영상 카드	Grip & Release Video Cards	握り・リリース映像カード
-content.savant.sprintSpeed	홈→1루 시간·최고 속도 구간(세부)	Home-to-First Time & Top Speed Window (Detail)	本塁から一塁までのタイム・最高速度区間（詳細）
-content.savant.baserunningValue	주루 득점 가치(추가 진루·도루)	Baserunning Run Value (Extra Bases & Steals)	走塁得点価値（追加進塁・盗塁）
-content.savant.oaaMap	OAA 방향별 지도(세부)	OAA Directional Map (Detail)	OAA方向別マップ（詳細）
-content.savant.jumps	외야수 첫발·경로 효율	Outfielder Jumps & Route Efficiency	外野手の一歩目・経路効率
-content.savant.armStrength	송구 속도(포지션별)	Arm Strength (by Position)	送球速度（ポジション別）
+content.savant.pitchTempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔
+content.savant.gripVideo	구종·회전축 도식	Pitch & Spin-Axis Diagrams	球種・回転軸の模式図
+content.savant.sprintSpeed	홈→1루 시간	Home-to-First Time	本塁から一塁までのタイム
+content.savant.baserunningValue	추가 진루 기회·성공	Extra-Base Opportunities & Advances	追加進塁の機会と成功
+content.savant.oaaMap	수비 위치별 아웃 확률	Out Probability by Fielding Position	守備位置別アウト確率
+content.savant.jumps	추정 수비 경로 효율	Estimated Fielding Route Efficiency	推定守備経路効率
+content.savant.armStrength	추정 송구 속도	Estimated Throwing Speed	推定送球速度
 content.savant.popTime	포수 팝타임	Catcher Pop Time	捕手のポップタイム
 content.savant.batSpeed	배트 스피드·스윙 길이	Bat Speed & Swing Length	バットスピード・スイング長
-content.savant.squaredUp	정타 비율·블라스트	Squared-Up Rate & Blasts	芯でとらえた割合・ブラスト
-content.savant.attackAngle	어택 앵글·스윙 경로	Attack Angle & Swing Path	アタックアングル・スイング軌道
+content.savant.squaredUp	추정 정타 비율	Estimated Squared-Up Rate	推定正打率
+content.savant.attackAngle	어택 앵글 분포	Attack Angle Distribution	アタックアングル分布
 content.savant.mechanics	투구 동작 일관성·부상 위험 신호	Delivery Consistency & Injury Warning Signs	投球動作の一貫性・故障リスクの兆候
 content.savant.amateurBoard	아마추어 측정 기록(컴바인 밖·이전 학년)	Amateur Measurements (Outside the Combine, Earlier Grades)	アマチュア計測記録（コンバイン外・前学年）
 content.savant.overseasBoard	해외 리그 선수 추적 기록	Overseas League Tracking Data	海外リーグ選手のトラッキング記録
@@ -451,3 +451,38 @@ content.equipment.detail.motionCapture	투구 폼 변화를 보여 줍니다. �
 content.equipment.detail.globalFeed	해외 선수 보고서와 평가 정확도를 높입니다.	Adds overseas reports and improves scouting accuracy.	海外選手の報告を追加し、評価の精度を高めます。
 content.equipment.detail.platform	설치된 장비의 자료를 한 화면에서 비교합니다.	Compares data from installed equipment in one view.	導入した機器のデータを一つの画面で比較できます。
 content.equipment.ui.invalidSave	분석 장비 저장 정보가 올바르지 않습니다.	Invalid saved analysis equipment.	分析機器のセーブ情報が正しくありません。
+content.measured.title	측정 분석	Tracking analysis	計測分析
+content.measured.noData	기록된 측정 자료가 없습니다.	No tracking data has been recorded.	記録された計測データはありません。
+content.measured.modelNote	타구·수비·진루는 엔진 기록을 사용합니다. 스윙·회전·시간·경로 효율·폼 수치는 능력치 기반의 시뮬레이션 추정치입니다.	Batted balls, fielding and advances use engine records. Swing, spin, timing, route efficiency and mechanics are simulation estimates based on player tools.	打球・守備・進塁にはエンジンの記録を使います。スイング・回転・時間・経路効率・フォームの数値は、能力値に基づくシミュレーション上の推定値です。
+content.measured.countNote	타석 결과에 맞춰 추정한 종료 카운트와 구종입니다. 실제 1구 기록은 아니며, 장비 없이 볼 수 있습니다.	Terminal counts and pitch types are modeled from the resolved plate appearances. They are not pitch-by-pitch records and require no equipment.	打席結果に合わせて推定した終了カウントと球種です。一球ごとの記録ではなく、機器なしで閲覧できます。
+content.measured.rvNote	RV는 해당 타석의 아웃과 득점에 기존 리그 평균 실점률을 적용한 값입니다. 폭투·도루 등 타석 밖 결과는 제외합니다.	RV applies the existing league runs-allowed rate to outs and runs on these plate appearances. Wild pitches, steals and other between-appearance outcomes are excluded.	RVは、この打席のアウトと得点に既存のリーグ平均失点率を適用した値です。暴投・盗塁など打席外の結果は含みません。
+content.measured.pitch	추정 구종	Modeled pitch	推定球種
+content.measured.count	종료 카운트	Terminal count	終了カウント
+content.measured.period	기록 시즌	Recorded season	記録シーズン
+content.measured.major	1군 기록	Major league records	一軍記録
+content.measured.evLa	개별 타구 속도와 발사각	Individual exit velocity and launch angle	個々の打球速度と打ち出し角度
+content.measured.bipNote	엔진에 기록된 타구 {n}개	{n} batted balls recorded by the engine	エンジンに記録された打球 {n}件
+content.measured.tempo	추정 투구 간격	Estimated Pitch Tempo	推定投球間隔
+content.measured.homeFirst	추정 홈→1루 시간	Estimated home-to-first time	推定本塁→一塁時間
+content.measured.extraBase	추가 진루 {n}회 / 기회 {total}회	Extra bases taken: {n} / opportunities: {total}	追加進塁 {n}回 / 機会 {total}回
+content.measured.extraRate	추가 진루 비율	Extra-base advancement rate	追加進塁率
+content.measured.fieldNote	기록된 수비 위치별 평균 아웃 확률입니다. 실제 포구 좌표나 이동 경로를 뜻하지 않습니다.	Mean out probability by recorded fielding position. These are not catch coordinates or tracked routes.	記録された守備位置ごとの平均アウト確率です。実際の捕球座標や移動経路を示すものではありません。
+content.measured.fieldTotals	수비 기회 {n}회 · 아웃 {made}회 · 실책 {errors}회	Fielding chances: {n} · outs: {made} · errors: {errors}	守備機会 {n}回・アウト {made}回・失策 {errors}回
+content.measured.route	추정 경로 효율	Estimated route efficiency	推定経路効率
+content.measured.throwSpeed	추정 송구 속도	Estimated Throwing Speed	推定送球速度
+content.measured.pop	추정 팝타임	Estimated pop time	推定ポップタイム
+content.measured.batSpeed	추정 배트 스피드	Estimated bat speed	推定バット速度
+content.measured.swingLength	추정 스윙 길이	Estimated swing length	推定スイング長
+content.measured.squared	추정 정타 비율	Estimated Squared-Up Rate	推定正打率
+content.measured.drift	추정 팔 각도 변동	Estimated arm-slot drift	推定腕角度変動
+content.measured.warning	최근 기록보다 추정 폼 변화가 큽니다. 투구량과 컨디션을 확인하세요. 이 표시는 부상 확률을 바꾸지 않습니다.	Estimated mechanics have shifted from recent readings. Review workload and condition. This alert does not change injury odds.	直近の記録より推定フォームの変化が大きくなっています。投球量とコンディションを確認してください。この表示で故障確率は変わりません。
+content.measured.requires	필요 장비: {name}	Required equipment: {name}	必要な機器：{name}
+content.measured.scopeLocked	이 선수의 기록을 열람할 범위가 부족합니다.	Your tracking scope does not cover these records.	この記録を閲覧するための計測範囲が不足しています。
+content.measured.combined	장비 통합 비교	Combined equipment report	機器データの統合比較
+content.measured.scoutNote	현재 공개 스카우트 평가를 바탕으로 한 장비 보고서 추정치입니다. 실제 경기 기록이나 과거 측정값을 소급 생성하지 않습니다.	An equipment-report estimate based on the current public scouting grades. It does not create game records or past readings.	現在の公開スカウト評価に基づく機器報告の推定値です。実際の試合記録や過去の計測値を遡って生成しません。
+content.measured.invalidSave	측정 기록 저장 정보가 올바르지 않습니다.	Invalid saved tracking records.	計測記録のセーブ情報が正しくありません。
+content.measured.scoutTitle	장비 스카우트 보고서	Equipment scouting reports	機器スカウト報告
+content.measured.search	후보 이름 검색	Search candidates	候補者名で検索
+content.measured.choose	보고서 열기	Open report	報告を開く
+content.measured.post	포스트시즌 측정	Postseason readings	ポストシーズンの測定
+content.measured.exhibition	시범경기 측정	Exhibition readings	オープン戦の測定

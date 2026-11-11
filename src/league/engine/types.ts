@@ -39,6 +39,8 @@ export interface BatterIn {
 export type BullpenRole = 'CL' | 'SU' | 'HL' | 'MU' | 'LR' | 'LO';
 
 export interface PitcherIn {
+  /** Optional report inputs; never used to resolve a play. */
+  observation?: { angle: number; mix: [number,number][] };
   id: string;
   throws: 'L' | 'R';
   stuff: number;
@@ -97,6 +99,8 @@ export interface PitchingUsage {
 }
 
 export interface GameIn {
+  /** Explicit recording override for preservation tests; otherwise the content gate applies. */
+  observe?: boolean;
   /** Profile postseason only: a tie in the final permitted inning clinches for the home team. */
   homeTieClinches?: boolean;
   gameId: string;
@@ -229,6 +233,8 @@ export interface TeamBox {
 }
 
 export interface GameOut {
+  /** Actual BIP/defense/run observations plus explicitly modeled tracking readings. */
+  observed?: import('../../content/data/game-observer').ObservedGame;
   gameId: string;
   innings: number;
   home: TeamBox;
