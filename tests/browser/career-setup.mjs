@@ -1,0 +1,25 @@
+import {chromium} from 'playwright-core';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const output=resolve(process.env.CAREER_OUTPUT??'../audits/career-ui-20261112');mkdirSync(output,{recursive:true});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:960}});const errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{localStorage.setItem('kbo-expansion-display',JSON.stringify({ui:'new',theme:'light'}));localStorage.setItem('kbo.display.locale','ko');});
+await page.goto(process.env.CAREER_PAGE??'http://127.0.0.1:5178/');
+await page.waitForSelector('[data-league-select]');
+
+await page.locator('[data-league-select="npb"]').click();
+await page.waitForSelector('.career-setup');
+const close=page.locator('.overlay button').filter({hasText:/닫기|확인/}).first();if(await close.isVisible())await close.click();
+const modes=page.locator('.career-setup > .bento-choices');
+await modes.getByRole('radio',{name:/리그 관전/}).click();
+if(await page.locator('.spectator-choice').count()!==1||browser.contexts()[0].pages().length!==1)throw Error('Observer selection left the setup page');
+await modes.getByRole('radio',{name:/도전 시나리오/}).click();
+if(await page.locator('.scenario-library .bento-choice').count()<16)throw Error('Missing scenario cards');
+await page.screenshot({path:resolve(output,'scenario-1440.png'),fullPage:true});
+await page.setViewportSize({width:390,height:844});
+await page.screenshot({path:resolve(output,'scenario-390.png'),fullPage:true});
+const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+writeFileSync(resolve(output,'initial-ui.json'),JSON.stringify({errors,overflow},null,2));
+await browser.close();if(errors.length||overflow>0)throw Error(JSON.stringify({errors,overflow}));

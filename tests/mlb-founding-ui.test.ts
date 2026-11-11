@@ -52,8 +52,8 @@ it.each(['ko','en','ja'] as const)('uses the same automatic preview and budget c
  const plans=ProfileBudgetPlans({form:f});const buttons=nodes(plans).filter(node=>node.props['data-finance-plan']);expect(buttons).toHaveLength(3);
  buttons[2]!.props.onClick();expect(f.setFinancePlan).toHaveBeenCalledWith('investment');
  for(const ui of ['old','new']){
-  display.ui=ui;const view=NewGame({seed:'same-preview-seed',leagueId:'mlb',busy:null,onFound:vi.fn(),onSpectate:vi.fn()});
-  const rendered=ui==='new'?NextNewGame((view as Node).props as unknown as Parameters<typeof NextNewGame>[0]):view;
+  display.ui=ui;const view=NewGame({seed:'same-preview-seed',leagueId:'mlb',busy:null,onFound:vi.fn(),onSpectate:vi.fn(),onPrepare:vi.fn(),onTakeover:vi.fn()});
+  const rendered=NextNewGame((view as Node).props as unknown as Parameters<typeof NextNewGame>[0]);
   expect(nodes(rendered).some(node=>node.type===ProfileAssignment)).toBe(true);expect(nodes(rendered).some(node=>node.type===ProfileBudgetPlans)).toBe(true);
   expect(text(rendered)).not.toContain(mlbSelectionText('fundingPending'));
   expect(text(rendered)).toContain(mlbSelectionText('ownerPaid'));
@@ -64,7 +64,7 @@ it.each(['ko','en','ja'] as const)('uses the same automatic preview and budget c
 
 it('provides three-language messages and currency-specific entry-fee text without an assumed cash deduction',()=>{
  form();for(const entry of Object.values(labels)){
-  expect(Object.keys(entry).sort()).toEqual(['en','ja','ko']);
+  expect(Object.keys(entry).sort()).toEqual(['en','es','ja','ko']);
   const tokens=(s:string)=>[...s.matchAll(/\{(\w+)\}/g)].map(match=>match[1]).sort();
   expect(tokens(entry.en)).toEqual(tokens(entry.ko));expect(tokens(entry.ja)).toEqual(tokens(entry.ko));
   expect(entry.en).not.toMatch(/[가-힣]/);expect(entry.ja).not.toMatch(/[가-힣]/);

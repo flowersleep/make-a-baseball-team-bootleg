@@ -1,3 +1,6 @@
+import { leagueScenario } from '../content/scenarios/catalog';
+import { ObserverAppointment } from './setup/ObserverAppointment';
+import { CareerProgress } from './setup/CareerProgress';
 import { profileMigrationNotice } from './profile-migration';
 import { quarantineFailedAutosave } from '../save/recovery';
 import { display as __i18n_display, k as __i18n_k, t as __i18n_t, getDisplayLocale as getLocale } from '../i18n/index';
@@ -511,7 +514,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
   const found = (settings: ExpansionSettings, s: string) => runTask(async () => {
     const mine = ++starting.current;
     setBusy(__i18n_k("ui.app.app.found.2015bb35"));
-    const era = scenarioDef(settings.scenario)?.era ?? 0;
+    const era = settings.leagueScenario ? (leagueScenario(settings.leagueScenario)?.year ?? 2026)-2026 : scenarioDef(settings.scenario)?.era ?? 0;
     let base = await build(s, era);
     if (starting.current !== mine) return;
     base = await applyInWorker(base, { kind: 'toFounding' });
@@ -530,12 +533,25 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
     setBusy(null);
   });
 
+  const prepareCareer = async (seed: string, era: number) => {
+    setBusy(__i18n_k("ui.app.app.found.2015bb35"));
+    try { return await build(seed,era); } finally { setBusy(null); }
+  };
+  const appoint = (state: LeagueState, settings: ExpansionSettings) => runTask(async () => {
+    setBusy(__i18n_k("ui.app.app.found.2015bb35"));
+    const next = applyHere(structuredClone(state), {kind:'takeover',settings});
+    building.current=null;
+    setBoxId(null); setShield(null); setPlayerId(null); setProspectId(null); setNewGameAsk(false); setAlertsOpen(false);
+    show(next); setTab('club'); await saveNow(store!,next); setBusy(null);
+  });
+
   const spectate = (s: string) => runTask(async () => {
     const mine = ++starting.current;
     setBusy(__i18n_k("ui.app.app.spectate.2015bb35"));
     const next = await build(s);
     if (starting.current !== mine) return;
     building.current = null;
+    setBoxId(null); setShield(null); setPlayerId(null); setProspectId(null); setNewGameAsk(false); setAlertsOpen(false);
     show(next);
     setTab('standings');
     await saveNow(store, next);
@@ -675,7 +691,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
         {onAmerican&&!leagueChoice?<LeagueSelect busy={!!busy} onSelect={mode=>{
           if(mode!=='american')setLeagueChoice(mode);
           else void slotTask(__i18n_t('port.league.switching'),async()=>{const current=latest.current??parkedGame.current;if(current)await saveNow(store,current);onAmerican(null);});
-        }}/>:<>{onAmerican&&<button type="button" disabled={!!busy} onClick={()=>setLeagueChoice(null)}>{__i18n_t('port.league.back')}</button>}<NewGame key={leagueChoice ?? 'kbo'} leagueId={leagueChoice ?? 'kbo'} seed={seed} busy={busy && `${busy}${progress ? ` · ${progress}` : ''}`} onFound={found} onSpectate={spectate} /></>}
+        }}/>:<>{onAmerican&&<button type="button" disabled={!!busy} onClick={()=>setLeagueChoice(null)}>{__i18n_t('port.league.back')}</button>}<NewGame key={leagueChoice ?? 'kbo'} leagueId={leagueChoice ?? 'kbo'} seed={seed} busy={busy && `${busy}${progress ? ` · ${progress}` : ''}`} onFound={found} onSpectate={spectate} onPrepare={prepareCareer} onTakeover={appoint} /></>}
       </>
     );
 
@@ -995,6 +1011,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
           }}
         />
       ))}
+      {!league.user && <ObserverAppointment league={league} busy={!!busy} onAppoint={settings=>appoint(league,settings)}/>}
       {ui === 'new' ? (
         <NextTopBar
           date={busy ? null : nextDate(shown)}
@@ -1017,6 +1034,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
       </div>
       )}
       <main class="page" id="main" tabIndex={-1} data-version={version}>
+        {tab==='club' && <CareerProgress league={shown}/>}
         {__i18n_display(notice && (
           <p class="notice" role="status">
             {__i18n_display(notice)}

@@ -494,6 +494,7 @@ export interface LineupCard {
 
 /** The club the user runs (V0.3: an expansion club). Money in 만 원. */
 export interface UserClub {
+  leagueScenario?: import('../content/scenarios/state').LeagueScenarioRun;
   foundingDeposit?: { amount: number; paidIn: number; returnIn: number; returnedIn?: number };
   teamId: TeamId;
   /** An investor's claim on the club (V0.12, naming-rights clubs): when it came, settled or the verdict's winter. */
@@ -667,6 +668,10 @@ export type Promotion = 'afterFutures' | 'immediate';
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
 export interface ExpansionSettings {
+  /** Optional career start. Older saves continue to use their original founding/scenario path. */
+  start?: 'found' | 'takeover';
+  takeoverClub?: TeamId;
+  leagueScenario?: string;
   financePlan?: import('../rules/founding').FoundingFinancePlan;
   profileAssignment?: { league: string; farmGroup: string; division?: string };
   name: string;

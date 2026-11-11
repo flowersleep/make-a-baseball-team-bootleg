@@ -642,3 +642,37 @@ content.operations.invalidSelection	획득한 전시물을 전시 칸 안에서 
 content.operations.reel.loading	중계를 불러오는 중…	Loading replay…	リプレイを読み込み中…	Cargando la repetición…
 content.scenario.incomeLocked	이 시나리오를 진행하는 동안에는 추가 수입·관중 사업을 할 수 없습니다.	Extra income and attendance projects are unavailable while this scenario is active.	このシナリオの進行中は、追加収入・観客増加事業を利用できません。	Los proyectos de ingresos y asistencia adicionales no están disponibles mientras este escenario está activo.
 content.locale.esBeta	스페인어 베타: 원어민 검수 전 번역입니다.	Spanish beta: this translation has not been reviewed by a native speaker.	スペイン語ベータ：ネイティブ話者による確認前の翻訳です。	Español beta: traducción sin revisión de un hablante nativo.
+content.start.eyebrow	단장 커리어	GENERAL MANAGER CAREER	GMキャリア	CARRERA DE GERENTE GENERAL
+content.start.title	어떤 구단을 이끌겠습니까?	Which club will you lead?	どの球団を率いますか？	¿Qué club vas a dirigir?
+content.start.intro	창단부터 시작하거나, 기존 구단의 단장으로 부임하세요.	Build your new club or become the general manager of an existing one.	新球団を創設するか、既存球団のGMに就任しましょう。	Crea un club o asume el puesto de gerente general de uno existente.
+content.start.role	시작 방식	Starting Mode	スタート方式	Modo de inicio
+content.start.found	새 구단 창단	Found a new club	新球団を創設	encontró un nuevo club
+content.start.foundNote	연고지와 예산을 정하고 구단을 만듭니다.	Choose a home and budget for your new club.	本拠地と予算を決めて球団を作ります。	Elige la ciudad y el presupuesto de tu nuevo club.
+content.start.takeover	기존 구단 맡기	Take over an existing club	既存球団を引き受ける	Dirigir un club existente
+content.start.takeoverNote	현재 선수단과 장부를 이어받습니다.	Inherit the roster and the club’s finances.	現在の選手と帳簿を引き継ぎます。	Hereda el plantel y las finanzas del club.
+content.start.scenario	도전 시나리오	Scenario challenges	シナリオに挑戦	Desafíos
+content.start.scenarioNote	리그별 이야기와 목표에 도전합니다.	Take on league stories and goals.	リーグごとの物語と目標に挑戦します。	Acepta historias y objetivos propios de cada liga.
+content.start.spectate	리그 관전	Watch a league	リーグを観戦	Observar una liga
+content.start.spectateNote	리그를 살펴본 뒤 단장으로 부임할 수 있습니다.	Follow the league, then take a general manager job.	リーグを見てからGMに就任できます。	Sigue la liga y después asume un puesto de gerente general.
+content.start.spectateConfirm	관전 중에는 구단 운영을 맡지 않습니다. 준비가 되면 기존 구단을 선택해 단장으로 부임할 수 있습니다.	You will not manage a club while observing. When ready, choose an existing club and become its general manager.	観戦中は球団を運営しません。準備ができたら既存球団を選んでGMに就任できます。	Mientras observas no diriges un club. Cuando estés listo, elige uno existente y asume el puesto de gerente general.
+content.start.watch	관전 시작	Start watching	観戦を始める	Empezar a observar
+content.start.all	모든 시작 방식	All starts	すべての開始方法	Todas las formas
+content.start.startType	시작 유형	Start type	開始タイプ	Tipo de inicio
+content.start.yourClub	담당 구단	your club	担当球団	tu club
+content.start.chooseClub	부임할 구단 선택	Choose your club	就任する球団を選択	Elige tu club
+content.start.inherit	선수·계약·구장·팬 기반을 그대로 이어받습니다. 창단 비용은 없습니다.	Keep the roster, contracts, ballpark and fan base. There is no founding fee.	選手・契約・球場・ファン基盤を引き継ぎます。創設費用はかかりません。	Conservas el plantel, los contratos, el estadio y la afición. No pagas una cuota de fundación.
+content.start.history	가상 리그 경력을 준비하면 지난 성적과 연봉을 보고 구단을 고를 수 있습니다.	Prepare the fictional league history to choose a club by its recent record and payroll.	架空のリーグ経歴を準備すると、直近の成績と年俸を見て球団を選べます。	Prepara la historia ficticia de la liga para elegir un club según sus resultados y nómina.
+content.start.prepare	구단 살펴보기	Explore clubs	球団を見る	Ver los clubes
+content.start.lastRank	지난 순위	Last rank	前年順位	Posición anterior
+content.start.payroll	선수 연봉 합계	Player payroll	選手年俸合計	Nómina de jugadores
+content.start.appointment	단장 부임 확인	YOUR APPOINTMENT	GM就任の確認	TU PUESTO DE GERENTE GENERAL
+content.start.year	시작 연도	Starting year	開始年	Año de inicio
+content.start.gm	구단 단장	General manager	球団GM	Gerente general
+content.start.appoint	단장으로 부임	Become general manager	GMに就任	Asumir como gerente general
+content.start.noClub	조건에 맞는 구단이 없습니다. 다른 시나리오를 선택해 주세요.	No clubs meet these conditions. Choose another scenario.	条件に合う球団がありません。別のシナリオを選んでください。	Ningún club cumple los requisitos. Elige otro escenario.
+content.start.already	이미 구단의 단장으로 재직 중입니다.	You already manage a club.	すでに球団のGMに就任しています。	Ya eres gerente general de un club.
+content.scenario.result	{title}: {medal}. 이후에는 자유롭게 구단을 운영합니다.	{title}: {medal}. You can continue managing your club.	{title}：{medal}。引き続き自由に球団を運営できます。	{title}: {medal}. Puedes seguir dirigiendo tu club.
+content.scenario.noMedal	메달 없음	No medal	メダルなし	Sin medalla
+content.scenario.progress	목표 평가 {played}/{total}시즌	Goal progress: {played}/{total} seasons	目標評価：{played}/{total}シーズン	Progreso: {played}/{total} temporadas
+content.scenario.signingBan	이 시나리오의 FA 영입 금지 기간입니다.	Free-agent signings are restricted in this scenario’s opening seasons.	このシナリオでは現在FA選手の獲得が禁止されています。	Este escenario prohíbe fichar agentes libres durante las primeras temporadas.
+content.scenario.invalidSave	시나리오 진행 기록을 확인할 수 없습니다. 백업을 선택해 주세요.	The scenario record is invalid. Choose a backup.	シナリオの進行記録を確認できません。バックアップを選んでください。	El registro del escenario no es válido. Elige una copia de seguridad.

@@ -9,6 +9,7 @@ import { Guard } from './ui/Recovery';
 import './ui/styles.css';
 import './ui/next.css';
 import './presentation/fonts.css';
+import './ui/bento.css';
 import { loadFictionalNames, onFictionalNames } from './presentation/fictional-labels';
 
 applyDisplay(loadDisplay());

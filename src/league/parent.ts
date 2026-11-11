@@ -1,3 +1,4 @@
+import {careerScenario,careerPressure} from './league-scenario-effects';
 import {policyEffect} from './club-policy-effects';
 import { leagueProfile } from '../rules/profile';
 import { k as __i18n_k } from '../i18n/index';
@@ -65,6 +66,8 @@ export function evaluate(s: LeagueState, year: number): Evaluation | null {
   const u = s.user;
   // 2.0.64 (the user's report): nor to judge the season.
   if (u?.independent) return null;
+  const run=u?.leagueScenario, scenario=careerScenario(s);
+  if(run && year < run.since+(scenario?.mods.grace??0)) return null;
   const g = u?.goals;
   if (!u || !g || g.year !== year) return null;
   const table = s.history.find((h) => h.year === year)?.table ?? [];
@@ -85,7 +88,7 @@ export function evaluate(s: LeagueState, year: number): Evaluation | null {
   const step = score * PARENT.trustStep[type]-policyEffect(s,'boardPressure');
   // A scenario's owner may be less patient (1.6.0: 재기 loses trust faster and may fire from the first season).
   const owner = scenarioOf(s)?.owner;
-  const trust = Math.max(0, Math.min(100, (u.trust ?? PARENT.startTrust) + (step < 0 ? step * DIFFICULTY.trustLoss[u.settings.difficulty] * (owner?.trustLoss ?? 1) : step) + (champion ? 15 : 0)));
+  const trust = Math.max(0, Math.min(100, (u.trust ?? PARENT.startTrust) + (step < 0 ? step * DIFFICULTY.trustLoss[u.settings.difficulty] * (owner?.trustLoss ?? 1) * (scenario?.mods.trustLoss ?? 1) * careerPressure(s) : step) + (champion ? 15 : 0)));
   u.trust = trust;
   const ev: Evaluation = { year, score, lines: lines.map(({ w: _w, ...l }) => l), change, trust };
   (u.evaluations ??= []).push(ev);

@@ -56,7 +56,6 @@ export function NextNewGame({
   onSpectate: (seed: string) => void;
 }) {
   const { def, locked, city, y0 } = f;
-  const [mode, setMode] = useState<'free' | 'scenario'>(def && !def.free ? 'scenario' : 'free');
   const [homes, setHomes] = useState<'new' | 'shared'>(f.shared.some((c) => c.id === f.cityId) ? 'shared' : 'new');
   const eras = f.scenarios.filter((x) => x.free);
   const goals = f.scenarios.filter((x) => !x.free);
@@ -84,87 +83,13 @@ export function NextNewGame({
   const eraYear = (era: number | undefined) => 2026 + (era ?? 0);
   const pick = (id: ScenarioId | null) => f.pickScenario(id);
   return (
-    <main class="page new-game next-new" style={accentStyle(f.color, f.dark)}>
-      <h2 class="ng-title">{def?.north ? __i18n_t("ui.newGame.text.226e8bb5", { y0 }) : __i18n_t("ui.newGame.newGame.f0854faa", { y0 })}</h2>
-
-      <div class="mode-cards" role="radiogroup" aria-label={__i18n_t("ui.next.newGame.text.a52b898e")}>
-        <button type="button" role="radio" class="mode-card" aria-checked={mode === 'free'} onClick={() => (setMode('free'), def && !def.free && pick(null))}>
-          <strong>{__i18n_t("ui.next.newGame.text.1d4597df")}</strong>
-          <span class="chips">
-            <span>2026</span>
-            {eras.map((x) => (
-              <span key={x.id}>{x.north ? __i18n_t("ui.next.newGame.text.098a6d9a") : eraYear(x.era)}</span>
-            ))}
-          </span>
-        </button>
-        {goals.length > 0 && <button type="button" role="radio" class="mode-card" aria-checked={mode === 'scenario'} onClick={() => (setMode('scenario'), (!def || def.free) && pick(goals[0]!.id))}>
-          <strong>{__i18n_t("ui.next.newGame.text.4ca5847f")}</strong>
-          <span class="chips">
-            <span>{__i18n_t("ui.next.newGame.text.ee149165", { n: goals.length })}</span>
-            <span>{__i18n_t("ui.next.newGame.text.9705e8f9")}</span>
-          </span>
-        </button>}
-        <button type="button" class="mode-card" disabled={!!busy} onClick={() => onSpectate(seed)}>
-          <strong>{__i18n_t("ui.next.newGame.text.db98581b")}</strong>
-          <span class="chips">
-            <span>{__i18n_t("ui.next.newGame.text.1a9d93ef")}</span>
-          </span>
-        </button>
-      </div>
-
+    <section class="new-game next-new" style={accentStyle(f.color, f.dark)}>
       <div class="ng-layout">
         <div class="ng-form">
-          {mode === 'free' ? (
-            <Row label={__i18n_t("ui.next.newGame.text.4b8b4a20")}>
-              <div class="chip-row" role="radiogroup" aria-label={__i18n_t("ui.next.newGame.text.4b8b4a20")}>
-                <button type="button" role="radio" class="chip-btn" aria-checked={!def} onClick={() => pick(null)}>
-                  {__i18n_t("ui.next.newGame.text.29397734")}
-                </button>
-                {eras.map((x) => (
-                  <button key={x.id} type="button" role="radio" class="chip-btn" aria-checked={def?.id === x.id} onClick={() => pick(x.id)}>
-                    {x.north ? x.title : `${eraYear(x.era)} · ${x.title}`}
-                  </button>
-                ))}
-              </div>
-            </Row>
-          ) : (
-            <Row label={__i18n_t("ui.next.newGame.text.4ca5847f")}>
-              <div class="scen-grid" role="radiogroup" aria-label={__i18n_t("ui.next.newGame.text.4ca5847f")}>
-                {goals.map((x) => (
-                  <button key={x.id} type="button" role="radio" class="pick-card" aria-checked={def?.id === x.id} onClick={() => pick(x.id)}>
-                    <strong>
-                      {x.title}
-                      {f.clears[x.id] && <span class="clear-mark"><Icon name={f.clears[x.id]!} /></span>}
-                    </strong>
-                    <span class="muted small">{x.tagline}</span>
-                    <span class="stars" role="img" aria-label={__i18n_k("ui.newGame.newGame.2eae7ab4", { stars: x.stars })}>
-                      <DifficultyStars value={x.stars} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {def && !def.free && (
-                <div class="scenario-brief">
-                  {def.story.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                  <p>
-                    <span class="stamp info">{__i18n_t("ui.next.newGame.text.2fbea43b")}</span> {def.goal}
-                  </p>
-                  {medalConditions(def).length > 0 && (
-                    <ul class="medal-list">
-                      {medalConditions(def).map((text, i) => (
-                        <li key={i}>
-                          {['🥇', '🥈', '🥉'][i]} {text}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </Row>
-          )}
-
+          {(!def || def.free) && eras.length > 0 && <Row label={__i18n_t("ui.next.newGame.text.4b8b4a20")}><div class="chip-row">
+            <button type="button" class="chip-btn" aria-pressed={!f.scenario} onClick={() => pick(null)}>2026</button>
+            {eras.map(x => <button type="button" class="chip-btn" aria-pressed={f.scenario===x.id} onClick={() => pick(x.id)}>{x.title}</button>)}
+          </div></Row>}
           <Row label={__i18n_t("ui.next.newGame.text.58756112")}>
             <div class="ng-names">
               <label>
@@ -401,7 +326,7 @@ export function NextNewGame({
           )}
         </aside>
       </div>
-    </main>
+    </section>
   );
 }
 

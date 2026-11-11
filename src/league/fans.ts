@@ -1,3 +1,4 @@
+import {careerPressure} from './league-scenario-effects';
 import {policyEffect} from './club-policy-effects';
 import {museumAttendance} from './club-museum';
 import {eventTicketShare} from './club-event-effects';
@@ -106,7 +107,7 @@ export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'h
     const day = DAY_FACTOR[new Date(`${g.date}T12:00:00Z`).getUTCDay()]!;
     const month = MONTH_FACTOR[Number(g.date.slice(5, 7))] ?? 1;
     const random = rng(`${s.seed}|gate|${g.id}`)();
-    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * (0.92 + random * 0.16) * (1 + Math.min(.2, policyEffect(s,'attendance',g.home)+museumAttendance(s,g.home)+campusEffect(s, 'attendance', g.home) + (campusEffect(s, 'fanInterest', g.home)+investmentEffect(s,'fanInterest',g.home)) * .01));
+    const demand = major.baselineAttendance * Math.max(0.45, 1 + FANS.moodWeight * mood * careerPressure(s,g.home)) * day * month * (0.92 + random * 0.16) * (1 + Math.min(.2, policyEffect(s,'attendance',g.home)+museumAttendance(s,g.home)+campusEffect(s, 'attendance', g.home) + (campusEffect(s, 'fanInterest', g.home)+investmentEffect(s,'fanInterest',g.home)) * .01));
     return Math.round(Math.min(capacity, demand));
   }
   const home = clubState(s, g.home),
@@ -127,7 +128,7 @@ export function attendance(s: LeagueState, g: Pick<GameScore, 'id' | 'date' | 'h
   // The user's new scoreboard (V0.10).
   const venue = 1 + scoreboardDemand(s, g.home);
   // 1.6.0, scenario 불인기 종목: the whole league's crowds are down.
-  const demand = home.popularity * boom(s.year) * (scenarioOf(s)?.crowd ?? 1) * conditionCrowd(s) * internationalCrowd(s.international ?? [], g.date) * Math.max(0.45, 1 + FANS.moodWeight * mood) * day * month * visitors * rivalry * venue * home.price ** -FANS.elasticity * (0.92 + r() * 0.16);
+  const demand = home.popularity * boom(s.year) * (scenarioOf(s)?.crowd ?? 1) * conditionCrowd(s) * internationalCrowd(s.international ?? [], g.date) * Math.max(0.45, 1 + FANS.moodWeight * mood * careerPressure(s,g.home)) * day * month * visitors * rivalry * venue * home.price ** -FANS.elasticity * (0.92 + r() * 0.16);
   // Season-ticket holders come whatever the record (V0.12, the user's club).
   const holders = g.home === s.user?.teamId && home.seasonTickets?.year === s.year ? home.seasonTickets.sold * FINANCE.seasonTickets.show : 0;
   return Math.round(Math.min(team.stadium.capacity, Math.max(demand, holders)));

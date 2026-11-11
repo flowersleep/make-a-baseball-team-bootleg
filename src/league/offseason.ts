@@ -1,3 +1,4 @@
+import {careerDevelopmentCap} from './league-scenario-effects';
 import {checkClubEvent} from './club-events';
 import {museumSeason} from './club-museum';
 import {closeReel} from './club-reel';
@@ -893,7 +894,7 @@ export function runDraft(s: LeagueState, d: DraftState): 'wait' | 'done' {
     const order = [...new Set(d.slots.map((x) => x.teamId))].filter((id) => !(userDrafts && id === userTeam));
     for (let k = 0; developmentOpen(d.year + 1) && k < O.development.signings; k++)
       for (const teamId of order) {
-        if (developmentIds(s, teamId).length >= (teamId === userTeam ? O.development.cap : O.development.aiTarget)) continue;
+        if (developmentIds(s, teamId).length >= (teamId === userTeam ? careerDevelopmentCap(s,teamId,O.development.cap) : O.development.aiTarget)) continue;
         const r = rng(`${s.seed}|draft-dev|${d.year}|${k}|${teamId}`);
         const counts = orgCounts(s, teamId);
         const p = d.pool.map((id) => s.players[id]!).sort((a, b) => draftScore(s, b, counts, r) - draftScore(s, a, counts, r))[0];

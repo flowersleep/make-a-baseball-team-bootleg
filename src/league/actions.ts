@@ -94,6 +94,7 @@ export type Action =
   | { kind: 'nextSeason' }
   | { kind: 'toFounding' }
   | { kind: 'found'; settings: ExpansionSettings }
+  | { kind: 'takeover'; settings: ExpansionSettings }
   | { kind: 'decide'; input: DecisionInput }
   // The general manager's roster (V0.4)
   | { kind: 'entryMode'; mode: 'auto' | 'manual' }
@@ -283,6 +284,9 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'found':
       foundClub(s, action.settings);
+      break;
+    case 'takeover':
+      takeOver(s, action.settings);
       break;
     case 'postseason':
       if (regularOver(s) || (s.phase === 'postseason' && s.bracket && !s.bracket.done)) playPostseason(s, !!action.stops);
@@ -716,3 +720,4 @@ export function apply(s: LeagueState, action: Action): LeagueState {
 /** 2.0.30: a spring game's date first, while there are any (exhibition.ts). */
 export const nextDate = (s: LeagueState) => exhibitionDate(s) ?? s.schedule[s.next]?.date ?? null;
 export const nextProgressDate = nextProfilePlayDate;
+import { takeOver } from './takeover';

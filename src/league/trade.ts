@@ -1,3 +1,4 @@
+import {careerDevelopmentCap} from './league-scenario-effects';
 import {policyEffect} from './club-policy-effects';
 import {clubContentEnabled} from '../content/flags';
 import {industryTradeFactor,noteIndustry} from './club-standing';
@@ -457,7 +458,7 @@ export function canMakeDevelopment(s: LeagueState, id: PlayerId): string | null 
   const closed = developmentClosed(next);
   if (closed) return closed;
   if (ageIn(p, next) > OFFSEASON.development.maxAge) return __i18n_k("league.trade.text.29ca89fd", { age: OFFSEASON.development.maxAge });
-  if (developmentIds(s, u.teamId).length >= OFFSEASON.development.cap) return __i18n_k("league.trade.text.02990310", { cap: OFFSEASON.development.cap });
+  if (developmentIds(s, u.teamId).length >= careerDevelopmentCap(s,u.teamId,OFFSEASON.development.cap)) return __i18n_k("league.trade.text.02990310", { cap: OFFSEASON.development.cap });
   return null;
 }
 

@@ -1,3 +1,4 @@
+import {careerScenario} from './league-scenario-effects';
 import messages from '../i18n/profiles/registration.json';
 import { getDisplayLocale as getLocale } from '../i18n';
 import type { Player, PlayerId, TeamId } from '../model/types';
@@ -62,7 +63,8 @@ export function profileRosterProblem(s: LeagueState, teamId: TeamId, ids: readon
     return id ? { kind: 'demoted', values: { until: addDays(s.demoted![id]!, policy.deregistrationDays) } } : { kind: 'unavailable' };
   }
   const foreign = ids.map((id) => s.players[id]!).filter((p) => countsAsRegistrationForeign(s, p));
-  const foreignMax = scope === 'game' ? policy.foreign.game : hasBenefits(s, teamId) ? policy.foreign.expansionRegistered : policy.foreign.registered;
+  const usualForeignMax = scope === 'game' ? policy.foreign.game : hasBenefits(s, teamId) ? policy.foreign.expansionRegistered : policy.foreign.registered;
+  const foreignMax = Math.min(usualForeignMax,teamId===s.user?.teamId?careerScenario(s)?.mods.foreignMax??Infinity:Infinity);
   if (foreign.length > foreignMax) return { kind: 'foreign', values: { max: foreignMax } };
   const roleMax = scope === 'game' ? policy.foreign.gamePerRole : policy.foreign.registeredPerRole;
   const pitchers = foreign.filter(isPitcher).length;
@@ -91,7 +93,8 @@ export function foreignOwnershipRoom(s: LeagueState, teamId: TeamId, year = s.ye
   const registered = registeredIds(s, teamId).filter((id) => id !== except);
   const organizationRoom = Math.max(0, rulesFor(year).rosterLimit - registered.length);
   const foreignCount = orgPlayers(s, teamId).filter((p) => p.id !== except && countsAsRegistrationForeign(s, p, year) && !isDevelopment(p)).length;
-  return Math.min(organizationRoom, policy.foreign.ownershipLimit === null ? Infinity : Math.max(0, policy.foreign.ownershipLimit - foreignCount));
+  const maximum=Math.min(policy.foreign.ownershipLimit??Infinity,teamId===s.user?.teamId?careerScenario(s)?.mods.foreignMax??Infinity:Infinity);
+  return Math.min(organizationRoom,Math.max(0,maximum-foreignCount));
 }
 
 export function profileDevelopmentProblem(s: LeagueState, teamId: TeamId, date: string): RegistrationProblem | null {
@@ -107,6 +110,9 @@ export function profileDevelopmentProblem(s: LeagueState, teamId: TeamId, date: 
 /** Promoting a development contract preserves its agreed pay, raising only a below-minimum amount. */
 export function promoteProfileDevelopment(s: LeagueState, p: Player, year = s.year) {
   if (!profileRegistration() || !p.contract) return;
+  if(s.user?.leagueScenario&&p.teamId===s.user.teamId&&p.contract.kind==='development'){
+    const ids=s.user.leagueScenario.developmentPlayers??=[];if(!ids.includes(p.id))ids.push(p.id);
+  }
   p.contract.kind = isForeign(p) ? 'foreign' : 'standard';
   const salary = p.contract.salaries.find((row) => row.season === year);
   if (salary) salary.amount = Math.max(salary.amount, minimumSalaryFor(year));

@@ -1,3 +1,4 @@
+import {careerGoalsLocked} from './league-scenario-effects';
 import {clubContentEnabled} from '../content/flags';
 import {archiveManagedClub} from './club-takeover';
 import { k as __i18n_k } from '../i18n/index';
@@ -30,6 +31,7 @@ import { DIFFICULTY, PARENT } from './tuning';
 export function moveBlocked(s: LeagueState): string | null {
   const u = s.user;
   if (!u) return __i18n_k("league.clubmove.text.e8451a28");
+  if(careerGoalsLocked(s)) return __i18n_k("league.clubmove.text.0a7464e8");
   const def = scenarioDef(u.settings.scenario);
   if (def && !def.free) return __i18n_k("league.clubmove.text.0a7464e8");
   if (u.fired) return __i18n_k("league.clubmove.text.53416536");

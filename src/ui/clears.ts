@@ -8,10 +8,10 @@ const KEY = 'kbo-scenario-clears';
 export type Clear = Medal | 'clear';
 const RANK: Clear[] = [...MEDALS, 'clear'];
 
-export function readClears(): Partial<Record<ScenarioId, Clear>> {
+export function readClears(): Partial<Record<string, Clear>> {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, Clear>;
-    return Object.fromEntries(Object.entries(raw).filter(([, v]) => RANK.includes(v))) as Partial<Record<ScenarioId, Clear>>;
+    return Object.fromEntries(Object.entries(raw).filter(([, v]) => RANK.includes(v))) as Partial<Record<string, Clear>>;
   } catch {
     return {};
   }
@@ -20,7 +20,7 @@ export function readClears(): Partial<Record<ScenarioId, Clear>> {
 /** Remembers a won scenario of this league, keeping the better medal. */
 export function noteClear(league: LeagueState | null) {
   const u = league?.user;
-  const id = u?.settings.scenario;
+  const id = u?.settings.leagueScenario ?? u?.settings.scenario;
   if (!u || !id || u.scenario?.status !== 'won') return;
   const now: Clear = u.scenario.medal ?? 'clear';
   const all = readClears();

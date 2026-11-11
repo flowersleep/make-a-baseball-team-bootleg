@@ -1,3 +1,5 @@
+import {scoreCareerSeason} from './league-scenario-medals';
+import {applyCareerBudget,careerDevelopmentCap} from './league-scenario-effects';
 import {clubContentEnabled} from '../content/flags';
 import { recordProfileExtension } from './profile-extension';
 import { autoDevelopmentRightsInput, checkDevelopmentRightsInput, developmentRightsText, resolveDevelopmentRightsInput } from './profile-development-decision';
@@ -235,6 +237,7 @@ export function yearlyGrant(s: LeagueState) {
   }
   // A scenario's goal is judged after the owner's verdict (1.6.0).
   scenarioWinter(s, year);
+  scoreCareerSeason(s, year);
   if (year < startYear() + 1) return; // the founding fund covers the first winter
   const event = ownerEvents(s, year);
   // 1.8.2: after seasons of surplus the owner may take part of a large fund back (sweep.ts).
@@ -268,6 +271,7 @@ export function yearlyGrant(s: LeagueState) {
   // the fund it has to add to it, no owner's cap (spending.ts independentBudget).
   if (u.independent) independentBudget(s, next);
   // 2.0.56: next season's support in advance, for the winter's signing bonuses (finance.ts).
+  applyCareerBudget(s);
   advanceSupport(s, year);
 }
 
@@ -327,7 +331,7 @@ export function rookieBonusDecision(s: LeagueState, d: DraftState): Decision | n
 
 export function developmentDecision(s: LeagueState, d: DraftState): Decision | null {
   const u = s.user!;
-  const room = Math.min(O.development.perYear, O.development.cap - developmentIds(s, u.teamId).length);
+  const room = Math.min(O.development.perYear, careerDevelopmentCap(s,u.teamId,O.development.cap) - developmentIds(s, u.teamId).length);
   if (room <= 0 || !d.pool.length || !developmentOpen(d.year + 1)) return null;
   const candidates = d.pool
     .map((id) => s.players[id]!)

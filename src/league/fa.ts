@@ -1,3 +1,4 @@
+import {careerSigningBan} from './league-scenario-effects';
 import {noteIndustry} from './club-standing';
 import { farmLevel } from './farm';
 import { addCalendarDays, profileCalendarDate } from './profile-calendar';
@@ -834,6 +835,7 @@ function profileClubOffers(m: FaMarket, teamId: TeamId): Record<PlayerId, FaOffe
 }
 /** Pure admission check, repeated before signing so a stale offer cannot overfill or overspend. */
 export function profileFaSigningProblem(s: LeagueState, m: FaMarket, t: FaTalk, teamId: TeamId, offer: FaOffer, next: number, offers: Record<PlayerId, FaOffer> = {}, date = profileCalendarDate(s), quoteAnnual?: (p: Player) => number): string | null {
+  if(careerSigningBan(s,teamId,next)) return __i18n_k('port.content.scenario.signingBan');
   if (!contractPolicy()) return null;
   const proposed = { ...offers, [t.id]: offer };
   for (const id of Object.keys(proposed)) {
