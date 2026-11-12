@@ -1,4 +1,5 @@
 import {CareerPreferences} from './CareerPreferences';
+import {ScenarioMedals,ScenarioClearBadge} from './ScenarioMedals';
 import {useRef,useState} from 'preact/hooks';
 import {t, displayText} from '../../i18n';
 import {scenariosFor, leagueScenario, scenarioText} from '../../content/scenarios/catalog';
@@ -45,8 +46,8 @@ export function CareerSetup(props:CareerSetupProps) {
     const eligible=definition?careerCandidates(next,definition):[];
     setPreview(next);setClub(eligible[0]??'');
   }catch(e){if(token===request.current)setError(e instanceof Error?e.message:String(e));}};
-  const scenarioOptions=[...f.scenarios.map(s=>({id:s.id,kind:'found',title:displayText(s.title),description:displayText(s.tagline),detail:<DifficultyStars value={s.stars}/>})),
-    ...scenariosFor(f.leagueId).map(s=>({id:s.id,kind:s.start.kind,title:scenarioText(s.id,'title'),description:scenarioText(s.id,'tagline',team?displayText(team.name):text('yourClub')),detail:<DifficultyStars value={s.stars}/>}))];
+  const scenarioOptions=[...f.scenarios.map(s=>({id:s.id,kind:'found',title:displayText(s.title),description:displayText(s.tagline),detail:<><DifficultyStars value={s.stars}/><ScenarioClearBadge medal={f.clears[s.id]}/></>})),
+    ...scenariosFor(f.leagueId).map(s=>({id:s.id,kind:s.start.kind,title:scenarioText(s.id,'title'),description:scenarioText(s.id,'tagline',team?displayText(team.name):text('yourClub')),detail:<><DifficultyStars value={s.stars}/><ScenarioClearBadge medal={f.clears[s.id]}/></>}))];
   return <main class="page career-setup">
     <header class="career-heading"><p class="eyebrow">{text('eyebrow')}</p><h2>{text('title')}</h2><p>{text('intro')}</p></header>
     <ChoiceGrid label={text('role')} value={mode} disabled={!!busy} onChange={chooseMode}
@@ -59,8 +60,9 @@ export function CareerSetup(props:CareerSetupProps) {
       {definition&&<div class="scenario-story"><h3>{scenarioText(definition.id,'title')}</h3>
         <p>{scenarioText(definition.id,'story1',team?displayText(team.name):text('yourClub'))}</p><p>{scenarioText(definition.id,'story2',team?displayText(team.name):text('yourClub'))}</p>
         <p class="scenario-goal">{scenarioText(definition.id,'goal',team?displayText(team.name):text('yourClub'))}</p>
+        <ScenarioMedals career={definition}/>
       </div>}
-      {f.def&&<div class="scenario-story">{f.def.story.map(line=><p>{displayText(line)}</p>)}<p class="scenario-goal">{displayText(f.def.goal)}</p></div>}
+      {f.def&&<div class="scenario-story">{f.def.story.map(line=><p>{displayText(line)}</p>)}<p class="scenario-goal">{displayText(f.def.goal)}</p><ScenarioMedals original={f.def}/></div>}
     </section>}
     {taking?<div class="career-grid">
       <section class="bento-panel"><h3>{text('chooseClub')}</h3><p class="muted">{text('inherit')}</p>
