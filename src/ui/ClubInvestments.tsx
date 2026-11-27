@@ -6,6 +6,7 @@ import type { Action } from '../league/actions';
 import type { LeagueState } from '../league/state';
 import { money } from './format';
 import './ClubInvestments.css';
+import { MonoGlyph, INVESTMENT_GLYPH } from './MonoGlyph';
 type Key=Parameters<typeof t>[0];
 const msg=(id:string)=>t(`port.content.invest.ui.${id}` as Key);
 export function ClubInvestments({league,act}:{league:LeagueState;act:(a:Action)=>void}){
@@ -14,10 +15,10 @@ export function ClubInvestments({league,act}:{league:LeagueState;act:(a:Action)=
  return <section class="club-investments"><h3>{msg('title')}</h3><p class="muted small">{msg('calendar')}</p>
   <label>{msg('filter')} <select value={filter} onChange={e=>setFilter(e.currentTarget.value)}>{['all','asset','subscription','insurance','stake','commercial','community'].map(kind=><option key={kind} value={kind}>{msg(kind==='insurance'?'insuranceKind':kind)}</option>)}</select></label>
   <div class="investment-plan sheet-box"><h4>{msg('plan')}</h4><p>{t('port.content.invest.ui.planTotal',{n:selected.length,cost:money(selected.reduce((n,d)=>n+contentMoney(d.cost),0)),upkeep:money(selected.reduce((n,d)=>n+contentMoney(d.upkeep),0))})}</p><p class="muted small">{t('port.content.invest.ui.currentUpkeep',{year,amount:money(annual.upkeep)})}</p></div>
-  <div class="investment-grid">{AVAILABLE_INVESTMENTS.filter(d=>filter==='all'||filter===d.kind).map(d=>{
+  <div class="investment-grid content-grid">{AVAILABLE_INVESTMENTS.filter(d=>filter==='all'||filter===d.kind).map(d=>{
    const problem=investmentProblem(league,d.id),latest=[...owned].reverse().find(r=>r.id===d.id),row=latest&&(latest.until===undefined||latest.until>=year||latest.since===year)?latest:undefined,active=row&&investmentActive(row,year);
-   return <article class="investment-card" data-investment={d.id} key={d.id}>
-    <header><h4>{displayText(d.label)}</h4><span class="muted small">{msg(d.kind==='insurance'?'insuranceKind':d.kind)}</span></header>
+   return <article class={`investment-card content-card${row&&active?' is-active':problem&&!row?' is-locked':''}`} data-investment={d.id} key={d.id}>
+    <div class="content-card-head"><MonoGlyph name={INVESTMENT_GLYPH[d.id]??'dot'}/><h4>{displayText(d.label)}</h4><span class="card-tag">{msg(d.kind==='insurance'?'insuranceKind':d.kind)}</span></div>
     <dl><dt>{msg('cost')}</dt><dd class="num">{money(contentMoney(d.cost))}</dd><dt>{msg('upkeep')}</dt><dd class="num">{money(contentMoney(d.upkeep))}</dd>
      <dt>{msg('starts')}</dt><dd>{row?.readyIn??year+Math.max(0,d.lead-1)}</dd><dt>{msg('payback')}</dt><dd>{d.payback?t('port.content.invest.ui.years',{n:d.payback}):msg('noncash')}</dd></dl>
     <ul class="small">{d.returns.fixed!==undefined&&<li>{t('port.content.invest.ui.fixed',{amount:money(contentMoney(d.returns.fixed))})}</li>}

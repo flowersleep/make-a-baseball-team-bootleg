@@ -10,6 +10,7 @@ import type { LeagueState } from '../league/state';
 import type { Action } from '../league/actions';
 import { money } from './format';
 import './AnalysisEquipment.css';
+import { MonoGlyph, EQUIPMENT_GLYPH } from './MonoGlyph';
 
 export function AnalysisEquipment({league,act}:{league:LeagueState;act:(a:Action)=>void}) {
   const owned=installedEquipment(league),analysts=equipmentAnalysts(league),used=owned.reduce((n,id)=>n+equipmentDef(id).staff,0);
@@ -24,15 +25,15 @@ export function AnalysisEquipment({league,act}:{league:LeagueState;act:(a:Action
       const needs=TIER_NEEDS[tier],yearBlocked=playsHistory()&&year<TIER_FROM[tier];
       const locked=yearBlocked||needs.some(id=>!owned.includes(id));
       return <section key={tier} class={`equipment-tier${locked?' locked':''}`}>
-        <h4>{t('port.content.equipment.ui.tier',{tier})}</h4>
+        <div class="content-section-head"><h4>{t('port.content.equipment.ui.tier',{tier})}</h4></div>
         {locked&&<p class="muted small">{yearBlocked?t('port.content.equipment.ui.from',{year:TIER_FROM[tier]}):
           t('port.content.equipment.ui.needs',{names:needs.map(id=>displayText(equipmentDef(id).label)).join(' · ')})}</p>}
-        <div class="equipment-grid">{EQUIPMENT.filter(e=>e.tier===tier).map(e=>{
+        <div class="equipment-grid content-grid">{EQUIPMENT.filter(e=>e.tier===tier).map(e=>{
           const problem=equipmentProblem(league,e.id),has=owned.includes(e.id);
-          return <article key={e.id} class="equipment-card" data-equipment={e.id}>
-            <h4>{displayText(e.label)}</h4>
-            {e.scope&&<p>{t(`port.content.equipment.scope.${e.scope}`)}</p>}
-            <p class="small">{t(`port.content.equipment.detail.${e.id}` as 'port.content.equipment.detail.portableTracker')}</p>
+          return <article key={e.id} class={`equipment-card content-card${has?' is-active':locked?' is-locked':''}`} data-equipment={e.id}>
+            <div class="content-card-head"><MonoGlyph name={EQUIPMENT_GLYPH[e.id]??'dot'}/><h4>{displayText(e.label)}</h4>{has&&<span class="card-tag">{t('port.content.equipment.ui.installed')}</span>}</div>
+            {e.scope&&<p class="small">{t(`port.content.equipment.scope.${e.scope}`)}</p>}
+            <p class="small muted">{t(`port.content.equipment.detail.${e.id}` as 'port.content.equipment.detail.portableTracker')}</p>
             <dl><dt>{t('port.content.equipment.ui.cost')}</dt><dd>{money(contentMoney(e.cost))}</dd>
               <dt>{t('port.content.equipment.ui.upkeep')}</dt><dd>{money(contentMoney(e.upkeep))}</dd>
               <dt>{t('port.content.equipment.ui.staff')}</dt><dd>{e.staff}</dd></dl>

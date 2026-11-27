@@ -1,0 +1,21 @@
+/* Shared cards for the club screens the port added: one border, one radius, one glyph ring (MonoGlyph.tsx). */
+.content-card{display:flex;flex-direction:column;gap:.55rem;min-width:0;padding:1rem;border:1px solid var(--rule,#cdc5b4);border-radius:10px;background:var(--card,var(--paper,#fffdf8));overflow-wrap:anywhere}
+.content-card-head{display:flex;align-items:center;gap:.65rem;min-width:0}
+.content-card-head h4{flex:1;min-width:0;margin:0;font-size:1rem;line-height:1.3}
+.content-card-head h4 button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.content-card p,.content-card ul,.content-card dl{margin:0}
+.content-card dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .75rem;padding-top:.55rem;border-top:1px dashed var(--rule,#cdc5b4)}
+.content-card dd{margin:0;text-align:end;font-family:var(--game-number-font)}
+.content-card ul{padding-inline-start:1.1rem;line-height:1.55}
+.content-card>button,.content-card .card-actions{margin-top:auto}
+.content-card>button{width:100%;white-space:normal}
+.content-card .card-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.content-card.is-active{border-color:var(--ink,#1d1c1a);box-shadow:inset 0 0 0 1px var(--ink,#1d1c1a)}
+.content-card.is-active .mono-glyph{background:var(--ink,#1d1c1a);color:var(--card,var(--paper,#fffdf8));border-color:var(--ink,#1d1c1a)}
+.content-card.is-locked{opacity:.62}
+.content-card.is-locked .mono-glyph{border-style:dashed}
+.card-tag{flex:none;padding:.05rem .55rem;border:1px solid var(--rule,#cdc5b4);border-radius:999px;font-size:.75rem;line-height:1.6;white-space:nowrap;color:var(--muted,inherit)}
+.mono-glyph{flex:none;display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border:1px solid var(--ink,#1d1c1a);border-radius:50%;color:var(--ink,#1d1c1a)}
+.content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:.75rem}
+.content-section-head{display:flex;align-items:baseline;gap:.75rem;margin:1.5rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--rule,#cdc5b4)}
+.content-section-head h4{margin:0}
