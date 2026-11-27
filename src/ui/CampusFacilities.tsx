@@ -11,6 +11,7 @@ import { fromFacilities } from '../content/campus/legacy';
 import { buildingForFacility, buildingDef } from '../content/campus/catalog';
 import { CampusGlyph, CampusMap } from './CampusMap';
 import { money } from './format';
+import { FacilityCompare, FacilityFundingPicker } from './FacilityFunding';
 
 /** Existing facility decisions use their original actions, prices and completion dates. */
 export function CampusFacilities({ league, act }: { league: LeagueState; act: (action: Action) => void }) {
@@ -32,6 +33,8 @@ export function CampusFacilities({ league, act }: { league: LeagueState; act: (a
   const spec = kind ? facilitySpec(kind) : null;
   const level = kind ? facilityLevel(league, kind) : 0;
   const option = kind ? options.find(row => row.kind === kind) : null;
+  // Only the cash is short: another way to pay may still start it.
+  const freeBlock = kind && enabled ? facilityOptions(league, 0).find(row => row.kind === kind)?.blocked ?? null : null;
   const next = spec && option ? spec.levels[option.level - 1]! : null;
   const work = kind ? u.facilityWorks?.find(w => w.kind === kind && w.level > level) : null;
   const works = (u.facilityWorks ?? []).filter(w => (u.facilities?.[w.kind] ?? 0) < w.level);
@@ -54,11 +57,13 @@ export function CampusFacilities({ league, act }: { league: LeagueState; act: (a
           <p>{t('ui.office.facilities.4f82a0da', { level: option.level, effect: next.effect, opens: option.opens })}</p>
           <dl class="campus-costs"><div><dt>{t('ui.office.facilities.47546b51')}</dt><dd>{money(option.cost)}</dd></div>
             <div><dt>{t('ui.office.facilities.e5e81174')}</dt><dd>{t('ui.office.facilities.26b4e2d2', { money: money(next.upkeep) })}</dd></div></dl>
-          <button type="button" disabled={!!option.blocked} title={displayText(option.blocked ?? '')}
-            onClick={() => act({ kind: 'facility', facility: kind! })}>{t('ui.office.facilities.c9f20f50')}</button>
-          {option.blocked && <p class="muted small">{displayText(option.blocked)}</p>}
+          {enabled ? <FacilityFundingPicker league={league} kind={kind!} cost={option.cost} disabled={!!freeBlock} act={act} />
+            : <button type="button" disabled={!!option.blocked} title={displayText(option.blocked ?? '')}
+            onClick={() => act({ kind: 'facility', facility: kind! })}>{t('ui.office.facilities.c9f20f50')}</button>}
+          {(enabled ? freeBlock : option.blocked) && <p class="muted small">{displayText((enabled ? freeBlock : option.blocked)!)}</p>}
         </>}
         {!option && <p>{t('ui.office.facilities.14ab5a3d')}</p>}
+        {enabled && kind && <FacilityCompare league={league} kind={kind} level={level} maxLevel={spec.levels.length} />}
       </> : <p>{t('port.content.campus.selectFacility')}</p>}
     </section>
     {(['ballpark', 'training'] as const).map(group => <section key={group}>

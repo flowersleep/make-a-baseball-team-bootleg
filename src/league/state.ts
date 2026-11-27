@@ -620,6 +620,8 @@ export interface UserClub {
   deadline?: import('./club-deadline').ClubDeadline;
   industry?: number;
   /** Port: the GM background whose effect was applied on taking office (gm-profile.ts). */
+  /** Port (facility-funding.ts): the funding ways refused this winter. */
+  fundingRefused?: { year: number; ways: import('./facility-funding').FacilityFunding[] };
   gmApplied?: import('./gm-profile').GmOrigin;
   industryActivity?: import('./club-standing').IndustryActivity;
   managementSince?: number;

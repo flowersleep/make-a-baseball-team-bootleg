@@ -169,3 +169,22 @@ button,select { min-height:36px; }
 .club-card footer { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 .club-tag { font-size:12px; border:1px solid var(--rule); border-radius:999px; padding:2px 8px; color:var(--ink-2); }
 .club-actions { display:flex; gap:6px; }
+/* Facility comparison and funding */
+.facility-compare { border:1px solid var(--rule); border-radius:10px; padding:12px; margin-top:12px; }
+.facility-compare h4 { margin:0 0 8px; font-size:14px; }
+.facility-compare ul { list-style:none; margin:0 0 8px; padding:0; display:grid; gap:6px; }
+.facility-compare li { display:grid; grid-template-columns:minmax(0,1fr) 120px auto; gap:8px; align-items:center; font-size:13px; }
+.facility-compare li.mine { font-weight:600; }
+.facility-compare .bar { height:8px; border-radius:4px; background:color-mix(in srgb,var(--ink-2) 18%,transparent); overflow:hidden; }
+.facility-compare .bar i { display:block; height:100%; background:var(--ink-2); }
+.facility-compare li.mine .bar i { background:var(--accent); }
+.facility-compare p { margin:4px 0 0; font-size:13px; }
+.facility-funding { border:1px solid var(--rule); border-radius:10px; padding:12px; margin:12px 0 0; display:grid; gap:8px; }
+.facility-funding legend { padding:0 4px; font-weight:600; }
+.facility-funding label { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:start; border:1px solid var(--rule); border-radius:8px; padding:10px; }
+.facility-funding label.closed { opacity:.55; }
+.facility-funding label>span { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.facility-funding small { font-size:12px; color:var(--ink-2); }
+.facility-funding .warn { color:var(--bad,#b3261e); }
+.facility-funding-meta { text-align:right; white-space:nowrap; }
+.facility-funding button { justify-self:end; }

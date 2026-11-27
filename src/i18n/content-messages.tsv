@@ -908,3 +908,27 @@ content.clubs.details	자세히	Details	詳しく	Detalles
 content.clubs.fold	접기	Hide	閉じる	Ocultar
 content.clubs.choose	이 구단 맡기	Take this club	この球団を引き受ける	Tomar este club
 content.clubs.chosen	선택한 구단	Selected	選択中	Seleccionado
+content.funding.heading	공사비 마련	Paying for the work	工事費の調達	Financiación de la obra
+content.funding.note	한 가지만 고를 수 있습니다. 거절되면 이번 겨울에는 그 방법을 다시 쓸 수 없습니다.	Pick one. A refused way stays closed for the rest of the winter.	一つだけ選べます。断られた方法はこの冬には使えません。	Elige una. Si te la rechazan, no podrás volver a usarla este invierno.
+content.funding.fund	구단 자금	Club funds	球団資金	Fondos del club
+content.funding.fund.note	바로 시작합니다. 영입 가능액이 그만큼 줄어듭니다.	Starts at once. Your spending money drops by the same amount.	すぐに始めます。補強に使える資金がその分減ります。	Empieza enseguida. Tu dinero disponible baja en la misma cantidad.
+content.funding.parent	모기업에 요청	Ask the parent company	親会社に依頼	Pedir a la empresa matriz
+content.funding.parent.note	승인되면 구단 돈이 들지 않습니다. 구단주 신뢰가 낮으면 거절됩니다.	If it says yes, the club pays nothing. With low owner trust, it says no.	承認されれば球団の負担はありません。信頼が低いと断られます。	Si acepta, el club no paga nada. Con poca confianza, la empresa matriz dirá que no.
+content.funding.naming	명명권 후원	Naming-rights sponsor	命名権スポンサー	Patrocinio por derechos de nombre
+content.funding.naming.note	시설에 후원사 이름을 붙입니다. 공사비 절반을 받고, 팬 반응이 조금 나빠집니다.	The sponsor's name goes on the facility. It pays half, and the fans like it a little less.	施設にスポンサー名を付けます。工事費の半分を受け取り、ファンの反応が少し悪くなります。	El patrocinador pone su nombre a la instalación. Paga la mitad y a la afición le gusta un poco menos.
+content.funding.city	지자체 보조	City subsidy	自治体の補助	Subvención municipal
+content.funding.city.note	연고 도시 호감도가 높으면 공사비 40%를 받습니다. 시민 개방일을 약속해야 합니다.	With enough goodwill, the city pays 40%. You promise open days for residents.	地元の好感度が高ければ工事費の40%を受け取れます。市民開放日を約束します。	Con buena relación, la ciudad paga el 40 %. Te comprometes a abrir las instalaciones a los vecinos.
+content.funding.clubCost	구단 부담 {money}	Club pays {money}	球団負担 {money}	El club paga {money}
+content.funding.chance	승인 가능성 {pct}%	Chance of a yes: {pct}%	承認の可能性 {pct}%	Probabilidad de aprobación: {pct} %
+content.funding.sure	확정	Certain	確定	Seguro
+content.funding.closed.noParent	모기업이 없는 구단입니다.	The club has no parent company.	親会社がない球団です。	El club no tiene empresa matriz.
+content.funding.closed.refused	이번 겨울에 거절되었습니다.	Refused this winter.	この冬は断られました。	Rechazada este invierno.
+content.funding.closed.goodwill	도시 호감도가 40 미만입니다.	City goodwill is below 40.	都市の好感度が40未満です。	La relación con la ciudad está por debajo de 40.
+content.funding.refusedLog	{label} 공사비 요청({way})이 거절되었습니다.	The request to fund {label} ({way}) was refused.	{label}の工事費の依頼（{way}）は断られました。	Se rechazó la financiación de {label} ({way}).
+content.funding.start	공사 시작	Start building	工事開始	Empezar la obra
+content.compare.heading	리그 {count}개 구단과 비교	Compared with {count, plural, one {# club} other {# clubs}} in the league	リーグ{count}球団と比較	{count, plural, one {Comparado con # club} other {Comparado con # clubes}} de la liga
+content.compare.none	없음	None	なし	Ninguno
+content.compare.rank	우리 구단은 리그 {rank}위입니다.	Your club ranks No. {rank} in the league.	当球団はリーグ{rank}位です。	Tu club es el n.º {rank} de la liga.
+content.compare.next	다음 단계가 되면 {rank}위입니다.	At the next level, you would rank No. {rank}.	次の段階になれば{rank}位です。	Con el siguiente nivel serías el n.º {rank}.
+content.compare.estimate	다른 구단 단계는 시장 규모로 추정한 값입니다.	Other clubs' levels are estimates from their market size.	他球団の段階は市場規模からの推定値です。	Los niveles de los demás clubes son estimaciones según su mercado.
+content.compare.you	우리 구단	Your club	当球団	Tu club

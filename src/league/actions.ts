@@ -172,7 +172,7 @@ export type Action =
   | { kind: 'clearTrips' }
   /** 2.0.8: a pitch for one of our pitchers to learn this winter (null cancels). */
   | { kind: 'learnPitch'; id: PlayerId; type: import('./pitches').PitchType | null }
-  | { kind: 'facility'; facility: FacilityKind }
+  | { kind: 'facility'; facility: FacilityKind; funding?: import('./facility-funding').FacilityFunding }
   | { kind: 'campus'; action: CampusAction }
   | { kind: 'equipment'; id: string }
   | { kind: 'investment'; id: string; cancel?: boolean }
@@ -534,7 +534,7 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       actCampus(s, action.action);
       break;
     case 'facility':
-      startFacility(s, action.facility);
+      startFacility(s, action.facility, action.funding);
       break;
     case 'number':
       setNumber(s, action.id, action.number);

@@ -6,6 +6,8 @@ import { equipmentMaintenance } from './club-equipment';
 import { campusBusy, campusEffect, campusNewUpkeep, syncCampus } from './club-campus';
 import { payProfileUserExpense, profileUserSpendingCash } from './profile-user-payment';
 import { leagueProfile } from '../rules/profile';
+import { clubContentEnabled } from '../content/flags';
+import { afterFunding, FUNDING_SHARE, requestFunding, type FacilityFunding } from './facility-funding';
 import { k as __i18n_k } from '../i18n/index';
 /* Facilities (V0.10): what the user's club can build besides more seats and new fences (ballpark.ts). Ballpark
    improvements bring money in (premium seats, a new scoreboard, food and shops) or keep players healthier (the
@@ -204,7 +206,7 @@ export interface FacilityOption {
 }
 
 /** What can be built now: the next level of each facility, and why not when it cannot. */
-export function facilityOptions(s: LeagueState): FacilityOption[] {
+export function facilityOptions(s: LeagueState, share = 1): FacilityOption[] {
   const u = s.user;
   if (!u) return [];
   const next = s.phase === 'offseason' ? (s.offseason?.year ?? s.year) + 1 : s.year + 1;
@@ -222,7 +224,7 @@ export function facilityOptions(s: LeagueState): FacilityOption[] {
       ? __i18n_k("league.facilities.facilityOptions.blocked.a7a8d6a5")
       : s.phase !== 'offseason'
         ? __i18n_k("league.facilities.facilityOptions.blocked.df97ea07")
-        : L.cost > profileUserSpendingCash(s)
+        : Math.round(L.cost * share) > profileUserSpendingCash(s)
           ? __i18n_k("league.facilities.facilityOptions.blocked.2ffbf119")
           : null;
     return [{ kind, level, cost: L.cost, opens: next + L.build - 1, blocked }];
@@ -230,16 +232,24 @@ export function facilityOptions(s: LeagueState): FacilityOption[] {
 }
 
 /** Starts the next level of a facility: paid from the fund now, ready before `opens`. */
-export function startFacility(s: LeagueState, kind: FacilityKind) {
+export function startFacility(s: LeagueState, kind: FacilityKind, funding: FacilityFunding = 'fund') {
   const u = s.user;
   if (!u) throw new Error('구단이 없습니다.');
-  const o = facilityOptions(s).find((x) => x.kind === kind);
+  const way = clubContentEnabled() ? funding : 'fund';
+  const o = facilityOptions(s, FUNDING_SHARE[way]).find((x) => x.kind === kind);
   if (!o) throw new Error('더 지을 수 없는 시설입니다.');
   if (o.blocked) throw new Error(o.blocked);
   const year = s.offseason?.year ?? s.year;
   const spec = facilitySpec(kind);
-  if (!payProfileUserExpense(s, o.cost, 'construction', 'facility', 'elective')) u.fund -= o.cost;
-  u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -o.cost, capital: true });
+  // Port (facility-funding.ts): a refused request starts nothing and closes that way for the winter.
+  if (way !== 'fund' && !requestFunding(s, kind, o.level, way, o.cost)) {
+    (u.log ??= []).push({ year, text: __i18n_k('port.content.funding.refusedLog', { label: spec.label, way: __i18n_k(`port.content.funding.${way}` as never) }) });
+    return;
+  }
+  const clubCost = Math.round(o.cost * FUNDING_SHARE[way]);
+  if (clubCost > 0 && !payProfileUserExpense(s, clubCost, 'construction', 'facility', 'elective')) u.fund -= clubCost;
+  u.ledger.push({ year, label: __i18n_k("league.facilities.startFacility.label.f61f16b3", { label: spec.label, level: o.level }), amount: -clubCost, capital: true });
+  afterFunding(s, way);
   noteInsuredRestoration(s,kind,o.level,o.cost);
   (u.facilityWorks ??= []).push({ kind, level: o.level, opens: o.opens, cost: o.cost });
   syncCampus(s);
