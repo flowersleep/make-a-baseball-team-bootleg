@@ -1,4 +1,5 @@
 import { getDisplayLocale as getLocale, display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
+import { shownChampion, shownTable } from '../league/real-history';
 import { profileDraftLabel } from '../league/profile-draft-label';
 import { startYear } from '../league/era';
 import { HALL_VOTE, type HallVoteRow } from '../league/hallvote';
@@ -367,24 +368,24 @@ function Seasons({ league }: { league: LeagueState }) {
           </thead>
           <tbody>
             {__i18n_display(seasons.map((h) => {
-              const b = h.totals.bat;
+              const b = h.totals.bat, none = !h.totals.games;
               return (
                 <tr key={h.year}>
                   <td class="num">{__i18n_display(h.year)}</td>
                   <td class="strong">
-                    {__i18n_display(h.champion ? teamNameIn(league, h.champion, h.year) : '-')}
+                    {__i18n_display(shownChampion(h) ? teamNameIn(league, shownChampion(h)!, h.year) : '-')}
                     {/* 2.0.42: the Asia Series that winter (asiaseries.ts). */}
                     {(() => {
                       const a = league.asia?.find((x) => x.year === h.year);
                       return a ? <div class="muted small">{__i18n_t("ui.history.text.8dc04067", { winner: a.winner === 'kbo' ? shortName(league, a.kbo, h.year) : `${a.clubs[a.winner]} (${npbUi() ? profileNationalText(asiaLeagueLabel(a, a.winner)) : LEAGUE_LABEL[a.winner]})` })}</div> : null;
                     })()}
                   </td>
-                  <td>{__i18n_display(shortName(league, h.table[0]!.teamId, h.year))}</td>
-                  <td class="num">{__i18n_display(h.table[0]!.pct.toFixed(3))}</td>
+                  <td>{__i18n_display(shortName(league, shownTable(h)[0]!.teamId, h.year))}</td>
+                  <td class="num">{__i18n_display(shownTable(h)[0]!.pct.toFixed(3))}</td>
                   <td>{__i18n_display(h.futures?.[0] ? shortName(league, h.futures[0].teamId, h.year) : '-')}</td>
-                  <td class="num">{__i18n_display((b.h / b.ab).toFixed(3))}</td>
-                  <td class="num">{__i18n_display((obp(b) + slg(b)).toFixed(3))}</td>
-                  <td class="num">{__i18n_display(era(h.totals.pit).toFixed(2))}</td>
+                  <td class="num">{__i18n_display(none ? '-' : (b.h / b.ab).toFixed(3))}</td>
+                  <td class="num">{__i18n_display(none ? '-' : (obp(b) + slg(b)).toFixed(3))}</td>
+                  <td class="num">{__i18n_display(none ? '-' : era(h.totals.pit).toFixed(2))}</td>
                 </tr>
               );
             }))}

@@ -209,6 +209,14 @@ export interface SeasonSummary {
   h2h?: import('./matchups').HeadToHead;
   /** 2.0.5 (clubrecords.ts): each club's manager at the season's end, and the user's captain. */
   staff?: Record<TeamId, { manager?: string; captain?: PlayerId }>;
+  /** Port (real-history.ts): the table and champion are the real league's. */
+  real?: true;
+  /** Port: a real season before the game's own years: the record only, no player lines or league totals. */
+  recordOnly?: true;
+  /** Port: a warm-up season's real table and champion, shown beside the simulated ones the game reads. */
+  realTable?: import('./standings').StandingRow[];
+  realChampion?: TeamId | null;
+  realRunnerUp?: TeamId | null;
 }
 
 /** A choice the game waits for before it can go on. Only the user's club ever raises one. */

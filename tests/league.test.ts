@@ -46,7 +46,8 @@ describe('league structure at 2026 opening day', () => {
     expect(league.year).toBe(GAME_START);
     expect(league.phase).toBe('regular');
     expect(league.schedule).toHaveLength(720);
-    expect(league.history.map((h) => h.year)).toEqual(Array.from({ length: GAME_START - HISTORY_START }, (_, i) => HISTORY_START + i));
+    // Port: the real seasons before the game's own years are records only (real-history.ts).
+    expect(league.history.filter((h) => !h.recordOnly).map((h) => h.year)).toEqual(Array.from({ length: GAME_START - HISTORY_START }, (_, i) => HISTORY_START + i));
   });
 
   it('keeps every club within the rules', () => {
@@ -118,7 +119,7 @@ describe('league balance against KBO 2021–2025', () => {
   });
 
   it('keeps every simulated season near the real range', () => {
-    for (const h of league.history) {
+    for (const h of league.history.filter((x) => !x.recordOnly)) {
       const r = rates(h.totals);
       for (const key of Object.keys(r) as (keyof typeof r)[]) {
         const [lo, hi] = band(key, 0.18);

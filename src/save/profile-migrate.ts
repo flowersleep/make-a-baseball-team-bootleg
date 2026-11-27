@@ -99,6 +99,13 @@ const STEPS: readonly Step[] = [{
 }, {
   league: 'mlb', from: 'mlb-2026-v6', to: 'mlb-2026-v7',
   apply: () => true,
+}, {
+  // The real past is written when a league is made (real-history.ts); a saved league keeps the history it has.
+  league: 'npb', from: 'npb-2026-v7', to: 'npb-2026-v8',
+  apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v7', to: 'mlb-2026-v8',
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {

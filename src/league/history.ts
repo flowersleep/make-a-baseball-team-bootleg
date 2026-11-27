@@ -25,6 +25,7 @@ import { balanceDepth, changePosition, positionMove } from './positions';
 import { driftPotential } from './scouting';
 import { playRegularSeason, startSeason } from './season';
 import { emptyRoster, orgPlayers, type LeagueState } from './state';
+import { applyRealHistory } from './real-history';
 import { openProfileActualCash } from './profile-cash-state';
 import { beginProfileGameDay } from './profile-game-calendar';
 
@@ -256,6 +257,7 @@ export function createLeague(seed: string, onYear?: (year: number) => void, shif
       delete o.pickVia;
     }
     if (s.draftLog) s.draftLog = s.draftLog.filter((x) => x.year >= LEGACY_START);
+    applyRealHistory(s);
     return s;
   }
   const s = bootstrap(seed,false,observe);
@@ -264,6 +266,7 @@ export function createLeague(seed: string, onYear?: (year: number) => void, shif
     playFullSeason(s);
   }
   if (s.profileHistory) delete s.profileHistory;
+  applyRealHistory(s);
   return s;
 }
 

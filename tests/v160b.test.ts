@@ -17,7 +17,7 @@ describe('백 투 더 패스트', () => {
     const s = createLeague('v160-past', undefined, -10);
     expect(s.era).toBe(-10);
     expect(s.year).toBe(2016);
-    expect(s.history.map((h) => h.year)).toEqual(Array.from({ length: 11 }, (_, i) => 2005 + i));
+    expect(s.history.filter((h) => !h.recordOnly).map((h) => h.year)).toEqual(Array.from({ length: 11 }, (_, i) => 2005 + i));
     expect(firstTeamIds(s, 2016)).toHaveLength(10);
     const cap2016 = salaryCapFor(2016);
     setEra(0);

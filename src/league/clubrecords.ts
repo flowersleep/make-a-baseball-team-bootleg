@@ -5,6 +5,7 @@
    Each season's manager (every club's) and the user's captain are kept with the season's summary from 2.0.5; the
    seasons before show none. */
 import { sameClub } from './clubnames';
+import { realFinal, shownChampion, shownTable } from './real-history';
 import type { PlayerId, TeamId } from '../model/types';
 import { retiredNumbersView } from './legacy';
 import { roundName } from './postseason';
@@ -56,11 +57,14 @@ export function clubYears(s: LeagueState, teamId: TeamId): ClubYear[] {
     return r?.homeGames ? Math.round(r.fans / r.homeGames) : null;
   };
   const out: ClubYear[] = [];
-  for (const h of s.history) {
+  for (const real of s.history) {
+    // Port: a real season shows the real table and final (real-history.ts).
+    const h = real.realTable ? { ...real, table: shownTable(real), champion: shownChampion(real), series: [] } : real;
     const row = h.table.find((r) => r.teamId === teamId);
     if (!row) continue;
     const mine = h.series.filter((x) => x.high === teamId || x.low === teamId);
     const last = mine.at(-1);
+    const final = realFinal(h, teamId);
     const staff = h.staff?.[teamId];
     const cap = staff?.captain;
     out.push({
@@ -71,7 +75,7 @@ export function clubYears(s: LeagueState, teamId: TeamId): ClubYear[] {
       l: row.l,
       t: row.t,
       pct: row.pct,
-      post: last ? { won: h.champion === teamId, round: roundName(s, last.round) } : null,
+      post: last ? { won: h.champion === teamId, round: roundName(s, last.round) } : final ? { won: final === 'won', round: roundName(s, 'ks') } : null,
       manager: staff?.manager ?? null,
       captain: cap ? { id: cap, name: s.players[cap]?.name ?? '?' } : null,
       crowd: crowd(h.year),

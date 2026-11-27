@@ -1,4 +1,5 @@
 import {validPolicies} from './club-policy-effects';
+import {shownChampion,shownTable} from './real-history';
 import {validMuseum} from './club-museum';
 import {validClubEvents} from './club-events';
 import {validReel} from './club-reel';
@@ -37,10 +38,10 @@ export function archiveManagedClub(s:LeagueState,year=s.year):void{
 export function takeoverSnapshots(s:LeagueState,year=s.year):ClubSnapshot[]{
  const last=s.history.filter(h=>h.year<=year).at(-1);
  return s.teams.filter(t=>t.firstTeamFrom!==null&&t.firstTeamFrom<=year&&s.rosters[t.id]).map(t=>{
-  const club=s.clubs?.[t.id]??initialClubState(s,t.id),row=last?.table.find(r=>r.teamId===t.id);
-  return {id:t.id,city:t.region,rank:row?.rank??s.teams.length,champion:last?.champion===t.id,
+  const club=s.clubs?.[t.id]??initialClubState(s,t.id),row=last&&shownTable(last).find(r=>r.teamId===t.id);
+  return {id:t.id,city:t.region,rank:row?.rank??s.teams.length,champion:!!last&&shownChampion(last)===t.id,
    market:leagueProfile().clubData.attendance.popularity[t.id]??club.popularity,
-   payroll:orgPlayers(s,t.id).reduce((n,p)=>n+salaryIn(p,year),0),lastTitle:s.history.filter(h=>h.year<=year&&h.champion===t.id).at(-1)?.year??null};
+   payroll:orgPlayers(s,t.id).reduce((n,p)=>n+salaryIn(p,year),0),lastTitle:s.history.filter(h=>h.year<=year&&shownChampion(h)===t.id).at(-1)?.year??null};
  });
 }
 function cityIdFor(s:LeagueState,id:string):string{

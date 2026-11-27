@@ -1,4 +1,5 @@
 import { IconText } from '../presentation/IconText';
+import { shownChampion } from '../league/real-history';
 import { display as __i18n_display, displayText as __i18n_displayText, k as __i18n_k, t as __i18n_t } from '../i18n/index';
 /* The club's story (V0.7): news with quotes (a language model's version when there is one), the club
    timeline, achievements and the clubhouse mood. */
@@ -193,7 +194,7 @@ function LeagueTimeline({ league }: { league: LeagueState }) {
   return (
     <ol class="plain timeline">
       {years.map((year) => {
-        const champion = league.history.find((h) => h.year === year)?.champion;
+        const season = league.history.find((h) => h.year === year), champion = season ? shownChampion(season) : undefined;
         return (
           <li key={year}>
             <span class="num strong">{__i18n_display(year)}</span>{' '}
