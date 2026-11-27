@@ -1,5 +1,6 @@
 import {foundMergerCareer} from './league-scenario-merger';
 import {choosePolicies} from './club-policies';
+import { applyGmOrigin } from './gm-profile';
 import {answerClubEvent} from './club-events';
 import {displayExhibits,museumSeason} from './club-museum';
 import {requestDeadlineRound} from './club-deadline';
@@ -288,9 +289,11 @@ export function apply(s: LeagueState, action: Action): LeagueState {
     case 'found':
       if(action.settings.leagueScenario==='npbRealignment')foundMergerCareer(s,action.settings);
       else foundClub(s, action.settings);
+      applyGmOrigin(s, action.settings);
       break;
     case 'takeover':
       takeOver(s, action.settings);
+      applyGmOrigin(s, action.settings);
       break;
     case 'postseason':
       if (regularOver(s) || (s.phase === 'postseason' && s.bracket && !s.bracket.done)) playPostseason(s, !!action.stops);

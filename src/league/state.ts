@@ -619,6 +619,8 @@ export interface UserClub {
   reelWork?: import('./club-reel').ClubReel;
   deadline?: import('./club-deadline').ClubDeadline;
   industry?: number;
+  /** Port: the GM background whose effect was applied on taking office (gm-profile.ts). */
+  gmApplied?: import('./gm-profile').GmOrigin;
   industryActivity?: import('./club-standing').IndustryActivity;
   managementSince?: number;
   takeoverPayrollBase?: number;
@@ -712,6 +714,8 @@ export interface ExpansionSettings {
   autoPrep?: boolean;
   /** 1.9.9: the board changes the rules by vote (board.ts). Off when missing. */
   board?: boolean;
+  /** Port: the general manager's profile (gm-profile.ts). */
+  gm?: import('./gm-profile').GmProfile;
 }
 
 /** The season's futures league (from 2026): every club's futures squad plus 상무. */

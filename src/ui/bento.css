@@ -120,3 +120,19 @@ button,select { min-height:36px; }
   .league-select-grid { grid-template-columns:1fr; gap:16px; }
   .scenario-medal { grid-template-columns:1fr; gap:6px; }
 }
+/* GM profile (setup) */
+.gm-setup { margin-bottom:24px; }
+.gm-identity { display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; margin:12px 0 20px; }
+.gm-avatar { border-radius:50%; flex:none; }
+.gm-initials { display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--rule); background:color-mix(in srgb,var(--accent) 10%,var(--bento-surface)); color:var(--accent); font-weight:600; font-size:28px; }
+.gm-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px 16px; flex:1; min-width:0; }
+.gm-fields label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--ink-2); }
+.gm-gender { border:0; padding:0; margin:0; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.gm-gender legend { font-size:13px; color:var(--ink-2); padding:0; margin-bottom:4px; }
+.gm-gender label { flex-direction:row; align-items:center; color:var(--ink); }
+.gm-origin-heading { margin:8px 0 12px; font-size:15px; }
+.gm-origin-title { display:inline-flex; align-items:center; gap:8px; }
+.gm-fx { display:flex; flex-wrap:wrap; gap:4px 8px; }
+.gm-fx .up { color:var(--good,#1f7a4d); }
+.gm-fx .down { color:var(--bad,#b3261e); }
+.gm-hardcore { margin-top:12px; }

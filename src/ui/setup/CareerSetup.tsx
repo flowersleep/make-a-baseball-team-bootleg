@@ -10,6 +10,9 @@ import {NextNewGame} from '../next/NewGame';
 import {ChoiceGrid} from './ChoiceGrid';
 import {DifficultyStars} from '../../presentation/DifficultyStars';
 import {money} from '../format';
+import {GmSetup} from './GmSetup';
+import {defaultGm,type GmProfile} from '../../league/gm-profile';
+import {clubContentEnabled} from '../../content/flags';
 
 export interface CareerSetupProps {
   f:FoundingForm; initialSeed:string; busy:string|null;
@@ -29,6 +32,8 @@ export function CareerSetup(props:CareerSetupProps) {
   const [preview,setPreview]=useState<LeagueState|null>(null);
   const [club,setClub]=useState('');
   const [error,setError]=useState('');
+  const [gm,setGm]=useState<GmProfile>(defaultGm);
+  const withGm=(settings:ExpansionSettings):ExpansionSettings=>clubContentEnabled()?{...settings,gm}:settings;
   const request=useRef(0);
   const extra=leagueScenario(selected);
   const definition=mode==='takeover'?leagueScenario('takeoverFree'):mode==='scenario'?extra:null;
@@ -64,6 +69,7 @@ export function CareerSetup(props:CareerSetupProps) {
       </div>}
       {f.def&&<div class="scenario-story">{f.def.story.map(line=><p>{displayText(line)}</p>)}<p class="scenario-goal">{displayText(f.def.goal)}</p><ScenarioMedals original={f.def}/></div>}
     </section>}
+    {mode!=='spectate'&&clubContentEnabled()&&<GmSetup gm={gm} onChange={setGm} disabled={!!busy}/>}
     {taking?<div class="career-grid">
       <section class="bento-panel"><h3>{text('chooseClub')}</h3><p class="muted">{text('inherit')}</p>
         {!preview?<><p>{text('history')}</p><button type="button" class="primary" disabled={!!busy} onClick={prepare}>{text('prepare')}</button></>:
@@ -74,12 +80,12 @@ export function CareerSetup(props:CareerSetupProps) {
       </section>
       <aside class="bento-panel career-summary"><p class="eyebrow">{text('appointment')}</p><h3>{team?displayText(team.name):text('chooseClub')}</h3>
         <dl><div><dt>{text('year')}</dt><dd>{year}</dd></div><div><dt>{text('role')}</dt><dd>{text('gm')}</dd></div><div><dt>{text('scenario')}</dt><dd>{definition?scenarioText(definition.id,'title'):text('takeover')}</dd></div></dl>
-        <p>{text('inherit')}</p><button type="button" class="primary" disabled={!!busy||!club||!preview} onClick={()=>preview&&props.onTakeover(preview,{...f.settings,start:'takeover',takeoverClub:club,leagueScenario:definition!.id})}>{text('appoint')}</button>
+        <p>{text('inherit')}</p><button type="button" class="primary" disabled={!!busy||!club||!preview} onClick={()=>preview&&props.onTakeover(preview,withGm({...f.settings,start:'takeover',takeoverClub:club,leagueScenario:definition!.id}))}>{text('appoint')}</button>
       </aside>
       <CareerPreferences form={f} busy={!!busy}/>
     </div>:mode==='spectate'?<section class="bento-panel spectator-choice"><h3>{text('spectate')}</h3><p>{text('spectateConfirm')}</p>
       <div class="actions"><button type="button" disabled={!!busy} onClick={()=>chooseMode('takeover')}>{text('takeover')}</button><button type="button" class="primary" disabled={!!busy} onClick={()=>props.onSpectate(seed)}>{text('watch')}</button></div>
-    </section>:<NextNewGame {...props} onFound={(settings,s)=>props.onFound({...settings,...(definition?{leagueScenario:definition.id,start:'found' as const}:{} )},s)}/>}
+    </section>:<NextNewGame {...props} onFound={(settings,s)=>props.onFound(withGm({...settings,...(definition?{leagueScenario:definition.id,start:'found' as const}:{} )}),s)}/>}
     {(busy||error)&&<p class={error?'notice':'status'} role={error?'alert':'status'}>{error||busy}</p>}
   </main>;
 }
