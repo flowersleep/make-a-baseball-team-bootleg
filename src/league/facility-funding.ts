@@ -82,3 +82,18 @@ export function leagueFacilityLevels(s: LeagueState, kind: FacilityKind, maxLeve
     return { teamId: t.id, level: Math.max(0, Math.min(maxLevel, Math.round(f * maxLevel * 0.85 + jitter))), estimate: true };
   }).sort((a, b) => b.level - a.level);
 }
+
+/** How many clubs in the league run an investment: an estimate from each rival's market and the price (0-1 of the
+   dearest), plus the user's own. */
+export function leagueInvestmentCount(s: LeagueState, id: string, priceShare: number, mine: boolean): { count: number; total: number } {
+  const teams = s.teams.filter((t) => t.firstTeamFrom !== null && t.firstTeamFrom <= s.year);
+  const market = (tid: TeamId) => leagueProfile().clubData.attendance.popularity[tid] ?? (s.clubs?.[tid] ?? initialClubState(s, tid)).popularity;
+  const order = [...teams].sort((a, b) => market(b.id) - market(a.id)).map((t) => t.id);
+  let count = mine ? 1 : 0;
+  for (const t of teams) {
+    if (t.id === s.user?.teamId) continue;
+    const f = order.length > 1 ? 1 - order.indexOf(t.id) / (order.length - 1) : 0.5;
+    if (f * 0.9 + (hashUnit(`${s.seed}|invest-rival:${t.id}:${id}`) - 0.5) * 0.5 > priceShare * 0.8) count++;
+  }
+  return { count, total: teams.length };
+}

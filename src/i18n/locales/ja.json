@@ -12258,5 +12258,7 @@
   "port.content.compare.rank": "当球団はリーグ{rank}位です。",
   "port.content.compare.next": "次の段階になれば{rank}位です。",
   "port.content.compare.estimate": "他球団の段階は市場規模からの推定値です。",
-  "port.content.compare.you": "当球団"
+  "port.content.compare.you": "当球団",
+  "port.content.compare.investHeading": "リーグ比較",
+  "port.content.compare.invest": "{total}球団中{count}球団（推定）"
 }

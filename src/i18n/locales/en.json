@@ -12258,5 +12258,7 @@
   "port.content.compare.rank": "Your club ranks No. {rank} in the league.",
   "port.content.compare.next": "At the next level, you would rank No. {rank}.",
   "port.content.compare.estimate": "Other clubs' levels are estimates from their market size.",
-  "port.content.compare.you": "Your club"
+  "port.content.compare.you": "Your club",
+  "port.content.compare.investHeading": "Across the league",
+  "port.content.compare.invest": "{count} of {total, plural, one {# club} other {# clubs}} (estimate)"
 }

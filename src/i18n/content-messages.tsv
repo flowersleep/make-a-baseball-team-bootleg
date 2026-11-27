@@ -932,3 +932,5 @@ content.compare.rank	우리 구단은 리그 {rank}위입니다.	Your club ranks
 content.compare.next	다음 단계가 되면 {rank}위입니다.	At the next level, you would rank No. {rank}.	次の段階になれば{rank}位です。	Con el siguiente nivel serías el n.º {rank}.
 content.compare.estimate	다른 구단 단계는 시장 규모로 추정한 값입니다.	Other clubs' levels are estimates from their market size.	他球団の段階は市場規模からの推定値です。	Los niveles de los demás clubes son estimaciones según su mercado.
 content.compare.you	우리 구단	Your club	当球団	Tu club
+content.compare.investHeading	리그 비교	Across the league	リーグ比較	En la liga
+content.compare.invest	{total}개 구단 중 {count}곳 운영 (추정)	{count} of {total, plural, one {# club} other {# clubs}} (estimate)	{total}球団中{count}球団（推定）	{count} de {total, plural, one {# club} other {# clubes}} (estimación)

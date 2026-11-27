@@ -12258,5 +12258,7 @@
   "port.content.compare.rank": "Tu club es el n.º {rank} de la liga.",
   "port.content.compare.next": "Con el siguiente nivel serías el n.º {rank}.",
   "port.content.compare.estimate": "Los niveles de los demás clubes son estimaciones según su mercado.",
-  "port.content.compare.you": "Tu club"
+  "port.content.compare.you": "Tu club",
+  "port.content.compare.investHeading": "En la liga",
+  "port.content.compare.invest": "{count} de {total, plural, one {# club} other {# clubes}} (estimación)"
 }

@@ -12259,5 +12259,7 @@ export const koSource = {
   "port.content.compare.rank": "우리 구단은 리그 {rank}위입니다.",
   "port.content.compare.next": "다음 단계가 되면 {rank}위입니다.",
   "port.content.compare.estimate": "다른 구단 단계는 시장 규모로 추정한 값입니다.",
-  "port.content.compare.you": "우리 구단"
+  "port.content.compare.you": "우리 구단",
+  "port.content.compare.investHeading": "리그 비교",
+  "port.content.compare.invest": "{total}개 구단 중 {count}곳 운영 (추정)"
 } as const;
