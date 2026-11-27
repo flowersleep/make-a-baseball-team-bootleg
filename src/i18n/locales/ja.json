@@ -12176,7 +12176,7 @@
   "port.content.scenario.mlbTexas.story2": "最終シリーズで2度敗れた球団です。今度は最後までやり遂げましょう。",
   "port.content.scenario.mlbTexas.goal": "1年目にポストシーズン（銅）、2シーズン以内に最終シリーズ進出（銀）、優勝（金）",
   "port.content.gm.heading": "GMプロフィール",
-  "port.content.gm.intro": "名前と顔、経歴を決めてください。経歴によって就任初日の条件が変わります。",
+  "port.content.gm.intro": "名前と年齢、経歴を決めてください。経歴によって就任初日の条件が変わります。",
   "port.content.gm.name": "名前",
   "port.content.gm.defaultName": "新任GM",
   "port.content.gm.age": "年齢",

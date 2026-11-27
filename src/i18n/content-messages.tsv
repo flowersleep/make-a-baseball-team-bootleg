@@ -852,7 +852,7 @@ content.scenario.mlbTexas.story1	지난겨울 큰돈을 들여 내야수 둘을 
 content.scenario.mlbTexas.story2	최종 시리즈에서 두 번 졌던 구단입니다. 이번에는 끝까지 가야 합니다.	The club has lost the final series twice. This time it has to finish the job.	最終シリーズで2度敗れた球団です。今度は最後までやり遂げましょう。	El club ha perdido la serie final dos veces. Esta vez debe terminar el trabajo.
 content.scenario.mlbTexas.goal	첫 시즌에 포스트시즌(동), 2시즌 안에 최종 시리즈 진출(은), 우승(금)	The postseason in the first season (bronze), the final series within two (silver), the title within two (gold)	1年目にポストシーズン（銅）、2シーズン以内に最終シリーズ進出（銀）、優勝（金）	La postemporada en la primera temporada (bronce), la serie final en dos (plata), el título en dos (oro)
 content.gm.heading	단장 프로필	GM profile	GMプロフィール	Perfil de gerente general
-content.gm.intro	이름과 얼굴, 걸어온 길을 정하세요. 출신에 따라 부임 첫날의 조건이 달라집니다.	Choose your name, face and background. Your background sets the terms of your first day.	名前と顔、経歴を決めてください。経歴によって就任初日の条件が変わります。	Elige tu nombre, tu cara y tu trayectoria. Tu trayectoria fija las condiciones de tu primer día.
+content.gm.intro	이름과 나이, 걸어온 길을 정하세요. 출신에 따라 부임 첫날의 조건이 달라집니다.	Choose your name, age and background. Your background sets the terms of your first day.	名前と年齢、経歴を決めてください。経歴によって就任初日の条件が変わります。	Elige tu nombre, tu edad y tu trayectoria. Tu trayectoria fija las condiciones de tu primer día.
 content.gm.name	이름	Name	名前	Nombre
 content.gm.defaultName	신임 단장	New GM	新任GM	Nuevo gerente general
 content.gm.age	나이	Age	年齢	Edad
@@ -860,7 +860,7 @@ content.gm.gender	성별	Gender	性別	Género
 content.gm.male	남성	Male	男性	Hombre
 content.gm.female	여성	Female	女性	Mujer
 content.gm.origin	걸어온 길	Background	経歴	Trayectoria
-content.gm.origin.player	선수 생활 출신	Former player	選手出身	Exjugador
+content.gm.origin.player	프로 선수 출신	Former player	選手出身	Exjugador
 content.gm.origin.player.note	현역 시절 쌓은 인맥 덕분에 업계 평판이 높습니다.	Contacts from your playing days give you a strong name in the industry.	現役時代の人脈のおかげで業界での評判が高いです。	Tus contactos de jugador te dan buen nombre en el sector.
 content.gm.origin.scout	스카우트 출신	Former scout	スカウト出身	Ex ojeador
 content.gm.origin.scout.note	오래 현장을 다닌 만큼 휴대용 투구 추적기를 들고 옵니다.	Years on the road: you arrive with a portable pitch tracker.	長年現場を回ってきたので、携帯型投球トラッカーを持参します。	Tras años en el campo, llegas con un rastreador portátil.

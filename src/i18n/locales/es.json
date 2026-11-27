@@ -12176,7 +12176,7 @@
   "port.content.scenario.mlbTexas.story2": "El club ha perdido la serie final dos veces. Esta vez debe terminar el trabajo.",
   "port.content.scenario.mlbTexas.goal": "La postemporada en la primera temporada (bronce), la serie final en dos (plata), el título en dos (oro)",
   "port.content.gm.heading": "Perfil de gerente general",
-  "port.content.gm.intro": "Elige tu nombre, tu cara y tu trayectoria. Tu trayectoria fija las condiciones de tu primer día.",
+  "port.content.gm.intro": "Elige tu nombre, tu edad y tu trayectoria. Tu trayectoria fija las condiciones de tu primer día.",
   "port.content.gm.name": "Nombre",
   "port.content.gm.defaultName": "Nuevo gerente general",
   "port.content.gm.age": "Edad",
