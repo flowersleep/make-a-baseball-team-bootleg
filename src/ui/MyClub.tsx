@@ -26,6 +26,8 @@ import { clubStanding, injuryNote, rates, shortName } from '../league/views';
 import { money } from './format';
 import { Squad, type Row, type SquadKey } from './Squad';
 import { Office } from './Office';
+import { SeasonTodo } from './SeasonTodo';
+import { clubContentEnabled } from '../content/flags';
 import { medalLabel, scenarioProgress } from '../league/scenarios';
 import { startYear } from '../league/era';
 import { Lineup } from './Lineup';
@@ -188,6 +190,7 @@ export function MyClub({
       {__i18n_display(view === 'overview' && (
         <>
           <ScenarioCard league={league} />
+          {clubContentEnabled() && league.phase === 'offseason' && <SeasonTodo league={league} />}
           <Briefing
             league={league}
             onGo={(g) => {
