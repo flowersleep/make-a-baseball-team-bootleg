@@ -107,6 +107,7 @@ export function MyClub({
         {view === 'overview' && (
           <>
             <ScenarioCard league={league} />
+            {clubContentEnabled() && <SeasonTodo league={league} />}
             <NextBriefing
               league={league}
               onGo={(g) => {
@@ -190,7 +191,7 @@ export function MyClub({
       {__i18n_display(view === 'overview' && (
         <>
           <ScenarioCard league={league} />
-          {clubContentEnabled() && league.phase === 'offseason' && <SeasonTodo league={league} />}
+          {clubContentEnabled() && <SeasonTodo league={league} />}
           <Briefing
             league={league}
             onGo={(g) => {

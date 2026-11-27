@@ -13,6 +13,12 @@ it('lists the KBO winter in the engine order with done, current and next steps',
   expect(items.slice(step + 1).every(x => x.state === 'next')).toBe(true);
 });
 
+it('lists every step as ahead before the winter starts', () => {
+  const items = seasonTodo({ phase: 'offseason' } as unknown as LeagueState);
+  expect(items).toHaveLength(OFFSEASON_STEPS.length);
+  expect(items.every(x => x.state === 'next')).toBe(true);
+});
+
 it('shows nothing outside the winter', () => {
   expect(seasonTodo({} as LeagueState)).toEqual([]);
 });
