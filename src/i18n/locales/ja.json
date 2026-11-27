@@ -12277,5 +12277,6 @@
   "port.content.todo.step.foreign": "外国人選手の編成",
   "port.content.todo.step.check": "選手登録の確認",
   "port.content.todo.step.camp": "春季キャンプへ出発",
-  "port.content.todo.step.fantasy": "ファンタジードラフトの実施"
+  "port.content.todo.step.fantasy": "ファンタジードラフトの実施",
+  "port.content.funding.noClubCost": "球団負担なし"
 }

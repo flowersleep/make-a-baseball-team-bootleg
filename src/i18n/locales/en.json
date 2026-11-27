@@ -12277,5 +12277,6 @@
   "port.content.todo.step.foreign": "Foreign players",
   "port.content.todo.step.check": "Registration check",
   "port.content.todo.step.camp": "Spring camp",
-  "port.content.todo.step.fantasy": "Fantasy draft"
+  "port.content.todo.step.fantasy": "Fantasy draft",
+  "port.content.funding.noClubCost": "No cost to the club"
 }

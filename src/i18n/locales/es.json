@@ -12277,5 +12277,6 @@
   "port.content.todo.step.foreign": "Jugadores extranjeros",
   "port.content.todo.step.check": "Revisión de registros",
   "port.content.todo.step.camp": "Campo de primavera",
-  "port.content.todo.step.fantasy": "Draft de fantasía"
+  "port.content.todo.step.fantasy": "Draft de fantasía",
+  "port.content.funding.noClubCost": "Sin coste para el club"
 }

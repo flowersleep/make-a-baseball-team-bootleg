@@ -12278,5 +12278,6 @@ export const koSource = {
   "port.content.todo.step.foreign": "외국인 선수 구성",
   "port.content.todo.step.check": "선수 등록 점검",
   "port.content.todo.step.camp": "스프링캠프 출발",
-  "port.content.todo.step.fantasy": "판타지 드래프트 진행"
+  "port.content.todo.step.fantasy": "판타지 드래프트 진행",
+  "port.content.funding.noClubCost": "구단 부담 없음"
 } as const;

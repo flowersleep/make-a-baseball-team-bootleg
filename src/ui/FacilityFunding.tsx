@@ -39,7 +39,7 @@ export function FacilityFundingPicker({ league, kind, cost, disabled, act }: { l
       <input type="radio" name={`funding-${kind}`} checked={chosen === o.id} disabled={!!o.closed} onChange={() => setWay(o.id)} />
       <span><strong>{text(`funding.${o.id}`)}</strong><small>{text(`funding.${o.id}.note`)}</small>
         {o.closed && <small class="warn">{text(`funding.closed.${o.closed}`)}</small>}</span>
-      <span class="facility-funding-meta"><small>{text('funding.clubCost', { money: money(o.clubCost) })}</small>
+      <span class="facility-funding-meta"><small>{o.clubCost ? text('funding.clubCost', { money: money(o.clubCost) }) : text('funding.noClubCost')}</small>
         <small>{o.chance >= 1 ? text('funding.sure') : text('funding.chance', { pct: Math.round(o.chance * 100) })}</small></span>
     </label>)}
     <button type="button" class="primary" onClick={() => act({ kind: 'facility', facility: kind, funding: chosen })}>{text('funding.start')}</button>
