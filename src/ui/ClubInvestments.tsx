@@ -20,7 +20,7 @@ export function ClubInvestments({league,act}:{league:LeagueState;act:(a:Action)=
    return <article class={`investment-card content-card${row&&active?' is-active':problem&&!row?' is-locked':''}`} data-investment={d.id} key={d.id}>
     <div class="content-card-head"><MonoGlyph name={INVESTMENT_GLYPH[d.id]??'dot'}/><h4>{displayText(d.label)}</h4><span class="card-tag">{msg(d.kind==='insurance'?'insuranceKind':d.kind)}</span></div>
     <dl><dt>{msg('cost')}</dt><dd class="num">{money(contentMoney(d.cost))}</dd><dt>{msg('upkeep')}</dt><dd class="num">{money(contentMoney(d.upkeep))}</dd>
-     <dt>{msg('starts')}</dt><dd>{row?.readyIn??year+Math.max(0,d.lead-1)}</dd><dt>{msg('payback')}</dt><dd>{d.payback?t('port.content.invest.ui.years',{n:d.payback}):msg('noncash')}</dd></dl>
+     <dt>{msg('starts')}</dt><dd>{row?.readyIn??year+Math.max(0,d.lead-1)}</dd></dl>
     <ul class="small">{d.returns.fixed!==undefined&&<li>{t('port.content.invest.ui.fixed',{amount:money(contentMoney(d.returns.fixed))})}</li>}
      {d.returns.dividend!==undefined&&<li>{t('port.content.invest.ui.dividend',{amount:money(contentMoney(d.returns.dividend))})}</li>}
      {d.returns.random&&<li>{t('port.content.invest.ui.range',{low:money(contentMoney(d.returns.random.low)),high:money(contentMoney(d.returns.random.high))})}</li>}

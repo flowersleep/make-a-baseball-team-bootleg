@@ -34,6 +34,6 @@ export function PitchSequence({ frames, labels }: { frames: PitchFrame[]; labels
       </table>
       {!pitches.length && <p class="match-empty">타석이 시작되면 투구 순서가 표시됩니다.</p>}
     </div>
-    <p class="match-caption">포수 시점 · km/h · 실제 투구 기록이 아닌 중계용 재구성</p>
+    <p class="match-caption">포수 시점, km/h, 실제 투구 기록이 아닌 중계용 재구성</p>
   </section>;
 }

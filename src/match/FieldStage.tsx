@@ -97,6 +97,6 @@ export function FieldStage({ frame, previous, result, capacity, homeColor, awayC
   return <div class="match-field" aria-label="카스페나 경기 연출" data-camera={camera} data-trace={frame.trace ? 'recorded' : 'legacy'} data-trace-segment={frame.trace?.kind ?? 'none'} data-trace-phase={frame.tracePhase ?? 'unknown'}>
     <div ref={root} />
     {error && <p role="status">구장 연출을 표시하지 못했습니다. 점수와 문자 중계는 계속 확인할 수 있습니다.</p>}
-    <p class="match-caption">{frame.trace ? '실제 기록의 선수·주자 이동 · 이동 사이의 궤적은 연출' : '이전 저장 기록에는 수비 선수·개별 주자 이동 정보가 없습니다.'}</p>
+    <p class="match-caption">{frame.trace ? '실제 기록의 선수, 주자 이동, 이동 사이의 궤적은 연출' : '이전 저장 기록에는 수비 선수, 개별 주자 이동 정보가 없습니다.'}</p>
   </div>;
 }

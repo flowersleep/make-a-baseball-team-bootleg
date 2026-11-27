@@ -37,7 +37,7 @@ us.poolHistory.year	{year}년 드래프트	{year} draft	{year}年ドラフト	{y
 us.poolHistory.final	최종 확정	Final	最終確定	Final
 us.poolHistory.initial	잠정 배분	Provisional allocation	暫定配分	Asignación provisional
 us.poolHistory.pending	결산 전	Pending accounting	精算前	Contabilidad pendiente
-us.poolHistory.dates	잠정 배분 {initial} · 최종 결산 {final}	Provisional allocation: {initial} · Final accounting: {final}	暫定配分 {initial} · 最終精算 {final}	Asignación provisional: {initial} · Contabilidad final: {final}
+us.poolHistory.dates	잠정 배분 {initial}, 최종 결산 {final}	Provisional allocation: {initial} · Final accounting: {final}	暫定配分 {initial} · 最終精算 {final}	Asignación provisional: {initial} · Contabilidad final: {final}
 us.poolHistory.credit	세금 배분금	Tax distribution received	税収配分額	distribución fiscal recibida
 us.poolHistory.cash	현금 반영액: {amount}	Cash adjustment: {amount}	現金への反映額：{amount}	ajuste de efectivo: {amount}
 us.poolHistory.rounding	현금 원장의 달러 단위 반올림 차이: {amount}	Whole-dollar rounding difference in the cash ledger: {amount}	現金台帳の1ドル単位への丸め差額：{amount}	Diferencia total de redondeo en el libro de efectivo: {amount}
@@ -50,13 +50,13 @@ us.poolHistory.pick	{year}년 {round}라운드	{year}, round {round}	{year}年�
 us.poolHistory.noLosses	박탈 지명권이 없습니다.	No forfeited picks.	没収された指名権はありません。	No hay elecciones perdidas.
 us.poolHistory.provisional	최종 결산 전에 계약금 한도를 초과하면 잠정 배정 지명권을 잃을 수 있습니다.	A provisional recipient can lose the awarded pick if it exceeds its bonus pool before final accounting.	最終精算までに契約金枠を超過すると、暫定配分された指名権を失う場合があります。	Un receptor provisional puede perder la elección premiada si supera su bono por firmar cupo antes de la contabilidad final.
 us.poolHistory.revoked	잠정 배정 {count}건을 취소하고 최종 조건에 맞춰 다시 배분했습니다.	{count} provisional awards were revoked and redistributed under the final eligibility rules.	暫定配分{count}件を取り消し、最終的な資格に基づいて再配分しました。	Los premios provisionales {count} fueron revocados y redistribuidos con arreglo a las normas finales de admisibilidad.
-about	가상의 프로야구 리그에서 신생 구단을 운영하는 야구 시뮬레이션 게임입니다. 선수·학교·기록·사건은 게임 속 가상 설정입니다.	Manage an expansion club in a fictional professional baseball league. Players, schools, records and events are fictional.	架空のプロ野球リーグで新球団を運営するシミュレーションゲームです。選手・学校・記録・出来事はゲーム内の架空の設定です。	gestionar un club de expansión en una liga profesional de béisbol ficticio. Los jugadores, escuelas, discos y eventos son ficticio.
+about	가상의 프로야구 리그에서 신생 구단을 운영하는 야구 시뮬레이션 게임입니다. 선수, 학교, 기록, 사건은 게임 속 가상 설정입니다.	Manage an expansion club in a fictional professional baseball league. Players, schools, records and events are fictional.	架空のプロ野球リーグで新球団を運営するシミュレーションゲームです。選手・学校・記録・出来事はゲーム内の架空の設定です。	gestionar un club de expansión en una liga profesional de béisbol ficticio. Los jugadores, escuelas, discos y eventos son ficticio.
 save.description	게임을 이름으로 저장하고 목록에서 이어서 진행할 수 있습니다.	Save your game with a name and resume it from the list.	名前を付けてゲームを保存し、一覧から続きをプレイできます。	Guarda tu partida con un nombre y retómala desde la lista.
 save.manual	직접 저장한 게임	Manual saves	手動セーブ	Partidas guardadas manualmente
 save.empty	직접 저장한 게임이 아직 없습니다.	You have no manual saves yet.	手動セーブはまだありません。	Aún no tienes partidas guardadas manualmente.
 save.refresh	목록 새로고침	Refresh list	一覧を更新	Actualizar lista
 save.loading	저장 목록을 확인하고 있습니다…	Loading saves…	セーブ一覧を読み込み中…	Consultando las partidas guardadas…
-save.title	저장·불러오기	Save / Load	セーブ / ロード	Guardar / cargar
+save.title	저장, 불러오기	Save / Load	セーブ / ロード	Guardar / cargar
 save.timeUnknown	저장 시각 확인 불가	Save time unavailable	保存日時を確認できません	Fecha de guardado no disponible
 save.permissions	저장 폴더의 접근 권한과 다른 프로그램의 파일 사용 여부를 확인한 뒤 다시 시도해 주세요.	Check the save folder permissions and whether another program is using the file, then try again.	保存フォルダーのアクセス権と、他のプログラムがファイルを使用していないかを確認して、もう一度お試しください。	Comprueba los permisos de la carpeta de guardado y si otro programa está usando el archivo. Después, vuelve a intentarlo.
 save.diskFull	저장 장치의 여유 공간을 확보한 뒤 다시 시도해 주세요.	Free up space on the drive, then try again.	保存先の空き容量を確保して、もう一度お試しください。	Libera espacio en el dispositivo de almacenamiento y vuelve a intentarlo.
@@ -79,7 +79,7 @@ save.confirmOverwrite	덮어쓰기 확인	Confirm overwrite	上書きを確定	C
 save.confirmLoad	불러오기 확인	Confirm load	読み込みを確定	Confirmar carga
 save.name	저장 이름	Save name	セーブ名	Nombre de la partida
 save.new	새로 저장	Create save	新規保存	Crear partida guardada
-save.autoBackups	자동 저장·백업	Autosaves and backups	オートセーブ・バックアップ	Guardados automáticos y copias de seguridad
+save.autoBackups	자동 저장, 백업	Autosaves and backups	オートセーブ・バックアップ	Guardados automáticos y copias de seguridad
 save.auto	자동 저장	Autosave	オートセーブ	Guardado automático
 save.beforeRestore	불러오기 전 진행	Progress before loading	読み込み前の進行状況	Progreso anterior a la carga
 save.backupNumber	자동 백업 {number}	Automatic backup {number}	自動バックアップ {number}	Copia automática {number}
@@ -90,7 +90,7 @@ save.manualOnly	직접 저장한 게임만 덮어쓸 수 있습니다.	Only manu
 save.notFound	선택한 저장을 찾을 수 없습니다. 목록을 새로고침해 주세요.	The selected save was not found. Refresh the list.	選択したセーブが見つかりません。一覧を更新してください。	No se encontró la partida seleccionada. Actualiza la lista.
 save.invalidSlot	불러올 수 없는 저장 슬롯입니다.	This save slot cannot be loaded.	このセーブスロットは読み込めません。	No se puede cargar este espacio de guardado.
 save.spectator	관전	Spectator	観戦	Espectador
-save.yearPhase	{year}년 · {phase}	{year} · {phase}	{year}年 · {phase}	{year} · {phase}
+save.yearPhase	{year}년, {phase}	{year} · {phase}	{year}年 · {phase}	{year} · {phase}
 save.autoFailed	자동 저장하지 못했습니다. 저장 폴더를 확인한 뒤 다시 시도해 주세요.	Autosave failed. Check the save folder and try again.	自動保存に失敗しました。保存フォルダーを確認して、もう一度お試しください。	No se pudo guardar automáticamente. Comprueba la carpeta de guardado y vuelve a intentarlo.
 save.closing	저장한 뒤 종료 중…	Saving and closing…	保存して終了中…	Guardando y cerrando…
 save.closeFailed	저장하지 못해 종료를 중단했습니다. 저장 폴더를 확인한 뒤 다시 종료해 주세요.	The game could not be saved, so it remains open. Check the save folder and try closing again.	保存できなかったため終了を中止しました。保存フォルダーを確認して、もう一度終了してください。	El juego sigue abierto porque no se pudo guardar. Comprueba la carpeta de guardado e intenta cerrarlo de nuevo.
@@ -104,7 +104,7 @@ save.noGame	저장할 게임이 없습니다.	There is no game to save.	保存�
 save.savedName	‘{name}’ 저장을 마쳤습니다.	Saved “{name}”.	「{name}」を保存しました。	Se guardó «{name}».
 save.loadingBusy	게임을 불러오는 중…	Loading the game…	ゲームを読み込み中…	Cargando la partida…
 save.noProgress	진행 상황이 없는 저장입니다.	This save contains no game progress.	このセーブにはゲームの進行状況が含まれていません。	Esta partida guardada no contiene progreso.
-save.loaded	저장한 게임을 불러왔습니다. 이전 진행은 자동 저장·백업 목록에 보관됩니다.	Game loaded. Your previous progress is kept in the autosaves and backups list.	ゲームを読み込みました。以前の進行状況はオートセーブ・バックアップの一覧に保存されています。	Partida cargada. El progreso anterior se conserva en los guardados automáticos y copias de seguridad.
+save.loaded	저장한 게임을 불러왔습니다. 이전 진행은 자동 저장, 백업 목록에 보관됩니다.	Game loaded. Your previous progress is kept in the autosaves and backups list.	ゲームを読み込みました。以前の進行状況はオートセーブ・バックアップの一覧に保存されています。	Partida cargada. El progreso anterior se conserva en los guardados automáticos y copias de seguridad.
 save.autoNotice	진행 상황은 자동으로 저장됩니다	Your progress is saved automatically	進行状況は自動で保存されます	Tu progreso se guarda automáticamente
 save.newGameNotice	지금 진행 중인 게임을 이름으로 저장해 두면 저장 목록에서 다시 이어갈 수 있습니다.	Save your current game with a name to resume it later from the save list.	現在のゲームに名前を付けて保存すると、セーブ一覧から再開できます。	Guarda la partida actual con un nombre para retomarla más tarde desde la lista.
 save.andNew	저장하고 새 게임	Save and start a new game	保存して新しいゲームを開始	Guardar e iniciar una nueva partida
@@ -118,16 +118,16 @@ names.domestic	국내 구단	Korean clubs	韓国の球団	Clubes coreanos
 names.american	북미 구단	North American clubs	北米の球団	clubes de América del Norte
 names.australian	호주 구단	Australian clubs	オーストラリアの球団	clubes australes
 names.saved	표시 명칭을 저장했습니다. 새 게임과 기존 저장에 함께 적용됩니다.	Display names saved. They apply to both new and saved games.	表示名を保存しました。新しいゲームと既存のセーブの両方に適用されます。	Se aplican a juegos nuevos y salvados.
-names.title	리그·대회·구단 표시 명칭	League, tournament and club display names	リーグ・大会・球団の表示名	nombres de ligas, torneos y discotecas
-names.description	리그·국제대회·구단의 이름을 원하는 이름으로 바꿀 수 있습니다. 경기 기록과 진행 상황은 유지됩니다.	Customize league, international tournament and club names. Records and game progress are preserved.	リーグ・国際大会・球団の名前を変更できます。試合記録と進行状況は維持されます。	personalizar ligas, nombres de torneos internacionales y club. Se conservan registros y progreso de juego.
+names.title	리그, 대회, 구단 표시 명칭	League, tournament and club display names	リーグ・大会・球団の表示名	nombres de ligas, torneos y discotecas
+names.description	리그, 국제대회, 구단의 이름을 원하는 이름으로 바꿀 수 있습니다. 경기 기록과 진행 상황은 유지됩니다.	Customize league, international tournament and club names. Records and game progress are preserved.	リーグ・国際大会・球団の名前を変更できます。試合記録と進行状況は維持されます。	personalizar ligas, nombres de torneos internacionales y club. Se conservan registros y progreso de juego.
 names.save	표시 명칭 저장	Save display names	表示名を保存	guardar nombres de pantalla
 names.defaultsNotice	기본 명칭을 선택했습니다. 저장하면 적용됩니다.	Default names selected. Save to apply them.	標準の名前を選択しました。保存すると適用されます。	los nombres por defecto seleccionados. Guarda para aplicarlos.
 names.defaults	기본 명칭 선택	Select default names	標準の名前を選択	seleccionar nombres predeterminados
-names.ownClub	직접 창단한 구단의 이름·약칭·색·모기업·구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.	Edit your expansion club’s name, abbreviation, color, owner and ballpark below. These changes are stored in the current save.	創設した球団の名前・略称・色・親会社・球場名は以下で変更できます。この変更は現在のセーブに保存されます。	Puedes cambiar aquí el nombre, abreviatura, color, empresa matriz y nombre del estadio del club que fundaste. Los cambios quedan en la partida actual.
+names.ownClub	직접 창단한 구단의 이름, 약칭, 색, 모기업, 구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.	Edit your expansion club’s name, abbreviation, color, owner and ballpark below. These changes are stored in the current save.	創設した球団の名前・略称・色・親会社・球場名は以下で変更できます。この変更は現在のセーブに保存されます。	Puedes cambiar aquí el nombre, abreviatura, color, empresa matriz y nombre del estadio del club que fundaste. Los cambios quedan en la partida actual.
 match.scene	카스페나 경기 연출	Ballpark animation	球場アニメーション	animación de balpark
 match.sceneFailed	구장 연출을 표시하지 못했습니다. 점수와 문자 중계는 계속 확인할 수 있습니다.	The ballpark animation could not be displayed. Scores and text commentary remain available.	球場アニメーションを表示できませんでした。スコアと文字実況は引き続き確認できます。	no se pudo mostrar la animación de ballpark. Las puntuaciones y los comentarios de texto permanecen disponibles.
-match.recorded	실제 기록의 선수·주자 이동 · 이동 사이의 궤적은 연출	Recorded player and runner movements; paths between positions are animated.	記録に基づく選手・走者の移動。地点間の軌跡は演出です。	movimientos grabados de jugador y corredor; caminos entre posiciones se animan.
-match.legacy	이전 저장 기록에는 수비 선수·개별 주자 이동 정보가 없습니다.	Older saves do not contain fielder identities or individual runner movements.	旧セーブには守備選手と走者ごとの移動情報がありません。	partidas guardadas más antiguo no contiene identidades de más fielder ni movimientos de corredores individuales.
+match.recorded	실제 기록의 선수, 주자 이동, 이동 사이의 궤적은 연출	Recorded player and runner movements; paths between positions are animated.	記録に基づく選手・走者の移動。地点間の軌跡は演出です。	movimientos grabados de jugador y corredor; caminos entre posiciones se animan.
+match.legacy	이전 저장 기록에는 수비 선수, 개별 주자 이동 정보가 없습니다.	Older saves do not contain fielder identities or individual runner movements.	旧セーブには守備選手と走者ごとの移動情報がありません。	partidas guardadas más antiguo no contiene identidades de más fielder ni movimientos de corredores individuales.
 match.unknownName	이름 미보관	Name not recorded	名前の記録なし	nombre no registrado
 match.noLog	이 경기에는 보관된 중계 기록이 없습니다.	No commentary log is available for this game.	この試合には保存された実況記録がありません。	no hay un registro de comentarios está disponible para este juego.
 match.title	경기 중계	Game commentary	試合実況	Comentario del juego
@@ -145,7 +145,7 @@ match.sequence	타석 배합	Pitch sequence	打席の配球	Secuencia de lanzami
 match.pitchMix	배합	Pitch mix	配球	Mezcla de pitch
 match.location	포수 시점 투구 위치 — 중계용 재구성	Pitch locations from the catcher’s view — reconstructed replay	捕手視点の投球位置 — 再構成リプレイ	lugares de lanzamiento desde la vista de receptor - reconstruido rejuego
 match.sequenceEmpty	타석이 시작되면 투구 순서가 표시됩니다.	The pitch sequence appears when the plate appearance begins.	打席が始まると投球の順序を表示します。	El secuencia de lanzamientos aparece cuando comienza la aparición de la placa.
-match.locationNote	포수 시점 · km/h · 실제 투구 기록이 아닌 중계용 재구성	Catcher’s view · km/h · reconstructed replay, not recorded pitch data	捕手視点 · km/h · 実際の投球記録ではなく再構成した実況	Vista de receptor · km / h · reconstruida, sin datos de lanzamiento registrados
+match.locationNote	포수 시점, km/h, 실제 투구 기록이 아닌 중계용 재구성	Catcher’s view · km/h · reconstructed replay, not recorded pitch data	捕手視点 · km/h · 実際の投球記録ではなく再構成した実況	Vista de receptor · km / h · reconstruida, sin datos de lanzamiento registrados
 match.replay	다시 재생	Replay	もう一度再生	Reproducción
 match.pause	일시 정지	Pause	一時停止	Pausa
 match.beginning	처음	Beginning	最初	Inicio
@@ -160,7 +160,7 @@ match.caughtStealing	도루 실패	Caught stealing	盗塁失敗	Robo atrapado
 match.wildPitch	폭투	Wild pitch	暴投	Marco salvaje
 match.substitution	선수 교체	Substitution	選手交代	Sustitución
 match.runnerMove	주자 이동	Runner movement	走者の移動	Movimiento de corredores
-match.placedRunner	승부치기 · {name} 2루 배치	Automatic runner: {name} on second base	タイブレーク：{name}を二塁に配置	corredor automático: {name} en segunda base
+match.placedRunner	승부치기, {name} 2루 배치	Automatic runner: {name} on second base	タイブレーク：{name}を二塁に配置	corredor automático: {name} en segunda base
 match.base	{base}루	Base {base}	{base}塁	Base {base}
 story.offline	이 배포판은 게임 안의 기사 템플릿을 사용합니다.	This edition uses in-game article templates.	このバージョンではゲーム内の記事テンプレートを使用します。	esta edición utiliza plantillas de artículos de juego.
 save.corrupt	저장 파일이 손상되어 불러올 수 없습니다. 다른 저장이나 백업을 선택해 주세요.	This save is damaged and cannot be loaded. Choose another save or backup.	セーブファイルが破損しているため読み込めません。別のセーブまたはバックアップを選んでください。	La partida está dañada y no se puede cargar. Elige otra partida o una copia de seguridad.
@@ -207,30 +207,30 @@ draft.complete	드래프트와 단장 인터뷰를 먼저 완료해야 합니다
 draft.firstSeason	첫 시즌을 먼저 진행해야 합니다.	Complete the first season first.	先に最初のシーズンを進めてください。	completar la primera temporada primero.
 draft.military	병역 결정을 확인해야 합니다.	Check the military service decision.	兵役に関する決定を確認してください。	Revisen la decisión del servicio militar.
 draft.mock	모의 드래프트 후보가 부족합니다.	There are not enough mock draft candidates.	模擬ドラフトの候補者が不足しています。	No hay suficientes candidatos a draft.
-steam.settingsSummary	화면 설정과 리그·구단 표시 명칭은 이 기기에 저장됩니다. 진행 상황과 창단 시 정한 구단 이름은 저장 파일에 보관됩니다.	Display settings and league/club display names stay on this device. Game progress and the club name chosen at founding are kept in your saves.	画面設定とリーグ・球団の表示名はこの端末に保存されます。ゲームの進行状況と創設時に決めた球団名はセーブデータに保存されます。	Los ajustes de pantalla y los nombres de pantalla de liga / club permanecen en este dispositivo. El progreso del juego y el nombre del club elegido en la fundación se mantienen en su partidas guardadas.
-steam.settingsScreens	화면(밝기·글자 크기·능력치 색), 게임(난이도·튜토리얼), 구단 이름, 저장, 정보를 한곳에서 확인하고 설정합니다.	Manage display options (brightness, text size and rating colors), game options (difficulty and tutorial), club names, saves and game information here.	画面（明るさ・文字サイズ・能力値の色）、ゲーム（難易度・チュートリアル）、球団名、セーブ、ゲーム情報をまとめて確認・設定できます。	gestionar opciones de visualización (brillo, tamaño de texto y colores de calificación), opciones de juego (dificultad y tutorial), nombres de club, partidas guardadas y información de juego aquí.
+steam.settingsSummary	화면 설정과 리그, 구단 표시 명칭은 이 기기에 저장됩니다. 진행 상황과 창단 시 정한 구단 이름은 저장 파일에 보관됩니다.	Display settings and league/club display names stay on this device. Game progress and the club name chosen at founding are kept in your saves.	画面設定とリーグ・球団の表示名はこの端末に保存されます。ゲームの進行状況と創設時に決めた球団名はセーブデータに保存されます。	Los ajustes de pantalla y los nombres de pantalla de liga / club permanecen en este dispositivo. El progreso del juego y el nombre del club elegido en la fundación se mantienen en su partidas guardadas.
+steam.settingsScreens	화면(밝기, 글자 크기, 능력치 색), 게임(난이도, 튜토리얼), 구단 이름, 저장, 정보를 한곳에서 확인하고 설정합니다.	Manage display options (brightness, text size and rating colors), game options (difficulty and tutorial), club names, saves and game information here.	画面（明るさ・文字サイズ・能力値の色）、ゲーム（難易度・チュートリアル）、球団名、セーブ、ゲーム情報をまとめて確認・設定できます。	gestionar opciones de visualización (brillo, tamaño de texto y colores de calificación), opciones de juego (dificultad y tutorial), nombres de club, partidas guardadas y información de juego aquí.
 steam.matchStory	기록지와 문자중계의 득점 장면을 바탕으로 기사를 작성합니다.	Articles are written from the box score and scoring plays in the game commentary.	スコアブックと文字実況の得点場面をもとに記事を作成します。	los artículos están escritos a partir de la puntuación de la caja y anotar los juegos en el comentario del juego.
 us.service.total	서비스타임 {years}년 {days}일	Service time (years/days): {years}/{days}	サービスタイム：{years}年{days}日	tiempo de servicio (años / días): {years} / {days}
 us.service.estimated	추정 경력	Estimated history	推定経歴	historia estimada
 us.service.recorded	실제 등록 기록	Recorded registration	登録実績	registro registrado
 us.service.explanation	초기 기록이 없는 시즌은 당시 공개평가 순위에 따라 상위 20명은 172일, 다음 10명은 70일을 인정합니다. 이후 시즌은 실제 등록일수를 사용하며, 한 시즌에 최대 172일을 인정합니다.	For bootstrap seasons without registration records, the top 20 players in that season's public ratings receive 172 days and the next 10 receive 70 days. Later seasons use recorded registration, capped at 172 days per season.	初期登録記録のないシーズンは、当時の公開評価上位20人に172日、次の10人に70日を認めます。以降は実際の登録日数を使い、1シーズンの上限は172日です。	para las temporadas de bootstrap sin registros de registro, los 20 mejores jugadores en las calificaciones públicas de esa temporada reciben 172 días y los 10 siguientes reciben 70 días. Las temporadas más tarde utilizan registro registrado, captado a 172 días por temporada.
 us.service.year	시즌	Season	シーズン	Temporada
-us.service.days	등록·추정 일수	Recorded or estimated days	登録・推定日数	días registrados o estimados
+us.service.days	등록, 추정 일수	Recorded or estimated days	登録・推定日数	días registrados o estimados
 us.service.basis	산정 근거	Basis	算定根拠	Base
 us.expansion.title	확장 드래프트	Expansion draft	拡張ドラフト	draft de expansión
-us.expansion.rules	3라운드에 걸쳐 구단마다 15명·15명·5명, 총 35명을 지명합니다. 기존 구단은 라운드마다 최대 1명을 내보냅니다.	Each expansion club selects 15, 15 and 5 players across three rounds, for 35 total. An existing club loses at most one player per round.	新球団は3ラウンドで15人・15人・5人、計35人を指名します。既存球団が失う選手は各ラウンド最大1人です。	Cada club de expansión elige 15, 15 y 5 jugadores en tres rondas: 35 en total. Cada club existente pierde como máximo un jugador por ronda.
+us.expansion.rules	3라운드에 걸쳐 구단마다 15명, 15명, 5명, 총 35명을 지명합니다. 기존 구단은 라운드마다 최대 1명을 내보냅니다.	Each expansion club selects 15, 15 and 5 players across three rounds, for 35 total. An existing club loses at most one player per round.	新球団は3ラウンドで15人・15人・5人、計35人を指名します。既存球団が失う選手は各ラウンド最大1人です。	Cada club de expansión elige 15, 15 y 5 jugadores en tres rondas: 35 en total. Cada club existente pierde como máximo un jugador por ronda.
 us.expansion.count	{count} / 35명	{count} / 35 players	{count} / 35人	{count} / 35 jugadores
 us.expansion.coin	순서 선택권: {club}	Order choice: {club}	指名順の選択権：{club}	elección de orden: {club}
-us.expansion.orderHelp	추첨에서 이긴 구단은 전체 1순위 또는 전체 2·3순위와 2·3라운드 첫 지명을 선택합니다.	The coin-toss winner chooses the first overall pick, or the second and third picks plus the first pick in rounds two and three.	抽選に勝った球団は、全体1位、または全体2・3位と第2・第3ラウンドの最初の指名を選びます。	el ganador de la coin- tusa elige la primera selección general, o la segunda y tercera más la primera elección en las rondas dos y tres.
+us.expansion.orderHelp	추첨에서 이긴 구단은 전체 1순위 또는 전체 2, 3순위와 2, 3라운드 첫 지명을 선택합니다.	The coin-toss winner chooses the first overall pick, or the second and third picks plus the first pick in rounds two and three.	抽選に勝った球団は、全体1位、または全体2・3位と第2・第3ラウンドの最初の指名を選びます。	el ganador de la coin- tusa elige la primera selección general, o la segunda y tercera más la primera elección en las rondas dos y tres.
 us.expansion.first	전체 1순위 선택	Choose the first overall pick	全体1位を選ぶ	elegir la primera selección general
-us.expansion.second	2·3순위와 다음 라운드 우선권	Choose picks 2–3 and later-round priority	全体2・3位と次ラウンドの優先権を選ぶ	elegir las elecciones 2-3 y la prioridad lateral- ronda
+us.expansion.second	2, 3순위와 다음 라운드 우선권	Choose picks 2–3 and later-round priority	全体2・3位と次ラウンドの優先権を選ぶ	elegir las elecciones 2-3 y la prioridad lateral- ronda
 us.expansion.computer	컴퓨터 구단의 결정 진행	Continue the computer club's decision	コンピューター球団の選択を進める	continuar la decisión del club de computadoras
-us.expansion.protection	{round}라운드 보호명단 · 구단당 최대 {limit}명	Round {round} protection lists · up to {limit} per club	第{round}ラウンドの保護リスト・各球団最大{limit}人	Lista de protección de la ronda {round} · máximo de {limit} jugadores por club
+us.expansion.protection	{round}라운드 보호명단, 구단당 최대 {limit}명	Round {round} protection lists · up to {limit} per club	第{round}ラウンドの保護リスト・各球団最大{limit}人	Lista de protección de la ronda {round} · máximo de {limit} jugadores por club
 us.expansion.prepare	보호명단 확정 후 지명 시작	Finalize protection and start picking	保護リストを確定して指名を始める	terminar la protección y empezar a elegir
 us.expansion.complete	35명 지명을 마쳤습니다.	All 35 selections are complete.	35人の指名が完了しました。	Las 35 selecciones están completas.
 us.expansion.reserve	지명한 35명은 40인 명단에 등록됩니다. 육성선수 140명을 보강한 뒤 메이저와 5개 산하 팀을 편성합니다.	The 35 selected players join the 40-man roster. Add 140 development players, then assign the major team and five affiliates.	指名した35人は40人枠に登録されます。育成選手140人を補充し、メジャーと5つの傘下チームを編成します。	los 35 jugadores seleccionados se unen a los 40-man plantilla. Añadir 140 jugador de desarrollo, a continuación, asignar el equipo principal y cinco afiliados.
 us.expansion.finish	선수단 보강과 배치 진행	Continue to roster completion	選手補充と配属を進める	continuar hasta la finalización plantilla
-us.expansion.turn	{round}라운드 · {club} 지명 차례	Round {round} · {club} on the clock	第{round}ラウンド・{club}の指名	ronda {round} · {club} en el reloj
+us.expansion.turn	{round}라운드, {club} 지명 차례	Round {round} · {club} on the clock	第{round}ラウンド・{club}の指名	ronda {round} · {club} en el reloj
 us.expansion.search	선수 이름 검색	Search player names	選手名を検索	nombres del jugador de búsqueda
 us.expansion.club	소속 구단	Current club	所属球団	Club actual
 us.expansion.role	선수 구분	Player type	選手区分	Tipo de jugador
@@ -253,14 +253,14 @@ league.select	플레이할 리그를 선택하세요	Choose a league	プレイ�
 league.beforeScenario	리그를 고른 뒤 시나리오와 창단 조건을 설정합니다.	Choose a league before setting up your scenario and club.	リーグを選んでからシナリオと球団創設条件を設定します。	elegir una liga antes de configurar su escenario y club.
 league.korean	한국형	Korean style	韓国型	Estilo coreano
 league.american	미국형	American style	米国型	Estilo americano
-league.koreanDescription	기존 한국형 리그의 창단·운영과 시나리오를 진행합니다.	Found and manage a club using the existing Korean-style league and scenarios.	既存の韓国型リーグで球団創設・運営とシナリオを進めます。	encontrar y gestionar un club usando la liga de estilo coreano existente y escenarios.
+league.koreanDescription	기존 한국형 리그의 창단, 운영과 시나리오를 진행합니다.	Found and manage a club using the existing Korean-style league and scenarios.	既存の韓国型リーグで球団創設・運営とシナリオを進めます。	encontrar y gestionar un club usando la liga de estilo coreano existente y escenarios.
 league.americanDescription	32구단 확장 리그와 5단계 산하 리그의 창단 설정을 준비합니다.	Prepare a club setup for the 32-club expansion league and five minor levels.	32球団の拡張リーグと5段階の傘下リーグに向けた創設設定を行います。	preparar un club de configuración para la liga de expansión 32-club y cinco niveles menores.
 league.choose	이 리그 선택	Choose this league	このリーグを選択	elegir esta liga
 league.back	리그 선택으로	Back to league selection	リーグ選択へ	volver a la selección de ligas
 league.switching	리그 화면으로 이동 중…	Opening the league screen…	リーグ画面に移動中…	abriendo la pantalla de la liga...
 us.setup.title	미국형 창단 설정	American-style club setup	米国型の球団創設設定	Configuración de club de estilo americano
 us.setup.preview	초기 경력을 생성한 뒤 창단 연도의 기존 리그와 확장 절차를 진행합니다.	Generate initial careers, then play the founding year and expansion process.	初期経歴を生成してから、創設年の既存リーグと拡張手続きを進めます。	generar carreras iniciales, luego jugar el año de fundación y proceso de expansión.
-us.setup.invalid	도시·리그·지구·연도와 달력 입력을 확인해 주세요.	Check the cities, leagues, divisions, year and calendar dates.	都市・リーグ・地区・年度とカレンダーの日付を確認してください。	Compruebe las ciudades, ligas, divisiones, fechas de año y calendario.
+us.setup.invalid	도시, 리그, 지구, 연도와 달력 입력을 확인해 주세요.	Check the cities, leagues, divisions, year and calendar dates.	都市・リーグ・地区・年度とカレンダーの日付を確認してください。	Compruebe las ciudades, ligas, divisiones, fechas de año y calendario.
 us.setup.scenario	시나리오	Scenario	シナリオ	Escenario
 us.setup.sandbox	샌드박스	Sandbox	サンドボックス	Caja de arena
 us.setup.year	창단 기준 연도	Founding year	創設基準年	Año inicial
@@ -271,10 +271,10 @@ us.setup.profile	창단 예산 유형	Founding budget	創設予算タイプ	Pres
 us.setup.lean	절약형	Lean	節約型	Lean
 us.setup.standard	표준형	Standard	標準型	Norma
 us.setup.ambitious	투자형	Ambitious	投資型	Ambicioso
-us.setup.budget	현금 {cash} · 연봉 예산 {payroll} · 연간 지원 {support}	Cash {cash} · Payroll budget {payroll} · Annual support {support}	現金 {cash}・年俸予算 {payroll}・年間支援 {support}	efectivo {cash} · Presupuesto de nómina {payroll} · Apoyo anual {support}
+us.setup.budget	현금 {cash}, 연봉 예산 {payroll}, 연간 지원 {support}	Cash {cash} · Payroll budget {payroll} · Annual support {support}	現金 {cash}・年俸予算 {payroll}・年間支援 {support}	efectivo {cash} · Presupuesto de nómina {payroll} · Apoyo anual {support}
 us.setup.userClub	사용자 신생 구단	Your expansion club	自分の新球団	su club de expansión
 us.setup.cpuClub	컴퓨터 신생 구단	Computer expansion club	コンピューターの新球団	club de expansión de computadoras
-us.setup.city	도시·지역명	City or region	都市・地域名	Ciudad o región
+us.setup.city	도시, 지역명	City or region	都市・地域名	Ciudad o región
 us.setup.name	구단 이름 직접 입력 (선택)	Custom club name (optional)	球団名の直接入力（任意）	Nombre del club personalizado (opcional)
 us.setup.randomName	비워 두면 지역명과 가상 별명을 조합합니다.	Leave blank for the location and a fictional nickname.	空欄なら地域名と架空の愛称を組み合わせます。	Deja en blanco la ubicación y un apodo ficticio.
 us.setup.league	소속 리그	League assignment	所属リーグ	asignación de la liga
@@ -309,20 +309,20 @@ us.app.percentage	승률	Win percentage	勝率	Porcentaje de ganancia
 us.playoffs.title	포스트시즌 진출팀	Postseason qualifiers	ポストシーズン進出球団	Cualificadores después de temporada
 us.playoffs.dateHelp	동률 비교에는 올스타 휴식 후의 리그 내 성적을 사용합니다. 기본 달력은 7월 17일부터이며, 달력을 바꿨다면 실제 휴식 종료일을 확인해 주세요.	Tie comparisons use intraleague results after the All-Star break. The default calendar resumes on July 17; check the actual restart date if you edited the calendar.	同率比較にはオールスター休養後の同一リーグ内成績を使います。初期カレンダーでは7月17日からです。カレンダーを変更した場合は実際の再開日を確認してください。	Las comparaciones de corbata utilizan resultados intraleague después de la ruptura de All-Star. El calendario por defecto se reanude el 17 de julio; compruebe la fecha de reinicio real si usted editó el calendario.
 us.playoffs.afterBreak	올스타 휴식 후 시작일	First date after the All-Star break	オールスター休養後の開始日	primera fecha después de la ruptura de All-Star
-us.playoffs.resolve	진출팀 확정·저장	Confirm and save qualifiers	進出球団を確定・保存	confirmar y guardar los calificadores
-us.playoffs.bye	지구 우승 · 1라운드 면제	Division winner · First-round bye	地区優勝・第1ラウンド免除	ganador de la división · De primera ronda de despedida
+us.playoffs.resolve	진출팀 확정, 저장	Confirm and save qualifiers	進出球団を確定・保存	confirmar y guardar los calificadores
+us.playoffs.bye	지구 우승, 1라운드 면제	Division winner · First-round bye	地区優勝・第1ラウンド免除	ganador de la división · De primera ronda de despedida
 us.playoffs.division	지구 우승	Division winner	地区優勝	Ganador de la División
 us.playoffs.wildCard	와일드카드	Wild Card	ワイルドカード	Tarjeta salvaje
 us.playoffs.draw	모든 비교 기록이 같아 추첨: {clubs} → {winner}. 결과가 저장되었습니다.	All comparison records were tied. Draw: {clubs} → {winner}. The result has been saved.	全比較成績が同じため抽選：{clubs} → {winner}。結果は保存されています。	Todos los registros de comparación fueron atados. Dibuja: {clubs} → {winner}. El resultado ha sido guardado.
 us.playoffs.saved	진출팀과 동률 결정 근거를 저장했습니다. 다시 불러와도 추첨 결과는 바뀌지 않습니다.	Qualifiers and tiebreak decisions are saved. Reloading does not change a draw result.	進出球団と同率順位の決定根拠を保存しました。再読み込みしても抽選結果は変わりません。	Se salvan las decisiones de calificadores y tiebreak. El desacoplamiento no cambia un resultado de sorteo.
 us.playoffs.preview	이 검증판의 포스트시즌 경기 진행 화면은 연결 중입니다.	Postseason match progression is still being connected in this preview.	このプレビュー版のポストシーズン試合進行画面は接続作業中です。	La progresión del partido posterior a la temporada sigue siendo conectada en esta vista previa.
 us.history.title	창단 이전 리그의 구성	League structure before expansion	拡張前のリーグ構成	estructura de ligas antes de la expansión
-us.history.intro	기존 30구단과 미국·캐나다 산하 150개 팀의 2026 편성으로 과거 경력을 생성합니다. 구단당 선수는 175명이며, 메이저는 162경기를 치릅니다.	Past careers use the 2026 alignment of 30 existing clubs and 150 US and Canadian affiliates. Each organization has 175 players; major clubs play 162 games.	既存30球団と米国・カナダの傘下150チームの2026年編成で過去の経歴を生成します。各組織は175選手、メジャーは162試合です。	Las carreras pasadas utilizan la alineación 2026 de 30 clubes existentes y 150 afiliados de Estados Unidos y Canadá. Cada organización tiene 175 jugadores; los grandes clubes juegan 162 juegos.
+us.history.intro	기존 30구단과 미국, 캐나다 산하 150개 팀의 2026 편성으로 과거 경력을 생성합니다. 구단당 선수는 175명이며, 메이저는 162경기를 치릅니다.	Past careers use the 2026 alignment of 30 existing clubs and 150 US and Canadian affiliates. Each organization has 175 players; major clubs play 162 games.	既存30球団と米国・カナダの傘下150チームの2026年編成で過去の経歴を生成します。各組織は175選手、メジャーは162試合です。	Las carreras pasadas utilizan la alineación 2026 de 30 clubes existentes y 150 afiliados de Estados Unidos y Canadá. Cada organización tiene 175 jugadores; los grandes clubes juegan 162 juegos.
 us.history.level	등급	Level	階級	Nivel
 us.history.leagueSizes	리그별 팀 수	Teams in each league	各リーグのチーム数	equipos en cada liga
 us.history.games	팀별 경기 수	Games per team	各チームの試合数	Juegos por equipo
 us.history.rookie	루키	Rookie	ルーキー	novato
-us.history.calendar	확인 가능한 최초 예정 대진·날짜를 해당 연도로 옮깁니다. 실제 우천취소·몰수 결과는 재현하지 않습니다. 확장 이후에는 위에서 설정한 32구단 일정을 적용합니다.	The earliest available scheduled dates and opponents are shifted to the relevant year. Real weather cancellations and forfeits are not replayed. After expansion, the 32-club calendar configured above applies.	確認できる最初の予定日と対戦相手を対象年に移します。実際の雨天中止や没収試合の結果は再現しません。拡張後は上で設定した32球団の日程を適用します。	las fechas más tempranas disponibles y los oponentes se desplazan al año correspondiente. Las cancelaciones de tiempo reales y las pérdidas no se rejuegan. Después de la expansión, el calendario de 32-club configurado arriba se aplica.
+us.history.calendar	확인 가능한 최초 예정 대진, 날짜를 해당 연도로 옮깁니다. 실제 우천취소, 몰수 결과는 재현하지 않습니다. 확장 이후에는 위에서 설정한 32구단 일정을 적용합니다.	The earliest available scheduled dates and opponents are shifted to the relevant year. Real weather cancellations and forfeits are not replayed. After expansion, the 32-club calendar configured above applies.	確認できる最初の予定日と対戦相手を対象年に移します。実際の雨天中止や没収試合の結果は再現しません。拡張後は上で設定した32球団の日程を適用します。	las fechas más tempranas disponibles y los oponentes se desplazan al año correspondiente. Las cancelaciones de tiempo reales y las pérdidas no se rejuegan. Después de la expansión, el calendario de 32-club configurado arriba se aplica.
 us.history.lengthLimit	루키 {count}경기는 연기 전 예정 이닝이 확인되지 않아, 합의한 보완 기준에 따라 현재 공식 기록의 7이닝을 사용합니다.	For {count} Rookie games, the original scheduled length is unverified. The agreed fallback uses seven innings, as listed in the current official record.	ルーキー{count}試合は延期前の予定イニング数を確認できないため、採用した補完基準に従い、現在の公式記録にある7イニングを使用します。	para {count} novato juegos, la longitud programada original no está verificada. La falback convenida utiliza siete entradas, como se indica en el acta oficial actual.
 us.progress.startPost	포스트시즌 시작	Start postseason	ポストシーズン開始	empezar la posttemporada
 us.progress.missingEligibility	8월 31일 자격 명단이 없는 이전 저장입니다. 자격을 임의로 복원하지 않습니다.	This older save has no August 31 eligibility snapshot. Eligibility cannot be reconstructed.	旧セーブに8月31日の資格名簿がありません。資格は推定復元しません。	Este ahorro más antiguo no tiene ninguna instantánea de elegibilidad 31 de agosto. No se puede reconstruir la elegibilidad.
@@ -339,7 +339,7 @@ us.progress.working	진행 중 {done}/{total}	Progress {done}/{total}	進行中 
 us.progress.week	7일 진행	Advance 7 days	7日進める	Avance 7 días
 us.history.generate	초기 경력 생성	Generate initial careers	初期経歴の生成	generar carreras iniciales
 us.history.explain	원본 방식의 빠른 20년과 실제 경기로 계산하는 11년을 생성합니다.	Generate 20 quick bootstrap years and 11 years of simulated games.	原作方式の簡易20年と、実際の試合を計算する11年を生成します。	generar 20 años de bootstrap rápido y 11 años de juegos simulados.
-us.history.progress	{year}년 · 빠른 경력 {bootstrap}/20 · 실경기 시즌 {recorded}/11 · {games}경기	Year {year} · earlier history {bootstrap}/20 · detailed seasons {recorded}/11 · {games, plural, one {# game} other {# games}}	{year}年 · 簡易経歴 {bootstrap}/20 · 実試合シーズン {recorded}/11 · {games}試合	año {year} · historia anterior {bootstrap} / 20 · temporadas detalladas {recorded} / 11 · {games, plural, one {juego} other {# juegos}}
+us.history.progress	{year}년, 빠른 경력 {bootstrap}/20, 실경기 시즌 {recorded}/11, {games}경기	Year {year} · earlier history {bootstrap}/20 · detailed seasons {recorded}/11 · {games, plural, one {# game} other {# games}}	{year}年 · 簡易経歴 {bootstrap}/20 · 実試合シーズン {recorded}/11 · {games}試合	año {year} · historia anterior {bootstrap} / 20 · temporadas detalladas {recorded} / 11 · {games, plural, one {juego} other {# juegos}}
 us.history.resumeHelp	진행 구간마다 자동 저장합니다. 중지하거나 게임을 닫은 뒤에도 저장된 경력부터 이어갑니다.	Each completed batch is autosaved. Resume from the saved history after pausing or closing the game.	処理区間ごとに自動保存します。一時停止やゲーム終了後も保存した経歴から再開できます。	cada lote completo es autoestado. Resume de la historia salvada después de pausar o cerrar el juego.
 us.history.resume	경력 생성 계속	Resume generation	経歴生成を再開	Reanude la generación
 us.history.pause	저장 후 일시 중지	Save and pause	保存して一時停止	Guardar y detener
@@ -350,11 +350,11 @@ us.progress.minorPost	마이너 포스트시즌	Minor league postseason	マイ�
 us.progress.minorDates	마이너 포스트시즌은 정규시즌 경기와 날짜순으로 함께 진행합니다.	Minor postseason games advance in date order alongside regular-season games.	マイナーポストシーズンはレギュラーシーズンの試合と日付順に進みます。	los juegos menores de posttemporada avanzan en orden de fecha junto a los juegos de temporada regular.
 us.progress.foundingSeason	창단 연도입니다. 기존 30개 팀의 시즌을 진행한 뒤 11월 18일 확장 드래프트로 이어집니다.	Founding year: play the incumbent 30-club season before the November 18 expansion draft.	創設年です。既存30球団のシーズンを進めてから11月18日の拡張ドラフトに進みます。	Año de fundación: jugar a la temporada de 30club anterior al 18 de noviembre draft de expansión.
 us.progress.preparationSeason	마이너 준비 시즌입니다. 신생팀 예비 훈련 26명은 메이저 경기와 서비스타임 없이 훈련합니다.	Minor preparation season: the 26-player expansion reserve trains without major games or service time.	マイナー準備シーズンです。新球団の予備26人はメジャーの試合や登録日数なしで練習します。	Temporada de preparación menor: los trenes de reserva de expansión de 26 jugadores sin juegos importantes o tiempo de servicio.
-us.winter.title	겨울 계약 · {year} 시즌	Winter contracts · {year} season	冬季契約 · {year}シーズン	contratos de invierno · temporada {year}
+us.winter.title	겨울 계약, {year} 시즌	Winter contracts · {year} season	冬季契約 · {year}シーズン	contratos de invierno · temporada {year}
 us.winter.date	현재 날짜: {date}	Current date: {date}	現在の日付：{date}	Fecha actual: {date}
 us.winter.reviewHelp	보유 선수의 다음 시즌 계약을 검토합니다. FA 자격 선수는 경쟁 시장으로 이동하며, 제안서는 시장을 열기 전까지 바꿀 수 있습니다.	Review next-season contracts for owned players. Eligible free agents enter a competitive market. Decisions remain editable until the market opens.	保有選手の翌季契約を確認します。FA資格選手は競争市場へ移り、市場開始までは判断を変更できます。	revisar los contratos de temporada de next- para los jugadores de propiedad. Los agentes libres elegibles entran en un mercado competitivo. Las decisiones siguen siendo editables hasta que el mercado se abra.
 us.winter.reviewAll	미검토 선수 제안서 작성	Prepare unreviewed proposals	未確認選手の提案を作成	preparar propuestas no revisadas
-us.winter.openMarket	계약 결정 적용·FA 시장 열기	Apply decisions and open FA market	契約判断を反映してFA市場へ	aplicar las decisiones y abrir el mercado de FA
+us.winter.openMarket	계약 결정 적용, FA 시장 열기	Apply decisions and open FA market	契約判断を反映してFA市場へ	aplicar las decisiones y abrir el mercado de FA
 us.winter.pending	미검토 {count}명	{count} awaiting review	未確認 {count}人	{count} a la espera de revisión
 us.winter.marketHelp	연봉과 계약금은 달러 기준입니다. 제시한 조건은 경쟁 입찰과 선수의 응답을 거쳐 확정됩니다.	Salary and bonuses are in US dollars. Offers become contracts after competing bids and the player’s response.	年俸と契約金は米ドルです。提示条件は競争入札と選手の返答を経て確定します。	salario y bono por firmar están en dólares de los EE.UU. Las ofertas se convierten en contratos después de competir ofertas y la respuesta del jugador.
 us.winter.majorMarket	메이저 FA	Major free agents	メジャーFA	principales agentes libres
@@ -388,7 +388,7 @@ us.winter.noTrade	트레이드 거부권	No-trade clause	トレード拒否条�
 us.winter.guarantee	해지 보장액(달러)	Termination guarantee (USD)	解約保証額（米ドル）	garantía de rescisión del nombramiento (USD)
 us.winter.submit	이 조건으로 제시	Submit this offer	この条件で提示	presentar esta oferta
 us.winter.nextSeason	다음 시즌 준비	Prepare next season	翌季の準備へ	preparar la próxima temporada
-us.winter.closeSeason	시즌 정산·겨울 계약으로	Close season and review contracts	シーズンを締めて冬季契約へ	contratos de temporada de cierre y revisión
+us.winter.closeSeason	시즌 정산, 겨울 계약으로	Close season and review contracts	シーズンを締めて冬季契約へ	contratos de temporada de cierre y revisión
 us.amateur.title	신인 드래프트	Amateur draft	新人ドラフト	Amateur draft
 us.amateur.intro	지명은 협상 권리를 확보합니다. 계약은 조건에 합의하고 서명한 날부터 시작됩니다.	A pick secures negotiation rights. The contract starts when terms are accepted and signed.	指名は交渉権の獲得です。契約は条件に合意して署名した日から始まります。	El contrato se inicia cuando se aceptan y firman los términos.
 us.amateur.date	진행일: {date}	Current date: {date}	進行日：{date}	Fecha actual: {date}
@@ -399,7 +399,7 @@ us.amateur.charged	반영된 계약금	Bonuses charged	算入済み契約金	bon
 us.amateur.cash	사용 가능한 현금	Available cash	使用可能な現金	Efectivo disponible
 us.amateur.tax	현재 예상 풀 초과 세금	Current projected overage tax	現時点の枠超過税見込み	impuesto sobre el exceso de edad previsto
 us.amateur.forfeit	현재 계약금 지출에 따른 향후 지명권 박탈: {count}개	Future pick forfeitures from current bonus spending: {count}	現在の契約金支出による今後の指名権没収：{count}枠	futuras reducciones de las ganancias de los gastos actuales de bono por firmar: {count}
-us.amateur.turn	{round}라운드 · 전체 {overall}번 · {club}	Round {round} · Overall {overall} · {club}	第{round}ラウンド・全体{overall}番・{club}	redondo {round} · En general {overall} · {club}
+us.amateur.turn	{round}라운드, 전체 {overall}번, {club}	Round {round} · Overall {overall} · {club}	第{round}ラウンド・全体{overall}番・{club}	redondo {round} · En general {overall} · {club}
 us.amateur.slot	현재 슬롯 금액	Current slot value	現在のスロット金額	valor de ranura actual
 us.amateur.noSlot	11라운드 이후는 개별 슬롯 없이 계약금 150,000달러 초과분만 풀에 반영합니다.	From round 11, picks have no individual slot; only bonuses above $150,000 count against the pool.	11ラウンド以降は個別枠がなく、契約金150,000ドルの超過分だけがプール対象です。	de la ronda 11, las puntas no tienen ranura individual; sólo bono por firmar más de $150.000 cuentan contra el cupo.
 us.amateur.scheduled	다음 지명일: {date}	Next selection date: {date}	次の指名日：{date}	próxima fecha de selección: {date}
@@ -433,15 +433,15 @@ us.amateur.sign	계약 서명	Sign contract	契約に署名	Firma de contrato
 us.amateur.room	선수단 {owned} / {limit}명	Organization players: {owned} / {limit}	球団選手数：{owned}／{limit}人	jugadores de organización: {owned} / {limit}
 us.amateur.noRoom	선수단 정원이 가득 찼습니다. 선수단에서 먼저 자리를 확보한 뒤 서명할 수 있습니다.	Your organization is full. Create a roster vacancy before signing.	球団の定員に達しています。先に選手枠を空けてから契約してください。	crear una vacante plantilla antes de firmar.
 us.amateur.noCash	합의한 계약금을 지급할 현금이 부족합니다.	There is not enough cash to pay the agreed bonus.	合意した契約金を支払う現金が不足しています。	no hay suficiente dinero para pagar el bono por firmar acordado.
-us.amateur.signed	서명일: {date} · 계약금: {amount}	Signed: {date} · Bonus: {amount}	署名日：{date}・契約金：{amount}	firmado: {date} · bono por firmar: {amount}
+us.amateur.signed	서명일: {date}, 계약금: {amount}	Signed: {date} · Bonus: {amount}	署名日：{date}・契約金：{amount}	firmado: {date} · bono por firmar: {amount}
 us.amateur.expired	계약 마감이 지나 서명할 수 없습니다.	The signing deadline has passed.	契約期限を過ぎたため署名できません。	ha transcurrido el plazo de firma.
-us.amateur.response	제시 {amount} · {result}	Offered {amount} · {result}	提示{amount}・{result}	ofrecido {amount} · {result}
+us.amateur.response	제시 {amount}, {result}	Offered {amount} · {result}	提示{amount}・{result}	ofrecido {amount} · {result}
 us.amateur.compensation	미계약 선수로 생긴 다음 드래프트 보상권: {count}개	Next-draft compensation rights from unsigned players: {count}	未契約選手による次回ドラフト補償権：{count}枠	next-draft derechos de compensación de jugadores no firmados: {count}
 us.amateur.history	전체 지명 기록	All selections	全指名記録	Todas las selecciones
 us.amateur.passed	지명 포기	Passed	指名放棄	Pasado
 us.amateur.selectedState	협상 전	Awaiting offer	交渉前	Oferta de espera
 us.amateur.counterState	재제시 요구	Counteroffer	再提示要求	Contraoferta
-us.amateur.acceptedState	합의 · 서명 대기	Agreed · awaiting signature	合意・署名待ち	de acuerdo · a la espera de la firma
+us.amateur.acceptedState	합의, 서명 대기	Agreed · awaiting signature	合意・署名待ち	de acuerdo · a la espera de la firma
 us.amateur.signedState	계약 완료	Signed	契約完了	Firmado
 us.amateur.refusedState	협상 거절	Declined	交渉拒否	Declinado
 us.amateur.expiredState	기한 종료	Deadline passed	期限終了	Plazo aprobado
@@ -449,7 +449,7 @@ us.amateur.responseSigned	수락	Accepted	受諾	Aceptada
 us.amateur.responseCounter	재제시	Counteroffer	再提示	Contraoferta
 us.amateur.responseRefused	거절	Declined	拒否	Declinado
 us.awards.title	{year} 시즌 시상	{year} season awards	{year}年シーズン表彰	Premios de temporada {year}
-us.awards.basis	MVP는 원본 WAR·팀 성적·타이틀 가산점, 신인상은 WAR, 투수상은 투구 WAR로 정합니다. 점수는 게임 기준이며 투표수가 아닙니다.	MVP uses the source WAR, team results and title bonuses. Rookie and pitcher awards use WAR and pitching WAR. Scores are game criteria, not vote totals.	MVPは原作のWAR・チーム成績・タイトル加点、新人賞はWAR、投手賞は投球WARで決定します。点数はゲーム内基準であり、得票数ではありません。	MVP utiliza la fuente WAR, los resultados del equipo y bonificaciones de título. novato y lanzador premios utilizan WAR y lanzan WAR. Las puntuaciones son criterios de juego, no totales de votos.
+us.awards.basis	MVP는 원본 WAR, 팀 성적, 타이틀 가산점, 신인상은 WAR, 투수상은 투구 WAR로 정합니다. 점수는 게임 기준이며 투표수가 아닙니다.	MVP uses the source WAR, team results and title bonuses. Rookie and pitcher awards use WAR and pitching WAR. Scores are game criteria, not vote totals.	MVPは原作のWAR・チーム成績・タイトル加点、新人賞はWAR、投手賞は投球WARで決定します。点数はゲーム内基準であり、得票数ではありません。	MVP utiliza la fuente WAR, los resultados del equipo y bonificaciones de título. novato y lanzador premios utilizan WAR y lanzan WAR. Las puntuaciones son criterios de juego, no totales de votos.
 us.awards.league	{league} 리그	League {league}	{league}リーグ	League {league}
 us.awards.award	부문	Award	部門	Premio
 us.awards.rank	순위	Rank	順位	Puesto
@@ -461,7 +461,7 @@ us.awards.estimated	초기 자격 추정	Estimated initial eligibility	初期資
 us.awards.unknown	과거 자격 기록이 불완전한 {count}명은 신인상 평가에서 보류했습니다.	{count, plural, one {Rookie eligibility is unresolved for # player with incomplete prior records.} other {Rookie eligibility is unresolved for # players with incomplete prior records.}}	過去の資格記録が不完全な{count}名は、新人賞の評価を保留しています.	{count, plural, one {Se dejó pendiente la evaluación de # jugador para el premio al Novato del Año por falta de registros de elegibilidad.} other {Se dejó pendiente la evaluación de # jugadores para el premio al Novato del Año por falta de registros de elegibilidad.}}
 us.service.awardCredit	신인상 추가 인정	Rookie award credit	新人賞追加算入	Crédito del premio novato
 us.service.creditedDays	인정 일수	Credited days	算入日数	Días de crédito
-us.service.awardExplanation	신인상 추가 인정은 계약 자격에만 반영됩니다. 실제 등록일·출전·급여 기록은 늘어나지 않습니다.	Rookie award credit affects contract eligibility. It does not add actual roster days, appearances or salary.	新人賞による追加算入は契約資格に反映されます。実際の登録日数・出場・給与は増えません。	El crédito de premio novato afecta a la elegibilidad del contrato. No añade días, apariencias o salarios reales de plantilla.
+us.service.awardExplanation	신인상 추가 인정은 계약 자격에만 반영됩니다. 실제 등록일, 출전, 급여 기록은 늘어나지 않습니다.	Rookie award credit affects contract eligibility. It does not add actual roster days, appearances or salary.	新人賞による追加算入は契約資格に反映されます。実際の登録日数・出場・給与は増えません。	El crédito de premio novato afecta a la elegibilidad del contrato. No añade días, apariencias o salarios reales de plantilla.
 us.awards.ppi	유망주 보상 지명권	Prospect compensation picks	有望株補償指名権	puntas de compensación de perspectivas
 us.awards.ppiBasis	구단당 연 1장입니다. 여러 선수가 조건을 충족하면 시즌 WAR가 가장 높은 선수에게 적용하고, 나머지는 자격을 유지합니다.	Each club can earn one pick per year. If several players qualify, the highest season WAR earns the pick; the others retain eligibility.	各球団は年1枠まで獲得できます。複数選手が条件を満たした場合、シーズンWARが最も高い選手に適用し、他の選手は資格を維持します。	Cada club puede recibir una selección por año. Si varios jugadores cumplen los requisitos, se aplica al de mayor WAR de la temporada; los demás conservan su elegibilidad.
 us.awards.noPpi	이번 시즌에 발생한 보상 지명권이 없습니다.	No prospect compensation picks were earned this season.	今シーズンの有望株補償指名権の獲得はありません。	Esta temporada no se obtuvieron opciones de compensación de perspectivas.
@@ -472,7 +472,7 @@ us.recruitment.cadence	1월 15일부터 7일마다 협상하며, 12월 15일에 
 us.recruitment.nextRound	다음 협상: {date}	Next negotiation: {date}	次の交渉：{date}	próxima negociación: {date}
 us.recruitment.offerHelp	협상 회차를 진행하기 전에 제안해 주세요. 선수가 제안을 수락하고 구단을 선택하면 현금과 선수단 빈자리를 확인한 뒤 루키 명단에 계약합니다. 창단해에는 준비 훈련 명단에 배치합니다.	Submit offers before advancing the round. When a player accepts and chooses your club, the contract requires available cash and roster space and places him at Rookie level. Founding-year signings join preparatory training.	交渉回を進める前に提示してください。選手が受諾して球団を選ぶと、現金と選手枠を確認してルーキーに配属します。創設年は準備練習名簿に配属します。	Cuando un jugador acepta y elige su club, el contrato requiere efectivo disponible y espacio plantilla y lo coloca a nivel novato. Las señas de inicio-año se unen a la formación preparatoria.
 us.recruitment.pending	수락된 계약을 처리하려면 현금과 선수단 빈자리를 확인해 주세요. 명단을 정리하거나 제안을 철회한 뒤 같은 회차를 다시 진행할 수 있습니다.	An accepted contract needs cash and roster space. Make room or withdraw the offer, then resume this round.	受諾済み契約には現金と選手枠が必要です。枠を確保するか提示を撤回して、同じ回を再開できます。	un contrato aceptado necesita efectivo y espacio plantilla. Hacer espacio o retirar la oferta, a continuación, reanudar esta ronda.
-us.recruitment.leading	현재 최고 수락 제안: {club} · {amount}	Highest accepted offer: {club} · {amount}	現在の最高受諾額：{club}・{amount}	oferta más alta aceptada: {club} · {amount}
+us.recruitment.leading	현재 최고 수락 제안: {club}, {amount}	Highest accepted offer: {club} · {amount}	現在の最高受諾額：{club}・{amount}	oferta más alta aceptada: {club} · {amount}
 us.recruitment.withdrawn	철회됨	Withdrawn	撤回済み	Retirada
 us.recruitment.signings	국제계약 내역	International signings	国際契約履歴	señalización internacional
 us.recruitment.roster	선수단 빈자리 만들기	Make roster space	選手枠の確保	hacer plantilla espacio
@@ -485,7 +485,7 @@ us.waiver.calendarHelp	비시즌과 개막 직전의 업무일에서 제외할 �
 us.waiver.holidays	휴일 목록 (월-일, 쉼표로 구분)	Holidays (MM-DD, separated by commas)	休業日（月-日、カンマ区切り）	días festivos (MM-DD, separados por comas)
 us.waiver.apply	휴일 설정 저장	Save holiday settings	休業日設定を保存	guardar la configuración de las vacaciones
 us.winterEvents.title	겨울 일정과 계약	Winter calendar and contracts	オフシーズンの日程と契約	Calendario de invierno y contratos
-us.winterEvents.next	다음 일정: {date} · {event}	Next event: {date} · {event}	次の予定：{date}・{event}	siguiente evento: {date} · {event}
+us.winterEvents.next	다음 일정: {date}, {event}	Next event: {date} · {event}	次の予定：{date}・{event}	siguiente evento: {date} · {event}
 us.winterEvents.advance	다음 겨울 일정 진행	Advance winter calendar	オフシーズンの日程を進める	calendario de invierno avanzado
 us.winterEvents.prepare	계약 심사 확정 및 QO 검토	Confirm contract review and review QOs	契約審査を確定してQOを検討	confirmar la revisión de los contratos y la revisión de los QOs
 us.winterEvents.recruitment	신인 계약 일정	Prospect contract event	新人契約の日程	Contrato de perspectivas
@@ -493,9 +493,9 @@ us.winterEvents.marketOpening	FA 시장 개방	Free agency opens	FA市場の開�
 us.winterEvents.marketRound	FA 협상 회차	Free-agent negotiation round	FA交渉ラウンド	ronda de negociaciones de agentes libres
 us.winterEvents.qoResponse	QO 응답과 40인 명단 마감	QO responses and reserve-list deadline	QOへの回答と40人枠の提出期限	Respuestas de QO y plazo de lista de reserva
 us.winterEvents.expansion	확장 드래프트	Expansion draft	拡張ドラフト	draft de expansión
-us.winterEvents.yearSettlement	연말 급여·재정 정산	Year-end payroll and finances	年末の給与・財務精算	nómina y finanzas de fin de año
+us.winterEvents.yearSettlement	연말 급여, 재정 정산	Year-end payroll and finances	年末の給与・財務精算	nómina y finanzas de fin de año
 us.winterEvents.qo	퀄리파잉 오퍼	Qualifying offers	クオリファイング・オファー	ofertas de calificación
-us.winterEvents.qoTerms	1년 {amount} · 제안 마감 {offer} · 선수 응답 {response}	One year at {amount} · Offer deadline {offer} · Player response {response}	1年・{amount}／提示期限 {offer}／選手の回答 {response}	un año en {amount} · Fecha límite de oferta {offer} · Respuesta del jugador {response}
+us.winterEvents.qoTerms	1년 {amount}, 제안 마감 {offer}, 선수 응답 {response}	One year at {amount} · Offer deadline {offer} · Player response {response}	1年・{amount}／提示期限 {offer}／選手の回答 {response}	un año en {amount} · Fecha límite de oferta {offer} · Respuesta del jugador {response}
 us.winterEvents.offer	QO 제안	Make QO	QOを提示	Hacer QO
 us.winterEvents.noOffer	QO 제안 안 함	No QO	QOを提示しない	No QO
 us.winterEvents.accept	QO 수락	QO accepted	QO受諾	QO aceptado
@@ -512,17 +512,17 @@ us.winterEvents.waiverHelp	마감일에 청구 여부를 선택합니다. 청구
 us.winterEvents.waiverDeadline	청구 마감일	Claim deadline	請求締切	Fecha límite de la reclamación
 us.winterEvents.claim	청구 제출	Claim submitted	請求済み	Reclamación presentada
 us.winterEvents.pass	청구하지 않음	No claim	見送り	No hay reclamación
-us.winterEvents.claimFee	청구 · {amount}	Claim · {amount}	請求 · {amount}	reclamación · {amount}
+us.winterEvents.claimFee	청구, {amount}	Claim · {amount}	請求 · {amount}	reclamación · {amount}
 us.winterEvents.job.waivers	청구 대기	Claims open	請求受付中	Solicitudes abiertas
-us.winterEvents.job.refused	강등 거부 · 후속 처리 필요	Assignment refused · action required	降格拒否・後続処理が必要	cesión denegada · acción requerida
+us.winterEvents.job.refused	강등 거부, 후속 처리 필요	Assignment refused · action required	降格拒否・後続処理が必要	cesión denegada · acción requerida
 us.winterEvents.job.assignmentConsent	이적 동의 확인 필요	Transfer consent required	移籍同意の確認が必要	el consentimiento de transferencia requerido
 us.winterEvents.job.complete	처리 완료	Completed	処理済み	Terminado
-us.winterEvents.processing	선수 명단 조정 중 · 대기 {count}건	Resolving roster transactions · {count} pending	選手登録を調整中・{count}件待機	resolver las transacciones de plantilla · {count} pendientes
+us.winterEvents.processing	선수 명단 조정 중, 대기 {count}건	Resolving roster transactions · {count} pending	選手登録を調整中・{count}件待機	resolver las transacciones de plantilla · {count} pendientes
 us.winterEvents.rule5Protection	룰 5 보호명단 제출	Rule 5 reserve filing	ルール5保護名簿の提出	Artículo 5 Presentación de reservas
 us.winterEvents.rule5	룰 5 드래프트	Rule 5 draft	ルール5ドラフト	Regla 5 draft
 us.rule5.title	룰 5 드래프트	Rule 5 draft	ルール5ドラフト	Regla 5 draft
-us.rule5.calendar	보호명단 마감 {filing} · 지명일 {draft}	Reserve filing {filing} · Draft {draft}	保護名簿締切 {filing}・指名日 {draft}	archivo de reserva {filing} · draft {draft}
-us.rule5.limits	40인 명단 {major}/40 · 마이너 보호 {minor}/38 · 소속 선수 {owned}/175	Major reserve {major}/40 · Minor protection {minor}/38 · Organization {owned}/175	40人枠 {major}/40・マイナー保護 {minor}/38・所属選手 {owned}/175	reserva principal {major} / 40 · Protección menor {minor} / 38 · Organización {owned} / 175
+us.rule5.calendar	보호명단 마감 {filing}, 지명일 {draft}	Reserve filing {filing} · Draft {draft}	保護名簿締切 {filing}・指名日 {draft}	archivo de reserva {filing} · draft {draft}
+us.rule5.limits	40인 명단 {major}/40, 마이너 보호 {minor}/38, 소속 선수 {owned}/175	Major reserve {major}/40 · Minor protection {minor}/38 · Organization {owned}/175	40人枠 {major}/40・マイナー保護 {minor}/38・所属選手 {owned}/175	reserva principal {major} / 40 · Protección menor {minor} / 38 · Organización {owned} / 175
 us.rule5.protectionHelp	40인 명단에 추가하면 메이저 계약으로 전환됩니다. 마이너 보호는 최대 38명이며 마이너 부문 지명만 막습니다. 제출 후에는 보호명단을 다시 고를 수 없습니다.	Adding a player to the 40-man roster converts the contract to a Major deal. Up to 38 Minor reserve players are protected only from the Minor phase. Filed protection choices cannot be changed.	40人枠への追加でメジャー契約に切り替わります。マイナー保護は最大38人で、マイナー部門の指名のみを防ぎます。提出後の選び直しはできません。	Agregar un jugador a los 40-man plantilla convierte el contrato a un acuerdo principal. hasta 38 Reproductores de reservas menores están protegidos sólo de la fase menor.
 us.rule5.eligibility	지명 자격	Eligibility	指名資格	elegibilidad
 us.rule5.protection	보호 방식	Protection	保護区分	Protección
@@ -533,8 +533,8 @@ us.rule5.add40	40인 명단 추가	Add to 40-man	40人枠に追加	Añadir a 40-
 us.rule5.minor38	마이너 보호	Minor protection	マイナー保護	protección de menores
 us.rule5.file	마이너 보호 {count}명 제출	File {count} Minor protections	マイナー保護{count}人を提出	archivo {count} Protección menor
 us.rule5.filed	보호명단이 제출되었습니다. 지명일에 다음 절차를 진행합니다.	Reserve lists are filed. Selection begins on the draft date.	保護名簿を提出しました。指名日に次の手続きを行います。	Las listas de reservas se presentan. La selección comienza en la fecha draft.
-us.rule5.complete	룰 5 드래프트 완료 · 총 {count}명 지명	Rule 5 draft complete · {count} selections	ルール5ドラフト終了・計{count}人指名	regla 5 draft completa · selecciones {count}
-us.rule5.turn	{phase} · {round}라운드 · {club} 차례	{phase} · Round {round} · {club} on the clock	{phase}・第{round}巡・{club}の番	{phase} · Ronda {round} · {club} en el reloj
+us.rule5.complete	룰 5 드래프트 완료, 총 {count}명 지명	Rule 5 draft complete · {count} selections	ルール5ドラフト終了・計{count}人指名	regla 5 draft completa · selecciones {count}
+us.rule5.turn	{phase}, {round}라운드, {club} 차례	{phase} · Round {round} · {club} on the clock	{phase}・第{round}巡・{club}の番	{phase} · Ronda {round} · {club} en el reloj
 us.rule5.major	메이저 부문	Major phase	メジャー部門	Fase principal
 us.rule5.minor	마이너 부문	Minor phase	マイナー部門	Fase menor
 us.rule5.majorHelp	지명료는 10만 달러입니다. 기존 계약을 인수하며, 다음 시즌 전체 메이저 등록과 통산 90일 현역 등록 의무가 이어집니다.	The fee is $100,000. You assume the contract and must retain the player on the Major roster for the full next season, with at least 90 active days in total.	指名料は10万ドルです。契約を引き継ぎ、翌シーズン全体のメジャー登録と通算90日のアクティブ登録が必要です。	usted asume el contrato y debe conservar al jugador en el mayor plantilla para toda la temporada que viene, con como mínimo 90 días activos en total.
@@ -560,7 +560,7 @@ us.opening.resolving	선수 동의와 등록 절차를 진행 중입니다.	Play
 us.opening.ready	개막 명단 등록을 마쳤습니다.	Opening roster assignments are complete.	開幕登録が完了しました。	las tareas de apertura plantilla están completas.
 us.opening.count	1군 예정 {count} / 26명	Proposed active roster: {count} / 26	一軍予定：{count} / 26人	plantilla: {count} / 26
 us.opening.active	1군 예정	Active roster	一軍予定	Activo plantilla
-us.opening.assignment	원본 제안·필요 절차	Source proposal and required procedure	原作の提案と必要な手続き	Propuesta de fuente y procedimiento requerido
+us.opening.assignment	원본 제안, 필요 절차	Source proposal and required procedure	原作の提案と必要な手続き	Propuesta de fuente y procedimiento requerido
 us.opening.select	{name} 1군 예정 선택	Select {name} for the active roster	{name}を一軍予定に選択	seleccione {name} para el plantilla activo
 us.opening.reset	원본 제안으로 되돌리기	Restore source proposal	原作の提案に戻す	restaurar la propuesta de fuente
 us.opening.approve	이 명단으로 등록 절차 시작	Start registration with this roster	この名簿で登録手続きを開始	iniciar el registro con este plantilla
@@ -573,14 +573,14 @@ us.opening.blocked.refused	선수가 강등을 거부했습니다.	The player re
 us.opening.blocked.rule5	룰 5 복귀 절차가 필요합니다.	The Rule 5 return procedure is required.	ルール5の返還手続きが必要です。	El procedimiento de devolución del artículo 5 es necesario.
 us.opening.blocked.roster	소속 변경에 맞춰 명단을 다시 검토해야 합니다.	Review the roster after an ownership change.	所属変更に合わせて名簿を再確認する必要があります。	revisar el plantilla después de un cambio de propiedad.
 us.opening.revise	현재 선수단으로 명단 다시 검토	Review the current roster again	現在の選手で名簿を再確認	revisar de nuevo el actual plantilla
-us.opening.reviseHelp	진행 중인 동의·웨이버 처리를 마친 뒤 명단을 다시 검토할 수 있습니다. 이미 발생한 이동과 선수 응답은 기록에 남습니다.	Review the roster after pending consent and waiver procedures finish. Completed moves and player responses remain recorded.	進行中の同意・ウェーバー手続き後に名簿を再確認できます。完了した移動と選手の回答は記録に残ります。	revisar el plantilla después de que los procedimientos de consentimiento y exención pendientes terminan. Los movimientos completados y las respuestas de los jugadores permanecen registrados.
+us.opening.reviseHelp	진행 중인 동의, 웨이버 처리를 마친 뒤 명단을 다시 검토할 수 있습니다. 이미 발생한 이동과 선수 응답은 기록에 남습니다.	Review the roster after pending consent and waiver procedures finish. Completed moves and player responses remain recorded.	進行中の同意・ウェーバー手続き後に名簿を再確認できます。完了した移動と選手の回答は記録に残ります。	revisar el plantilla después de que los procedimientos de consentimiento y exención pendientes terminan. Los movimientos completados y las respuestas de los jugadores permanecen registrados.
 us.opening.revisionCount	이전 명단 검토 기록 {count}회를 보관했습니다.	Saved {count} previous roster reviews.	過去{count}回の名簿確認記録を保存しています。	Salvó {count} anteriores comentarios plantilla.
 us.opening.calendarMissing	개막 명단 처리 일정이 아직 정해지지 않았습니다. 명단을 검토할 수 있지만 등록 절차는 시작할 수 없습니다.	The opening roster processing schedule has not been set. You can review the roster, but registration cannot start yet.	開幕名簿の手続き日程が未設定です。名簿の確認はできますが、登録手続きはまだ開始できません。	no se ha establecido el horario de proceso plantilla de apertura. Puede revisar el plantilla, pero el registro no puede comenzar todavía.
 us.opening.begins	등록 절차 시작 가능일: {date}	Roster procedures can begin on {date}.	登録手続きの開始可能日：{date}	Los procedimientos plantilla pueden comenzar en {date}.
 us.claim.review	청구 전 명단 확인	Review receiving roster	請求前の名簿確認	revisión que recibe plantilla
 us.claim.help	영입 후 현역 명단을 선택하세요. 청구와 필요한 선수 배치가 함께 가능해야 하며, 성사되면 5만 달러를 지급합니다.	Choose the active roster after acquisition. The claim and required assignments must succeed together; a successful claim costs $50,000.	獲得後の現役名簿を選んでください。請求と必要な配属を一括で実行できることが必要です。成立時に5万ドルを支払います。	Después de la adquisición, elegir el plantilla activo. La reclamación y las asignaciones necesarias deben tener éxito juntos; un éxito de la reclamación cuesta $50.000.
 us.claim.cannotPlan	현재 보유 선수와 정원으로는 배치안을 만들 수 없습니다.	A receiving roster cannot be proposed with the current players and roster limits.	現在の所属選手と定員では配属案を作成できません。	No se puede proponer un plantilla receptor con los jugadores actuales y los límites plantilla.
-us.claim.blocked	선택한 명단에는 아직 끝나지 않은 동의·웨이버 또는 등록 절차가 필요합니다. 명단을 변경한 뒤 다시 확인하세요.	This roster requires consent, waivers or registration procedures that are not complete. Change the selection and review it again.	この名簿には未完了の同意・ウェーバー・登録手続きが必要です。選択を変更して再確認してください。	Este plantilla requiere consentimiento, renuncia o procedimientos de registro que no están completos. Cambia la selección y remítelo.
+us.claim.blocked	선택한 명단에는 아직 끝나지 않은 동의, 웨이버 또는 등록 절차가 필요합니다. 명단을 변경한 뒤 다시 확인하세요.	This roster requires consent, waivers or registration procedures that are not complete. Change the selection and review it again.	この名簿には未完了の同意・ウェーバー・登録手続きが必要です。選択を変更して再確認してください。	Este plantilla requiere consentimiento, renuncia o procedimientos de registro que no están completos. Cambia la selección y remítelo.
 us.claim.confirm	이 명단으로 청구 제출	Submit claim with this roster	この名簿で請求を提出	presentar una reclamación con este plantilla
 us.claim.close	명단 확인 닫기	Close roster review	名簿確認を閉じる	close plantilla review
 us.winterEvents.openingReview	컴퓨터 구단 명단 재검토	CPU roster review	CPU球団の名簿再確認	CPU plantilla review
@@ -597,40 +597,40 @@ us.rule5Trial.empty	아직 기록된 참가일이 없습니다.	No attendance da
 us.september.title	9월 추가 등록	September reserve selection	9月の追加登録	selección de reservas de septiembre
 us.september.help	기존 40인 명단만으로 현역 28명을 구성할 수 없습니다. 빈 40인 자리에 등록할 선수를 직접 선택하세요. 계약과 급여를 확인한 뒤 기존 명단에서 가능한 승격을 함께 처리합니다.	The current reserve list cannot form a 28-player active roster. Choose a player for a vacant 40-man place. Contract and salary checks precede selection and the remaining legal recalls.	現在の40人枠だけでは現役28人を編成できません。空き枠に追加する選手を選択してください。契約と給与を確認して登録し、既存名簿から可能な昇格を併せて行います。	la lista de reservas actual no puede formar un plantilla activo de 28 jugadores. Elija un jugador para un lugar vacante de 40-hombre. Contract and salary checks precede selection and the remaining legal records.
 us.september.choose	추가 등록 선수	Player to add	追加登録する選手	Player a añadir
-us.september.submit	계약 전환·등록·승격	Select contract and promote	契約移行・登録・昇格	seleccionar contrato y promover
-us.september.legal	정원·급여·승격 조건을 충족합니다.	Roster, salary and recall requirements are met.	定員・給与・昇格の条件を満たしています。	plantilla, se cumplen los requisitos de sueldos y repeticiones.
-us.september.blocked	이 선수로는 정원·급여·승격 조건을 충족할 수 없습니다.	This choice does not satisfy the roster, salary or recall requirements.	この選手では定員・給与・昇格の条件を満たせません。	esta opción no cumple los requisitos de plantilla, salario o recuerdo.
+us.september.submit	계약 전환, 등록, 승격	Select contract and promote	契約移行・登録・昇格	seleccionar contrato y promover
+us.september.legal	정원, 급여, 승격 조건을 충족합니다.	Roster, salary and recall requirements are met.	定員・給与・昇格の条件を満たしています。	plantilla, se cumplen los requisitos de sueldos y repeticiones.
+us.september.blocked	이 선수로는 정원, 급여, 승격 조건을 충족할 수 없습니다.	This choice does not satisfy the roster, salary or recall requirements.	この選手では定員・給与・昇格の条件を満たせません。	esta opción no cumple los requisitos de plantilla, salario o recuerdo.
 us.winterEvents.job.rule5Return	룰 5 반환 응답 대기	Awaiting Rule 5 return response	ルール5返還の回答待ち	a la espera de la respuesta a la devolución del artículo 5
 us.rule5Return.title	룰 5 선수 반환	Rule 5 player returns	ルール5選手の返還	regla 5 reporta el jugador
 us.rule5Return.help	기록된 시험 기간 15일과 정식 웨이버를 거친 뒤 원소속 구단에 반환을 제안합니다. 반환이 끝날 때까지 선수의 현재 등록 상태를 유지합니다.	After 15 recorded trial days and formal waivers, offer the player back to the original club. The current assignment remains in effect until the procedure finishes.	記録された15日間の試用期間と正式なウェーバーを経て、元の球団に返還を提案します。手続きが終わるまで現在の登録を維持します。	Después de 15 días de prueba registrados y exenciones formales, ofrecer al jugador de vuelta al club original. La asignación actual sigue en vigor hasta que el procedimiento termine.
 us.rule5Return.choose	반환할 선수 선택	Choose a player to return	返還する選手を選択	elegir un jugador para volver
 us.rule5Return.level	배치할 마이너 단계	Minor assignment level	配属するマイナー階級	Nivel de asignación menor
 us.rule5Return.fallbackLevel	원소속 구단이 거절할 경우 배치	Assignment if the original club declines	元球団が断った場合の配属先	asignación si el club original declina
-us.rule5Return.start	웨이버·반환 절차 시작	Start waivers and return procedure	ウェーバー・返還手続き開始	Inicio de las exenciones y procedimiento de retorno
+us.rule5Return.start	웨이버, 반환 절차 시작	Start waivers and return procedure	ウェーバー・返還手続き開始	Inicio de las exenciones y procedimiento de retorno
 us.rule5Return.trial	실제로 기록된 시험 기간 15일을 먼저 채워야 합니다.	Fifteen trial days must first be recorded.	実際に記録された試用期間が15日に達する必要があります。	En primer lugar, se deben registrar 15 días de juicio.
-us.rule5Return.unavailable	현재 등록·부상·진행 중인 절차 때문에 반환을 시작할 수 없습니다.	The current roster, injury or pending procedure prevents starting a return.	現在の登録、負傷、進行中の手続きにより返還を開始できません。	El actual plantilla, el perjuicio o el procedimiento pendiente impiden que se inicie un retorno.
+us.rule5Return.unavailable	현재 등록, 부상, 진행 중인 절차 때문에 반환을 시작할 수 없습니다.	The current roster, injury or pending procedure prevents starting a return.	現在の登録、負傷、進行中の手続きにより返還を開始できません。	El actual plantilla, el perjuicio o el procedimiento pendiente impiden que se inicie un retorno.
 us.rule5Return.offer	{club}에서 반환을 제안했습니다. 반환 대금 {fee}, 응답 마감 {deadline}.	{club} has offered a return. Return fee: {fee}. Response deadline: {deadline}.	{club}から返還の提案が届きました。返還料：{fee}、回答期限：{deadline}。	{club} ha ofrecido un retorno. Tarifa de retorno: {fee}. Plazo de respuesta: {deadline}.
 us.rule5Return.room	수락하려면 175명 정원 안에 빈자리가 있어야 합니다. 필요한 선수 정리는 직접 결정하세요. 마감까지 수락하지 않으면 거절로 기록됩니다.	Acceptance requires room within the 175-player limit. Make any necessary roster releases yourself. No acceptance by the deadline is recorded as a rejection.	受け入れには175人枠の空きが必要です。必要な選手整理は自分で決めてください。期限までに受け入れなければ拒否として記録されます。	La aceptación requiere espacio dentro del límite de 175-jugador. Haga cualquier plantilla necesaria se libera a sí mismo. No se registra ninguna aceptación antes del plazo como un rechazo.
-us.rule5Return.accept	대금 지급·반환 수락	Pay fee and accept return	返還料を支払い受け入れる	paga y acepta la devolución
+us.rule5Return.accept	대금 지급, 반환 수락	Pay fee and accept return	返還料を支払い受け入れる	paga y acepta la devolución
 us.rule5Return.reject	반환 거절	Decline return	返還を断る	Retorno de decline
 us.rule5Return.forecast	현재 배치를 유지할 때 남은 계약의 예상 기본급 부담: 우리 구단 {original}, 반환 구단 {returning}. 실제 지급액은 일별 배치 기록으로 정산합니다.	Projected remaining base salary at this assignment: our club {original}, returning club {returning}. Actual payments follow daily assignment records.	この配属を維持した場合の残り契約の基本給負担見込み：当球団 {original}、返還元球団 {returning}。実際の支払いは日々の配属記録から精算します。	En esta asignación se prevé un sueldo base restante: nuestro club {original}, que regresa al club {returning}. Los pagos efectivos siguen los registros de asignación diarios.
-us.rule5Return.blocked	정원·예산·계약 또는 이전 급여 증빙을 확인해야 수락할 수 있습니다.	Acceptance requires valid capacity, budget, contract and prior salary evidence.	定員、予算、契約、過去の給与記録を確認できる必要があります。	La aceptación requiere una capacidad válida, un presupuesto, un contrato y pruebas de sueldos anteriores.
+us.rule5Return.blocked	정원, 예산, 계약 또는 이전 급여 증빙을 확인해야 수락할 수 있습니다.	Acceptance requires valid capacity, budget, contract and prior salary evidence.	定員、予算、契約、過去の給与記録を確認できる必要があります。	La aceptación requiere una capacidad válida, un presupuesto, un contrato y pruebas de sueldos anteriores.
 us.rule5Return.receipts	완료된 반환 기록	Completed return records	完了した返還の記録	registros de retorno completados
 us.rule5Return.salaryHelp	선수의 총급여를 유지하며 반환일부터 두 구단의 부담을 나눕니다. 반환 대금과 계약금은 기본급과 별도로 기록합니다.	The player’s total salary is preserved, with costs shared from the return date. Return fees and signing bonuses are recorded separately.	選手の給与総額を維持し、返還日から両球団の負担を分けます。返還料と契約金は基本給と別に記録します。	El salario total del jugador está preservado, con costes compartidos a partir de la fecha de retorno. Las tasas de retorno y firma bono por firmar se registran por separado.
 us.scenario.recession	불황: 사용자 창단 자금 70%, 연봉 예산 75%, 연간 구단주 지원 75%.	Recession: your starting cash is 70%, payroll budget 75%, and annual owner support 75% of the selected profile.	不況：ユーザー球団の創設資金は選択した予算の70%、年俸予算と年間オーナー支援は75%。	Recesión: efectivo inicial al 70%, presupuesto salarial al 75% y apoyo anual del propietario al 75% del perfil elegido.
 us.scenario.unpopular	불인기 종목: 모든 구단의 관중 수요 72%, 사용자 연간 구단주 지원 85%.	Unpopular sport: attendance demand is 72% for every club; your annual owner support is 85%.	不人気競技：全球団の観客需要は72%、ユーザー球団の年間オーナー支援は85%。	deporte poco popular: la demanda de asistencia es del 72% para cada club; su soporte anual de propietario es del 85%.
 us.scenario.goal	메이저 참가 후 5시즌 안에 최종 우승이 목표입니다. 2시즌 이내 금메달, 4시즌 이내 은메달, 5시즌 이내 동메달을 받습니다.	Win the championship within five major-league seasons. Earn gold within two seasons, silver within four, or bronze within five.	メジャー参入から5シーズン以内の総合優勝が目標です。2シーズン以内は金、4シーズン以内は銀、5シーズン以内は銅メダルです。	ganar el campeonato dentro de cinco temporadas de la liga mayor. Ganar oro dentro de dos temporadas, plata dentro de cuatro, o bronce dentro de cinco.
-us.scenario.period	목표 기간 {first}~{last}년 · 완료한 메이저 시즌 {completed}회	Challenge period: {first}–{last} · Completed major-league seasons: {completed}	目標期間：{first}～{last}年・完了したメジャーシーズン：{completed}回	periodo de desafío: {first}-{last} · Temporadas de mayoría-liga: {completed}
-us.scenario.active	도전 진행 중 · 창단해와 마이너 준비년은 목표 기간에 포함하지 않습니다.	Challenge in progress. The founding year and minor-league preparation year do not count toward the deadline.	挑戦中。創設年とマイナー準備年は目標期間に含まれません。	El año de fundación y el año de preparación de minorligas no cuentan hasta el plazo.
-us.scenario.won	{year}년 목표 달성 · {medal} · 같은 조건으로 계속 플레이할 수 있습니다.	Challenge completed in {year} · {medal} · Continue playing under the same conditions.	{year}年に目標達成・{medal}・同じ条件でプレイを続けられます。	desafío completado en {year} · {medal} · Continuar jugando bajo las mismas condiciones.
-us.scenario.lost	목표 기간 종료 · 같은 조건으로 계속 플레이할 수 있습니다.	Challenge deadline reached. Continue playing under the same conditions.	目標期間が終了しました。同じ条件でプレイを続けられます。	Se ha llegado a un plazo de impugnación.
+us.scenario.period	목표 기간 {first}~{last}년, 완료한 메이저 시즌 {completed}회	Challenge period: {first}–{last} · Completed major-league seasons: {completed}	目標期間：{first}～{last}年・完了したメジャーシーズン：{completed}回	periodo de desafío: {first}-{last} · Temporadas de mayoría-liga: {completed}
+us.scenario.active	도전 진행 중, 창단해와 마이너 준비년은 목표 기간에 포함하지 않습니다.	Challenge in progress. The founding year and minor-league preparation year do not count toward the deadline.	挑戦中。創設年とマイナー準備年は目標期間に含まれません。	El año de fundación y el año de preparación de minorligas no cuentan hasta el plazo.
+us.scenario.won	{year}년 목표 달성, {medal}, 같은 조건으로 계속 플레이할 수 있습니다.	Challenge completed in {year} · {medal} · Continue playing under the same conditions.	{year}年に目標達成・{medal}・同じ条件でプレイを続けられます。	desafío completado en {year} · {medal} · Continuar jugando bajo las mismas condiciones.
+us.scenario.lost	목표 기간 종료, 같은 조건으로 계속 플레이할 수 있습니다.	Challenge deadline reached. Continue playing under the same conditions.	目標期間が終了しました。同じ条件でプレイを続けられます。	Se ha llegado a un plazo de impugnación.
 us.scenario.gold	금메달	Gold medal	金メダル	Medalla de oro
 us.scenario.silver	은메달	Silver medal	銀メダル	Medalla de plata
 us.scenario.bronze	동메달	Bronze medal	銅メダル	Medalla de bronce
 us.scenario.pending	이 시나리오의 미국형 규칙은 연결 작업 중이므로 아직 새 게임을 시작할 수 없습니다.	This scenario’s American-format rules are still being connected. It is not yet available for a new game.	このシナリオのアメリカ型ルールは連携作業中のため、まだ新しいゲームを開始できません。	Las reglas de formato americano de este escenario todavía están siendo conectadas. Aún no está disponible para un nuevo juego.
 us.scenario.legacy	이 저장 파일은 시나리오 효과가 연결되기 전에 만들어졌습니다. 저장된 재정과 결과를 유지하며, 새 시나리오 효과는 소급 적용하지 않습니다.	This save predates the scenario effects. Its saved finances and results are preserved; the new effects are not applied retroactively.	このセーブはシナリオ効果の実装前に作成されました。保存済みの財務と結果を維持し、新しい効果はさかのぼって適用しません。	Esto es lo que más precede a los efectos del escenario, sus finanzas salvadas y sus resultados se conservan; los nuevos efectos no se aplican retroactivamente.
 us.scenario.past	원본처럼 기본 창단 연도는 {year}년입니다. 직접 수정한 연도는 유지하며, 규칙과 경제는 승인한 2026년 기준을 사용합니다. 우승 기한은 없습니다.	The source preset starts in {year}. Your edited year is preserved; rules and finances use the approved 2026 framework. There is no championship deadline.	原作の既定創設年は{year}年です。手動で編集した年は維持し、規則と経済は採用済みの2026年基準を使用します。優勝期限はありません。	el preset fuente comienza en {year}. Su año editado está preservado; reglas y finanzas utilizan el marco aprobado 2026. No hay plazo de campeonato.
-us.scenario.pastActive	{year}년 창단 · 2026년 고정 규칙 · 우승 기한 없이 계속 플레이	Founded in {year} · Fixed 2026 rules · Continue without a championship deadline	{year}年創設・固定の2026年規則・優勝期限なしでプレイ	fundada en {year} · Reglas fijas 2026 · Continuar sin un plazo de campeonato
+us.scenario.pastActive	{year}년 창단, 2026년 고정 규칙, 우승 기한 없이 계속 플레이	Founded in {year} · Fixed 2026 rules · Continue without a championship deadline	{year}年創設・固定の2026年規則・優勝期限なしでプレイ	fundada en {year} · Reglas fijas 2026 · Continuar sin un plazo de campeonato
 us.scenario.resetYear	원본 기본 연도 {year}년 적용	Use source preset year: {year}	原作の既定年（{year}年）を適用	año preestablecido de uso: {year}
 profile.featureUnavailable	이 리그에서는 사용하지 않는 기능입니다.	This feature is not used in this league.	このリーグでは使用しない機能です。	esta característica no se utiliza en esta liga.
 profile.unitManwon	만 원	10,000 KRW	万ウォン	10,000 KRW
@@ -649,9 +649,9 @@ mlb.ownerEntryContribution	가입비 구단주 별도 출자	Separate owner cont
 profile.contractTermsIncomplete	선수 계약의 적용 기간이나 금액 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because player contract terms are missing or inconsistent. Keep the original file and use a compatible version or a backup.	選手契約の適用期間または金額の記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。	este save no se puede abrir porque los términos del contrato de jugador están desaparecidos o inconsistentes. Mantener el archivo original y utilizar una versión compatible o un respaldo.
 profile.financeHistoryIncomplete	과거 재정 추계와 급여 기준의 마감 기록이 없거나 서로 맞지 않아 저장을 열 수 없습니다. 원본을 보존하고 호환 버전 또는 백업으로 복구해 주세요.	This save cannot be opened because historical finance estimates and salary-baseline closures are missing or inconsistent. Keep the original file and use a compatible version or a backup.	過去の財務推計と給与基準の締め記録が不足しているか一致しないため、このセーブを開けません。元のファイルを保存し、互換バージョンまたはバックアップから復元してください。	Este ahorro no se puede abrir porque las estimaciones financieras históricas y los cierres de base de Salary- son inconsistentes. Mantener el archivo original y utilizar una versión compatible o un respaldo.
 profile.cash.monthly.title	월별 현금 흐름	Monthly cash flow	月別キャッシュフロー	corriente de efectivo mensual
-profile.cash.monthly.description	입장·매점 수입은 경기 당일, 고정 수입·운영비는 월말, 급여는 15일과 말일에 반영합니다. 가용액에서는 미지급 급여와 확정된 미납 의무를 제외합니다.	Game-day receipts are recorded on the day of play, fixed income and costs at month-end, and wages on the 15th and month-end. Available cash excludes accrued unpaid wages and confirmed unpaid obligations.	入場料・売店収入は試合当日、固定収入・運営費は月末、給与は15日と月末に反映します。利用可能額からは未払給与と確定した未払債務を差し引きます。	Los ingresos por días de juego se registran el día de juego, los ingresos fijos y los costes al final del mes, y los salarios al final del 15 y al final del mes. El efectivo disponible excluye los salarios acumulados no pagados y las obligaciones no pagadas confirmadas.
-profile.cash.monthly.caption	최근 12개월 · 각 행의 표시일까지 실제 반영된 금액	Last 12 months · Amounts actually recorded through the date shown in each row	直近12か月・各行の表示日までに実際に反映された金額	últimos 12 meses · Cantidades realmente registradas hasta la fecha que se muestra en cada fila
-profile.cash.monthly.month	월 · 기준일	Month · As of	月・基準日	Mes · As of
+profile.cash.monthly.description	입장, 매점 수입은 경기 당일, 고정 수입, 운영비는 월말, 급여는 15일과 말일에 반영합니다. 가용액에서는 미지급 급여와 확정된 미납 의무를 제외합니다.	Game-day receipts are recorded on the day of play, fixed income and costs at month-end, and wages on the 15th and month-end. Available cash excludes accrued unpaid wages and confirmed unpaid obligations.	入場料・売店収入は試合当日、固定収入・運営費は月末、給与は15日と月末に反映します。利用可能額からは未払給与と確定した未払債務を差し引きます。	Los ingresos por días de juego se registran el día de juego, los ingresos fijos y los costes al final del mes, y los salarios al final del 15 y al final del mes. El efectivo disponible excluye los salarios acumulados no pagados y las obligaciones no pagadas confirmadas.
+profile.cash.monthly.caption	최근 12개월, 각 행의 표시일까지 실제 반영된 금액	Last 12 months · Amounts actually recorded through the date shown in each row	直近12か月・各行の表示日までに実際に反映された金額	últimos 12 meses · Cantidades realmente registradas hasta la fecha que se muestra en cada fila
+profile.cash.monthly.month	월, 기준일	Month · As of	月・基準日	Mes · As of
 profile.cash.monthly.inflow	입금	Cash in	入金	Efectivo en
 profile.cash.monthly.outflow	지급	Cash out	支払	Efectivo fuera
 profile.cash.monthly.balance	현금 잔액	Cash balance	現金残高	Saldo de caja
@@ -692,7 +692,7 @@ content.lboard.npb.expansion.desc	1군 구단을 늘립니다. 통과되면 리�
 content.lboard.mlb.cbRounds.name	경쟁균형 라운드	Competitive-balance rounds	戦力均衡ラウンド	Mesas de equilibrio competitivo
 content.lboard.mlb.cbRounds.desc	시장과 수입이 작은 구단에 1라운드 뒤(A)와 2라운드 뒤(B) 지명권을 더 줍니다.	Extra picks after the first round (A) and the second (B) for clubs with the smallest markets and revenues.	市場と収入の小さい球団に、1巡目の後（A）と2巡目の後（B）の指名権を追加します。	más puntas después de la primera ronda (A) y la segunda (B) para clubes con los más pequeños mercados e ingresos.
 content.lboard.mlb.ppi.name	유망주 승격 보상 지명	Prospect promotion pick	有望株昇格の補償指名	pick de promoción de perspectivas
-content.lboard.mlb.ppi.desc	개막 명단에 올린 상위 유망주가 신인왕이나 최고 선수·최고 투수 투표 상위에 들면 다음 드래프트 1라운드 뒤 지명권을 줍니다.	A pick after the next draft's first round when a top prospect on the opening roster wins top rookie or places high in the player or pitcher of the year vote.	開幕ロースターに入れた上位有望株が新人王や最優秀選手・最優秀投手の投票上位に入ると、次のドラフト1巡目の後に指名権を与えます。	Una elección después de la primera ronda de draft cuando una perspectiva más alta de la apertura plantilla gana novato superior o lugares altos en el jugador o lanzador del año de voto.
+content.lboard.mlb.ppi.desc	개막 명단에 올린 상위 유망주가 신인왕이나 최고 선수, 최고 투수 투표 상위에 들면 다음 드래프트 1라운드 뒤 지명권을 줍니다.	A pick after the next draft's first round when a top prospect on the opening roster wins top rookie or places high in the player or pitcher of the year vote.	開幕ロースターに入れた上位有望株が新人王や最優秀選手・最優秀投手の投票上位に入ると、次のドラフト1巡目の後に指名権を与えます。	Una elección después de la primera ronda de draft cuando una perspectiva más alta de la apertura plantilla gana novato superior o lugares altos en el jugador o lanzador del año de voto.
 content.lboard.mlb.alDH.name	{league} 지명타자	Designated hitter in {league}	{league}の指名打者	bateador designado en {league}
 content.lboard.mlb.alDH.desc	{league} 구단이 투수 대신 지명타자를 씁니다. 그 리그 구단만 투표합니다.	Clubs in {league} use a designated hitter (DH) for the pitcher. Only that league votes.	{league}の球団が投手の代わりに指名打者を使います。そのリーグの球団だけが投票します。	clubs in {league} use un bateador designado (bateador designado) para el lanzador. Sólo esa liga vota.
 content.lboard.mlb.universalDH.name	양대 리그 지명타자	Designated hitter in both leagues	両リーグの指名打者	bateador designado en ambas ligas
@@ -725,7 +725,7 @@ content.lboard.mlb.pitchClock.name	투구 시간 제한	Pitch clock	ピッチク
 content.lboard.mlb.pitchClock.desc	투수와 타자에게 투구 사이 시간 제한을 둡니다.	A time limit between pitches for pitcher and batter.	投手と打者に投球間の時間制限を設けます。	Un plazo entre los lanzamientos para lanzador y bateador.
 content.lboard.mlb.shiftBan.name	수비 시프트 제한	Limits on shifts	守備シフトの制限	Restricciones de la formación defensiva
 content.lboard.mlb.shiftBan.desc	내야수는 2루 양쪽에 두 명씩, 내야 흙 위에 있어야 합니다.	Two infielders on each side of second base, all on the infield dirt.	内野手は二塁の両側に二人ずつ、内野の土の上にいなければなりません。	dos inquilinos a cada lado de la segunda base, todos en el campo de tierra.
-content.lboard.mlb.abs.name	볼·스트라이크 판정	Ball and strike calls	ボール・ストライク判定	Llamadas de pelota y huelga
+content.lboard.mlb.abs.name	볼, 스트라이크 판정	Ball and strike calls	ボール・ストライク判定	Llamadas de pelota y huelga
 content.lboard.mlb.abs.desc	0은 심판, 1은 챌린지만 자동 판정, 2는 전부 자동 판정입니다.	0: the umpire calls them. 1: challenges go to the automatic system. 2: the system calls every pitch.	0は審判、1はチャレンジのみ自動判定、2はすべて自動判定です。	0: el árbitro los llama. 1: los desafíos van al sistema automático. 2: el sistema llama a cada lanzamiento.
 content.lboard.mlb.rosterLimit.name	현역 명단 인원	Active roster size	アクティブ・ロースターの人数	tamaño plantilla activo
 content.lboard.mlb.rosterLimit.desc	경기에 나설 수 있는 현역 명단 인원입니다.	Players on the active roster who may play.	試合に出られるアクティブ・ロースターの人数です。	jugadores en el plantilla activo que pueden jugar.
@@ -748,16 +748,16 @@ mlb.trade.rule5	룰 5 선수의 현역 등록을 유지할 자리가 필요합�
 mlb.trade.cash	현금 지급 구단의 영입 가용액이 부족합니다.	The paying club has insufficient acquisition cash available.	支払い側球団の補強可能資金が不足しています。	El club de pago no tiene suficiente dinero disponible para adquisiciones.
 mlb.return.title	룰 5 선수 반환	Rule 5 player returns	ルール5選手の返還	regla 5 reporta el jugador
 mlb.return.unavailable	이 선수의 반환 절차를 지금 진행할 수 없습니다.	This player cannot enter the return procedure now.	この選手の返還手続きは現在行えません。	este jugador no puede entrar en el procedimiento de retorno ahora.
-mlb.return.trial	실제로 참가한 캠프·현역 활동이 15일 이상 필요합니다.	At least 15 recorded camp or active-roster trial days are required.	実際に参加したキャンプ・出場選手登録の試行期間が15日以上必要です。	como mínimo 15 días de juicio registrados en el campamento o en la actividad, plantilla.
+mlb.return.trial	실제로 참가한 캠프, 현역 활동이 15일 이상 필요합니다.	At least 15 recorded camp or active-roster trial days are required.	実際に参加したキャンプ・出場選手登録の試行期間が15日以上必要です。	como mínimo 15 días de juicio registrados en el campamento o en la actividad, plantilla.
 mlb.return.evidence	부상 상태이거나 이전 급여 증빙을 확인할 수 없습니다.	The player is injured or prior salary evidence is unavailable.	選手が負傷中か、以前の給与記録を確認できません。	el jugador está lesionado o no se dispone de pruebas de sueldo previo.
-mlb.return.capacity	반환료·급여 예산과 조직 정원을 확인해 주세요.	Check the return fee, payroll budget and organizational roster space.	返還料・年俸予算と組織の選手枠を確認してください。	Comprueba la tarifa de devolución, el presupuesto salarial y el límite de jugadores de la organización.
+mlb.return.capacity	반환료, 급여 예산과 조직 정원을 확인해 주세요.	Check the return fee, payroll budget and organizational roster space.	返還料・年俸予算と組織の選手枠を確認してください。	Comprueba la tarifa de devolución, el presupuesto salarial y el límite de jugadores de la organización.
 mlb.return.request	반환 웨이버 신청	Request return waivers	返還ウェイバーを申請	solicitud de exención de devolución
 mlb.return.accept	반환 수락	Accept return	返還を受け入れる	Aceptar el retorno
 mlb.return.decline	반환 거절	Decline return	返還を断る	Retorno de decline
 mlb.return.offer	{club}에서 {name} 선수의 반환을 제안했습니다. 반환료는 {fee}입니다.	{club} offers to return {name}. The return fee is {fee}.	{club}から{name}選手の返還の申し出がありました。返還料は{fee}です。	{club} ofrece para devolver {name}. La tasa de retorno es {fee}.
 mlb.return.salary	기존 계약은 유지하며, 원소속 구단의 급여 부담과 반환 구단의 차액을 나누어 지급합니다.	The existing contract remains in force. Salary is split between the original club and the returning club.	既存の契約を維持し、元の球団の給与負担額と返還元球団の差額を分けて支払います。	el contrato existente sigue en vigor. Salario está dividido entre el club original y el club de retorno.
 mlb.return.transfer	반환 급여를 분담하는 계약의 재이적은 이번 버전에서 지원하지 않습니다.	This version does not support another transfer of a contract with shared return salary.	返還給与を分担する契約の再移籍は、このバージョンでは対応していません。	Esta versión no es compatible con otra transferencia de un contrato con un salario de retorno compartido.
-mlb.market.guide	신인 계약·국제계약·웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다.	Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality.	新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。	gestionar las señales draft, las señales internacionales y las renuncias aquí. Las mismas reglas plantilla se aplican a los jugadores de cada nacionalidad.
+mlb.market.guide	신인 계약, 국제계약, 웨이버를 이 화면에서 관리합니다. 모든 국적의 선수를 같은 선수단 기준으로 운영합니다.	Manage draft signings, international signings and waivers here. The same roster rules apply to players of every nationality.	新人契約・国際契約・ウェイバーをこの画面で管理します。国籍にかかわらず、同じ選手登録規則を適用します。	gestionar las señales draft, las señales internacionales y las renuncias aquí. Las mismas reglas plantilla se aplican a los jugadores de cada nacionalidad.
 mlb.release.rule5	룰 5 지명 선수는 반환 절차를 이용해 주세요.	Use the return procedure for a Rule 5 selection.	ルール5指名選手は返還手続きを利用してください。	utilizar el procedimiento de devolución para una selección de la regla 5.
 mlb.release.confirm	{name} 선수를 방출하시겠습니까? 40인 명단의 선수는 먼저 웨이버를 거칩니다. 미청구 시 잔여 급여 약 {cost}는 기존 지급일에 지급합니다.	Release {name}? Players on the 40-man roster go through waivers first. If unclaimed, approximately {cost} in remaining salary is paid on the existing schedule.	{name}選手を自由契約にしますか？40人枠の選手は先にウェイバーを経ます。獲得球団がない場合、残りの給与約{cost}を従来の支払日に支払います。	¿liberar {name}? Los jugadores en el hombre 40 plantilla van a través de las exenciones primero. Si no se reclaman, aproximadamente {cost} en el salario restante se paga en el horario existente.
 mlb.pool.budget	이 계약을 체결할 연봉 예산이 부족합니다.	There is not enough payroll budget for this contract.	この契約を結ぶための年俸予算が不足しています。	no hay suficiente presupuesto de nómina para este contrato.
@@ -766,7 +766,7 @@ board.finalOnlyNote	각 리그 정규시즌 1위가 최종 시리즈에서 만�
 scenario.titleWithin	1군 참가 후 {years}시즌 안에 {series} 우승	Win the {series} within {years} major-league seasons	一軍参加から{years}シーズン以内に{series}で優勝	ganar el {series} dentro de {years} grandes estaciones de liga
 scenario.comebackStory	한때 주목받던 단장에게 부유한 구단주가 재기의 기회를 줍니다. 자금은 넉넉하지만 인내심은 짧습니다. 시즌 중 감독 교체, 스타 영입, 입장료 인하 요구에 응하거나 거절하고, 높아진 기대를 우승으로 증명하세요.	A wealthy owner gives a once-promising GM a chance to return. Money is plentiful, patience is not. Respond to demands to replace the manager, sign a star or cut ticket prices, and meet higher expectations by winning a title.	裕福なオーナーが、かつて注目されたGMに再起の機会を与えます。資金は豊富ですが、辛抱強くはありません。監督交代、スター獲得、入場料値下げの要求に応じるか断るかを選び、優勝で期待に応えましょう。	Un rico dueño da a un gerente general una oportunidad de regresar. El dinero es abundante, no es paciencia. Responda a las demandas de reemplazar a mánager, firma un precio de estrella o corte, y satisfacer expectativas más altas al ganar un título.
 scenario.fantasyStory	1군 참가 직전 겨울, 그해 입단한 신인을 포함해 리그의 계약 선수를 다시 지명합니다. 외국인 전용 계약과 진행 중인 이적 절차는 유지됩니다. 추첨한 순서를 매 라운드 뒤집는 스네이크 방식이며, 기존 계약을 인계합니다. 직접 지명하거나 스카우트에게 맡기세요.	In the winter before your major-league debut, redraft the league's signed players, including that year's rookies. Foreign-player contracts and pending transfers stay in place. A drawn order reverses each round in a snake draft, and contracts transfer with the players. Pick yourself or delegate to your scouts.	一軍参加直前の冬、その年に入団した新人を含めてリーグの契約選手を指名し直します。外国人専用契約と進行中の移籍手続きは維持します。抽選した順番を毎ラウンド逆転するスネーク方式で、契約も引き継ぎます。自分で指名するか、スカウトに任せましょう。	en el invierno antes de su debut de la liga de mayor, reeditar los jugadores firmados de la liga, incluyendo novatos de ese año. Controles de siempre-jugador y las transferencias pendientes permanecen en su lugar. Una orden dibujada reversa cada ronda en una serpiente draft, y contratos de transferencia con los jugadores. Elija usted mismo o delegado a sus exploradores.
-scenario.fantasyGoal	재분배 뒤 3시즌의 순위·포스트시즌 성적으로 평가	Earn a grade from standings and postseason results over the three seasons after the redraft	再分配後の3シーズンの順位とポストシーズン成績で評価	ganar un grado a partir de las ranuras y los resultados de la posttemporada a lo largo de las tres estaciones después de la reedición
+scenario.fantasyGoal	재분배 뒤 3시즌의 순위, 포스트시즌 성적으로 평가	Earn a grade from standings and postseason results over the three seasons after the redraft	再分配後の3シーズンの順位とポストシーズン成績で評価	ganar un grado a partir de las ranuras y los resultados de la posttemporada a lo largo de las tres estaciones después de la reedición
 scenario.rescueStory	자칭 천재 단장 AI가 창단부터 5년 동안 구단을 운영합니다. 유망주를 베테랑과 바꾸고, 계약과 자체 사업에 돈을 쓰며, 입장료를 올립니다. 다섯 번째 해 겨울에 구단을 넘겨받아 3시즌 안에 정상에 오르세요.	A self-proclaimed genius AI runs the club for its first five years, trading youth for veterans, spending on contracts and pet projects, and raising ticket prices. Take over in the fifth winter and reach the top within three seasons.	自称天才GMのAIが創設から5年間、球団を運営します。若手をベテランと交換し、契約や独自の事業に資金を使い、入場料を値上げします。5年目の冬に球団を引き継ぎ、3シーズン以内に頂点を目指しましょう。	Un gerente general controlado por la IA, que se considera un genio, dirige el club durante sus primeros cinco años. Cambia prospectos por veteranos, gasta en contratos y negocios propios y sube el precio de las entradas. Toma el mando en el invierno del quinto año y llega a la cima en tres temporadas.
 scenario.rescueGoal	구단 인수 후 3시즌 안에 {series} 우승	Win the {series} within three seasons of taking over	球団を引き継いでから3シーズン以内に{series}で優勝	ganar el {series} dentro de tres temporadas de tomar el control
 scenario.fantasyDate	{year}년 겨울에 선수 재분배를 진행합니다.	The redraft takes place in the winter of {year}.	{year}年の冬に選手の再分配を行います。	la reedición tiene lugar en el invierno de {year}.
@@ -777,7 +777,7 @@ scenario.won	{year}년 {series} 우승! 시나리오 목표를 달성했습니�
 scenario.pickLimit	이 선수를 지명하면 리그 선수단 정원을 지킬 수 없습니다.	Picking this player would prevent the league from meeting its roster limits.	この選手を指名すると、リーグの選手登録枠を守れなくなります。	elegir este jugador impediría que la liga cumpla sus límites plantilla.
 scenario.rogueExtension	{name}에게 {years}년 계약, 연봉 {amount}	{name}: a {years}-year contract at {amount} per year	{name}と{years}年契約、年俸{amount}	{name}: un contrato de {years}-año en {amount} por año
 scenario.rogueProject	단장 자체 사업에 {amount} 지출	Spent {amount} on the GM's pet project	GM独自の事業に{amount}を支出	Se gastó {amount} en el proyecto de mascotas de gerente general
-scenario.fantasyRanking	평가는 공개 능력·잠재력, 포지션 수요, 나이와 구단 연봉 예산을 반영합니다. 마지막 지명 후 선수단이 한 번에 재편됩니다.	Ranking reflects public ability and potential, positional needs, age and the club payroll budget. Rosters change together after the final pick.	評価は公開能力・将来性、補強ポイント、年齢と球団の年俸予算を反映します。最後の指名後に選手団を一括で再編します。	La valoración tiene en cuenta la capacidad y el potencial públicos, las necesidades de cada posición, la edad y el presupuesto salarial. Las plantillas se reorganizan tras la última selección.
+scenario.fantasyRanking	평가는 공개 능력, 잠재력, 포지션 수요, 나이와 구단 연봉 예산을 반영합니다. 마지막 지명 후 선수단이 한 번에 재편됩니다.	Ranking reflects public ability and potential, positional needs, age and the club payroll budget. Rosters change together after the final pick.	評価は公開能力・将来性、補強ポイント、年齢と球団の年俸予算を反映します。最後の指名後に選手団を一括で再編します。	La valoración tiene en cuenta la capacidad y el potencial públicos, las necesidades de cada posición, la edad y el presupuesto salarial. Las plantillas se reorganizan tras la última selección.
 mlbManual.intro	창단하고 선수를 모아 시즌을 진행하세요. 기본 조작은 한국형과 같으며, 미국형 리그의 규칙을 적용합니다.	Build your club, assemble a roster and play through the seasons. The controls are shared with the Korean format, with American league rules.	球団を創設し、選手を集めてシーズンを進めましょう。基本操作は韓国型と共通で、米国型リーグの規則が適用されます。	Construir su club, montar un plantilla y jugar a través de las estaciones. Los controles se comparten con el formato coreano, con las reglas de la liga estadounidense.
 mlbManual.start.title	창단과 참가	Founding and entry	球団創設と参加	fundación e entrada
 mlbManual.start.body	도시와 운영 예산을 고르고 즉시 참가 또는 마이너 준비 1년을 선택합니다. 확장 드래프트로 35명을 지명하고 남은 자리를 채웁니다. 가입비는 구단주의 별도 출자로 처리합니다.	Choose a city, an operating budget and immediate entry or one preparation year in the minors. Select 35 players in the expansion draft, then fill the remaining places. The owner funds the entry fee separately.	都市と運営予算を選び、翌年の参加かマイナーでの準備期間1年を選択します。拡張ドラフトで35人を指名し、残りの枠を補充します。加盟金はオーナーが別途出資します。	elegir una ciudad, un presupuesto operativo y un año de preparación inmediato en los menores. Seleccione 35 jugadores en el draft de expansión, a continuación, llenar los lugares restantes. El propietario financia el precio de entrada por separado.
@@ -786,15 +786,15 @@ mlbManual.season.body	확장 후 32구단이 팀당 {games}경기를 치릅니�
 mlbManual.roster.title	선수단과 배치	Rosters and assignments	選手名簿と配置	listas y tareas
 mlbManual.roster.body	조직 정원은 175명이며 메이저 40인 명단은 {reserve}명까지입니다. 현역은 보통 {active}명, 9월에는 {september}명입니다. AAA는 실제 경기를 하고 하위 마이너는 훈련으로 성장합니다. 배치 화면에서 40인 명단과 웨이버가 필요한 이동을 확인할 수 있습니다.	The organization holds 175 players and the major reserve roster allows {reserve}. The active roster normally holds {active}, rising to {september} in September. AAA plays games; lower minor levels develop through training. The assignment screen identifies moves requiring reserve registration or waivers.	組織全体は175人、メジャー保有名簿は最大{reserve}人です。現役名簿は通常{active}人、9月は{september}人です。AAAは試合を行い、下位マイナーは練習で成長します。配置画面で保有名簿への登録やウェーバーが必要な移動を確認できます。	la organización tiene 175 jugadores y la reserva principal plantilla permite {reserve}. La activa plantilla normalmente tiene {active}, subiendo a {september} en septiembre. AAA juega juegos; niveles menores de desarrollo a través de la capacitación. La pantalla de asignación identifica movimientos que requieren registro de reservas o renuncias.
 mlbManual.contracts.title	연봉과 계약	Salaries and contracts	年俸と契約	Sueldos y contratos
-mlbManual.contracts.body	메이저 등록 기간에 따라 연봉조정과 FA 자격을 계산합니다. 보장계약은 유지되며, 사용자는 재계약·FA 제안을 직접 선택합니다. 연봉 예산과 영입 가용액을 확인한 뒤 계약하세요.	Major service time determines arbitration and free-agency eligibility. Guaranteed contracts remain in force. You choose renewals and free-agent offers. Check the payroll budget and available acquisition funds before signing.	メジャー登録期間に応じて年俸調停とFA資格を計算します。保証契約は維持され、更新とFAへの提示はプレイヤーが選択します。契約前に年俸予算と獲得可能資金を確認してください。	El tiempo de servicio más importante determina el arbitraje y la elegibilidad de la agencia. Los contratos garantizados siguen en vigor. Usted elige las renovaciones y ofertas de un agente libre. Compruebe el presupuesto de nómina y los fondos de adquisición disponibles antes de firmar.
+mlbManual.contracts.body	메이저 등록 기간에 따라 연봉조정과 FA 자격을 계산합니다. 보장계약은 유지되며, 사용자는 재계약, FA 제안을 직접 선택합니다. 연봉 예산과 영입 가용액을 확인한 뒤 계약하세요.	Major service time determines arbitration and free-agency eligibility. Guaranteed contracts remain in force. You choose renewals and free-agent offers. Check the payroll budget and available acquisition funds before signing.	メジャー登録期間に応じて年俸調停とFA資格を計算します。保証契約は維持され、更新とFAへの提示はプレイヤーが選択します。契約前に年俸予算と獲得可能資金を確認してください。	El tiempo de servicio más importante determina el arbitraje y la elegibilidad de la agencia. Los contratos garantizados siguen en vigor. Usted elige las renovaciones y ofertas de un agente libre. Compruebe el presupuesto de nómina y los fondos de adquisición disponibles antes de firmar.
 mlbManual.draft.title	신인 드래프트	Amateur draft	新人ドラフト	Amateur draft
-mlbManual.draft.body	기본 드래프트는 20라운드이며 1라운드 상위 6순번을 추첨합니다. 1·2라운드 미계약 보상과 구단별 계약금 한도를 적용합니다. 한도 초과분에는 75% 부담금이 붙고, 5% 넘게 초과하면 다음 해 1라운드 지명권을 잃습니다.	The base draft has 20 rounds, with a lottery for the first six picks of round one. Unsigned first- and second-round picks receive compensation, and each club has a bonus pool. Overspending carries a 75% charge; exceeding the pool by more than 5% forfeits next year's first-round pick.	基本は20巡で、1巡目の上位6順位を抽選します。1・2巡目の未契約補償と球団別契約金枠を適用します。超過額には75%の負担金が加わり、枠を5%超えて支出すると翌年の1巡目指名権を失います。	la base draft tiene 20 rondas, con una lotería para las primeras seis elecciones de la ronda 1. Las elecciones de primera y segunda ronda no firmadas reciben compensación, y cada club tiene un bono por firmar cupo. Overspending lleva un 75% de carga; más de la cupo por más del 5% de pérdida de la primera ronda del año que viene.
+mlbManual.draft.body	기본 드래프트는 20라운드이며 1라운드 상위 6순번을 추첨합니다. 1, 2라운드 미계약 보상과 구단별 계약금 한도를 적용합니다. 한도 초과분에는 75% 부담금이 붙고, 5% 넘게 초과하면 다음 해 1라운드 지명권을 잃습니다.	The base draft has 20 rounds, with a lottery for the first six picks of round one. Unsigned first- and second-round picks receive compensation, and each club has a bonus pool. Overspending carries a 75% charge; exceeding the pool by more than 5% forfeits next year's first-round pick.	基本は20巡で、1巡目の上位6順位を抽選します。1・2巡目の未契約補償と球団別契約金枠を適用します。超過額には75%の負担金が加わり、枠を5%超えて支出すると翌年の1巡目指名権を失います。	la base draft tiene 20 rondas, con una lotería para las primeras seis elecciones de la ronda 1. Las elecciones de primera y segunda ronda no firmadas reciben compensación, y cada club tiene un bono por firmar cupo. Overspending lleva un 75% de carga; más de la cupo por más del 5% de pérdida de la primera ronda del año que viene.
 mlbManual.markets.title	FA와 선수 영입	Free agency and recruitment	FAと選手獲得	organismo libre y contratación
-mlbManual.markets.body	겨울과 시즌 중 FA 시장에서 선수를 영입할 수 있습니다. 신인 드래프트·국제계약·룰 5 지명은 해당 일정에 열립니다. 등록 자리가 부족하면 먼저 배치나 명단을 정리하세요.	Recruit players through free agency in winter and during the season. Amateur drafting, international signings and the Rule 5 draft follow their calendars. Make roster space before signing when registration places are full.	冬とシーズン中のFA市場で選手を獲得できます。新人ドラフト・国際契約・ルール5ドラフトはそれぞれの日程で開かれます。登録枠が足りない場合は、先に配置や名簿を整理してください。	reclutar jugadores a través de agencia libre en invierno y durante la temporada. La redacción amateur, señalización internacional y la regla 5 draft seguir sus calendarios. Hacer plantilla espacio antes de firmar cuando los lugares de registro están llenos.
+mlbManual.markets.body	겨울과 시즌 중 FA 시장에서 선수를 영입할 수 있습니다. 신인 드래프트, 국제계약, 룰 5 지명은 해당 일정에 열립니다. 등록 자리가 부족하면 먼저 배치나 명단을 정리하세요.	Recruit players through free agency in winter and during the season. Amateur drafting, international signings and the Rule 5 draft follow their calendars. Make roster space before signing when registration places are full.	冬とシーズン中のFA市場で選手を獲得できます。新人ドラフト・国際契約・ルール5ドラフトはそれぞれの日程で開かれます。登録枠が足りない場合は、先に配置や名簿を整理してください。	reclutar jugadores a través de agencia libre en invierno y durante la temporada. La redacción amateur, señalización internacional y la regla 5 draft seguir sus calendarios. Hacer plantilla espacio antes de firmar cuando los lugares de registro están llenos.
 mlbManual.finance.title	자금 관리	Club finances	資金管理	Finanzas del club
-mlbManual.finance.body	입장·매점 수입은 경기 당일, 구단주 지원과 고정 수입·비용은 월말에 반영합니다. 선수 급여는 15일과 말일에 지급하며 미지급 급여와 확정 의무는 영입 가용액에서 제외합니다. 사치세는 연봉 예산과 별도로 계산합니다.	Gate and concession income arrives on game day. Owner support and fixed income and costs are posted at month-end. Salaries are paid on the 15th and last day; accrued unpaid pay and committed obligations reduce acquisition funds. Competitive balance tax is separate from the payroll budget.	入場料と売店収入は試合当日、オーナー支援と固定収入・費用は月末に反映します。給与は15日と月末に払い、未払い給与と確定債務は獲得可能資金から差し引きます。ぜいたく税は年俸予算とは別に計算します。	Los ingresos de la puerta y de la concesión llegan el día del juego. El apoyo de los propietarios, los ingresos fijos y los costes se publican al final del mes. Los sueldos se pagan el 15 y último día; el pago no remunerado acumulado y las obligaciones comprometidas reducen los fondos de adquisición. El impuesto al equilibrio competitivo está separado del presupuesto de la nómina.
+mlbManual.finance.body	입장, 매점 수입은 경기 당일, 구단주 지원과 고정 수입, 비용은 월말에 반영합니다. 선수 급여는 15일과 말일에 지급하며 미지급 급여와 확정 의무는 영입 가용액에서 제외합니다. 사치세는 연봉 예산과 별도로 계산합니다.	Gate and concession income arrives on game day. Owner support and fixed income and costs are posted at month-end. Salaries are paid on the 15th and last day; accrued unpaid pay and committed obligations reduce acquisition funds. Competitive balance tax is separate from the payroll budget.	入場料と売店収入は試合当日、オーナー支援と固定収入・費用は月末に反映します。給与は15日と月末に払い、未払い給与と確定債務は獲得可能資金から差し引きます。ぜいたく税は年俸予算とは別に計算します。	Los ingresos de la puerta y de la concesión llegan el día del juego. El apoyo de los propietarios, los ingresos fijos y los costes se publican al final del mes. Los sueldos se pagan el 15 y último día; el pago no remunerado acumulado y las obligaciones comprometidas reducen los fondos de adquisición. El impuesto al equilibrio competitivo está separado del presupuesto de la nómina.
 mlbManual.board.title	리그 이사회	League board	リーグ理事会	Junta de la Liga
 mlbManual.board.body	이사회에서 리그 규정 변경을 제안하고 투표합니다. 경쟁균형 추가 지명과 유망주 보상 지명은 기본적으로 꺼져 있으며, 관련 안건이 통과하면 적용됩니다. 진행 중인 리그의 현행 규정은 이사회 화면에서 확인하세요.	Propose and vote on league rule changes at board meetings. Competitive-balance and prospect-incentive picks are off by default and apply if their motions pass. Check the board screen for your league's current rules.	理事会でリーグ規則の変更を提案し、投票します。戦力均衡の追加指名と有望選手の報奨指名は初期設定では無効で、議案が可決されると適用されます。現在の規則は理事会画面で確認してください。	proponer y votar en los cambios de reglas de la liga en las reuniones de bordo. Las puntas de un equilibrio competitivo y un incentivo de prospecto están fuera por defecto y aplicar si sus movimientos pasan. Compruebe la pantalla de la tabla para las reglas actuales de su liga.
 mlbManual.saves.title	저장과 불러오기	Saving and loading	セーブとロード	ahorro y carga
 mlbManual.saves.body	저장 화면에서 이름을 붙여 저장하고 원하는 슬롯을 불러오세요. 자동 저장과 백업도 같은 화면에서 확인할 수 있습니다. 데스크톱에서는 게임 폴더의 saves 폴더에 보관합니다.	Name and save your game in the save screen, then load the slot you want. Autosaves and backups appear in the same screen. The desktop version stores them in the game's saves folder.	セーブ画面で名前を付けて保存し、読み込みたいスロットを選んでください。自動セーブとバックアップも同じ画面で確認できます。デスクトップ版はゲームフォルダー内のsavesフォルダーに保存します。	nombre y guardar su juego en la pantalla de guardar, a continuación, cargar la ranura que desea. Autoondas y copias de seguridad aparecen en la misma pantalla. La versión de escritorio los almacena en la carpeta partidas guardadas del juego.
-profile.mlb.disclaimer	미국의 가상 프로야구 리그에서 구단을 운영하는 시뮬레이션입니다. 선수·학교·기록·사건과 일부 운영 규정은 게임용으로 구성했습니다.	Manage a club in a fictional professional baseball league in the United States. Players, schools, records, events, and some operating rules are created for the game.	米国の架空プロ野球リーグで球団を運営するシミュレーションです。選手・学校・記録・出来事と一部の運営規定はゲーム用に構成しています。	gestionar un club en una liga de béisbol profesional ficticio en los Estados Unidos. Jugadores, escuelas, discos, eventos, y algunas reglas de funcionamiento son creados para el juego.
+profile.mlb.disclaimer	미국의 가상 프로야구 리그에서 구단을 운영하는 시뮬레이션입니다. 선수, 학교, 기록, 사건과 일부 운영 규정은 게임용으로 구성했습니다.	Manage a club in a fictional professional baseball league in the United States. Players, schools, records, events, and some operating rules are created for the game.	米国の架空プロ野球リーグで球団を運営するシミュレーションです。選手・学校・記録・出来事と一部の運営規定はゲーム用に構成しています。	gestionar un club en una liga de béisbol profesional ficticio en los Estados Unidos. Jugadores, escuelas, discos, eventos, y algunas reglas de funcionamiento son creados para el juego.

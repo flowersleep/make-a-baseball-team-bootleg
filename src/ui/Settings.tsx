@@ -460,7 +460,7 @@ function ClubNames({ league, busy, onAct }: { league: LeagueState; busy: boolean
   return (
     <>
       {STEAM_DISTRIBUTION && <FictionalNames key={league.league === 'npb' || league.league === 'mlb' ? `${league.seed}:${getLocale()}` : league.seed} busy={busy} sharedMlb={league.league === 'mlb'} overseasClubs={league.league === 'npb' ? league.profilePosting?.clubs ?? createOverseasClubs(league.seed) : undefined} />}
-      <p class="muted">{STEAM_DISTRIBUTION ? '직접 창단한 구단의 이름·약칭·색·모기업·구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.' : __i18n_t("ui.settings.clubNames.0b606764")}</p>
+      <p class="muted">{STEAM_DISTRIBUTION ? '직접 창단한 구단의 이름, 약칭, 색, 모기업, 구장 이름은 아래에서 바꿀 수 있습니다. 이 변경은 현재 세이브에 저장됩니다.' : __i18n_t("ui.settings.clubNames.0b606764")}</p>
       <div class="row-actions">
         {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(fictionalLabels())}>{__i18n_t("ui.settings.clubNames.f2a27bbc")}</button>}
         {!STEAM_DISTRIBUTION && <button type="button" onClick={() => fill(realLabels())}>{__i18n_t("ui.settings.clubNames.f420b8d9")}</button>}
