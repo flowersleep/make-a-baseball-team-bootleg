@@ -16,7 +16,8 @@ export const UPDATE_NOTES: UpdateNote[] = changelog
   .filter((m): m is RegExpMatchArray => !!m)
   .map((m) => ({ version: m[1]!, text: m[2]!.replace(/\*\*/g, '').replace(/`/g, '') }));
 
-const parts = (v: string) => v.split('.').map(Number);
+// Port: a club release ('2.0.90-club.1') compares as its original version.
+const parts = (v: string) => v.split('-')[0]!.split('.').map(Number);
 /** a is newer than b. */
 export function newer(a: string, b: string): boolean {
   const x = parts(a),

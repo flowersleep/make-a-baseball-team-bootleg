@@ -102,7 +102,7 @@ export function parseSaveValue(raw:unknown):SaveFile {
     // Approved upstream/content releases have explicit profile routes. Carry their
     // explicit profile route and simulation stamp forward together; never use KBO repair.
     const snapshotState = s.snapshot?.state as { sim?: unknown } | undefined;
-    const profileSimUpdate = migrate && ['2.0.77','2.0.84'].includes(String(s.sim)) && snapshotState?.sim === s.sim;
+    const profileSimUpdate = migrate && ['2.0.77','2.0.84','2.0.84-club.1'].includes(String(s.sim)) && snapshotState?.sim === s.sim;
     const migrated = profileProblem.problem === 'leagueVersion' && (!migrate || profileSimUpdate) && !s.inputs!.length
       ? migrateLeagueSnapshot(s.snapshot?.state) : null;
     if (!migrated) throw new SaveError(profileProblem.problem, profileProblem.message);

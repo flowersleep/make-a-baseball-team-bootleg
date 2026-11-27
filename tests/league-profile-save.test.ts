@@ -29,7 +29,7 @@ it('keeps legacy KBO save bytes and omits profile identity on creation and round
   expect(Object.hasOwn(state, 'league')).toBe(false);
   expect(Object.hasOwn(state, 'leagueVersion')).toBe(false);
   expect(serializeSave(parseSave(before))).toBe(before);
-  expect(serializeSave(makeSave('empty', [], null, now))).toBe('{"format":"kbo-expansion-save","version":1,"sim":"2.0.84-club.1","release":"2.0.84-club.1","seed":"empty","savedAt":"2026-11-06T00:00:00.000Z","snapshot":null,"inputs":[]}');
+  expect(serializeSave(makeSave('empty', [], null, now))).toBe('{"format":"kbo-expansion-save","version":1,"sim":"2.0.88-club.1","release":"2.0.90-club.1","seed":"empty","savedAt":"2026-11-06T00:00:00.000Z","snapshot":null,"inputs":[]}');
 });
 
 it('stamps non-KBO identity during bootstrap and passes createLeague options before any played history', () => {

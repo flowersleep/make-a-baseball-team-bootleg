@@ -33,7 +33,7 @@ import { COMMON_SCENARIOS, SCENARIO_SALARY_REFERENCE } from '../scenarios';
 
 export const MLB_PROFILE: LeagueProfile = {
   scenarios: COMMON_SCENARIOS, scenarioSalary: SCENARIO_SALARY_REFERENCE.mlb,
-  id: 'mlb', version: 'mlb-2026-v6', board: { ruleChanges: true, agenda: 'mlb' },
+  id: 'mlb', version: 'mlb-2026-v7', board: { ruleChanges: true, agenda: 'mlb' },
   rules: MLB_RULES, rulesOfYear: mlbRulesOfYear,
   money: { salaryCapFor: () => Infinity, minimumSalaryFor: () => 780,
     foreignNewCapUsd: () => Infinity, foreignTotalCapUsd: () => Infinity, foreignReplacements: () => Infinity, postingSeasons: () => 0 },

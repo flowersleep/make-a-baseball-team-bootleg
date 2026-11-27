@@ -14,7 +14,7 @@ import { eraUsage } from '../src/rules/history';
 describe('update notes', () => {
   it('reads every version of the change log, newest first, the current one on top', () => {
     expect(UPDATE_NOTES.length).toBeGreaterThan(40);
-    expect(UPDATE_NOTES[0]!.version).toBe(RELEASE);
+    expect(UPDATE_NOTES[0]!.version).toBe(RELEASE.split('-')[0]);
     for (let i = 1; i < UPDATE_NOTES.length; i++) expect(newer(UPDATE_NOTES[i - 1]!.version, UPDATE_NOTES[i]!.version)).toBe(true);
     expect(UPDATE_NOTES.every((n) => !n.text.includes('**'))).toBe(true);
   });

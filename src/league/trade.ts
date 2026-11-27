@@ -14,7 +14,7 @@ import { k as __i18n_k } from '../i18n/index';
 
    AI clubs judge every move by public grades only: a player is worth his keep value above a
    replacement level, more the longer he is under club control, less the more he is paid. */
-import { homeToMarket, restartFreeAgency } from './returnees';
+import { homeToMarket, restartFreeAgency, returneeKeepsGoing } from './returnees';
 import { iga, ro } from './josa';
 import { rng } from '../draftroom';
 import type { Player, PlayerId, TeamId } from '../model/types';
@@ -435,6 +435,8 @@ export function canRelease(s: LeagueState, id: PlayerId): string | null {
   // 2.0.67 (the user's request): a development player (육성선수) may be let go in the winter too.
   if (s.pending || (s.phase === 'offseason' && p.contract?.kind !== 'development')) return __i18n_k("league.trade.canRelease.d220cb44");
   if (s.phase === 'regular' && s.rosters[u.teamId]!.active.includes(id) && s.rosters[u.teamId]!.active.length <= 26) return __i18n_k("league.trade.canRelease.ca05e46e");
+  // 2.0.89: a stand-in for an injured foreign player goes as the stand-in rule says (tempforeign.ts), not here.
+  if (p.contract?.temp) return __i18n_k("league.trade.text.513ee4d5");
   return null;
 }
 
@@ -645,6 +647,8 @@ export function clearPool(s: LeagueState) {
     if (!p || p.teamId) continue;
     if (waiverPolicy() && p.status === 'active' && s.profileWaiverHistory?.some((event) => event.id === id && event.outcome === 'unclaimed' && event.contractSeason === s.year)) { kept.push(id); continue; }
     if (p.mlb?.via === 'fa' && p.mlb.back === s.year - 1 && p.life?.unsigned !== s.year - 1 && p.status === 'freeAgent') homeToMarket(p, s.year);
+    // 2.0.86: one home from abroad, under 35, does not retire for going unsigned: next winter's market again.
+    else if (returneeKeepsGoing(s, p)) homeToMarket(p, s.year);
     else leaveLeague(s, p, 'retired');
   }
   s.pool = kept;

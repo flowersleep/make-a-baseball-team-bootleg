@@ -1877,6 +1877,54 @@
     ]
   },
   {
+    "id": "tournament:koreanSeries",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "한국 챔피언시리즈",
+      "en": "Korea Championship Series",
+      "ja": "韓国チャンピオンシリーズ"
+    },
+    "aliases": [
+      "한국시리즈",
+      "Korean Series",
+      "韓国シリーズ",
+      "Serie de Corea"
+    ]
+  },
+  {
+    "id": "tournament:japanSeries",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "일본 챔피언시리즈",
+      "en": "Japan Championship Series",
+      "ja": "日本チャンピオンシリーズ"
+    },
+    "aliases": [
+      "일본시리즈",
+      "Japan Series",
+      "日本シリーズ",
+      "Serie de Japón"
+    ]
+  },
+  {
+    "id": "tournament:worldSeries",
+    "group": "tournament",
+    "field": "name",
+    "defaults": {
+      "ko": "북미 챔피언시리즈",
+      "en": "North American Championship Series",
+      "ja": "北米チャンピオンシリーズ"
+    },
+    "aliases": [
+      "월드시리즈",
+      "World Series",
+      "ワールドシリーズ",
+      "Serie Mundial"
+    ]
+  },
+  {
     "id": "tournament:phoenix",
     "group": "tournament",
     "field": "name",

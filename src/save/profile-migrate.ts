@@ -92,6 +92,13 @@ const STEPS: readonly Step[] = [{
 }, {
   league: 'mlb', from: 'mlb-2026-v5', to: 'mlb-2026-v6',
   apply: () => true,
+}, {
+  // Upstream 2.0.85-2.0.90 changes the common FA, returnee and foreign-player code. Keep all already-played facts.
+  league: 'npb', from: 'npb-2026-v6', to: 'npb-2026-v7',
+  apply: () => true,
+}, {
+  league: 'mlb', from: 'mlb-2026-v6', to: 'mlb-2026-v7',
+  apply: () => true,
 }];
 
 function pathFor(raw: unknown): Step[] | null {

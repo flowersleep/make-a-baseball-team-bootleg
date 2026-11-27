@@ -10,18 +10,22 @@ const memory = () => {
 afterEach(() => { memory(); loadFictionalNames(); vi.unstubAllGlobals(); });
 describe('Steam display labels', () => {
   it('covers domestic fields, every overseas club used by the simulation, and six leagues', () => {
-    expect(FICTIONAL_CATALOG.filter(row=>row.group!=='scenario')).toHaveLength(99);
+    expect(FICTIONAL_CATALOG.filter(row=>row.group!=='scenario')).toHaveLength(102);
     expect(FICTIONAL_CATALOG.filter(row=>row.group==='scenario')).toHaveLength(12);
     expect(FICTIONAL_CATALOG.filter(row => row.id.startsWith('overseas:'))).toHaveLength(44);
     expect(FICTIONAL_CATALOG.filter(row => row.group === 'league')).toHaveLength(6);
-    expect(FICTIONAL_CATALOG.filter(row => row.group === 'tournament')).toHaveLength(9);
-    expect(new Set(FICTIONAL_CATALOG.map(row => row.id)).size).toBe(111);
+    expect(FICTIONAL_CATALOG.filter(row => row.group === 'tournament')).toHaveLength(12);
+    expect(new Set(FICTIONAL_CATALOG.map(row => row.id)).size).toBe(114);
   });
   it('replaces actual club names in old reports without replacing ordinary words or player substrings', () => {
     expect(fictionalText('LG는 한화와 경기', 'ko', true)).toBe('제미니스는 팰컨스와 경기');
     expect(fictionalText('우리 구단의 한화준과 삼성민', 'ko', true)).toBe('우리 구단의 한화준과 삼성민');
     expect(fictionalText('현대 유니콘스 → 키움 히어로즈', 'ko', true)).toBe('서울 레전즈 → 서울 레전즈');
     expect(fictionalText('NPB식 클라이맥스 시리즈', 'ko', true)).toBe('일본 프로리그식 클라이맥스 시리즈');
+    // Final-series titles are projected too (Steam naming rule).
+    expect(fictionalText('2026 한국시리즈 우승!', 'ko', true)).toBe('2026 한국 챔피언시리즈 우승!');
+    expect(fictionalText('Won the Korean Series', 'en', true)).toBe('Won the Korea Championship Series');
+    expect(fictionalText('日本シリーズとワールドシリーズ', 'ja', true)).toBe('日本チャンピオンシリーズと北米チャンピオンシリーズ');
     expect(fictionalText('대구 라이온즈파크 / SSG랜더스필드', 'ko', true)).toBe('대구 볼파크 / 문학야구장');
   });
   it('rewrites all source locales for every overseas club', () => {
