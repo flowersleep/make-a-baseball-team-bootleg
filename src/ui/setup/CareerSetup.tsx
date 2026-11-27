@@ -11,6 +11,7 @@ import {ChoiceGrid} from './ChoiceGrid';
 import {DifficultyStars} from '../../presentation/DifficultyStars';
 import {money} from '../format';
 import {GmSetup} from './GmSetup';
+import {TakeoverClubs} from './TakeoverClubs';
 import {defaultGm,type GmProfile} from '../../league/gm-profile';
 import {clubContentEnabled} from '../../content/flags';
 
@@ -73,10 +74,7 @@ export function CareerSetup(props:CareerSetupProps) {
     {taking?<div class="career-grid">
       <section class="bento-panel"><h3>{text('chooseClub')}</h3><p class="muted">{text('inherit')}</p>
         {!preview?<><p>{text('history')}</p><button type="button" class="primary" disabled={!!busy} onClick={prepare}>{text('prepare')}</button></>:
-          candidates.length?<ChoiceGrid label={text('chooseClub')} value={club} disabled={!!busy} onChange={setClub} options={candidates.map(id=>{
-            const c=preview.teams.find(c=>c.id===id)!,snap=snapshots.find(c=>c.id===id)!;
-            return {id,title:displayText(c.name),description:displayText(c.region),detail:`${text('lastRank')} ${snap.rank} · ${text('payroll')} ${money(snap.payroll)}`};
-          })}/>:<p role="status">{text('noClub')}</p>}
+          candidates.length?<TakeoverClubs state={preview} candidates={candidates} payroll={id=>snapshots.find(c=>c.id===id)?.payroll??0} value={club} onChange={setClub} disabled={!!busy}/>:<p role="status">{text('noClub')}</p>}
       </section>
       <aside class="bento-panel career-summary"><p class="eyebrow">{text('appointment')}</p><h3>{team?displayText(team.name):text('chooseClub')}</h3>
         <dl><div><dt>{text('year')}</dt><dd>{year}</dd></div><div><dt>{text('role')}</dt><dd>{text('gm')}</dd></div><div><dt>{text('scenario')}</dt><dd>{definition?scenarioText(definition.id,'title'):text('takeover')}</dd></div></dl>

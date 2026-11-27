@@ -885,3 +885,26 @@ content.gm.fx.fund	구단 자금	Club funds	球団資金	Fondos del club
 content.gm.fx.payroll	연봉 예산	Payroll budget	年俸予算	Presupuesto de nómina
 content.gm.fx.support	모기업 지원금	Owner support	親会社の支援金	Apoyo de la empresa matriz
 content.gm.fx.equipment	시작 장비	Starting gear	初期機器	Equipo inicial
+content.clubs.intro	지난 시즌 순위가 낮을수록 어렵습니다.	The lower last season's finish, the harder the job.	前年の順位が低いほど難しくなります。	Cuanto peor fue la última temporada, más difícil es el reto.
+content.clubs.order	구단 정렬	Club order	球団の並び順	Orden de los clubes
+content.clubs.order.rank	지난 순위 순	By last finish	前年順位順	Por posición anterior
+content.clubs.order.weakest	최약체로 시작	Start with the weakest	最弱球団から始める	Empezar con el más débil
+content.clubs.easy	쉬움	Easy	やさしい	Fácil
+content.clubs.normal	보통	Normal	ふつう	Normal
+content.clubs.hard	어려움	Hard	むずかしい	Difícil
+content.clubs.lastSeason	{year} 최종 {rank}위	{year} final rank: {rank}	{year} 最終{rank}位	{year}: puesto final {rank}
+content.clubs.record	{w}승 {l}패 {t}무	{w}-{l}-{t}	{w}勝{l}敗{t}分	{w}-{l}-{t}
+content.clubs.recent	최근 5시즌 순위	Last five finishes	直近5シーズンの順位	Últimas cinco posiciones
+content.clubs.filled	채운 칸은 우승한 해입니다.	Filled boxes are title years.	塗りつぶしは優勝した年です。	Las casillas rellenas son años de título.
+content.clubs.titles	우승 {count}회	{count, plural, one {# title} other {# titles}}	優勝{count}回	{count, plural, one {# título} other {# títulos}}
+content.clubs.titles.heading	우승한 해	Title years	優勝年	Años de título
+content.clubs.noTitle	우승 기록 없음	No titles yet	優勝なし	Sin títulos
+content.clubs.sinceHeading	마지막 우승 이후	Since the last title	最後の優勝から	Desde el último título
+content.clubs.since	{years}년째	{years, plural, one {# year} other {# years}}	{years}年目	{years, plural, one {# año} other {# años}}
+content.clubs.lastPlaceRun	{n}시즌 연속 최하위입니다.	Last place {n, plural, one {# season} other {# seasons}} in a row.	{n}シーズン連続で最下位です。	Último {n, plural, one {# temporada} other {# temporadas}} seguidas.
+content.clubs.rise	한 해 만에 {from}위에서 {to}위로 올라섰습니다.	Climbed from rank {from} to rank {to} in one season.	1年で{from}位から{to}位に上がりました。	Subió del puesto {from} al {to} en una temporada.
+content.clubs.pick	신인 지명 {pick}순위 (예상)	Projected draft pick: {pick}	ドラフト指名{pick}番目（予想）	Turno de draft previsto: {pick}
+content.clubs.details	자세히	Details	詳しく	Detalles
+content.clubs.fold	접기	Hide	閉じる	Ocultar
+content.clubs.choose	이 구단 맡기	Take this club	この球団を引き受ける	Tomar este club
+content.clubs.chosen	선택한 구단	Selected	選択中	Seleccionado
