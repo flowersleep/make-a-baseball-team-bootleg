@@ -11,7 +11,6 @@ import { PopupSettings } from './Alerts';
 import { DEFAULT_PREFS, gradeTier, loadDisplay, PRESETS, saveDisplay, SCALE_LABELS, THEME_LABELS, TIER_LABELS, type BarPreset, type DisplayPrefs, type Scale, type Theme } from './display';
 import { GradeBar } from './grades';
 import { LanguagePicker } from './LanguagePicker';
-import { STEAM_DISTRIBUTION } from '../core/distribution';
 import { RelayQualityOptions } from '../match/quality';
 import { LANGUAGE_LABEL } from '../i18n/runtime';
 
@@ -90,7 +89,7 @@ export function DisplayOptions() {
           </div>
         </Opt>
 
-        {!STEAM_DISTRIBUTION && <Opt title={__i18n_t('port.content.relay.quality')}><RelayQualityOptions /></Opt>}
+        {<Opt title={__i18n_t('port.content.relay.quality')}><RelayQualityOptions /></Opt>}
         <Opt title={LANGUAGE_LABEL}>
           <LanguagePicker />
         </Opt>

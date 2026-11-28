@@ -13,7 +13,6 @@ import { withEra } from '../league/era';
 import { relayDomesticBox, relayFacts, relayPitchState, relayRendererContext, relayText } from './relay-context';
 import { relayFrameText, relayPitchLabels, relayTeamLabel } from './relay-display';
 import './match.css';
-import { STEAM_DISTRIBUTION } from '../core/distribution';
 import { useRelayQuality, relaySize, type RelayCamera } from './quality';
 import { renderer } from './renderer';
 import { parkFor } from './view-model';
@@ -45,7 +44,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: 
   }, []);
   // Prebake only the next known recorded game: its attendance is already a fact, not a prediction.
   useEffect(() => {
-    if (STEAM_DISTRIBUTION || !visible || !end || typeof requestIdleCallback === 'undefined') return;
+    if (!visible || !end || typeof requestIdleCallback === 'undefined') return;
     const current = league.boxes?.[id]; if (!current) return;
     const next = Object.values(league.boxes || {}).filter(b => b.date > current.date &&
       (b.home === league.user?.teamId || b.away === league.user?.teamId)).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -83,7 +82,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: 
   const seekNext = (test: (n: number) => boolean) => {
     const n = frames.findIndex((_, i) => i > at && test(i)); setAt(n < 0 ? frames.length - 1 : n);
   };
-  return <section ref={root} class="match-port" data-visible={visible ? "true" : "false"} data-match-renderer={STEAM_DISTRIBUTION ? 'text' : 'kaspena'} data-trace={frames.some(frame => !!frame.trace) ? 'recorded' : 'legacy'} aria-label="경기 중계">
+  return <section ref={root} class="match-port" data-visible={visible ? "true" : "false"} data-match-renderer="kaspena" data-trace={frames.some(frame => !!frame.trace) ? 'recorded' : 'legacy'} aria-label="경기 중계">
     <header class="match-head">
       <div><span class="match-kicker">MAKE A BASEBALL TEAM</span><h3>경기 중계</h3></div>
       <span class="match-provenance">중계용 재구성</span>
@@ -106,7 +105,7 @@ export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: 
       </span>)}
       <span class="match-occupancy">{t('port.match.occupancy', { bases: f.bases.map((on, n) => on ? t('port.match.base', { base: n + 1 }) : '').filter(Boolean).join(' · ') || t('port.match.emptyBases') })}</span>
     </div>
-    {!STEAM_DISTRIBUTION && <div class="match-camera-controls"><label>{t('port.content.relay.camera')} <select value={camera} onChange={e => setCamera(e.currentTarget.value as RelayCamera)}>
+    {<div class="match-camera-controls"><label>{t('port.content.relay.camera')} <select value={camera} onChange={e => setCamera(e.currentTarget.value as RelayCamera)}>
       {(['lineup', 'centerfield', 'infield'] as const).map(view => <option value={view}>{t(`port.content.relay.camera.${view}`)}</option>)}
     </select></label></div>}
     <div class="match-layout">
