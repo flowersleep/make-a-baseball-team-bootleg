@@ -1,6 +1,7 @@
 import {foundMergerCareer} from './league-scenario-merger';
 import {choosePolicies} from './club-policies';
 import { applyGmOrigin } from './gm-profile';
+import { chooseDeadline, noteDelegated, setClubRules, setDelegate, talkGoals } from './front-office';
 import {answerClubEvent} from './club-events';
 import {displayExhibits,museumSeason} from './club-museum';
 import {requestDeadlineRound} from './club-deadline';
@@ -173,6 +174,11 @@ export type Action =
   /** 2.0.8: a pitch for one of our pitchers to learn this winter (null cancels). */
   | { kind: 'learnPitch'; id: PlayerId; type: import('./pitches').PitchType | null }
   | { kind: 'facility'; facility: FacilityKind; funding?: import('./facility-funding').FacilityFunding }
+  | { kind: 'goalTalk'; choice: import('./front-office').GoalTalk }
+  | { kind: 'delegate'; area: import('./front-office').DelegateArea; on: boolean }
+  | { kind: 'delegatedDecide'; input: DecisionInput }
+  | { kind: 'deadlinePlan'; plan: import('./front-office').DeadlinePlan }
+  | { kind: 'clubRules'; rules: import('./front-office').ClubRules }
   | { kind: 'campus'; action: CampusAction }
   | { kind: 'equipment'; id: string }
   | { kind: 'investment'; id: string; cancel?: boolean }
@@ -262,7 +268,7 @@ function finishOffseason(s: LeagueState) {
 
 /** What the player can still do while the game waits for a decision: the front office (tickets,
     marketing, ballpark), the news, reading alerts and the tutorial. Everything else waits. */
-const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'clubPolicies', 'clubEvent', 'museumDisplay', 'jobOffer', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
+const WHILE_WAITING: Action['kind'][] = ['profileRule', 'waiverClaim', 'waiverWithdraw', 'retryDraftRight', 'autoPrep', 'delegate', 'delegatedDecide', 'clubRules', 'clearTrips', 'stops', 'signPool', 'devSend', 'wrapCamp', 'rogue', 'ticketPrice', 'marketing', 'stadiumProject', 'renameStadium', 'clubNames', 'difficulty', 'board', 'interview', 'gameStory', 'storyText', 'alertsSeen', 'tutorial', 'lineupCard', 'twelveSetting', 'trip', 'campus', 'equipment', 'investment', 'cityProject', 'clubPolicies', 'clubEvent', 'museumDisplay', 'jobOffer', 'facility', 'number', 'nickname', 'editPlayer', 'familyTie', 'switchSide', 'position', 'leagueRule', 'inspect', 'seasonTickets', 'allStarCampaign', 'foreignVeteran', 'devForeign', 'retiredBar', 'travelFatigue', 'postingMax', 'capForfeit', 'foreignFa', 'ballManual', 'dynamicDifficulty', 'addCondition', 'workout', 'extend', 'captains', 'staffExtend', 'askOwner', 'askBudget', 'twoLeaguePlayoffs', 'sixMan', 'favorite', 'notForSale', 'tradeBlock', 'futuresOnly', 'trainingPlan', 'trainingIntensity', 'retireNumber', 'birdPick', 'toDevelopment', 'abilityEditor', 'editAbility', 'discipline', 'sponsorSchool', 'spend', 'asiaSeries'];
 export const allowedWhileWaiting = (action: Action) => action.kind === 'decide' || WHILE_WAITING.includes(action.kind);
 
 export function apply(s: LeagueState, action: Action): LeagueState {
@@ -532,6 +538,25 @@ export function apply(s: LeagueState, action: Action): LeagueState {
       break;
     case 'campus':
       actCampus(s, action.action);
+      break;
+    case 'goalTalk':
+      talkGoals(s, action.choice);
+      break;
+    case 'delegate':
+      setDelegate(s, action.area, action.on);
+      break;
+    case 'delegatedDecide': {
+      const kind = s.pending?.kind;
+      resolveDecision(s, action.input);
+      finishOffseason(s);
+      if (kind) noteDelegated(s, kind);
+      break;
+    }
+    case 'deadlinePlan':
+      chooseDeadline(s, action.plan);
+      break;
+    case 'clubRules':
+      setClubRules(s, action.rules);
       break;
     case 'facility':
       startFacility(s, action.facility, action.funding);

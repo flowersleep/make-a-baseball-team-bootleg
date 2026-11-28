@@ -622,6 +622,15 @@ export interface UserClub {
   /** Port: the GM background whose effect was applied on taking office (gm-profile.ts). */
   /** Port (facility-funding.ts): the funding ways refused this winter. */
   fundingRefused?: { year: number; ways: import('./facility-funding').FacilityFunding[] };
+  /** Port (front-office.ts): this season's talk about the owner's goals. */
+  goalTalk?: { year: number; choice: import('./front-office').GoalTalk; ok: boolean };
+  /** Port (front-office.ts): kinds of decisions handed to the secretary, and what it answered. */
+  delegate?: import('./front-office').DelegateArea[];
+  delegateLog?: { date: string; area: import('./front-office').DelegateArea; kind: string }[];
+  /** Port (front-office.ts): the course chosen before this season's trade deadline. */
+  deadlinePlan?: { year: number; plan: import('./front-office').DeadlinePlan };
+  /** Port (front-office.ts): the club's rules (fines), set before a season. */
+  clubRules?: import('./front-office').ClubRules & { year: number };
   gmApplied?: import('./gm-profile').GmOrigin;
   industryActivity?: import('./club-standing').IndustryActivity;
   managementSince?: number;

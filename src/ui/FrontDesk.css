@@ -1,0 +1,32 @@
+/* Front office desk (FrontDesk.tsx): bordered cards in the club content style. */
+.desk-card, .desk-panel { border: 1px solid var(--rule); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--bento-surface, var(--surface)); display: flex; flex-direction: column; gap: 12px; }
+.desk-card > header { display: flex; align-items: center; gap: 12px; }
+.desk-card > header > div { flex: 1; min-width: 0; }
+.desk-card h3, .desk-panel h3 { margin: 0; }
+.desk-card p, .desk-panel p { margin: 0; }
+.desk-goals { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.desk-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.desk-choices button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 10px 12px; text-align: left; }
+.desk-choices small { font-weight: 400; opacity: .85; }
+.desk-tag { font-size: 12px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; color: var(--ink-2); }
+.desk-tag.bad, .desk-bad { color: var(--bad, #b3261e); }
+.desk-ok { color: var(--good, #1f7a4d); }
+.desk-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.desk-rows { list-style: none; margin: 0; padding: 0; }
+.desk-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px dashed var(--rule); }
+.desk-rows li > div:first-child { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.desk-rows .segmented { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.desk-rows .segmented button { border: 0; border-radius: 0 !important; min-height: 36px; padding: 0 12px; background: transparent; }
+.desk-rows .segmented button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.desk-fixed { opacity: .75; }
+.desk-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.desk-panel h4 { margin: 4px 0 0; font-size: 14px; }
+.desk-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.desk-chat { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--rule); border-radius: 8px; }
+.desk-q { align-self: flex-end; max-width: 80%; padding: 8px 12px; border-radius: 10px; background: var(--accent); color: #fff; }
+.desk-a { max-width: 90%; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink-2) 12%, transparent); line-height: 1.6; }
+.desk-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.desk-topics button { border-radius: 999px !important; min-height: 40px; padding: 0 14px; }
+.front-desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.front-desk .desk-panel { margin-bottom: 0; }
+.mono { font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }

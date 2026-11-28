@@ -27,6 +27,7 @@ import { money } from './format';
 import { Squad, type Row, type SquadKey } from './Squad';
 import { Office } from './Office';
 import { SeasonTodo } from './SeasonTodo';
+import { DeadlineCard, OwnerGoalsCard } from './FrontDesk';
 import { clubContentEnabled } from '../content/flags';
 import { medalLabel, scenarioProgress } from '../league/scenarios';
 import { startYear } from '../league/era';
@@ -107,7 +108,7 @@ export function MyClub({
         {view === 'overview' && (
           <>
             <ScenarioCard league={league} />
-            {clubContentEnabled() && <SeasonTodo league={league} />}
+            {clubContentEnabled() && <><OwnerGoalsCard league={league} act={onAct} /><DeadlineCard league={league} act={onAct} /><SeasonTodo league={league} /></>}
             <NextBriefing
               league={league}
               onGo={(g) => {
@@ -191,7 +192,7 @@ export function MyClub({
       {__i18n_display(view === 'overview' && (
         <>
           <ScenarioCard league={league} />
-          {clubContentEnabled() && <SeasonTodo league={league} />}
+          {clubContentEnabled() && <><OwnerGoalsCard league={league} act={onAct} /><DeadlineCard league={league} act={onAct} /><SeasonTodo league={league} /></>}
           <Briefing
             league={league}
             onGo={(g) => {

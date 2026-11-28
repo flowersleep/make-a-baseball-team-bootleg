@@ -1,4 +1,5 @@
 import { leagueScenario } from '../content/scenarios/catalog';
+import { delegated } from '../league/front-office';
 import { ObserverAppointment } from './setup/ObserverAppointment';
 import { CareerProgress } from './setup/CareerProgress';
 import { profileMigrationNotice } from './profile-migration';
@@ -423,8 +424,10 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
   useEffect(() => {
     const s = league;
     const u = s?.user;
-    if (closing.current || saveMenu || !s?.pending || !u?.settings.autoPrep || busy || loading || !actRef.current) return;
-    if ((s.offseason?.year ?? s.year) >= u.firstTeamYear) return;
+    if (closing.current || saveMenu || !s?.pending || !u || busy || loading || !actRef.current) return;
+    // Port (front-office.ts): a kind of decision handed to the secretary goes through the same way, in any season.
+    const secretary = delegated(s);
+    if (!secretary && (!u.settings.autoPrep || (s.offseason?.year ?? s.year) >= u.firstTeamYear)) return;
     const key = `${s.year}|${s.offseason?.step ?? ''}|${s.pending.kind}`;
     const run = autoRun.current;
     run.n = run.key === key ? run.n + 1 : 1;
@@ -432,7 +435,7 @@ export function App({onAmerican,startFresh=false}:{onAmerican?:(save:SaveFile|nu
     if (run.n > 40) return;
     const input = autoDecision(s);
     if (!input || checkDecision(s, input)) return;
-    void actRef.current({ kind: 'decide', input }, __i18n_k("ui.app.app.93376cf8"), false);
+    void actRef.current(secretary ? { kind: 'delegatedDecide', input } : { kind: 'decide', input }, __i18n_k("ui.app.app.93376cf8"), false);
   }, [version, busy, loading, saveMenu]);
 
   // A new decision brings its screen forward (the other tabs stay open beside it); once the winter is

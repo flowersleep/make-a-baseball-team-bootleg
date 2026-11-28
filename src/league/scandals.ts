@@ -28,6 +28,7 @@ import { isMarried } from './life';
 import { maybeDiscipline } from './discipline';
 import { BROKER, brokerTested } from './broker';
 import { answerOffense, CONDUCT, recordOffense } from './conduct';
+import { ruleTroubleFactor } from './front-office';
 
 export type Offense = 'dui' | 'doping' | 'assault' | 'fixing' | RareOffense;
 /** 2.0.28 (the user's request): 불륜, 낙태 종용, 불법 도박, 조직폭력배 연루, 학교 폭력, 병역 비리, 감독·코치에게 항명. */
@@ -127,7 +128,7 @@ export function scandalDay(s: LeagueState, date: string): boolean {
   otherClubsDay(s, date);
   const r = rng(`${s.seed}|scandal|${date}`);
   // A club of troublemakers has more trouble (1.1.0).
-  const k = clubTrouble(s, u.teamId);
+  const k = clubTrouble(s, u.teamId) * ruleTroubleFactor(s);
   // Concealed drunk driving comes out.
   for (const p of orgPlayers(s, u.teamId)) {
     const hidden = p.life?.hiding;
