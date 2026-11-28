@@ -77,3 +77,10 @@
 @keyframes relay-rain{to{background-position:-40px 80px}}
 .match-port[data-visible="false"] .match-main .match-field>div:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.match-main[data-rain="recorded"] .match-field>div:after{animation:none}}
+/* Fixed frame: the relay keeps one size from the first pitch to the last, whatever the text length. */
+.match-notes{height:64px;overflow-y:auto;scrollbar-width:thin}.match-notes .match-disclosure{padding-bottom:6px}
+.match-layout{height:640px}.match-main,.match-side{height:100%;overflow-y:auto;scrollbar-width:thin}
+.match-play-caption{height:88px;min-height:0;overflow-y:auto}
+.match-season-strip{height:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.box-dialog.match-mode .match-notes{height:52px}.box-dialog.match-mode .match-layout{height:560px}.box-dialog.match-mode .match-play-caption{height:64px}
+@media(max-width:600px){.match-layout{height:auto}.match-main{height:auto}.match-side{height:auto;max-height:520px}}

@@ -88,11 +88,13 @@ export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: 
       <div><span class="match-kicker">MAKE A BASEBALL TEAM</span><h3>경기 중계</h3></div>
       <span class="match-provenance">중계용 재구성</span>
     </header>
+    <div class="match-notes">
     <p class="match-disclosure">투구별 중계는 경기 결과에 맞춘 재구성입니다.</p>
     {facts.currentParkOnly && <p class="match-disclosure">{relayText('currentPark', locale)}</p>}
     {facts.advantage && <p class="match-disclosure">{relayText('advantage', locale, { team: relayTeamLabel(league, facts.advantage.teamId, locale), wins: facts.advantage.wins })}</p>}
     {facts.placed?.map(runner => <p class="match-disclosure" key={`${runner.id}-${runner.base}`}>{relayText('placed', locale, { name: displayText(nameOf(runner.id)), base: runner.base })}</p>)}
     {facts.pitcherAtBat && <p class="match-disclosure">{relayText('pitcherAtBat', locale, { name: displayText(nameOf(facts.pitcherAtBat)) })}</p>}
+    </div>
     <div class="match-scoreboard">
       <div class="match-team" style={{ '--club-color': awayTeam?.color ?? '#88baff' }}><span>{t('port.match.away')}</span><strong>{away}</strong><b>{f.score[0]}</b></div>
       <div class="match-inning"><strong>{end ? finalLabel : t(f.top ? 'port.match.top' : 'port.match.bottom', { inning: f.inning })}</strong><span>{end ? finalLabel : t('port.match.playing')}</span></div>
@@ -122,10 +124,10 @@ export function MatchRelay({ league, id, away, home, ours, onAt, initialPlay }: 
         </div>}
       </aside>
     </div>
-    {batter && league.lines[batter.id]?.bat && <p class="match-season-strip">{t('port.content.relay.seasonLine', {
+    <p class="match-season-strip">{batter && league.lines[batter.id]?.bat ? t('port.content.relay.seasonLine', {
       name: batter.name, year: league.year, average: league.lines[batter.id]!.bat!.ab ? (league.lines[batter.id]!.bat!.h / league.lines[batter.id]!.bat!.ab).toFixed(3) : '.000',
       hr: league.lines[batter.id]!.bat!.hr, rbi: league.lines[batter.id]!.bat!.rbi,
-    })}</p>}
+    }) : ' '}</p>
     <PlaybackControls at={at} count={frames.length} playing={playing} speed={speed} setAt={setAt} setPlaying={setPlaying} setSpeed={setSpeed}
       nextAtBat={() => seekNext(n => frames[n]!.kind === 'up' || frames[n]!.kind === 'change')}
       nextHalf={() => seekNext(n => frames[n]!.half !== f.half)} />
