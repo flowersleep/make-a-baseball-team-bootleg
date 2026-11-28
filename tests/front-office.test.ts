@@ -21,12 +21,13 @@ const fresh = () => JSON.parse(base) as LeagueState;
 
 it('talks the goals once before the first game', () => {
   const s = fresh();
-  expect(s.user!.goals).toBeTruthy();
-  s.user!.goals.year = s.year; s.phase = 'regular';
+  const g = s.user!.goals!;
+  expect(g).toBeTruthy();
+  g.year = s.year; s.phase = 'regular';
   expect(canTalkGoals(s)).toBe(true);
-  const rank = s.user!.goals.rank, trust = s.user!.trust ?? 50;
+  const rank = g.rank, trust = s.user!.trust ?? 50;
   talkGoals(s, 'raise');
-  expect(s.user!.goals.rank).toBe(Math.max(1, rank - 1));
+  expect(g.rank).toBe(Math.max(1, rank - 1));
   if (rank > 1) expect(s.user!.trust).toBe(Math.min(100, trust + 3));
   expect(canTalkGoals(s)).toBe(false);
   talkGoals(s, 'lower');
