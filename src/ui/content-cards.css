@@ -4,8 +4,10 @@
 .content-card-head h4{flex:1;min-width:0;margin:0;font-size:1rem;line-height:1.3}
 .content-card-head h4 button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
 .content-card p,.content-card ul,.content-card dl{margin:0}
-.content-card dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .75rem;padding-top:.55rem;border-top:1px dashed var(--rule,#cdc5b4)}
-.content-card dd{margin:0;text-align:end;font-family:var(--game-number-font)}
+.content-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .75rem;padding-top:.55rem;border-top:1px dashed var(--rule,#cdc5b4)}
+/* Labels keep their width; long values wrap on the right instead of squeezing the label to one letter a line. */
+.content-card dt{white-space:nowrap;overflow-wrap:normal}
+.content-card dd{min-width:0;margin:0;text-align:end;font-family:var(--game-number-font);overflow-wrap:normal;word-break:keep-all}
 .content-card ul{padding-inline-start:1.1rem;line-height:1.55}
 .content-card>button,.content-card .card-actions{margin-top:auto}
 .content-card>button{width:100%;white-space:normal}
