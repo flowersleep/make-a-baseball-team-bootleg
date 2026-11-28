@@ -1,4 +1,4 @@
-# Publishes the single-file build to GitHub Pages, so the game runs in a browser without downloading.
+# Publishes the single-file build (Steam distribution mode) to GitHub Pages, so the game runs in a browser without downloading.
 # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
 name: Pages
 
@@ -26,7 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The port publishes the same build as its desktop release: fictional names, no external story services.
+      - run: npm run build:steam
+        env:
+          VITE_LEAGUES: npb,mlb
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
