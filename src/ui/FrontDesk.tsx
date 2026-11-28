@@ -100,12 +100,12 @@ export function ClubRulesPanel({ league, act }: { league: LeagueState; act: (a: 
         </div>
       </li>)}
     </ul>
-    <p class={strict >= 4 ? 'desk-bad small' : 'muted small'}>{text(strict >= 4 ? 'rules.strict' : 'rules.mild')}</p>
+    <p class={strict >= 5 ? 'desk-bad small' : 'muted small'}>{text(strict >= 5 ? 'rules.strict' : 'rules.mild')}</p>
     {open && <div class="desk-actions">
       <button type="button" onClick={() => setDraft(RECOMMENDED_RULES)}>{text('rules.recommended')}</button>
       <button type="button" class="primary" onClick={() => act({ kind: 'clubRules', rules: draft })}>{text('rules.save')}</button>
     </div>}
-    {saved && ruleStrictness(league) >= 4 && <p class="muted small">{text('rules.veterans')}</p>}
+    {saved && ruleStrictness(league) >= 5 && <p class="muted small">{text('rules.veterans')}</p>}
   </section>;
 }
 

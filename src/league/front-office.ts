@@ -161,7 +161,7 @@ export const ruleInjuryCut = (s: LeagueState, teamId: string | null | undefined)
 /** Off-field trouble at our club, as a factor on the daily chance. */
 export const ruleTroubleFactor = (s: LeagueState) => [1, 0.85, 0.7][ruleOf(s)?.offField ?? 0]!;
 
-/** How strict the rules are overall (0–6): the veterans grumble from 4 up. */
+/** How strict the rules are overall (0–6): the veterans grumble from 5 up. */
 export const ruleStrictness = (s: LeagueState) => {
   const r = ruleOf(s);
   return r ? r.slide + r.conduct + r.offField : 0;
